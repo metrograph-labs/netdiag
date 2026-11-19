@@ -221,6 +221,7 @@ The entry `@mark1russell7/netdiag/diagnosis` has the probability model. It impor
 | `alikeMargin(catalog, diagnosis, id, epsilon)` | The largest distance of an alike cause, and the smallest distance of another cause, with its id. |
 | `predictive(catalog, diagnosis, feature, primary)` | The probability of each value of a feature before a probe observes it. |
 | `rankProbes(catalog, diagnosis, candidates, options)` | The candidate probes from the largest expected information gain over the causes, in bits. The first candidate is the next probe. |
+| `chooseStep(catalog, diagnosis, rules, probes, policy)` | The action, each probe with the expected drop of the cost of the action after its outcomes, and the probe that pays for itself. |
 
 ### The next probe
 
@@ -286,6 +287,20 @@ Then `calibration.scale` gives each kind of action a slope and a bias. A kind wi
 - The harm of a class is the higher high end of two intervals. One is a Wilson interval. The other is a bootstrap that draws the terms again.
 - The gate of the sim also holds the correct low end of each class, and the calibration error of the chosen kinds of all cases.
 - Each bin of the chosen kinds with 30 cases or more gets an exact test of its hits. The Holm correction over the bins holds the level 0.05.
+
+### The next step: a probe or the action
+
+`chooseStep(catalog, diagnosis, rules, probes, policy)` tells if a probe pays for itself before the action. A probe is an action of the same choice, with a price.
+
+- Each probe is a candidate of `rankProbes` with a `price`: the cost of its time and its load, in the unit of the action costs. The caller sets the price.
+- After each outcome of a probe, the caller takes the action of `chooseAction` for the diagnosis after the outcome.
+- The value of a probe is the expected cost of the action before the probe, less the expected cost after its outcomes.
+- The function chooses the probe with the largest value less its price. When no probe pays for itself, `probe` is `undefined`, and the caller takes `action`.
+- The caller starts the chosen probe, adds its evidence, and chooses again.
+
+One belief prices each action: the probabilities of the variants before the probe, after the calibration map. A calibration map is not linear. Thus a second map after each outcome gives a value that no information gives. With this belief, a probe that tells nothing has the value 0. A probe whose outcomes change the action to a worse action has a value under 0.
+
+The choice looks one probe ahead. A probe that has value only together with a second probe does not pay for itself.
 
 ## Readers
 

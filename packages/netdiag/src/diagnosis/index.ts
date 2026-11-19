@@ -73,6 +73,7 @@ export {
   type WaitOn,
 } from "./actions.ts";
 export { GAIN_RESOLUTION, MAX_JOINT_VALUES, rankProbes, type Candidate, type Observable, type ProbeChoice, type RankOptions } from "./next.ts";
+export { VALUE_RESOLUTION, chooseStep, type PricedProbe, type ProbeValue, type StepChoice } from "./step.ts";
 export {
   LAB_BAR_STEP,
   LAB_RECORD_FORMAT,

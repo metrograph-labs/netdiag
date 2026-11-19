@@ -1,5 +1,5 @@
 import { informationGain } from "@mark1russell7/rigor-statistics";
-import { causeVariants, repeatedLikelihood, repeatKey, tallies, type Catalog, type Cause, type Diagnosis, type Tally } from "./model.ts";
+import { causeVariants, repeatedLikelihood, repeatKey, tallies, type Catalog, type Cause, type CauseVariant, type Diagnosis, type Feature, type Tally } from "./model.ts";
 
 /** One feature that a probe observes, of the primary target or of a reference host. */
 export interface Observable {
@@ -53,19 +53,20 @@ function groupsOf(causes: readonly Cause[], top: number | undefined): readonly (
   return [...causes.slice(0, size).map((cause) => [cause]), causes.slice(size)];
 }
 
+/** One feature and role of a candidate, with its values, its earlier tally and the earlier columns of the same feature and role. */
+export interface Column extends Observable {
+  readonly known: Feature;
+  readonly values: readonly string[];
+  readonly tally: Tally | undefined;
+  readonly before: readonly number[];
+}
+
 /**
- * This function gives the likelihood table of the features of a candidate. The table has one row for each group of
- * causes, and one column for each joint value of the features. The model is the model of `diagnose`.
- *
- * - For a cause, the probability of a joint value is the product of the probabilities of its values. A feature with a
- *   concentration depends on the earlier observations of its feature and role: in the evidence, and earlier in the joint value.
- * - The first feature is the most significant digit of the index of a column, and the last feature is the least
- *   significant digit.
- * - A walk over the features computes each product of a prefix one time for each cause. A value with the probability
- *   0 stops its branch, because each joint value under it has the probability 0.
+ * This function gives the columns of the features of a candidate, and the number of their joint values. The first
+ * feature is the most significant digit of the index of a joint value, and the last feature is the least significant digit.
  */
-function tableOf(catalog: Catalog, groups: readonly (readonly Cause[])[], observes: readonly Observable[], earlier: ReadonlyMap<string, Tally>): number[][] {
-  const columns = observes.map((item, index) => {
+export function columnsOf(catalog: Catalog, observes: readonly Observable[], earlier: ReadonlyMap<string, Tally>): { readonly columns: readonly Column[]; readonly joint: number } {
+  const columns = observes.map((item, index): Column => {
     const feature = catalog.features.get(item.feature);
     if (feature === undefined) throw new RangeError(`The catalog has no feature ${item.feature}.`);
     const key = repeatKey(item);
@@ -75,33 +76,57 @@ function tableOf(catalog: Catalog, groups: readonly (readonly Cause[])[], observ
   });
   const joint = columns.reduce((count, column) => count * column.values.length, 1);
   if (joint > MAX_JOINT_VALUES) throw new RangeError(`The features of a candidate have ${joint} joint values. The limit is ${MAX_JOINT_VALUES}.`);
+  return { columns, joint };
+}
+
+/**
+ * This function adds the likelihood of each joint value of the columns under one variant of a cause, multiplied by
+ * `weight`, to `row`. The model is the model of `diagnose`.
+ *
+ * - For a variant, the probability of a joint value is the product of the probabilities of its values. A feature with a
+ *   concentration depends on the earlier observations of its feature and role: in the evidence, and earlier in the joint value.
+ * - A walk over the features computes each product of a prefix one time. A value with the probability 0 stops its
+ *   branch, because each joint value under it has the probability 0.
+ */
+export function addVariantRow(catalog: Catalog, columns: readonly Column[], cause: string, variant: CauseVariant, weight: number, row: number[]): void {
+  if (weight <= 0) return;
+  // The likelihood of each value of each feature for the variant of the cause, before the repeats.
+  const rows = columns.map((column) => column.values.map((value) => catalog.likelihood(cause, column.feature, value, column.primary, variant.reach, variant.degree)));
+  // The index of the value of each column on the path of the walk.
+  const chosen: number[] = [];
+  const walk = (depth: number, index: number, p: number): void => {
+    const column = columns[depth];
+    const bases = rows[depth];
+    if (column === undefined || bases === undefined) {
+      row[index] = (row[index] ?? 0) + p;
+      return;
+    }
+    bases.forEach((base, value) => {
+      const name = column.values[value] ?? "";
+      const same = (column.tally?.values.get(name) ?? 0) + column.before.filter((at) => chosen[at] === value).length;
+      const q = repeatedLikelihood(column.known, base, same, (column.tally?.total ?? 0) + column.before.length);
+      if (q <= 0) return;
+      chosen[depth] = value;
+      walk(depth + 1, index * bases.length + value, p * q);
+    });
+  };
+  walk(0, 0, weight);
+}
+
+/**
+ * This function gives the likelihood table of the features of a candidate. The table has one row for each group of
+ * causes, and one column for each joint value of the features (`columnsOf`). The row of a group is the mean of the
+ * rows of its variants (`addVariantRow`), with their probabilities as the weights.
+ */
+function tableOf(catalog: Catalog, groups: readonly (readonly Cause[])[], observes: readonly Observable[], earlier: ReadonlyMap<string, Tally>): number[][] {
+  const { columns, joint } = columnsOf(catalog, observes, earlier);
   return groups.map((group) => {
     const mass = group.reduce((sum, cause) => sum + cause.probability, 0);
     const row = new Array<number>(joint).fill(0);
     for (const cause of group) for (const variant of causeVariants(cause)) {
       // A group with a probability of 0 adds nothing to the gain. Its row is the mean of the rows of its variants.
       const weight = mass > 0 ? variant.probability / mass : 1 / (group.length * causeVariants(cause).length);
-      // The likelihood of each value of each feature for the variant of the cause, before the repeats.
-      const rows = columns.map((column) => column.values.map((value) => catalog.likelihood(cause.id, column.feature, value, column.primary, variant.reach, variant.degree)));
-      // The index of the value of each column on the path of the walk.
-      const chosen: number[] = [];
-      const walk = (depth: number, index: number, p: number): void => {
-        const column = columns[depth];
-        const bases = rows[depth];
-        if (column === undefined || bases === undefined) {
-          row[index] = (row[index] ?? 0) + p;
-          return;
-        }
-        bases.forEach((base, value) => {
-          const name = column.values[value] ?? "";
-          const same = (column.tally?.values.get(name) ?? 0) + column.before.filter((at) => chosen[at] === value).length;
-          const q = repeatedLikelihood(column.known, base, same, (column.tally?.total ?? 0) + column.before.length);
-          if (q <= 0) return;
-          chosen[depth] = value;
-          walk(depth + 1, index * bases.length + value, p * q);
-        });
-      };
-      if (weight > 0) walk(0, 0, weight);
+      addVariantRow(catalog, columns, cause.id, variant, weight, row);
     }
     return row;
   });
