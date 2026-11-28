@@ -1,4 +1,5 @@
 import type { Clock } from "@mark1russell7/algebra/clock";
+import { SpanStatusCode, trace, type Attributes } from "@opentelemetry/api";
 import type { Fact, FactTime, Observation } from "./fact.ts";
 import type { Probe, ProbeContext } from "./probe.ts";
 import { decideScope, widen, type Grant, type PortLedger, type Scope } from "./scope.ts";
@@ -46,6 +47,41 @@ export interface Runner {
   /** This method adds grants to the scope, for example the addresses of a granted name. */
   grant(grants: readonly Grant[]): void;
   run<I, R>(probe: Probe<I, R>, input: I, signal?: AbortSignal): Promise<ProbeOutcome<R>>;
+}
+
+/** The name of the tracer of the runner. */
+export const PROBE_TRACER = "@mark1russell7/netdiag";
+
+/** The prefix of the name of the span of each run of a probe. The id of the probe comes after it, for example `probe tcp.connect`. */
+export const PROBE_SPAN = "probe";
+
+/**
+ * This function gives the attributes of a probe: its id, its version, its layer, its mode and its tool.
+ * They name no target, because a target can be the name of a private host.
+ */
+function probeAttributes(probe: Probe<unknown, unknown>): Attributes {
+  const attributes: Attributes = {
+    "netdiag.probe.id": probe.id,
+    "netdiag.probe.version": probe.version,
+    "netdiag.probe.layer": probe.layer,
+    "netdiag.probe.mode": probe.mode,
+  };
+  if (probe.tool !== undefined) attributes["netdiag.probe.tool"] = probe.tool;
+  return attributes;
+}
+
+/**
+ * This function gives the attributes of an outcome: its status, the stage of a failure, and the count and the kinds of the facts.
+ * They have no value, no subject, no reason and no error text of a probe, because each one can name a private host.
+ */
+function outcomeAttributes(outcome: ProbeOutcome<unknown>): Attributes {
+  const attributes: Attributes = { "netdiag.probe.status": outcome.status };
+  if (outcome.status === "failed") attributes["netdiag.probe.stage"] = outcome.stage;
+  if (outcome.status === "done") {
+    attributes["netdiag.fact.count"] = outcome.facts.length;
+    attributes["netdiag.fact.kinds"] = [...new Set(outcome.facts.map((fact) => fact.kind))].sort();
+  }
+  return attributes;
 }
 
 function message(thrown: unknown): string {
@@ -99,7 +135,31 @@ export function createRunner(options: RunnerOptions): Runner {
     return stamped;
   }
 
-  async function run<I, R>(probe: Probe<I, R>, input: I, signal: AbortSignal = new AbortController().signal): Promise<ProbeOutcome<R>> {
+  /**
+   * This function runs a probe in its own span. The span is a child of the active span, for example the span of a run of
+   * the command line. With no SDK, the API of OpenTelemetry gives a span that records nothing.
+   *
+   * A failure gives the span the status `error`. A refusal, an unavailable probe and a stop keep the status unset:
+   * the attribute `netdiag.probe.status` tells them.
+   */
+  function run<I, R>(probe: Probe<I, R>, input: I, signal: AbortSignal = new AbortController().signal): Promise<ProbeOutcome<R>> {
+    const name = `${PROBE_SPAN} ${probe.id}`;
+    return trace.getTracer(PROBE_TRACER).startActiveSpan(name, { attributes: probeAttributes(probe as Probe<unknown, unknown>) }, async (span) => {
+      try {
+        const outcome = await runProbe(probe, input, signal);
+        span.setAttributes(outcomeAttributes(outcome));
+        if (outcome.status === "failed") span.setStatus({ code: SpanStatusCode.ERROR, message: `The probe failed at the stage ${outcome.stage}.` });
+        return outcome;
+      } catch (thrown) {
+        span.setStatus({ code: SpanStatusCode.ERROR, message: "The runner threw." });
+        throw thrown;
+      } finally {
+        span.end();
+      }
+    });
+  }
+
+  async function runProbe<I, R>(probe: Probe<I, R>, input: I, signal: AbortSignal): Promise<ProbeOutcome<R>> {
     if (signal.aborted) return { status: "aborted", reason: abortReason(signal) };
     let peers: readonly Target[];
     try {
