@@ -148,6 +148,9 @@ Each run of `netdiag` is one span of a trace, with the service name `netdiag` an
 - With a value, the program sends the spans to that OpenTelemetry collector over OTLP before it ends.
 - The span has the exit code in the attribute `process.exit.code`. An exit code that is not 0 gives the status `error`.
 - The span has no argument of the command. A target can be the name of a private host.
+- Each run of a probe is a child span of the run, with the name `probe <id>`, for example `probe tcp.connect`. Thus a trace shows which probe was slow or failed.
+- The span of a probe has its id, version, layer, mode and tool (`netdiag.probe.*`). It also has its status and the count and the kinds of its facts (`netdiag.fact.*`). The status is `done`, `refused`, `unavailable`, `failed` or `aborted`.
+- A probe that fails gives its span the status `error`, with the stage of the failure. The span has no value of a fact, no subject and no error text, because each one can name a private host.
 
 ```text
 $ OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 netdiag check shop.example.com

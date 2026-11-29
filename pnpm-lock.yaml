@@ -315,6 +315,9 @@ importers:
       '@mark1russell7/text':
         specifier: ^0.0.6
         version: 0.0.6
+      '@opentelemetry/api':
+        specifier: ^1.10.0
+        version: 1.10.0
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.0.0

@@ -211,6 +211,8 @@ PATH_REPORT: build/counts.chunk.d.ts#PATH_REPORT
 PATH_THROUGHPUT: build/counts.chunk.d.ts#PATH_THROUGHPUT
 PATH_TRACE: build/counts.chunk.d.ts#PATH_TRACE
 PDV_QUANTILE: build/core.chunk.d.ts#PDV_QUANTILE
+PROBE_SPAN: build/core.chunk.d.ts#PROBE_SPAN
+PROBE_TRACER: build/core.chunk.d.ts#PROBE_TRACER
 PacketProtocol: build/counts.chunk.d.ts#PacketProtocol
 type Part: build/index.chunk2.d.ts#Part
 PathCapture: build/counts.chunk.d.ts#PathCapture
@@ -607,6 +609,8 @@ PATH_REPORT: build/counts.chunk.d.ts#PATH_REPORT
 PATH_THROUGHPUT: build/counts.chunk.d.ts#PATH_THROUGHPUT
 PATH_TRACE: build/counts.chunk.d.ts#PATH_TRACE
 PDV_QUANTILE: build/core.chunk.d.ts#PDV_QUANTILE
+PROBE_SPAN: build/core.chunk.d.ts#PROBE_SPAN
+PROBE_TRACER: build/core.chunk.d.ts#PROBE_TRACER
 PacketProtocol: build/counts.chunk.d.ts#PacketProtocol
 type Part: build/index.chunk2.d.ts#Part
 PathCapture: build/counts.chunk.d.ts#PathCapture
@@ -1228,6 +1232,12 @@ declare const PATH_MTU_VALUES: Readonly<Record<MtuStop | "full", string>>;
 
 ### build/core.chunk.d.ts#PDV_QUANTILE
 declare const PDV_QUANTILE = .99;
+
+### build/core.chunk.d.ts#PROBE_SPAN
+declare const PROBE_SPAN = "probe";
+
+### build/core.chunk.d.ts#PROBE_TRACER
+declare const PROBE_TRACER = "@mark1russell7/netdiag";
 
 ### build/core.chunk.d.ts#PortLedger
 type PortLedger = ReadonlyMap<string, ReadonlySet<number>>;
