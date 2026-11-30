@@ -12,6 +12,12 @@ export type ZoneEntry =
       readonly aaaa?: readonly string[];
       /** The `TXT` records. Each record is a list of strings of 255 bytes or fewer. */
       readonly txt?: readonly (readonly string[])[];
+      /** The target of the `CNAME` record. */
+      readonly cname?: string;
+      /** The `SOA` record: the primary server, the mailbox of the operator in the form of a name, and the serial number. */
+      readonly soa?: { readonly primary: string; readonly hostmaster: string; readonly serial: number };
+      /** The names of the `NS` records. */
+      readonly ns?: readonly string[];
     }
   | "silent";
 
@@ -45,8 +51,8 @@ function entryOf(zone: Zone, name: string): ZoneEntry {
 
 /**
  * This function gives the response to one DNS query, or `undefined` for no response. The response has the records
- * of the zone for the type `A` (1), `AAAA` (28) or `TXT` (16), and no records for each other type. Each record has a
- * TTL of 300 seconds, minus 60 seconds for each record before it.
+ * of the zone for the types `A` (1), `AAAA` (28), `TXT` (16), `CNAME` (5), `SOA` (6) and `NS` (2). It has no
+ * records for each other type. Each record has a TTL of 300 seconds, minus 60 seconds for each record before it.
  */
 export function dnsResponse(zone: Zone, query: Buffer): { readonly name: string; readonly response: Buffer | undefined } {
   let offset = 12;
@@ -63,7 +69,16 @@ export function dnsResponse(zone: Zone, query: Buffer): { readonly name: string;
   if (entry === "silent") return { name, response: undefined };
   const v4 = (entry.a ?? []).filter((address) => isIP(address) === 4).map((address) => Buffer.from(address.split(".").map(Number)));
   const txt = (entry.txt ?? []).map((strings) => Buffer.concat(strings.map((text) => Buffer.concat([Buffer.from([Buffer.byteLength(text)]), Buffer.from(text)]))));
-  const records = type === 1 ? v4 : type === 28 ? (entry.aaaa ?? []).map((hex) => Buffer.from(hex, "hex")) : type === 16 ? txt : [];
+  const soa = entry.soa === undefined ? [] : [Buffer.concat([wireName(entry.soa.primary), wireName(entry.soa.hostmaster), u32s([entry.soa.serial, 7200, 3600, 1209600, 300])])];
+  const byType: Readonly<Record<number, readonly Buffer[]>> = {
+    1: v4,
+    28: (entry.aaaa ?? []).map((hex) => Buffer.from(hex, "hex")),
+    16: txt,
+    5: entry.cname === undefined ? [] : [wireName(entry.cname)],
+    6: soa,
+    2: (entry.ns ?? []).map(wireName),
+  };
+  const records = byType[type] ?? [];
   const head = Buffer.alloc(12);
   head.writeUInt16BE(query.readUInt16BE(0), 0);
   head.writeUInt16BE(0x8180 | entry.rcode, 2);
@@ -79,6 +94,18 @@ export function dnsResponse(zone: Zone, query: Buffer): { readonly name: string;
     return Buffer.concat([record, data]);
   });
   return { name, response: Buffer.concat([head, query.subarray(12, end), ...answers]) };
+}
+
+/** This function gives a name in the wire format of DNS, with no compression. */
+function wireName(name: string): Buffer {
+  const labels = name.replace(/\.$/, "").split(".").filter((label) => label.length > 0);
+  return Buffer.concat([...labels.map((label) => Buffer.concat([Buffer.from([Buffer.byteLength(label)]), Buffer.from(label)])), Buffer.from([0])]);
+}
+
+function u32s(values: readonly number[]): Buffer {
+  const out = Buffer.alloc(4 * values.length);
+  values.forEach((value, i) => out.writeUInt32BE(value, 4 * i));
+  return out;
 }
 
 /** This function starts a DNS server on UDP. It answers each query from its zone. */

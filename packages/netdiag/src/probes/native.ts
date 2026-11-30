@@ -4,6 +4,7 @@ import { observe, type Observation } from "../fact.ts";
 import { DNS_ANSWER, TCP_CONNECT, TLS_HANDSHAKE, HTTP_RESPONSE, type DnsOutcome, type RecordType } from "../kinds.ts";
 import { defineProbe, type Availability, type Probe } from "../probe.ts";
 import type { TxtResolve } from "../lookups/origin.ts";
+import type { ZoneAnswer, ZoneResolve } from "../lookups/zone.ts";
 import { formatTarget, target } from "../target.ts";
 import {
   connectPhase,
@@ -174,6 +175,39 @@ export const nodeResolveTxt: TxtResolve = async (query, signal) => {
     signal.throwIfAborted();
     const code = codeOf(thrown);
     return { outcome: dnsOutcome(code), records: [], ...(code === undefined ? {} : { code }) };
+  } finally {
+    signal.removeEventListener("abort", stop);
+  }
+};
+
+/**
+ * This port of the probe of the zones sends one CNAME, SOA or NS query with `node:dns`, with no search domain. It
+ * sends the query again after a loss, `query.tries` times or fewer. It gives each failure of the query as an outcome. It
+ * throws only when the signal stops the query.
+ *
+ * The DNS client of Node.js gives `EBADRESP` for an SOA answer that has only a CNAME record. The port gives the outcome
+ * `nodata` for it, with the code `EBADRESP`, because the name has no SOA record.
+ */
+export const nodeResolveZone: ZoneResolve = async (query, signal) => {
+  signal.throwIfAborted();
+  const resolver = resolverFor(formatTarget(target(query.resolver, query.port)), query.timeoutMs, triesOf(query.tries));
+  const stop = (): void => resolver.cancel();
+  signal.addEventListener("abort", stop, { once: true });
+  try {
+    let answer: ZoneAnswer;
+    if (query.type === "SOA") {
+      const soa = await resolver.resolveSoa(query.name);
+      answer = { outcome: "ok", soa: { primary: soa.nsname, hostmaster: soa.hostmaster, serial: soa.serial } };
+    } else {
+      answer = { outcome: "ok", names: query.type === "NS" ? await resolver.resolveNs(query.name) : await resolver.resolveCname(query.name) };
+    }
+    signal.throwIfAborted();
+    return answer;
+  } catch (thrown) {
+    signal.throwIfAborted();
+    const code = codeOf(thrown);
+    const outcome = query.type === "SOA" && code === "EBADRESP" ? "nodata" : dnsOutcome(code);
+    return { outcome, ...(code === undefined ? {} : { code }) };
   } finally {
     signal.removeEventListener("abort", stop);
   }

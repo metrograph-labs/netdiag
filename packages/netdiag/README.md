@@ -199,9 +199,21 @@ The probe `originProbe(resolve)` gives the fact `path.origin` for each address o
 - The queries do not go through `polite-crawler`, because `polite-crawler` has no DNS transport.
 - A visit with the option `origins` (a port), a resolver and `mtrCycles` looks up the hops of each fact `path.report`.
 
-`LOOKUP_KINDS` has the fact kinds `path.owner` and `path.origin`. The core has the readers of the DNS of Team Cymru: `originQuery` and `readOrigin`.
+`LOOKUP_KINDS` has the fact kinds `path.owner`, `path.origin` and `dns.zone`. The core has the readers of the DNS of Team Cymru: `originQuery` and `readOrigin`.
 
 `lookupGrants(reason)` gives the grants by name of each peer of the two probes, except the resolver. A check adds them only when the user asks for the lookups.
+
+## The zones of the names
+
+The probe `zoneProbe(resolve)` gives the fact `dns.zone` for each name. The fact has the zone that holds the name, the primary server of the zone, its SOA serial number and its name servers. A service fails when the name servers of its zone fail, so a stack can record the zone as a need of the service.
+
+- The probe asks for the CNAME record of the name first. A name with an alias depends on the zone of the target too, so the probe also looks up the target. It follows `MAX_ZONE_ALIASES` (8) aliases or fewer from one name.
+- Then the probe asks for the SOA record of the name, and then of each parent name. The first name with an SOA record is the apex of the zone. Then an NS query gives the name servers of the zone.
+- The outcomes NODATA and NXDOMAIN of an SOA query send the walk to the parent name. Each other failure gives the outcome `failed`, with the reason in `detail`.
+- The probe sends one query at a time. A name with `n` labels needs `n + 2` queries or fewer. The input has `MAX_ZONE_NAMES` (64) names or fewer.
+- The peer is the resolver only. The resolver asks the servers of each zone.
+- The port `resolve` sends one CNAME, SOA or NS query. `nodeResolveZone` is a port over `node:dns`. The DNS client of Node.js gives `EBADRESP` for an SOA query of a name with a CNAME record. The port gives the outcome `nodata` for it.
+- `decideZone(name, steps)` is the walk as a pure function. The probe and the parse of the raw output use it, so a record of the raw output gives the same facts again.
 
 ## Diagnosis
 

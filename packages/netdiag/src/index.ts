@@ -22,6 +22,7 @@ export {
   dnsOutcome,
   httpProbe,
   nodeResolveTxt,
+  nodeResolveZone,
   tcpProbe,
   tlsProbe,
   type DnsInput,
@@ -73,6 +74,25 @@ export {
   type TxtQuery,
   type TxtResolve,
 } from "./lookups/origin.ts";
+export {
+  DEFAULT_ZONE_TIMEOUT_MS,
+  MAX_ZONE_ALIASES,
+  MAX_ZONE_NAMES,
+  ZONE_PROBE_ID,
+  decideZone,
+  zoneName,
+  zoneProbe,
+  type SoaRecord,
+  type ZoneAnswer,
+  type ZoneDecision,
+  type ZoneInput,
+  type ZoneLookup,
+  type ZoneQuery,
+  type ZoneRaw,
+  type ZoneRecordType,
+  type ZoneResolve,
+  type ZoneStep,
+} from "./lookups/zone.ts";
 export {
   VISIT_RECORDS,
   describeOutcome,
