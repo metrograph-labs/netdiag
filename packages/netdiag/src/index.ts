@@ -94,6 +94,19 @@ export {
   type ZoneStep,
 } from "./lookups/zone.ts";
 export {
+  MAX_REGISTRATION_NAMES,
+  REGISTRATION_PROBE_ID,
+  decideRegistration,
+  dnsBootstrapOf,
+  registrationProbe,
+  type RegistrationDecision,
+  type RegistrationInput,
+  type RegistrationProbeOptions,
+  type RegistrationRaw,
+  type RegistrationState,
+} from "./lookups/registration.ts";
+export type { RdapExchange } from "./lookups/exchange.ts";
+export {
   VISIT_RECORDS,
   describeOutcome,
   largePacketsLost,

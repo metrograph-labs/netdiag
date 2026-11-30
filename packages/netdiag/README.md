@@ -199,7 +199,7 @@ The probe `originProbe(resolve)` gives the fact `path.origin` for each address o
 - The queries do not go through `polite-crawler`, because `polite-crawler` has no DNS transport.
 - A visit with the option `origins` (a port), a resolver and `mtrCycles` looks up the hops of each fact `path.report`.
 
-`LOOKUP_KINDS` has the fact kinds `path.owner`, `path.origin` and `dns.zone`. The core has the readers of the DNS of Team Cymru: `originQuery` and `readOrigin`.
+`LOOKUP_KINDS` has the fact kinds `path.owner`, `path.origin`, `dns.zone` and `dns.registration`. The core has the readers of the DNS of Team Cymru: `originQuery` and `readOrigin`.
 
 `lookupGrants(reason)` gives the grants by name of each peer of the two probes, except the resolver. A check adds them only when the user asks for the lookups.
 
@@ -214,6 +214,17 @@ The probe `zoneProbe(resolve)` gives the fact `dns.zone` for each name. The fact
 - The peer is the resolver only. The resolver asks the servers of each zone.
 - The port `resolve` sends one CNAME, SOA or NS query. `nodeResolveZone` is a port over `node:dns`. The DNS client of Node.js gives `EBADRESP` for an SOA query of a name with a CNAME record. The port gives the outcome `nodata` for it.
 - `decideZone(name, steps)` is the walk as a pure function. The probe and the parse of the raw output use it, so a record of the raw output gives the same facts again.
+
+## The registrations of the names
+
+The probe `registrationProbe(get)` gives the fact `dns.registration` for each name. The fact has the registered domain that holds the name, its registry and its registrar. It also has the IANA Registrar ID and the end of the registration. A service fails when its domain expires or its registrar fails. Thus a stack can record the domain and the registrar as needs of the service.
+
+- The probe gets the bootstrap of IANA for the domain names one time (`RDAP_DNS_BOOTSTRAP`, RFC 9224). The longest entry of the bootstrap that holds the name gives the registry.
+- Then the probe asks the registry for the shortest parent name below the top-level domain, and then for each longer name. The first name with the status 200 is the registered domain. Thus the probe needs no list of public suffixes.
+- The status 404 for each name gives the outcome `unregistered`. A top-level domain with no permitted RDAP server with `https` gives the outcome `unlisted`, and the probe sends no request for it.
+- The probe follows a redirect only to a permitted registry. The input names the registries, and the default is `RDAP_DOMAIN_REGISTRIES`. `registrationGrants(reason)` gives the grants of the peers.
+- The probe sends each different request one time, and one request at a time. The port `get` is the port of the probe of the owners. The input has `MAX_REGISTRATION_NAMES` (64) names or fewer.
+- `decideRegistration(name, state)` is the walk as a pure function. The probe and the parse of the raw output use it, so a record of the raw output gives the same facts again.
 
 ## Diagnosis
 

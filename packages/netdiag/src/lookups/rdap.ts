@@ -86,8 +86,143 @@ export function serviceFor(bootstrap: RdapBootstrap, address: string): RdapServi
   return best?.service;
 }
 
+/** The URL of the RDAP bootstrap file of IANA for the domain names (RFC 9224). */
+export const RDAP_DNS_BOOTSTRAP = "https://data.iana.org/rdap/dns.json";
+
+/**
+ * The hosts of the RDAP servers of some large top-level domains in the bootstrap of IANA of 2026-11-20. The domains
+ * are `com` and `net` (Verisign), `org`, `gov`, `app` and `dev` (Google), and `info` (Identity Digital). An input can give other hosts.
+ */
+export const RDAP_DOMAIN_REGISTRIES: readonly string[] = ["rdap.verisign.com", "rdap.publicinterestregistry.org", "rdap.nic.gov", "pubapi.registry.google", "rdap.identitydigital.services"];
+
+/** One service of the bootstrap file of the domain names: the top-level domains and the base URLs of their RDAP server. */
+export interface DnsService {
+  /** The entries of the service in lower case, for example `com`. An entry can have more than one label. */
+  readonly entries: readonly string[];
+  readonly urls: readonly string[];
+}
+
+/** The bootstrap file of IANA for the domain names. */
+export interface DnsBootstrap {
+  /** The time of the publication of the file, for example `2026-11-20T23:00:03Z`. */
+  readonly publication?: string | undefined;
+  readonly services: readonly DnsService[];
+}
+
+/** This function reads the bootstrap file of IANA for the domain names. Each service of the file is a pair: a list of entries and a list of base URLs. */
+export function readDnsBootstrap(text: string): Result<DnsBootstrap, string> {
+  const value = parseJson(text);
+  if (!isRecord(value) || !Array.isArray(value["services"])) return err("The bootstrap of the domain names is not a JSON object with a list of services.");
+  const services: DnsService[] = [];
+  for (const service of value["services"] as readonly unknown[]) {
+    if (!Array.isArray(service) || service.length < 2 || !isTextList(service[0]) || !isTextList(service[1])) {
+      return err("A service of the bootstrap of the domain names is not a pair of a list of entries and a list of URLs.");
+    }
+    services.push({ entries: service[0].map((entry) => entry.toLowerCase().replace(/\.$/, "")), urls: [...service[1]] });
+  }
+  const publication = typeof value["publication"] === "string" ? value["publication"] : undefined;
+  return ok({ publication, services });
+}
+
+/** The service of a name in the bootstrap of the domain names, and the entry that holds the name. */
+export interface DnsServiceMatch {
+  readonly service: DnsService;
+  readonly entry: string;
+}
+
+/** This function gives the service of the longest entry that holds the name. It gives `undefined` when no entry holds the name. */
+export function dnsServiceFor(bootstrap: DnsBootstrap, name: string): DnsServiceMatch | undefined {
+  let best: DnsServiceMatch | undefined;
+  for (const service of bootstrap.services) {
+    for (const entry of service.entries) {
+      if ((name === entry || name.endsWith(`.${entry}`)) && (best === undefined || entry.length > best.entry.length)) best = { service, entry };
+    }
+  }
+  return best;
+}
+
+/** This function gives the URL of the query of a domain: the path `domain/<name>` under the base URL (RFC 9082). */
+export function domainQuery(base: URL, name: string): URL {
+  const path = base.pathname.endsWith("/") ? base.pathname : `${base.pathname}/`;
+  return new URL(`${path}domain/${name}`, base.origin);
+}
+
+/** The registration data of a domain from its RDAP object. */
+export interface RegisteredDomain {
+  /** The name of the domain, in lower case, with no final dot. */
+  readonly domain: string;
+  readonly registrar?: string | undefined;
+  /** The IANA Registrar ID of the registrar. */
+  readonly registrarId?: string | undefined;
+  readonly registered?: string | undefined;
+  readonly expires?: string | undefined;
+  readonly nameservers: readonly string[];
+  readonly status: readonly string[];
+}
+
+/** This function gives the first entity with a role, at the top level of a list of entities. */
+function entityWith(entities: unknown, role: string): Readonly<Record<string, unknown>> | undefined {
+  if (!Array.isArray(entities)) return undefined;
+  for (const entity of entities as readonly unknown[]) {
+    if (isRecord(entity) && isTextList(entity["roles"]) && entity["roles"].includes(role)) return entity;
+  }
+  return undefined;
+}
+
+/** This function gives the IANA Registrar ID from the `publicIds` of an entity. */
+function registrarIdOf(entity: Readonly<Record<string, unknown>> | undefined): string | undefined {
+  const ids = entity?.["publicIds"];
+  if (!Array.isArray(ids)) return undefined;
+  for (const id of ids as readonly unknown[]) {
+    if (isRecord(id) && typeof id["type"] === "string" && /iana registrar id/i.test(id["type"])) return clean(typeof id["identifier"] === "number" ? String(id["identifier"]) : id["identifier"]);
+  }
+  return undefined;
+}
+
+/** This function gives the date of the first event with an action, if the date is a valid date. */
+function eventDate(events: unknown, action: string): string | undefined {
+  if (!Array.isArray(events)) return undefined;
+  for (const event of events as readonly unknown[]) {
+    if (!isRecord(event) || event["eventAction"] !== action) continue;
+    const date = clean(event["eventDate"]);
+    return date !== undefined && !Number.isNaN(Date.parse(date)) ? date : undefined;
+  }
+  return undefined;
+}
+
+/** This function gives a domain name of a registry in lower case with no final dot. It gives `undefined` for a text that is not a name. */
+function ldhName(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const name = value.trim().toLowerCase().replace(/\.$/, "");
+  return /^[a-z0-9_-]+(?:\.[a-z0-9_-]+)*$/.test(name) && name.length <= 253 ? name : undefined;
+}
+
+/**
+ * This function reads the RDAP object of a domain (RFC 9083, section 5.3). The object has the class `domain` and an
+ * LDH name. The registrar is the entity with the role `registrar`. Each other field is optional.
+ */
+export function readDomain(text: string): Result<RegisteredDomain, string> {
+  const value = parseJson(text);
+  if (!isRecord(value)) return err("The body is not a JSON object.");
+  if (value["objectClassName"] !== "domain") return err('The body is not an RDAP object of the class "domain".');
+  const domain = ldhName(value["ldhName"]);
+  if (domain === undefined) return err("The domain has no valid LDH name.");
+  const registrar = entityWith(value["entities"], "registrar");
+  const servers = Array.isArray(value["nameservers"]) ? (value["nameservers"] as readonly unknown[]).map((server) => (isRecord(server) ? ldhName(server["ldhName"]) : undefined)) : [];
+  const status = isTextList(value["status"]) ? value["status"].map(clean).filter((item) => item !== undefined) : [];
+  return ok({
+    domain,
+    registrar: fullName(registrar?.["vcardArray"]),
+    registrarId: registrarIdOf(registrar),
+    registered: eventDate(value["events"], "registration"),
+    expires: eventDate(value["events"], "expiration"),
+    nameservers: [...new Set(servers.filter((server) => server !== undefined))].sort(),
+    status: [...new Set(status)],
+  });
+}
+
 /** This function gives the first base URL of a service with the scheme `https`. netdiag sends no lookup without TLS. */
-export function secureBase(service: RdapService): URL | undefined {
+export function secureBase(service: { readonly urls: readonly string[] }): URL | undefined {
   for (const text of service.urls) {
     if (!URL.canParse(text)) continue;
     const url = new URL(text);

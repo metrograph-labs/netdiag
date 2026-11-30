@@ -12,32 +12,13 @@ import { observe, type Observation } from "../fact.ts";
 import { PATH_OWNER, type PathOwner } from "../kinds.ts";
 import { defineProbe, type Probe } from "../probe.ts";
 import { canonicalHost, target, type Target } from "../target.ts";
+import { RDAP_HEADERS, REDIRECTS, permitted, rdapExchange, rdapLimits, redirectOf, type RdapExchange, type RdapGet } from "./exchange.ts";
 import { networkQuery, RDAP_BOOTSTRAP, RDAP_REGISTRIES, readBootstrap, readNetwork, secureBase, serviceFor, type RdapBootstrap } from "./rdap.ts";
 
-/** One GET request of the probe of the owners. */
-export interface RdapRequest {
-  /** The host of the URL. The port keeps one pace for each host. */
-  readonly host: string;
-  readonly url: string;
-  readonly headers: Readonly<Record<string, string>>;
-  /** What the request asks for, in plain words, for example `the network of 192.0.2.1`. */
-  readonly what: string;
-}
+export { DEFAULT_OWNER_REDIRECTS, DEFAULT_RDAP_BODY, type RdapGet, type RdapReply, type RdapRequest } from "./exchange.ts";
 
-/** The answer of a registry to one request. The names of the headers are in lower case. */
-export interface RdapReply {
-  readonly status: number;
-  readonly headers: Readonly<Record<string, string>>;
-  readonly body: string;
-}
-
-/**
- * The port of the probe of the owners. The port sends one GET request at the pace of its host, and gives the answer.
- *
- * - The port does not follow a redirect. The probe follows a redirect only to a permitted registry.
- * - The port gives each status. It throws when the registry gives no answer, and when the signal stops the request.
- */
-export type RdapGet = (request: RdapRequest, signal: AbortSignal) => Promise<RdapReply>;
+/** One exchange of the probe of the owners: a request and its answer. */
+export type OwnerExchange = RdapExchange;
 
 /** The input of the probe of the owners. */
 export interface OwnerInput {
@@ -45,19 +26,6 @@ export interface OwnerInput {
   readonly addresses: readonly string[];
   /** The hosts of the registries that the probe can send requests to. The default is `RDAP_REGISTRIES`. */
   readonly registries?: readonly string[] | undefined;
-}
-
-/** One exchange of the probe: a request and its answer. */
-export interface OwnerExchange {
-  readonly url: string;
-  /** The status of the answer. An exchange with no answer has no status. */
-  readonly status?: number | undefined;
-  /** The header `location` of a redirect. */
-  readonly location?: string | undefined;
-  /** The body of an answer with the status 200. */
-  readonly body?: string | undefined;
-  /** The error of an exchange with no answer, or of a body that is too long. */
-  readonly error?: string | undefined;
 }
 
 /** The raw output of the probe of the owners: the exchanges for the bootstrap files and for each address. */
@@ -74,21 +42,11 @@ export interface OwnerProbeOptions {
   readonly maxBody?: number | undefined;
 }
 
-/** The default largest number of redirects for one address. */
-export const DEFAULT_OWNER_REDIRECTS = 2;
-
-/** The default largest length of a body of RDAP, in UTF-16 code units: 512 Ki. */
-export const DEFAULT_RDAP_BODY = 524_288;
-
 /** The largest number of different addresses of one run of the probe of the owners. */
 export const MAX_OWNER_ADDRESSES = 64;
 
 /** The id of the probe of the owners. */
 export const OWNER_PROBE_ID = "rdap.owner";
-
-const REDIRECTS: ReadonlySet<number> = new Set([301, 302, 303, 307, 308]);
-
-const RDAP_HEADERS: Readonly<Record<string, string>> = { accept: "application/rdap+json, application/json" };
 
 const IANA_HOST = new URL(RDAP_BOOTSTRAP.ipv4).hostname;
 
@@ -109,11 +67,6 @@ function familyName(family: AddressFamily): string {
   return family === "ipv4" ? "IPv4" : "IPv6";
 }
 
-/** This function tells if a URL is a URL of an permitted registry with the scheme `https`. */
-function permitted(url: URL, registries: ReadonlySet<string>): boolean {
-  return url.protocol === "https:" && registries.has(canonicalHost(url.hostname));
-}
-
 /** The decision for one public address and one bootstrap: the URL of the query, or the reason that the address is unlisted. */
 type Query = { readonly url: URL } | { readonly unlisted: string };
 
@@ -125,18 +78,6 @@ function queryOf(bootstrap: RdapBootstrap, address: string, registries: Readonly
   if (base === undefined) return { unlisted: `The registry of ${address} has no URL with https.` };
   if (!permitted(base, registries)) return { unlisted: `The registry ${base.hostname} of ${address} is not in the permitted registries.` };
   return { url: networkQuery(base, address) };
-}
-
-function header(reply: RdapReply, name: string): string | undefined {
-  return reply.headers[name] ?? Object.entries(reply.headers).find(([key]) => key.toLowerCase() === name)?.[1];
-}
-
-/** This function gives the next URL of a redirect to an permitted registry, or `undefined` when the exchange is not such a redirect. */
-function redirectOf(exchange: OwnerExchange, registries: ReadonlySet<string>): URL | undefined {
-  if (exchange.status === undefined || !REDIRECTS.has(exchange.status) || exchange.location === undefined) return undefined;
-  if (!URL.canParse(exchange.location, exchange.url)) return undefined;
-  const next = new URL(exchange.location, exchange.url);
-  return permitted(next, registries) ? next : undefined;
 }
 
 /** This function gives the bootstrap of a family from the raw output, or the reason that it is not usable. */
@@ -164,15 +105,11 @@ function ownerOf(address: string, exchanges: readonly OwnerExchange[], registrie
   if (last.status !== undefined && REDIRECTS.has(last.status)) {
     const detail =
       redirectOf(last, registries) === undefined
-        ? `${registry} sent the lookup to a place that is not an permitted registry: ${last.location ?? "no location"}.`
+        ? `${registry} sent the lookup to a place that is not a permitted registry: ${last.location ?? "no location"}.`
         : `${registry} gave more than ${maxRedirects} redirects for ${address}.`;
     return { address, outcome: "failed", registry, detail };
   }
   return { address, outcome: "failed", registry, detail: `${registry} gave the status ${last.status ?? 0}.` };
-}
-
-function messageOf(thrown: unknown): string {
-  return thrown instanceof Error ? thrown.message : String(thrown);
 }
 
 /**
@@ -181,28 +118,12 @@ function messageOf(thrown: unknown): string {
  *
  * - A special-purpose address, for example a private address, gets the outcome `special` and no lookup.
  * - The probe gets the bootstrap of each family of the public addresses one time.
- * - The probe follows a redirect only to an permitted registry with `https`, and `maxRedirects` times or fewer.
+ * - The probe follows a redirect only to a permitted registry with `https`, and `maxRedirects` times or fewer.
  * - The probe sends each request after the answer to the request before it. The port keeps the pace of each registry.
  */
 export function ownerProbe(get: RdapGet, options: OwnerProbeOptions = {}): Probe<OwnerInput, OwnerRaw> {
-  const maxRedirects = options.maxRedirects ?? DEFAULT_OWNER_REDIRECTS;
-  const maxBody = options.maxBody ?? DEFAULT_RDAP_BODY;
-  if (!Number.isInteger(maxRedirects) || maxRedirects < 0) throw new RangeError("The largest number of redirects is not an integer of 0 or more.");
-  if (!Number.isInteger(maxBody) || maxBody < 1) throw new RangeError("The largest length of a body is not a positive integer.");
-
-  async function exchange(url: URL, headers: Readonly<Record<string, string>>, what: string, signal: AbortSignal): Promise<OwnerExchange> {
-    let reply: RdapReply;
-    try {
-      reply = await get({ host: url.hostname, url: url.href, headers, what }, signal);
-    } catch (thrown) {
-      if (signal.aborted) throw thrown;
-      return { url: url.href, error: messageOf(thrown) };
-    }
-    const location = header(reply, "location");
-    if (reply.status !== 200) return { url: url.href, status: reply.status, location };
-    if (reply.body.length > maxBody) return { url: url.href, status: reply.status, error: `The body has ${reply.body.length} code units, more than the limit of ${maxBody}.` };
-    return { url: url.href, status: reply.status, body: reply.body };
-  }
+  const { maxRedirects, maxBody } = rdapLimits(options);
+  const exchange = (url: URL, headers: Readonly<Record<string, string>>, what: string, signal: AbortSignal): Promise<RdapExchange> => rdapExchange(get, maxBody, url, headers, what, signal);
 
   return defineProbe<OwnerInput, OwnerRaw>({
     id: OWNER_PROBE_ID,

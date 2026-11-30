@@ -1176,5 +1176,66 @@ export const DNS_ZONE: FactKind<NameZone> = defineFactKind<NameZone>({
     (value["outcome"] === "failed") === (value["detail"] !== undefined),
 });
 
+/**
+ * The outcomes of a lookup of the registration of a name in RDAP.
+ *
+ * - `found`: the registry of the top-level domain gave the registered domain that holds the name.
+ * - `unregistered`: the registry gave the status 404 for the name and for each parent name below the top-level domain.
+ * - `unlisted`: the bootstrap of IANA gives no permitted RDAP server with `https` for the top-level domain.
+ * - `failed`: the lookup gave no usable answer.
+ */
+export const REGISTRATION_OUTCOMES = ["found", "unregistered", "unlisted", "failed"] as const;
+
+/** The outcome of a lookup of the registration of a name. */
+export type RegistrationOutcome = (typeof REGISTRATION_OUTCOMES)[number];
+
+/** The registration of the domain that holds one name: the registry, the registrar and the dates. */
+export interface DomainRegistration {
+  /** The name, in lower case, with no final dot. */
+  readonly name: string;
+  readonly outcome: RegistrationOutcome;
+  /** The registered domain that holds the name, for example `example.com` for `www.example.com`. */
+  readonly domain?: string | undefined;
+  /** The host of the RDAP server of the registry that gave the last answer. */
+  readonly registry?: string | undefined;
+  /** The name of the registrar of the domain. */
+  readonly registrar?: string | undefined;
+  /** The IANA Registrar ID of the registrar. */
+  readonly registrarId?: string | undefined;
+  /** The date of the registration, as the registry gives it. */
+  readonly registered?: string | undefined;
+  /** The date of the end of the registration, as the registry gives it. */
+  readonly expires?: string | undefined;
+  /** The name servers of the domain in the registry, in lower case and in order. */
+  readonly nameservers?: readonly string[] | undefined;
+  /** The status values of the domain, for example `client transfer prohibited`. */
+  readonly status?: readonly string[] | undefined;
+  /** The reason in plain words for the outcomes `unlisted` and `failed`. */
+  readonly detail?: string | undefined;
+}
+
+/** The fact kind `dns.registration`. */
+export const DNS_REGISTRATION: FactKind<DomainRegistration> = defineFactKind<DomainRegistration>({
+  kind: "dns.registration",
+  layer: "dns",
+  summary: "The registered domain that holds a name, its registry, its registrar and the end of its registration, from a lookup in RDAP.",
+  check: (value): value is DomainRegistration =>
+    isRecord(value) &&
+    isText(value["name"]) &&
+    isOneOf(REGISTRATION_OUTCOMES, value["outcome"]) &&
+    optional(value["domain"], isText) &&
+    optional(value["registry"], isText) &&
+    optional(value["registrar"], isText) &&
+    optional(value["registrarId"], isText) &&
+    optional(value["registered"], isText) &&
+    optional(value["expires"], isText) &&
+    optional(value["nameservers"], isTextList) &&
+    optional(value["status"], isTextList) &&
+    optional(value["detail"], isText) &&
+    (value["outcome"] !== "found" || (value["domain"] !== undefined && value["registry"] !== undefined)) &&
+    (value["outcome"] !== "unregistered" || value["registry"] !== undefined) &&
+    (value["outcome"] === "unlisted" || value["outcome"] === "failed") === (value["detail"] !== undefined),
+});
+
 /** The fact kinds of the lookups in the public registries and in the DNS. */
-export const LOOKUP_KINDS: readonly FactKind<unknown>[] = [PATH_OWNER, PATH_ORIGIN, DNS_ZONE];
+export const LOOKUP_KINDS: readonly FactKind<unknown>[] = [PATH_OWNER, PATH_ORIGIN, DNS_ZONE, DNS_REGISTRATION];
