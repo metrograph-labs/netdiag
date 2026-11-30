@@ -387,7 +387,7 @@ importers:
         version: 0.57.0(@grpc/grpc-js@1.14.7)
       polite-crawler:
         specifier: ^0.7.6
-        version: 0.7.12(@grpc/grpc-js@1.14.7)(@opentelemetry/api@1.10.0)(ws@8.23.0)(zod@4.6.7)
+        version: 0.7.13(@grpc/grpc-js@1.14.7)(@opentelemetry/api@1.10.0)(ws@8.23.0)(zod@4.6.7)
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -2827,8 +2827,8 @@ packages:
     resolution: {integrity: sha512-V9kOzaItwDgqlryhXysQsAXUEKi5O7kqWUaP3dXI7MLvkPqWWMb4wVb1QAtmEDCKI+XIAINsZoNKMFF7sZb1eg==}
     engines: {node: '>=16.0.0'}
 
-  polite-crawler@0.7.12:
-    resolution: {integrity: sha512-vaNtIhb+UL7Er2nc53wHUxJrwSAuiXMmmCcXxt7xPnLpq53sITv6nS/q/pJ1+kAyom4eecLi/XVsa3Gmso47qQ==}
+  polite-crawler@0.7.13:
+    resolution: {integrity: sha512-dQyL9W2EXecRfiG40e52Y6X7OWo21l3KPcX+NdZ5gZhxOvJCNRhWC4tL1r8yGtHtqwevgLNmQgpp1V9EfhT2gg==}
     engines: {node: '>=22.19'}
     hasBin: true
     peerDependencies:
@@ -5481,7 +5481,7 @@ snapshots:
       pvutils: 1.2.0
       tslib: 2.9.1
 
-  polite-crawler@0.7.12(@grpc/grpc-js@1.14.7)(@opentelemetry/api@1.10.0)(ws@8.23.0)(zod@4.6.7):
+  polite-crawler@0.7.13(@grpc/grpc-js@1.14.7)(@opentelemetry/api@1.10.0)(ws@8.23.0)(zod@4.6.7):
     dependencies:
       '@mark1russell7/service': 0.8.20(@grpc/grpc-js@1.14.7)(@opentelemetry/api@1.10.0)(ws@8.23.0)(zod@4.6.7)
       '@mark1russell7/sqlite': 0.3.7
