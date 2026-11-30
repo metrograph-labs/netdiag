@@ -1124,5 +1124,57 @@ export const PATH_ORIGIN: FactKind<PathOrigin> = defineFactKind<PathOrigin>({
     optional(value["detail"], isText),
 });
 
-/** The fact kinds of the lookups in the public registries and in the DNS of Team Cymru. */
-export const LOOKUP_KINDS: readonly FactKind<unknown>[] = [PATH_OWNER, PATH_ORIGIN];
+/**
+ * The outcomes of a lookup of the DNS zone of a name.
+ *
+ * - `found`: the DNS gave the SOA record of the zone that holds the name, and the NS records of the zone.
+ * - `failed`: the lookup gave no usable answer, for example a time-out, `SERVFAIL` or a zone with no NS records.
+ */
+export const ZONE_OUTCOMES = ["found", "failed"] as const;
+
+/** The outcome of a lookup of the DNS zone of a name. */
+export type ZoneOutcome = (typeof ZONE_OUTCOMES)[number];
+
+/** The DNS zone of one name: the zone that holds the name, its primary server and its name servers. */
+export interface NameZone {
+  /** The name, in lower case, with no final dot. */
+  readonly name: string;
+  readonly outcome: ZoneOutcome;
+  /** The name of the zone that holds the name, for example `example.com` for `www.example.com`. */
+  readonly zone?: string | undefined;
+  /** The primary name server of the zone, from the SOA record (MNAME). */
+  readonly primary?: string | undefined;
+  /** The mailbox of the operator of the zone, from the SOA record (RNAME), in the form of a name. */
+  readonly hostmaster?: string | undefined;
+  /** The serial number of the zone, from the SOA record. */
+  readonly serial?: number | undefined;
+  /** The name servers of the zone, from its NS records, in lower case and in order. */
+  readonly nameservers?: readonly string[] | undefined;
+  /** The target of the CNAME record of the name. The name then depends on the zone of the target too. */
+  readonly alias?: string | undefined;
+  /** The reason in plain words for the outcome `failed`. */
+  readonly detail?: string | undefined;
+}
+
+/** The fact kind `dns.zone`. */
+export const DNS_ZONE: FactKind<NameZone> = defineFactKind<NameZone>({
+  kind: "dns.zone",
+  layer: "dns",
+  summary: "The DNS zone that holds a name, the primary server of the zone and its name servers.",
+  check: (value): value is NameZone =>
+    isRecord(value) &&
+    isText(value["name"]) &&
+    isOneOf(ZONE_OUTCOMES, value["outcome"]) &&
+    optional(value["zone"], isText) &&
+    optional(value["primary"], isText) &&
+    optional(value["hostmaster"], isText) &&
+    optional(value["serial"], (serial) => typeof serial === "number" && Number.isInteger(serial) && serial >= 0 && serial <= 0xffffffff) &&
+    optional(value["nameservers"], (names) => isTextList(names) && names.length > 0) &&
+    optional(value["alias"], isText) &&
+    optional(value["detail"], isText) &&
+    (value["outcome"] !== "found" || (value["zone"] !== undefined && value["primary"] !== undefined && value["nameservers"] !== undefined)) &&
+    (value["outcome"] === "failed") === (value["detail"] !== undefined),
+});
+
+/** The fact kinds of the lookups in the public registries and in the DNS. */
+export const LOOKUP_KINDS: readonly FactKind<unknown>[] = [PATH_OWNER, PATH_ORIGIN, DNS_ZONE];
