@@ -17,7 +17,7 @@ import { WHERE_CYCLES } from "./where.ts";
 // fault to the world, starts the agent, and removes the fault.
 
 /** The base image of the target and of the netdiag image: Node 24 on Debian 13, pinned by digest. */
-export const NODE_IMAGE = "node:24.21.0-trixie-slim@sha256:173f125896c3b47ddf056734c7ea789d04595a6a08769a8f78e0df642781fb66";
+export const NODE_IMAGE = "node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4";
 /** The topology of the kernel lab: one router between the client and the target. */
 export const KERNEL_TOPOLOGY: Topology = { name: "kernel", hops: [{ name: KERNEL_HOP, kind: "router", form: "none", idle: quantity(300, "s") }] };
 /** The number of echo requests to each address. `path.loss` needs 20 or more. */
