@@ -2071,6 +2071,7 @@ type ThroughputProtocol = (typeof THROUGHPUT_PROTOCOLS)[number];
 interface TlsCertificate {
   readonly subject: string;
   readonly issuer: string;
+  readonly issuerOrganization?: string | undefined;
   readonly names: readonly string[];
   readonly validFrom: string;
   readonly validTo: string;
@@ -2079,6 +2080,7 @@ interface TlsCertificate {
   readonly chain: number;
   readonly trust: Trust;
   readonly root?: string | undefined;
+  readonly rootOrganization?: string | undefined;
   readonly problem?: CertProblem | undefined;
 }
 

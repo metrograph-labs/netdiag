@@ -36,11 +36,15 @@ function pemsOf(result: { readonly private: string; readonly cert: string }): Pe
   return { key: result.private, cert: result.cert };
 }
 
-/** This function makes a root of trust with the common name. It is valid from one minute before the call for one day. */
-export async function authority(commonName: string): Promise<Authority> {
+/**
+ * This function makes a root of trust with the common name, and with the organization when the call gives one. It is
+ * valid from one minute before the call for one day.
+ */
+export async function authority(commonName: string, organization?: string): Promise<Authority> {
   const now = Date.now();
+  const subject = [{ name: "commonName", value: commonName }, ...(organization === undefined ? [] : [{ name: "organizationName", value: organization }])];
   const root = pemsOf(
-    await generate([{ name: "commonName", value: commonName }], {
+    await generate(subject, {
       keyType: "ec",
       algorithm: "sha256",
       notBeforeDate: new Date(now - 60_000),
