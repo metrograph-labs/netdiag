@@ -1,6 +1,6 @@
 # @mark1russell7/netdiag-cli
 
-The command line of netdiag. The command `netdiag check` probes a target. Then it gives the probable causes of a fault, their probabilities and the next step.
+The command line of netdiag. The command `netdiag check` probes a target. Then it gives the probable causes of a fault, their probabilities and the next step. The command `netdiag names` gives the parts that each name of a service needs.
 
 **State: ND-8 of the [roadmap](../../docs/ROADMAP.md).** The core model is in [`@mark1russell7/netdiag`](../netdiag/README.md). This package keeps the dependencies of the command line out of the core.
 
@@ -28,6 +28,18 @@ The check has these steps:
 4. It searches the MTU of the path to an address when the TLS handshake or the HTTP response times out after a TCP connect.
 5. It reads the facts into evidence. The catalog of faults gives the probability of each cause.
 6. It finds the probe with the largest information gain over the 3 most probable causes. This probe is the next step.
+
+## The command names
+
+```sh
+netdiag names <name...> [--resolver <address>] [--no-tls]
+```
+
+The command gives the parts of each name. They are the DNS zone of the name and of each alias, and the name servers and the registrar of each zone. The root CA of the certificate is a part too.
+
+- It sends the names to the DNS resolver, to the bootstrap host of IANA and to the registry of each zone in RDAP.
+- It sends one TLS handshake to the first address of each name. `--no-tls` sends none, so the output has no CA.
+- `--json` gives the record of each name and each fact.
 
 ## The options
 
@@ -174,7 +186,9 @@ The pure parts of the command are also exports. A program can use them with its 
 | `check(options, deps)` | It plans a check, starts the visit with the given clock and tool host, and gives the report. |
 | `rdapPort(pace, transport)` | It gives the port of the lookups of the owners over `send` of `polite-crawler/api`. |
 | `systemRdap(version)` | It gives the port of this computer, with the `fetch` of Node.js and the pace of `polite-crawler`. |
-| `createNetdiagCli(options)` | It makes the command line with a given check, output and terminal. |
+| `names(options, deps)`, `systemNamesDeps()` | They look up the parts of names with the given ports, and give the ports of this computer. |
+| `formatNames(report)` | It gives the text output of the command `names`. |
+| `createNetdiagCli(options)` | It makes the command line with a given check, a given lookup of names, output and terminal. |
 
 ## License
 

@@ -226,6 +226,16 @@ The probe `registrationProbe(get)` gives the fact `dns.registration` for each na
 - The probe sends each different request one time, and one request at a time. The port `get` is the port of the probe of the owners. The input has `MAX_REGISTRATION_NAMES` (64) names or fewer.
 - `decideRegistration(name, state)` is the walk as a pure function. The probe and the parse of the raw output use it, so a record of the raw output gives the same facts again.
 
+## The parts of the names
+
+The function `lookupNames(input, options)` gives the parts that each name of a service needs. A model of a stack can record each part as a need of the service.
+
+- The zone probe gives the zone of the name and of each alias. Each zone has its name servers.
+- The probe of the registrations gives the registrar of each zone, when `options.rdap` gives the port of RDAP.
+- One TLS handshake with the first address of the name gives its certificate. The organization of the root of the chain is the CA that the name needs. `tls: false` sends no handshake.
+- The scope grants the resolver, the hosts of RDAP and each address that the resolver gives for a name. The handshake uses the name for SNI.
+- `nameRecords(names, facts)` gives the record of each name from the facts, as a pure function. Each record has the chain of aliases, the zones, the certificate and the problems.
+
 ## Diagnosis
 
 The entry `@mark1russell7/netdiag/diagnosis` has the probability model. It imports no `node:` module, so a browser can also use it.

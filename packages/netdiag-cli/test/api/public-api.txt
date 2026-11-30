@@ -17,6 +17,8 @@ type CheckProblem: build/report.chunk.d.ts#CheckProblem
 type CheckReport: build/report.chunk.d.ts#CheckReport
 MAX_REPORT_PROBLEMS: build/report.chunk.d.ts#MAX_REPORT_PROBLEMS
 NEXT_PROBES: build/report.chunk.d.ts#NEXT_PROBES
+type NamesCommandOptions: build/index.d.ts#NamesCommandOptions
+type NamesDeps: build/index.d.ts#NamesDeps
 type NetdiagCliOptions: build/index.d.ts#NetdiagCliOptions
 type NextProbe: build/report.chunk.d.ts#NextProbe
 type NextProbeKind: build/report.chunk.d.ts#NextProbeKind
@@ -31,11 +33,13 @@ type Scheme: build/report.chunk.d.ts#Scheme
 TOP_CAUSES: build/report.chunk.d.ts#TOP_CAUSES
 check: build/index.d.ts#check
 createNetdiagCli: build/index.d.ts#createNetdiagCli
+formatNames: build/index.d.ts#formatNames
 formatReport: build/report.chunk.d.ts#formatReport
 hopText: build/report.chunk.d.ts#hopText
 hopsText: build/report.chunk.d.ts#hopsText
 isScheme: build/report.chunk.d.ts#isScheme
 main: build/index.d.ts#main
+names: build/index.d.ts#names
 networkName: build/report.chunk.d.ts#networkName
 nextSteps: build/report.chunk.d.ts#nextSteps
 originAsText: build/report.chunk.d.ts#originAsText
@@ -51,6 +55,7 @@ reportOf: build/report.chunk.d.ts#reportOf
 stepText: build/report.chunk.d.ts#stepText
 subjectText: build/report.chunk.d.ts#subjectText
 systemDeps: build/index.d.ts#systemDeps
+systemNamesDeps: build/index.d.ts#systemNamesDeps
 systemRdap: build/index.d.ts#systemRdap
 userAgentOf: build/index.d.ts#userAgentOf
 
@@ -92,9 +97,27 @@ interface CheckDeps {
   readonly signal?: AbortSignal | undefined;
 }
 
+### build/index.d.ts#NamesCommandOptions
+interface NamesCommandOptions {
+  readonly names: readonly string[];
+  readonly resolver?: string | undefined;
+  readonly tls?: boolean | undefined;
+}
+
+### build/index.d.ts#NamesDeps
+interface NamesDeps {
+  readonly clock: Clock;
+  readonly resolvers: readonly string[];
+  readonly resolveZone: ZoneResolve;
+  readonly rdap?: RdapGet | undefined;
+  readonly tls?: TlsProbeOptions | undefined;
+  readonly signal?: AbortSignal | undefined;
+}
+
 ### build/index.d.ts#NetdiagCliOptions
 interface NetdiagCliOptions {
   readonly check: (options: CheckOptions, signal: AbortSignal | undefined) => Promise<CheckReport>;
+  readonly names?: ((options: NamesCommandOptions, signal: AbortSignal | undefined) => Promise<NamesReport>) | undefined;
   readonly version?: string | undefined;
   readonly print?: Print | undefined;
   readonly terminal?: Terminal | undefined;
@@ -115,8 +138,14 @@ export declare function check(options: CheckOptions, deps: CheckDeps): Promise<C
 ### build/index.d.ts#createNetdiagCli
 export declare function createNetdiagCli(options: NetdiagCliOptions): ProcedureCli;
 
+### build/index.d.ts#formatNames
+export declare function formatNames(report: NamesReport): string;
+
 ### build/index.d.ts#main
 export declare function main(argv: readonly string[]): Promise<number>;
+
+### build/index.d.ts#names
+export declare function names(options: NamesCommandOptions, deps: NamesDeps): Promise<NamesReport>;
 
 ### build/index.d.ts#packageVersion
 export declare function packageVersion(): string;
@@ -126,6 +155,9 @@ export declare function rdapPort(pace: Pace, transport: Transport): RdapGet;
 
 ### build/index.d.ts#systemDeps
 export declare function systemDeps(): CheckDeps;
+
+### build/index.d.ts#systemNamesDeps
+export declare function systemNamesDeps(): NamesDeps;
 
 ### build/index.d.ts#systemRdap
 export declare function systemRdap(version: string): RdapGet;

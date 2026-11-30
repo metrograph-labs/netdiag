@@ -107,6 +107,17 @@ export {
 } from "./lookups/registration.ts";
 export type { RdapExchange } from "./lookups/exchange.ts";
 export {
+  lookupNames,
+  nameRecords,
+  type NameCertificate,
+  type NameRecord,
+  type NameZoneLink,
+  type NamesInput,
+  type NamesOptions,
+  type NamesProbes,
+  type NamesReport,
+} from "./names.ts";
+export {
   VISIT_RECORDS,
   describeOutcome,
   largePacketsLost,
