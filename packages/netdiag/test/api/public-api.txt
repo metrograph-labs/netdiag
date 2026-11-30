@@ -191,7 +191,14 @@ MtuTryResult: build/counts.chunk.d.ts#MtuTryResult
 NATIVE_KINDS: build/counts.chunk.d.ts#NATIVE_KINDS
 NONE: build/index.chunk2.d.ts#NONE
 NO_CALIBRATION: build/index.chunk2.d.ts#NO_CALIBRATION
+type NameCertificate: build/index.d.ts#NameCertificate
+type NameRecord: build/index.d.ts#NameRecord
 NameZone: build/counts.chunk.d.ts#NameZone
+type NameZoneLink: build/index.d.ts#NameZoneLink
+type NamesInput: build/index.d.ts#NamesInput
+type NamesOptions: build/index.d.ts#NamesOptions
+type NamesProbes: build/index.d.ts#NamesProbes
+type NamesReport: build/index.d.ts#NamesReport
 ORIGIN_CONCURRENCY: build/index.d.ts#ORIGIN_CONCURRENCY
 ORIGIN_OUTCOMES: build/counts.chunk.d.ts#ORIGIN_OUTCOMES
 ORIGIN_PROBE_ID: build/index.d.ts#ORIGIN_PROBE_ID
@@ -433,12 +440,14 @@ layerRank: build/layer.chunk.d.ts#layerRank
 linkProbe: build/index.d.ts#linkProbe
 linkStateOf: build/index.d.ts#linkStateOf
 lookupGrants: build/core.chunk.d.ts#lookupGrants
+lookupNames: build/index.d.ts#lookupNames
 lossNetworks: build/core.chunk.d.ts#lossNetworks
 lossOf: build/core.chunk.d.ts#lossOf
 lossOrigins: build/core.chunk.d.ts#lossOrigins
 lossStart: build/core.chunk.d.ts#lossStart
 machineHasher: build/index.d.ts#machineHasher
 mtuOf: build/counts.chunk.d.ts#mtuOf
+nameRecords: build/index.d.ts#nameRecords
 namedGrant: build/core.chunk.d.ts#namedGrant
 networkQuery: build/core.chunk.d.ts#networkQuery
 nextMtuSize: build/counts.chunk.d.ts#nextMtuSize
@@ -3080,6 +3089,70 @@ export declare const MAX_ZONE_ALIASES = 8;
 ### build/index.d.ts#MAX_ZONE_NAMES
 export declare const MAX_ZONE_NAMES = 64;
 
+### build/index.d.ts#NameCertificate
+interface NameCertificate {
+  readonly address: string;
+  readonly issuerOrganization?: string | undefined;
+  readonly root?: string | undefined;
+  readonly rootOrganization?: string | undefined;
+  readonly trust: Trust;
+  readonly problem?: CertProblem | undefined;
+}
+
+### build/index.d.ts#NameRecord
+interface NameRecord {
+  readonly name: string;
+  readonly chain: readonly string[];
+  readonly zones: readonly NameZoneLink[];
+  readonly certificate?: NameCertificate | undefined;
+  readonly problems: readonly string[];
+}
+
+### build/index.d.ts#NameZoneLink
+interface NameZoneLink {
+  readonly zone: string;
+  readonly holds: string;
+  readonly nameservers: readonly string[];
+  readonly registration?: DomainRegistration | undefined;
+}
+
+### build/index.d.ts#NamesInput
+interface NamesInput {
+  readonly names: readonly string[];
+  readonly resolver: VisitResolver;
+  readonly registries?: readonly string[] | undefined;
+  readonly tlsPort?: number | undefined;
+}
+
+### build/index.d.ts#NamesOptions
+interface NamesOptions {
+  readonly clock: Clock;
+  readonly resolveZone: ZoneResolve;
+  readonly rdap?: RdapGet | undefined;
+  readonly tls?: TlsProbeOptions | false | undefined;
+  readonly probes?: Partial<NamesProbes> | undefined;
+  readonly dnsTimeoutMs?: number | undefined;
+  readonly dnsTries?: number | undefined;
+  readonly tlsTimeoutMs?: number | undefined;
+  readonly wall?: string | undefined;
+  readonly signal?: AbortSignal | undefined;
+}
+
+### build/index.d.ts#NamesProbes
+interface NamesProbes {
+  readonly zone: Probe<ZoneInput, ZoneRaw>;
+  readonly registration: Probe<RegistrationInput, RegistrationRaw>;
+  readonly dns: Probe<DnsInput, DnsRaw>;
+  readonly tls: Probe<TlsInput, TlsRaw>;
+}
+
+### build/index.d.ts#NamesReport
+interface NamesReport {
+  readonly names: readonly NameRecord[];
+  readonly facts: readonly Fact[];
+  readonly problems: readonly string[];
+}
+
 ### build/index.d.ts#ORIGIN_CONCURRENCY
 export declare const ORIGIN_CONCURRENCY = 4;
 
@@ -3439,8 +3512,14 @@ export declare function linkProbe(read?: () => InterfaceTable): Probe<LinkInput,
 ### build/index.d.ts#linkStateOf
 export declare function linkStateOf(interfaces: readonly LinkInterface[], gateway?: string): LinkState;
 
+### build/index.d.ts#lookupNames
+export declare function lookupNames(input: NamesInput, options: NamesOptions): Promise<NamesReport>;
+
 ### build/index.d.ts#machineHasher
 export declare function machineHasher(key: Uint8Array): HistoryHasher;
+
+### build/index.d.ts#nameRecords
+export declare function nameRecords(names: readonly string[], facts: readonly Fact[]): NameRecord[];
 
 ### build/index.d.ts#nodeResolveTxt
 export declare const nodeResolveTxt: TxtResolve;

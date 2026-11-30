@@ -1,7 +1,7 @@
 /**
  * The entry of `@mark1russell7/netdiag-cli`: the command line of netdiag.
  *
- * The program `netdiag` has the command `check`. The pure parts are also exports. They are the plan of a check with
+ * The program `netdiag` has the commands `check` and `names`. The pure parts are also exports. They are the plan of a check with
  * its scope rule, the report, the text of the report and the choice of the next step.
  */
 export { SCHEMES, isScheme, type Scheme } from "./scheme.ts";
@@ -28,5 +28,6 @@ export {
   type CheckReport,
 } from "./report.ts";
 export { check, systemDeps, type CheckDeps } from "./check.ts";
+export { formatNames, names, systemNamesDeps, type NamesCommandOptions, type NamesDeps } from "./names.ts";
 export { RDAP_ACTIVE_HOSTS, RDAP_SOURCE, rdapPort, systemRdap, userAgentOf } from "./rdap.ts";
 export { PROGRAM, createNetdiagCli, main, packageVersion, type NetdiagCliOptions } from "./cli.ts";

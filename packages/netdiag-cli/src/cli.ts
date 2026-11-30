@@ -2,7 +2,9 @@ import { DEFAULT_MTR_CYCLES, DEFAULT_PING_COUNT, MAX_MTR_CYCLES, MAX_PING_COUNT 
 import { createProcedureCli, type Print, type ProcedureCli, type Terminal } from "@procedures/cli-kit";
 import { defineProcedure } from "@procedures/client";
 import { z } from "zod";
+import type { NamesReport } from "@mark1russell7/netdiag";
 import { check, systemDeps } from "./check.ts";
+import { formatNames, names, systemNamesDeps, type NamesCommandOptions } from "./names.ts";
 import type { CheckOptions } from "./plan.ts";
 import { formatReport, type CheckReport } from "./report.ts";
 import { SCHEMES } from "./scheme.ts";
@@ -21,6 +23,8 @@ export const PROGRAM = "netdiag";
 export interface NetdiagCliOptions {
   /** The function that operates one check. A test gives a fake. */
   readonly check: (options: CheckOptions, signal: AbortSignal | undefined) => Promise<CheckReport>;
+  /** The function that looks up the parts of names. Without it, the program has no command `names`. A test gives a fake. */
+  readonly names?: ((options: NamesCommandOptions, signal: AbortSignal | undefined) => Promise<NamesReport>) | undefined;
   /** The version that `--version` shows. */
   readonly version?: string | undefined;
   /** The output of the program. The default writes plain text to the console. */
@@ -62,7 +66,13 @@ const CHECK_INPUT = z.object({
     .describe("Look up the owner network of each hop of mtr in RDAP, and its origin AS in the DNS of Team Cymru. It grants these hosts"),
 });
 
-/** This function makes the command line of netdiag with the command `check`. */
+const NAMES_INPUT = z.object({
+  names: z.array(z.string().min(1)).min(1).describe("The names to look up, for example the host names of the URLs of a service"),
+  resolver: z.string().optional().describe("The address of the DNS resolver. The default is the first resolver of this computer"),
+  tls: z.boolean().optional().describe("Send one TLS handshake to each name, for the root CA of its certificate. The default is true. --no-tls sends none"),
+});
+
+/** This function makes the command line of netdiag with the command `check`, and the command `names` when the options give it. */
 export function createNetdiagCli(options: NetdiagCliOptions): ProcedureCli {
   const procedure = defineProcedure({
     path: ["check"],
@@ -75,12 +85,27 @@ export function createNetdiagCli(options: NetdiagCliOptions): ProcedureCli {
     },
     handler: (input, context) => options.check(input, context.signal),
   });
+  const lookup = options.names;
+  const namesProcedure =
+    lookup === undefined
+      ? undefined
+      : defineProcedure({
+          path: ["names"],
+          input: NAMES_INPUT,
+          output: z.custom<NamesReport>(),
+          metadata: {
+            description: "Look up the DNS zones, the registrar of each zone and the root CA of each name",
+            args: ["names"],
+            effects: { reads: ["network"], writes: [], destructive: false },
+          },
+          handler: (input, context) => lookup(input, context.signal),
+        });
   return createProcedureCli({
     name: PROGRAM,
     version: options.version,
     description: "the probable causes of a network fault, and the next step",
-    procedures: [procedure],
-    format: { check: (result) => formatReport(result as CheckReport) },
+    procedures: namesProcedure === undefined ? [procedure] : [procedure, namesProcedure],
+    format: { check: (result) => formatReport(result as CheckReport), names: (result) => formatNames(result as NamesReport) },
     print: options.print,
     terminal: options.terminal,
   });
@@ -94,7 +119,11 @@ export async function main(argv: readonly string[]): Promise<number> {
   const version = packageVersion();
   const telemetry = await startTelemetry({ version });
   try {
-    const cli = createNetdiagCli({ version, check: (options, signal) => check(options, { ...systemDeps(), signal }) });
+    const cli = createNetdiagCli({
+      version,
+      check: (options, signal) => check(options, { ...systemDeps(), signal }),
+      names: (options, signal) => names(options, { ...systemNamesDeps(), signal }),
+    });
     return await inRunSpan(() => cli.run(argv));
   } finally {
     await telemetry.shutdown();
