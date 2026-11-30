@@ -1,5 +1,14 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["github>mark1russell7/template//renovate/default"],
-  "schedule": ["before 6am on monday"]
+  "schedule": ["before 6am on monday"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The base image of the kernel lab in world.ts. A test makes it equal to the FROM line of packages/lab/kernel/Dockerfile.",
+      "managerFilePatterns": ["/^packages/lab/src/kernel/world\\.ts$/"],
+      "matchStrings": ["NODE_IMAGE = \"(?<depName>node):(?<currentValue>[^@\"]+)@(?<currentDigest>sha256:[a-f0-9]{64})\""],
+      "datasourceTemplate": "docker"
+    }
+  ]
 }
