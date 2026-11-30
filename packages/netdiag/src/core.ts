@@ -49,17 +49,27 @@ export * from "./readers.ts";
 export {
   MAX_REGISTRY_TEXT,
   RDAP_BOOTSTRAP,
+  RDAP_DNS_BOOTSTRAP,
+  RDAP_DOMAIN_REGISTRIES,
   RDAP_REGISTRIES,
+  dnsServiceFor,
+  domainQuery,
   networkQuery,
   readBootstrap,
+  readDnsBootstrap,
+  readDomain,
   readNetwork,
   secureBase,
   serviceFor,
+  type DnsBootstrap,
+  type DnsService,
+  type DnsServiceMatch,
   type RdapBootstrap,
   type RdapService,
+  type RegisteredDomain,
 } from "./lookups/rdap.ts";
 export { CYMRU_ZONES, originQuery, readOrigin, type CymruOrigin } from "./lookups/cymru.ts";
-export { lookupGrants } from "./lookups/grants.ts";
+export { lookupGrants, registrationGrants } from "./lookups/grants.ts";
 export { DEFAULT_MTR_CYCLES, DEFAULT_PING_COUNT, MAX_MTR_CYCLES, MAX_PING_COUNT } from "./tools/counts.ts";
 export {
   MTU_SEARCHES,

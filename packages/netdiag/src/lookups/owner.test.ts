@@ -211,13 +211,13 @@ describe("the probe of the owners", () => {
     expect(probe.parse(JSON.parse(JSON.stringify(outcome.raw)) as typeof outcome.raw, INPUT).map((observation) => observation.value)).toEqual(ownersOf(outcome.facts));
   });
 
-  it("follows a redirect to an permitted registry, and stops at a redirect to another place or after the limit", async () => {
+  it("follows a redirect to a permitted registry, and stops at a redirect to another place or after the limit", async () => {
     const port = fakePort();
     const outcome = await runnerWith().run(ownerProbe(port.get, { maxRedirects: 2 }), { addresses: ["8.8.4.4", "8.1.1.1", "8.2.2.2"] });
     if (outcome.status !== "done") throw new Error(outcome.status);
     const [moved, away, loop] = ownersOf(outcome.facts);
     expect(moved).toMatchObject({ outcome: "found", registry: "rdap.db.ripe.net" });
-    expect(away).toMatchObject({ outcome: "failed", registry: "rdap.arin.net", detail: "rdap.arin.net sent the lookup to a place that is not an permitted registry: https://rdap.example.net/ip/8.1.1.1." });
+    expect(away).toMatchObject({ outcome: "failed", registry: "rdap.arin.net", detail: "rdap.arin.net sent the lookup to a place that is not a permitted registry: https://rdap.example.net/ip/8.1.1.1." });
     expect(loop).toMatchObject({ outcome: "failed", detail: "rdap.arin.net gave more than 2 redirects for 8.2.2.2." });
     expect(port.requests.filter((request) => request.url.endsWith("/8.2.2.2"))).toHaveLength(3);
     expect(port.requests.some((request) => request.host === "rdap.example.net")).toBe(false);

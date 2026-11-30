@@ -60,6 +60,7 @@ DNS_ANSWER: build/counts.chunk.d.ts#DNS_ANSWER
 DNS_ANSWER_VALUES: build/core.chunk.d.ts#DNS_ANSWER_VALUES
 DNS_OUTCOMES: build/counts.chunk.d.ts#DNS_OUTCOMES
 DNS_PROBE: build/index.d.ts#DNS_PROBE
+DNS_REGISTRATION: build/counts.chunk.d.ts#DNS_REGISTRATION
 DNS_TRIES: build/index.d.ts#DNS_TRIES
 DNS_ZONE: build/counts.chunk.d.ts#DNS_ZONE
 type Degree: build/index.chunk2.d.ts#Degree
@@ -69,9 +70,13 @@ type Diagnosis: build/index.chunk2.d.ts#Diagnosis
 type Dial: build/index.d.ts#Dial
 type Distribution: build/index.chunk2.d.ts#Distribution
 DnsAnswer: build/counts.chunk.d.ts#DnsAnswer
+type DnsBootstrap: build/core.chunk.d.ts#DnsBootstrap
 type DnsInput: build/index.d.ts#DnsInput
 DnsOutcome: build/counts.chunk.d.ts#DnsOutcome
 type DnsRaw: build/index.d.ts#DnsRaw
+type DnsService: build/core.chunk.d.ts#DnsService
+type DnsServiceMatch: build/core.chunk.d.ts#DnsServiceMatch
+DomainRegistration: build/counts.chunk.d.ts#DomainRegistration
 ECHO_OUTCOMES: build/counts.chunk.d.ts#ECHO_OUTCOMES
 ETHERNET_MTU: build/counts.chunk.d.ts#ETHERNET_MTU
 type EchoMetrics: build/core.chunk.d.ts#EchoMetrics
@@ -168,6 +173,7 @@ MAX_JOINT_VALUES: build/index.chunk2.d.ts#MAX_JOINT_VALUES
 MAX_MTR_CYCLES: build/counts.chunk.d.ts#MAX_MTR_CYCLES
 MAX_OWNER_ADDRESSES: build/index.d.ts#MAX_OWNER_ADDRESSES
 MAX_PING_COUNT: build/counts.chunk.d.ts#MAX_PING_COUNT
+MAX_REGISTRATION_NAMES: build/index.d.ts#MAX_REGISTRATION_NAMES
 MAX_REGISTRY_TEXT: build/core.chunk.d.ts#MAX_REGISTRY_TEXT
 MAX_ZONE_ALIASES: build/index.d.ts#MAX_ZONE_ALIASES
 MAX_ZONE_NAMES: build/index.d.ts#MAX_ZONE_NAMES
@@ -235,15 +241,20 @@ type ProbeContext: build/counts.chunk.d.ts#ProbeContext
 type ProbeMode: build/counts.chunk.d.ts#ProbeMode
 type ProbeOutcome: build/core.chunk.d.ts#ProbeOutcome
 RDAP_BOOTSTRAP: build/core.chunk.d.ts#RDAP_BOOTSTRAP
+RDAP_DNS_BOOTSTRAP: build/core.chunk.d.ts#RDAP_DNS_BOOTSTRAP
+RDAP_DOMAIN_REGISTRIES: build/core.chunk.d.ts#RDAP_DOMAIN_REGISTRIES
 RDAP_REGISTRIES: build/core.chunk.d.ts#RDAP_REGISTRIES
 REACHES: build/index.chunk2.d.ts#REACHES
 RECORD_TYPES: build/counts.chunk.d.ts#RECORD_TYPES
+REGISTRATION_OUTCOMES: build/counts.chunk.d.ts#REGISTRATION_OUTCOMES
+REGISTRATION_PROBE_ID: build/index.d.ts#REGISTRATION_PROBE_ID
 RTO_ALPHA: build/core.chunk.d.ts#RTO_ALPHA
 RTO_BETA: build/core.chunk.d.ts#RTO_BETA
 RTO_K: build/core.chunk.d.ts#RTO_K
 type RangeGrant: build/core.chunk.d.ts#RangeGrant
 type RankOptions: build/index.chunk2.d.ts#RankOptions
 type RdapBootstrap: build/core.chunk.d.ts#RdapBootstrap
+type RdapExchange: build/index.d.ts#RdapExchange
 type RdapGet: build/index.d.ts#RdapGet
 type RdapReply: build/index.d.ts#RdapReply
 type RdapRequest: build/index.d.ts#RdapRequest
@@ -253,6 +264,13 @@ type ReachShare: build/index.chunk2.d.ts#ReachShare
 ReadOptions: build/core.chunk.d.ts#ReadOptions
 Reading: build/core.chunk.d.ts#Reading
 RecordType: build/counts.chunk.d.ts#RecordType
+type RegisteredDomain: build/core.chunk.d.ts#RegisteredDomain
+type RegistrationDecision: build/index.d.ts#RegistrationDecision
+type RegistrationInput: build/index.d.ts#RegistrationInput
+RegistrationOutcome: build/counts.chunk.d.ts#RegistrationOutcome
+type RegistrationProbeOptions: build/index.d.ts#RegistrationProbeOptions
+type RegistrationRaw: build/index.d.ts#RegistrationRaw
+type RegistrationState: build/index.d.ts#RegistrationState
 ReportHop: build/counts.chunk.d.ts#ReportHop
 type RtoEstimate: build/core.chunk.d.ts#RtoEstimate
 type RtoOptions: build/core.chunk.d.ts#RtoOptions
@@ -372,6 +390,7 @@ cidrSet: build/index.chunk.d.ts#cidrSet
 compileCatalog: build/index.chunk2.d.ts#compileCatalog
 connectOutcome: build/index.d.ts#connectOutcome
 createRunner: build/core.chunk.d.ts#createRunner
+decideRegistration: build/index.d.ts#decideRegistration
 decideScope: build/core.chunk.d.ts#decideScope
 decideZone: build/index.d.ts#decideZone
 defineFactKind: build/counts.chunk.d.ts#defineFactKind
@@ -379,7 +398,10 @@ defineProbe: build/counts.chunk.d.ts#defineProbe
 delayMetrics: build/core.chunk.d.ts#delayMetrics
 describeOutcome: build/index.d.ts#describeOutcome
 diagnose: build/index.chunk2.d.ts#diagnose
+dnsBootstrapOf: build/index.d.ts#dnsBootstrapOf
 dnsOutcome: build/index.d.ts#dnsOutcome
+dnsServiceFor: build/core.chunk.d.ts#dnsServiceFor
+domainQuery: build/core.chunk.d.ts#domainQuery
 echoMetrics: build/core.chunk.d.ts#echoMetrics
 expand: build/index.chunk2.d.ts#expand
 explain: build/index.chunk2.d.ts#explain
@@ -433,10 +455,14 @@ pdv: build/core.chunk.d.ts#pdv
 predictive: build/index.chunk2.d.ts#predictive
 rankProbes: build/index.chunk2.d.ts#rankProbes
 readBootstrap: build/core.chunk.d.ts#readBootstrap
+readDnsBootstrap: build/core.chunk.d.ts#readDnsBootstrap
+readDomain: build/core.chunk.d.ts#readDomain
 readEvidence: build/core.chunk.d.ts#readEvidence
 readFact: build/counts.chunk.d.ts#readFact
 readNetwork: build/core.chunk.d.ts#readNetwork
 readOrigin: build/core.chunk.d.ts#readOrigin
+registrationGrants: build/core.chunk.d.ts#registrationGrants
+registrationProbe: build/index.d.ts#registrationProbe
 resolvedGrant: build/core.chunk.d.ts#resolvedGrant
 rfc3550Jitter: build/core.chunk.d.ts#rfc3550Jitter
 rtoOf: build/core.chunk.d.ts#rtoOf
@@ -510,6 +536,7 @@ DEFAULT_PING_COUNT: build/counts.chunk.d.ts#DEFAULT_PING_COUNT
 DNS_ANSWER: build/counts.chunk.d.ts#DNS_ANSWER
 DNS_ANSWER_VALUES: build/core.chunk.d.ts#DNS_ANSWER_VALUES
 DNS_OUTCOMES: build/counts.chunk.d.ts#DNS_OUTCOMES
+DNS_REGISTRATION: build/counts.chunk.d.ts#DNS_REGISTRATION
 DNS_ZONE: build/counts.chunk.d.ts#DNS_ZONE
 type Degree: build/index.chunk2.d.ts#Degree
 type DegreeShare: build/index.chunk2.d.ts#DegreeShare
@@ -517,7 +544,11 @@ type DelayMetrics: build/core.chunk.d.ts#DelayMetrics
 type Diagnosis: build/index.chunk2.d.ts#Diagnosis
 type Distribution: build/index.chunk2.d.ts#Distribution
 DnsAnswer: build/counts.chunk.d.ts#DnsAnswer
+type DnsBootstrap: build/core.chunk.d.ts#DnsBootstrap
 DnsOutcome: build/counts.chunk.d.ts#DnsOutcome
+type DnsService: build/core.chunk.d.ts#DnsService
+type DnsServiceMatch: build/core.chunk.d.ts#DnsServiceMatch
+DomainRegistration: build/counts.chunk.d.ts#DomainRegistration
 ECHO_OUTCOMES: build/counts.chunk.d.ts#ECHO_OUTCOMES
 ETHERNET_MTU: build/counts.chunk.d.ts#ETHERNET_MTU
 type EchoMetrics: build/core.chunk.d.ts#EchoMetrics
@@ -652,9 +683,12 @@ type ProbeContext: build/counts.chunk.d.ts#ProbeContext
 type ProbeMode: build/counts.chunk.d.ts#ProbeMode
 type ProbeOutcome: build/core.chunk.d.ts#ProbeOutcome
 RDAP_BOOTSTRAP: build/core.chunk.d.ts#RDAP_BOOTSTRAP
+RDAP_DNS_BOOTSTRAP: build/core.chunk.d.ts#RDAP_DNS_BOOTSTRAP
+RDAP_DOMAIN_REGISTRIES: build/core.chunk.d.ts#RDAP_DOMAIN_REGISTRIES
 RDAP_REGISTRIES: build/core.chunk.d.ts#RDAP_REGISTRIES
 REACHES: build/index.chunk2.d.ts#REACHES
 RECORD_TYPES: build/counts.chunk.d.ts#RECORD_TYPES
+REGISTRATION_OUTCOMES: build/counts.chunk.d.ts#REGISTRATION_OUTCOMES
 RTO_ALPHA: build/core.chunk.d.ts#RTO_ALPHA
 RTO_BETA: build/core.chunk.d.ts#RTO_BETA
 RTO_K: build/core.chunk.d.ts#RTO_K
@@ -667,6 +701,8 @@ type ReachShare: build/index.chunk2.d.ts#ReachShare
 ReadOptions: build/core.chunk.d.ts#ReadOptions
 Reading: build/core.chunk.d.ts#Reading
 RecordType: build/counts.chunk.d.ts#RecordType
+type RegisteredDomain: build/core.chunk.d.ts#RegisteredDomain
+RegistrationOutcome: build/counts.chunk.d.ts#RegistrationOutcome
 ReportHop: build/counts.chunk.d.ts#ReportHop
 type RtoEstimate: build/core.chunk.d.ts#RtoEstimate
 type RtoOptions: build/core.chunk.d.ts#RtoOptions
@@ -763,6 +799,8 @@ defineFactKind: build/counts.chunk.d.ts#defineFactKind
 defineProbe: build/counts.chunk.d.ts#defineProbe
 delayMetrics: build/core.chunk.d.ts#delayMetrics
 diagnose: build/index.chunk2.d.ts#diagnose
+dnsServiceFor: build/core.chunk.d.ts#dnsServiceFor
+domainQuery: build/core.chunk.d.ts#domainQuery
 echoMetrics: build/core.chunk.d.ts#echoMetrics
 expand: build/index.chunk2.d.ts#expand
 explain: build/index.chunk2.d.ts#explain
@@ -804,10 +842,13 @@ pdv: build/core.chunk.d.ts#pdv
 predictive: build/index.chunk2.d.ts#predictive
 rankProbes: build/index.chunk2.d.ts#rankProbes
 readBootstrap: build/core.chunk.d.ts#readBootstrap
+readDnsBootstrap: build/core.chunk.d.ts#readDnsBootstrap
+readDomain: build/core.chunk.d.ts#readDomain
 readEvidence: build/core.chunk.d.ts#readEvidence
 readFact: build/counts.chunk.d.ts#readFact
 readNetwork: build/core.chunk.d.ts#readNetwork
 readOrigin: build/core.chunk.d.ts#readOrigin
+registrationGrants: build/core.chunk.d.ts#registrationGrants
 resolvedGrant: build/core.chunk.d.ts#resolvedGrant
 rfc3550Jitter: build/core.chunk.d.ts#rfc3550Jitter
 rtoOf: build/core.chunk.d.ts#rtoOf
@@ -1094,6 +1135,24 @@ interface DelayMetrics {
   readonly pdvMs: number;
 }
 
+### build/core.chunk.d.ts#DnsBootstrap
+interface DnsBootstrap {
+  readonly publication?: string | undefined;
+  readonly services: readonly DnsService[];
+}
+
+### build/core.chunk.d.ts#DnsService
+interface DnsService {
+  readonly entries: readonly string[];
+  readonly urls: readonly string[];
+}
+
+### build/core.chunk.d.ts#DnsServiceMatch
+interface DnsServiceMatch {
+  readonly service: DnsService;
+  readonly entry: string;
+}
+
 ### build/core.chunk.d.ts#EchoMetrics
 interface EchoMetrics {
   readonly address: string;
@@ -1294,6 +1353,12 @@ type ProbeOutcome<R> = {
 ### build/core.chunk.d.ts#RDAP_BOOTSTRAP
 declare const RDAP_BOOTSTRAP: Readonly<Record<AddressFamily, string>>;
 
+### build/core.chunk.d.ts#RDAP_DNS_BOOTSTRAP
+declare const RDAP_DNS_BOOTSTRAP = "https://data.iana.org/rdap/dns.json";
+
+### build/core.chunk.d.ts#RDAP_DOMAIN_REGISTRIES
+declare const RDAP_DOMAIN_REGISTRIES: readonly string[];
+
 ### build/core.chunk.d.ts#RDAP_REGISTRIES
 declare const RDAP_REGISTRIES: readonly string[];
 
@@ -1338,6 +1403,17 @@ interface ReadOptions {
 interface Reading {
   readonly evidence: readonly Evidence[];
   readonly skipped: readonly Skipped[];
+}
+
+### build/core.chunk.d.ts#RegisteredDomain
+interface RegisteredDomain {
+  readonly domain: string;
+  readonly registrar?: string | undefined;
+  readonly registrarId?: string | undefined;
+  readonly registered?: string | undefined;
+  readonly expires?: string | undefined;
+  readonly nameservers: readonly string[];
+  readonly status: readonly string[];
 }
 
 ### build/core.chunk.d.ts#RtoEstimate
@@ -1500,6 +1576,12 @@ declare function decideScope(scope: Scope, peer: Target, ledger?: PortLedger): S
 ### build/core.chunk.d.ts#delayMetrics
 declare function delayMetrics(delaysMs: readonly number[]): DelayMetrics | undefined;
 
+### build/core.chunk.d.ts#dnsServiceFor
+declare function dnsServiceFor(bootstrap: DnsBootstrap, name: string): DnsServiceMatch | undefined;
+
+### build/core.chunk.d.ts#domainQuery
+declare function domainQuery(base: URL, name: string): URL;
+
 ### build/core.chunk.d.ts#echoMetrics
 declare function echoMetrics(echo: IcmpEcho): EchoMetrics;
 
@@ -1554,6 +1636,12 @@ declare function pdv(delaysMs: readonly number[]): number[];
 ### build/core.chunk.d.ts#readBootstrap
 declare function readBootstrap(text: string, family: AddressFamily): Result<RdapBootstrap, string>;
 
+### build/core.chunk.d.ts#readDnsBootstrap
+declare function readDnsBootstrap(text: string): Result<DnsBootstrap, string>;
+
+### build/core.chunk.d.ts#readDomain
+declare function readDomain(text: string): Result<RegisteredDomain, string>;
+
 ### build/core.chunk.d.ts#readEvidence
 declare function readEvidence(facts: readonly Fact[], options?: ReadOptions): Reading;
 
@@ -1562,6 +1650,9 @@ declare function readNetwork(text: string): Result<OwnerNetwork, string>;
 
 ### build/core.chunk.d.ts#readOrigin
 declare function readOrigin(records: readonly (readonly string[])[], address: string): Result<CymruOrigin, string>;
+
+### build/core.chunk.d.ts#registrationGrants
+declare function registrationGrants(reason: string, registries?: readonly string[]): HostGrant[];
 
 ### build/core.chunk.d.ts#resolvedGrant
 declare function resolvedGrant(name: string, address: string, factId?: string): RangeGrant;
@@ -1578,7 +1669,9 @@ declare function scopeOf(grants: readonly Grant[], options?: {
 }): Result<Scope, string[]>;
 
 ### build/core.chunk.d.ts#secureBase
-declare function secureBase(service: RdapService): URL | undefined;
+declare function secureBase(service: {
+  readonly urls: readonly string[];
+}): URL | undefined;
 
 ### build/core.chunk.d.ts#serviceFor
 declare function serviceFor(bootstrap: RdapBootstrap, address: string): RdapService | undefined;
@@ -1665,6 +1758,9 @@ declare const DNS_ANSWER: FactKind<DnsAnswer>;
 ### build/counts.chunk.d.ts#DNS_OUTCOMES
 declare const DNS_OUTCOMES: readonly ["ok", "nodata", "nxdomain", "servfail", "refused", "timeout", "unreachable", "error"];
 
+### build/counts.chunk.d.ts#DNS_REGISTRATION
+declare const DNS_REGISTRATION: FactKind<DomainRegistration>;
+
 ### build/counts.chunk.d.ts#DNS_ZONE
 declare const DNS_ZONE: FactKind<NameZone>;
 
@@ -1683,6 +1779,21 @@ interface DnsAnswer {
 
 ### build/counts.chunk.d.ts#DnsOutcome
 type DnsOutcome = (typeof DNS_OUTCOMES)[number];
+
+### build/counts.chunk.d.ts#DomainRegistration
+interface DomainRegistration {
+  readonly name: string;
+  readonly outcome: RegistrationOutcome;
+  readonly domain?: string | undefined;
+  readonly registry?: string | undefined;
+  readonly registrar?: string | undefined;
+  readonly registrarId?: string | undefined;
+  readonly registered?: string | undefined;
+  readonly expires?: string | undefined;
+  readonly nameservers?: readonly string[] | undefined;
+  readonly status?: readonly string[] | undefined;
+  readonly detail?: string | undefined;
+}
 
 ### build/counts.chunk.d.ts#ECHO_OUTCOMES
 declare const ECHO_OUTCOMES: readonly ["reply", "none", "unreachable", "error"];
@@ -2039,8 +2150,14 @@ type ProbeMode = "active" | "passive";
 ### build/counts.chunk.d.ts#RECORD_TYPES
 declare const RECORD_TYPES: readonly ["A", "AAAA"];
 
+### build/counts.chunk.d.ts#REGISTRATION_OUTCOMES
+declare const REGISTRATION_OUTCOMES: readonly ["found", "unregistered", "unlisted", "failed"];
+
 ### build/counts.chunk.d.ts#RecordType
 type RecordType = (typeof RECORD_TYPES)[number];
+
+### build/counts.chunk.d.ts#RegistrationOutcome
+type RegistrationOutcome = (typeof REGISTRATION_OUTCOMES)[number];
 
 ### build/counts.chunk.d.ts#ReportHop
 interface ReportHop {
@@ -2954,6 +3071,9 @@ export declare const MAX_DNS_TRIES = 10;
 ### build/index.d.ts#MAX_OWNER_ADDRESSES
 export declare const MAX_OWNER_ADDRESSES = 64;
 
+### build/index.d.ts#MAX_REGISTRATION_NAMES
+export declare const MAX_REGISTRATION_NAMES = 64;
+
 ### build/index.d.ts#MAX_ZONE_ALIASES
 export declare const MAX_ZONE_ALIASES = 8;
 
@@ -2993,13 +3113,7 @@ interface OriginRaw {
 }
 
 ### build/index.d.ts#OwnerExchange
-interface OwnerExchange {
-  readonly url: string;
-  readonly status?: number | undefined;
-  readonly location?: string | undefined;
-  readonly body?: string | undefined;
-  readonly error?: string | undefined;
-}
+type OwnerExchange = RdapExchange;
 
 ### build/index.d.ts#OwnerInput
 interface OwnerInput {
@@ -3025,6 +3139,18 @@ interface OwnerRaw {
   }[];
 }
 
+### build/index.d.ts#REGISTRATION_PROBE_ID
+export declare const REGISTRATION_PROBE_ID = "rdap.registration";
+
+### build/index.d.ts#RdapExchange
+interface RdapExchange {
+  readonly url: string;
+  readonly status?: number | undefined;
+  readonly location?: string | undefined;
+  readonly body?: string | undefined;
+  readonly error?: string | undefined;
+}
+
 ### build/index.d.ts#RdapGet
 type RdapGet = (request: RdapRequest, signal: AbortSignal) => Promise<RdapReply>;
 
@@ -3041,6 +3167,39 @@ interface RdapRequest {
   readonly url: string;
   readonly headers: Readonly<Record<string, string>>;
   readonly what: string;
+}
+
+### build/index.d.ts#RegistrationDecision
+type RegistrationDecision = {
+  readonly next: URL;
+} | {
+  readonly registration: DomainRegistration;
+};
+
+### build/index.d.ts#RegistrationInput
+interface RegistrationInput {
+  readonly names: readonly string[];
+  readonly registries?: readonly string[] | undefined;
+}
+
+### build/index.d.ts#RegistrationProbeOptions
+interface RegistrationProbeOptions {
+  readonly maxRedirects?: number | undefined;
+  readonly maxBody?: number | undefined;
+}
+
+### build/index.d.ts#RegistrationRaw
+interface RegistrationRaw {
+  readonly bootstrap?: RdapExchange | undefined;
+  readonly exchanges: readonly RdapExchange[];
+}
+
+### build/index.d.ts#RegistrationState
+interface RegistrationState {
+  readonly bootstrap: DnsBootstrap | string;
+  readonly find: (url: string) => RdapExchange | undefined;
+  readonly registries: ReadonlySet<string>;
+  readonly maxRedirects: number;
 }
 
 ### build/index.d.ts#SoaRecord
@@ -3244,11 +3403,17 @@ export declare function certProblem(code: string): CertProblem;
 ### build/index.d.ts#connectOutcome
 export declare function connectOutcome(code: string | undefined): ConnectOutcome;
 
+### build/index.d.ts#decideRegistration
+export declare function decideRegistration(name: string, state: RegistrationState): RegistrationDecision;
+
 ### build/index.d.ts#decideZone
 export declare function decideZone(name: string, steps: readonly ZoneStep[]): ZoneDecision;
 
 ### build/index.d.ts#describeOutcome
 export declare function describeOutcome(outcome: ProbeOutcome<unknown>): string;
+
+### build/index.d.ts#dnsBootstrapOf
+export declare function dnsBootstrapOf(exchange: RdapExchange | undefined): DnsBootstrap | string;
 
 ### build/index.d.ts#dnsOutcome
 export declare function dnsOutcome(code: string | undefined): DnsOutcome;
@@ -3288,6 +3453,9 @@ export declare function originProbe(resolve: TxtResolve): Probe<OriginInput, Ori
 
 ### build/index.d.ts#ownerProbe
 export declare function ownerProbe(get: RdapGet, options?: OwnerProbeOptions): Probe<OwnerInput, OwnerRaw>;
+
+### build/index.d.ts#registrationProbe
+export declare function registrationProbe(get: RdapGet, options?: RegistrationProbeOptions): Probe<RegistrationInput, RegistrationRaw>;
 
 ### build/index.d.ts#tcpProbe
 export declare function tcpProbe(options?: ConnectOptions): Probe<TcpInput, TcpRaw>;
