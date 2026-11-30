@@ -125,6 +125,8 @@ export type CertProblem = (typeof CERT_PROBLEMS)[number];
 export interface TlsCertificate {
   readonly subject: string;
   readonly issuer: string;
+  /** The organization (O) of the issuer of the certificate, for example `Let's Encrypt`. */
+  readonly issuerOrganization?: string | undefined;
   /** The DNS names and the IP addresses of the certificate. */
   readonly names: readonly string[];
   /** The start of the validity, as an ISO 8601 time. */
@@ -142,6 +144,11 @@ export interface TlsCertificate {
    * server sent. A new issuing authority of the same root does not change it.
    */
   readonly root?: string | undefined;
+  /**
+   * The organization (O) of the subject of the last certificate of the chain. It names the authority that owns the root,
+   * also when the issuing authority changes.
+   */
+  readonly rootOrganization?: string | undefined;
   readonly problem?: CertProblem | undefined;
 }
 

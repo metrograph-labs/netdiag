@@ -305,9 +305,12 @@ function certificateOf(socket: tls.TLSSocket, store: TrustStore): TlsCertificate
   // a public authority keeps the trust `public`, and the certificate of a captive portal gets `none`.
   const trust = store.publicRoots.has(top.fingerprint256) ? "public" : store.privateRoots.has(top.fingerprint256) || authorized ? "private" : "none";
   const reason: unknown = socket.authorizationError;
+  const issuerOrganization = text(leaf.issuer.O);
+  const rootOrganization = text(top.subject.O);
   return {
     subject: text(leaf.subject.CN) || text(leaf.subject.O),
     issuer: text(leaf.issuer.CN) || text(leaf.issuer.O),
+    ...(issuerOrganization === "" ? {} : { issuerOrganization }),
     names: namesOf(leaf.subjectaltname),
     validFrom: isoTime(leaf.valid_from),
     validTo: isoTime(leaf.valid_to),
@@ -316,6 +319,7 @@ function certificateOf(socket: tls.TLSSocket, store: TrustStore): TlsCertificate
     chain,
     trust,
     root: top.fingerprint256,
+    ...(rootOrganization === "" ? {} : { rootOrganization }),
     ...(authorized ? {} : { problem: certProblem(codeOf(reason) ?? errorMessage(reason)) }),
   };
 }

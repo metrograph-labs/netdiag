@@ -216,7 +216,7 @@ let expired: Pems;
 let selfSigned: Pems;
 
 beforeAll(async () => {
-  ca = await authority("netdiag test root");
+  ca = await authority("netdiag test root", "netdiag test authority");
   leaf = await ca.issue(["localhost", LOCAL]);
   expired = await ca.issue(["localhost", LOCAL], expiredValidity());
   selfSigned = await selfSignedPems(["localhost", LOCAL]);
@@ -237,6 +237,15 @@ describe("the TLS probe", () => {
     expect(handshake).toMatchObject({ outcome: "ok", servername: "localhost", protocol: "TLSv1.3", alpn: "http/1.1" });
     expect(handshake.certificate).toMatchObject({ subject: "localhost", issuer: "netdiag test root", names: ["localhost", LOCAL], chain: 2, selfSigned: false, trust: "private" });
     expect(handshake.certificate?.problem).toBeUndefined();
+    expect(handshake.certificate).toMatchObject({ issuerOrganization: "netdiag test authority", rootOrganization: "netdiag test authority" });
+  });
+
+  it("gives no organization field to a certificate with no organization", async () => {
+    const port = await tlsServer(selfSigned);
+    const handshake = factOf<TlsHandshake>(await runnerWith(realClock).run(tlsProbe(), { address: LOCAL, port, servername: "localhost" }), TLS_HANDSHAKE);
+    expect(handshake.certificate).toBeDefined();
+    expect(handshake.certificate).not.toHaveProperty("issuerOrganization");
+    expect(handshake.certificate).not.toHaveProperty("rootOrganization");
   });
 
   it("gives the trust public to a chain that ends at a root of the option publicRoots", async () => {

@@ -107,6 +107,7 @@ The native probes use only the `node:` modules. They need no outside tool.
 - A time limit or a stop of the signal closes the socket. The probe then gives the outcome `timeout`, or the runner gives `aborted`.
 - The TLS probe does not refuse a certificate that is not valid. It records the problem, for example `expired`, `name` or `untrusted`.
 - The trust tells the root of the chain. `public` is a root of Node.js. `private` is a different root, for example the root of a proxy that examines TLS.
+- The certificate gives the organization of its issuer in `issuerOrganization`, and the organization of its root in `rootOrganization`. A certificate with no organization has no field.
 - The option `roots` adds roots that the user trusts, for example the root of a company. Their trust is `private`.
 - The option `publicRoots` adds roots with the trust `public`. A lab gives its own root here, so its servers stand for servers on the internet.
 - The HTTP probe follows no redirect. It reads the body up to 64 KiB.
