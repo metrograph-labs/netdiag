@@ -55,11 +55,13 @@ DEFAULT_OWNER_REDIRECTS: build/index.d.ts#DEFAULT_OWNER_REDIRECTS
 DEFAULT_PING_COUNT: build/counts.chunk.d.ts#DEFAULT_PING_COUNT
 DEFAULT_RDAP_BODY: build/index.d.ts#DEFAULT_RDAP_BODY
 DEFAULT_TIMEOUT_MS: build/index.d.ts#DEFAULT_TIMEOUT_MS
+DEFAULT_ZONE_TIMEOUT_MS: build/index.d.ts#DEFAULT_ZONE_TIMEOUT_MS
 DNS_ANSWER: build/counts.chunk.d.ts#DNS_ANSWER
 DNS_ANSWER_VALUES: build/core.chunk.d.ts#DNS_ANSWER_VALUES
 DNS_OUTCOMES: build/counts.chunk.d.ts#DNS_OUTCOMES
 DNS_PROBE: build/index.d.ts#DNS_PROBE
 DNS_TRIES: build/index.d.ts#DNS_TRIES
+DNS_ZONE: build/counts.chunk.d.ts#DNS_ZONE
 type Degree: build/index.chunk2.d.ts#Degree
 type DegreeShare: build/index.chunk2.d.ts#DegreeShare
 type DelayMetrics: build/core.chunk.d.ts#DelayMetrics
@@ -167,6 +169,8 @@ MAX_MTR_CYCLES: build/counts.chunk.d.ts#MAX_MTR_CYCLES
 MAX_OWNER_ADDRESSES: build/index.d.ts#MAX_OWNER_ADDRESSES
 MAX_PING_COUNT: build/counts.chunk.d.ts#MAX_PING_COUNT
 MAX_REGISTRY_TEXT: build/core.chunk.d.ts#MAX_REGISTRY_TEXT
+MAX_ZONE_ALIASES: build/index.d.ts#MAX_ZONE_ALIASES
+MAX_ZONE_NAMES: build/index.d.ts#MAX_ZONE_NAMES
 MIN_CONNECT_MS: build/core.chunk.d.ts#MIN_CONNECT_MS
 MTU_OUTCOMES: build/counts.chunk.d.ts#MTU_OUTCOMES
 MTU_SEARCHES: build/core.chunk.d.ts#MTU_SEARCHES
@@ -181,6 +185,7 @@ MtuTryResult: build/counts.chunk.d.ts#MtuTryResult
 NATIVE_KINDS: build/counts.chunk.d.ts#NATIVE_KINDS
 NONE: build/index.chunk2.d.ts#NONE
 NO_CALIBRATION: build/index.chunk2.d.ts#NO_CALIBRATION
+NameZone: build/counts.chunk.d.ts#NameZone
 ORIGIN_CONCURRENCY: build/index.d.ts#ORIGIN_CONCURRENCY
 ORIGIN_OUTCOMES: build/counts.chunk.d.ts#ORIGIN_OUTCOMES
 ORIGIN_PROBE_ID: build/index.d.ts#ORIGIN_PROBE_ID
@@ -265,6 +270,7 @@ STRENGTHS: build/index.chunk2.d.ts#STRENGTHS
 type Scope: build/core.chunk.d.ts#Scope
 type ScopeDecision: build/core.chunk.d.ts#ScopeDecision
 Skipped: build/core.chunk.d.ts#Skipped
+type SoaRecord: build/index.d.ts#SoaRecord
 type Strength: build/index.chunk2.d.ts#Strength
 TCP_CONNECT: build/counts.chunk.d.ts#TCP_CONNECT
 TCP_CONNECT_VALUES: build/core.chunk.d.ts#TCP_CONNECT_VALUES
@@ -328,6 +334,18 @@ WifiInterfaces: build/counts.chunk.d.ts#WifiInterfaces
 WifiLink: build/counts.chunk.d.ts#WifiLink
 type WifiSignalSummary: build/core.chunk.d.ts#WifiSignalSummary
 WifiState: build/counts.chunk.d.ts#WifiState
+ZONE_OUTCOMES: build/counts.chunk.d.ts#ZONE_OUTCOMES
+ZONE_PROBE_ID: build/index.d.ts#ZONE_PROBE_ID
+type ZoneAnswer: build/index.d.ts#ZoneAnswer
+type ZoneDecision: build/index.d.ts#ZoneDecision
+type ZoneInput: build/index.d.ts#ZoneInput
+type ZoneLookup: build/index.d.ts#ZoneLookup
+ZoneOutcome: build/counts.chunk.d.ts#ZoneOutcome
+type ZoneQuery: build/index.d.ts#ZoneQuery
+type ZoneRaw: build/index.d.ts#ZoneRaw
+type ZoneRecordType: build/index.d.ts#ZoneRecordType
+type ZoneResolve: build/index.d.ts#ZoneResolve
+type ZoneStep: build/index.d.ts#ZoneStep
 ackSamples: build/core.chunk.d.ts#ackSamples
 actionCost: build/index.chunk2.d.ts#actionCost
 addressBytes: build/index.chunk.d.ts#addressBytes
@@ -355,6 +373,7 @@ compileCatalog: build/index.chunk2.d.ts#compileCatalog
 connectOutcome: build/index.d.ts#connectOutcome
 createRunner: build/core.chunk.d.ts#createRunner
 decideScope: build/core.chunk.d.ts#decideScope
+decideZone: build/index.d.ts#decideZone
 defineFactKind: build/counts.chunk.d.ts#defineFactKind
 defineProbe: build/counts.chunk.d.ts#defineProbe
 delayMetrics: build/core.chunk.d.ts#delayMetrics
@@ -402,6 +421,7 @@ namedGrant: build/core.chunk.d.ts#namedGrant
 networkQuery: build/core.chunk.d.ts#networkQuery
 nextMtuSize: build/counts.chunk.d.ts#nextMtuSize
 nodeResolveTxt: build/index.d.ts#nodeResolveTxt
+nodeResolveZone: build/index.d.ts#nodeResolveZone
 observe: build/counts.chunk.d.ts#observe
 originProbe: build/index.d.ts#originProbe
 originQuery: build/core.chunk.d.ts#originQuery
@@ -439,6 +459,8 @@ visitTarget: build/index.d.ts#visitTarget
 widen: build/core.chunk.d.ts#widen
 wifiChanges: build/core.chunk.d.ts#wifiChanges
 wifiSignalOf: build/core.chunk.d.ts#wifiSignalOf
+zoneName: build/index.d.ts#zoneName
+zoneProbe: build/index.d.ts#zoneProbe
 
 ## ./core (build/core.d.ts): names
 
@@ -488,6 +510,7 @@ DEFAULT_PING_COUNT: build/counts.chunk.d.ts#DEFAULT_PING_COUNT
 DNS_ANSWER: build/counts.chunk.d.ts#DNS_ANSWER
 DNS_ANSWER_VALUES: build/core.chunk.d.ts#DNS_ANSWER_VALUES
 DNS_OUTCOMES: build/counts.chunk.d.ts#DNS_OUTCOMES
+DNS_ZONE: build/counts.chunk.d.ts#DNS_ZONE
 type Degree: build/index.chunk2.d.ts#Degree
 type DegreeShare: build/index.chunk2.d.ts#DegreeShare
 type DelayMetrics: build/core.chunk.d.ts#DelayMetrics
@@ -589,6 +612,7 @@ MtuTryResult: build/counts.chunk.d.ts#MtuTryResult
 NATIVE_KINDS: build/counts.chunk.d.ts#NATIVE_KINDS
 NONE: build/index.chunk2.d.ts#NONE
 NO_CALIBRATION: build/index.chunk2.d.ts#NO_CALIBRATION
+NameZone: build/counts.chunk.d.ts#NameZone
 ORIGIN_OUTCOMES: build/counts.chunk.d.ts#ORIGIN_OUTCOMES
 OWNER_OUTCOMES: build/counts.chunk.d.ts#OWNER_OUTCOMES
 type Observable: build/index.chunk2.d.ts#Observable
@@ -708,6 +732,8 @@ WifiInterfaces: build/counts.chunk.d.ts#WifiInterfaces
 WifiLink: build/counts.chunk.d.ts#WifiLink
 type WifiSignalSummary: build/core.chunk.d.ts#WifiSignalSummary
 WifiState: build/counts.chunk.d.ts#WifiState
+ZONE_OUTCOMES: build/counts.chunk.d.ts#ZONE_OUTCOMES
+ZoneOutcome: build/counts.chunk.d.ts#ZoneOutcome
 ackSamples: build/core.chunk.d.ts#ackSamples
 actionCost: build/index.chunk2.d.ts#actionCost
 addressBytes: build/index.chunk.d.ts#addressBytes
@@ -1639,6 +1665,9 @@ declare const DNS_ANSWER: FactKind<DnsAnswer>;
 ### build/counts.chunk.d.ts#DNS_OUTCOMES
 declare const DNS_OUTCOMES: readonly ["ok", "nodata", "nxdomain", "servfail", "refused", "timeout", "unreachable", "error"];
 
+### build/counts.chunk.d.ts#DNS_ZONE
+declare const DNS_ZONE: FactKind<NameZone>;
+
 ### build/counts.chunk.d.ts#DnsAnswer
 interface DnsAnswer {
   readonly name: string;
@@ -1822,6 +1851,19 @@ type MtuTryResult = (typeof MTU_TRY_RESULTS)[number];
 
 ### build/counts.chunk.d.ts#NATIVE_KINDS
 declare const NATIVE_KINDS: readonly FactKind<unknown>[];
+
+### build/counts.chunk.d.ts#NameZone
+interface NameZone {
+  readonly name: string;
+  readonly outcome: ZoneOutcome;
+  readonly zone?: string | undefined;
+  readonly primary?: string | undefined;
+  readonly hostmaster?: string | undefined;
+  readonly serial?: number | undefined;
+  readonly nameservers?: readonly string[] | undefined;
+  readonly alias?: string | undefined;
+  readonly detail?: string | undefined;
+}
 
 ### build/counts.chunk.d.ts#ORIGIN_OUTCOMES
 declare const ORIGIN_OUTCOMES: readonly ["found", "unrouted", "special", "failed"];
@@ -2162,6 +2204,12 @@ interface WifiLink {
 
 ### build/counts.chunk.d.ts#WifiState
 type WifiState = (typeof WIFI_STATES)[number];
+
+### build/counts.chunk.d.ts#ZONE_OUTCOMES
+declare const ZONE_OUTCOMES: readonly ["found", "failed"];
+
+### build/counts.chunk.d.ts#ZoneOutcome
+type ZoneOutcome = (typeof ZONE_OUTCOMES)[number];
 
 ### build/counts.chunk.d.ts#canonicalHost
 declare function canonicalHost(host: string): string;
@@ -2773,6 +2821,9 @@ export declare const DEFAULT_RDAP_BODY = 524288;
 ### build/index.d.ts#DEFAULT_TIMEOUT_MS
 export declare const DEFAULT_TIMEOUT_MS = 5e3;
 
+### build/index.d.ts#DEFAULT_ZONE_TIMEOUT_MS
+export declare const DEFAULT_ZONE_TIMEOUT_MS = 5e3;
+
 ### build/index.d.ts#DNS_PROBE
 export declare const DNS_PROBE: Probe<DnsInput, DnsRaw>;
 
@@ -2903,6 +2954,12 @@ export declare const MAX_DNS_TRIES = 10;
 ### build/index.d.ts#MAX_OWNER_ADDRESSES
 export declare const MAX_OWNER_ADDRESSES = 64;
 
+### build/index.d.ts#MAX_ZONE_ALIASES
+export declare const MAX_ZONE_ALIASES = 8;
+
+### build/index.d.ts#MAX_ZONE_NAMES
+export declare const MAX_ZONE_NAMES = 64;
+
 ### build/index.d.ts#ORIGIN_CONCURRENCY
 export declare const ORIGIN_CONCURRENCY = 4;
 
@@ -2984,6 +3041,13 @@ interface RdapRequest {
   readonly url: string;
   readonly headers: Readonly<Record<string, string>>;
   readonly what: string;
+}
+
+### build/index.d.ts#SoaRecord
+interface SoaRecord {
+  readonly primary: string;
+  readonly hostmaster: string;
+  readonly serial: number;
 }
 
 ### build/index.d.ts#TCP_PROBE
@@ -3108,11 +3172,80 @@ interface VisitProbes {
   readonly history: Probe<HistoryInput, HistoryRaw>;
 }
 
+### build/index.d.ts#ZONE_PROBE_ID
+export declare const ZONE_PROBE_ID = "dns.zone";
+
+### build/index.d.ts#ZoneAnswer
+interface ZoneAnswer {
+  readonly outcome: DnsOutcome;
+  readonly soa?: SoaRecord | undefined;
+  readonly names?: readonly string[] | undefined;
+  readonly code?: string | undefined;
+}
+
+### build/index.d.ts#ZoneDecision
+type ZoneDecision = {
+  readonly next: {
+    readonly name: string;
+    readonly type: ZoneRecordType;
+  };
+} | {
+  readonly zone: NameZone;
+};
+
+### build/index.d.ts#ZoneInput
+interface ZoneInput {
+  readonly names: readonly string[];
+  readonly resolver: string;
+  readonly port?: number | undefined;
+  readonly timeoutMs?: number | undefined;
+  readonly tries?: number | undefined;
+}
+
+### build/index.d.ts#ZoneLookup
+interface ZoneLookup {
+  readonly name: string;
+  readonly steps: readonly ZoneStep[];
+}
+
+### build/index.d.ts#ZoneQuery
+interface ZoneQuery {
+  readonly name: string;
+  readonly type: ZoneRecordType;
+  readonly resolver: string;
+  readonly port: number;
+  readonly timeoutMs: number;
+  readonly tries?: number | undefined;
+}
+
+### build/index.d.ts#ZoneRaw
+interface ZoneRaw {
+  readonly resolver: string;
+  readonly lookups: readonly ZoneLookup[];
+}
+
+### build/index.d.ts#ZoneRecordType
+type ZoneRecordType = "CNAME" | "SOA" | "NS";
+
+### build/index.d.ts#ZoneResolve
+type ZoneResolve = (query: ZoneQuery, signal: AbortSignal) => Promise<ZoneAnswer>;
+
+### build/index.d.ts#ZoneStep
+interface ZoneStep {
+  readonly name: string;
+  readonly type: ZoneRecordType;
+  readonly answer?: ZoneAnswer | undefined;
+  readonly error?: string | undefined;
+}
+
 ### build/index.d.ts#certProblem
 export declare function certProblem(code: string): CertProblem;
 
 ### build/index.d.ts#connectOutcome
 export declare function connectOutcome(code: string | undefined): ConnectOutcome;
+
+### build/index.d.ts#decideZone
+export declare function decideZone(name: string, steps: readonly ZoneStep[]): ZoneDecision;
 
 ### build/index.d.ts#describeOutcome
 export declare function describeOutcome(outcome: ProbeOutcome<unknown>): string;
@@ -3147,6 +3280,9 @@ export declare function machineHasher(key: Uint8Array): HistoryHasher;
 ### build/index.d.ts#nodeResolveTxt
 export declare const nodeResolveTxt: TxtResolve;
 
+### build/index.d.ts#nodeResolveZone
+export declare const nodeResolveZone: ZoneResolve;
+
 ### build/index.d.ts#originProbe
 export declare function originProbe(resolve: TxtResolve): Probe<OriginInput, OriginRaw>;
 
@@ -3170,6 +3306,12 @@ export declare function upInterfaces(table: InterfaceTable): LinkInterface[];
 
 ### build/index.d.ts#visitTarget
 export declare function visitTarget(input: VisitInput, options: VisitOptions): AsyncGenerator<VisitStep, void, undefined>;
+
+### build/index.d.ts#zoneName
+export declare function zoneName(text: string): string | undefined;
+
+### build/index.d.ts#zoneProbe
+export declare function zoneProbe(resolve: ZoneResolve): Probe<ZoneInput, ZoneRaw>;
 
 ### build/layer.chunk.d.ts#LAYERS
 declare const LAYERS: readonly ["link", "wifi", "ip", "route", "path", "dns", "tcp", "tls", "http"];
