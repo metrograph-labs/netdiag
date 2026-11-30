@@ -183,7 +183,9 @@ function isCertificate(value: unknown): value is TlsCertificate {
     Number.isInteger(value["chain"]) &&
     value["chain"] >= 1 &&
     isOneOf(TRUSTS, value["trust"]) &&
+    optional(value["issuerOrganization"], isText) &&
     optional(value["root"], isText) &&
+    optional(value["rootOrganization"], isText) &&
     optional(value["problem"], (problem) => isOneOf(CERT_PROBLEMS, problem))
   );
 }
