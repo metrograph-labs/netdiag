@@ -3,7 +3,7 @@
 # resolver use it. The target uses the base image with no change.
 #
 # The base is pinned by digest. The harness refuses a base that is not.
-FROM node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4
+FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5
 
 # The tools of the visit: ping of iputils, mtr, Modern traceroute and ip.
 RUN apt-get update \
