@@ -1,0 +1,27 @@
+{
+  "format": "rigor-rig-records/1",
+  "rigs": [
+    {
+      "id": "netdiag.loopback", "title": "Real servers on the loopback, with netem", "path": "packages/lab", "runs": ["ci:lab.yml"], "state": "built", "gated": true,
+      "cells": [
+        { "env": ["process"], "fault": ["dns"], "layer": ["L7"], "load": ["idle"] },
+        { "env": ["process"], "fault": ["delay", "loss"], "layer": ["L3"], "load": ["idle"] },
+        { "env": ["process"], "fault": ["cert-bad"], "layer": ["TLS"], "load": ["idle"] },
+        { "env": ["process"], "fault": ["reset"], "layer": ["L4"], "load": ["idle"] }
+      ]
+    },
+    {
+      "id": "netdiag.kernel", "title": "The kernel lab of netdiag, on harness", "path": "packages/lab/src/kernel", "runs": ["ci:lab-kernel.yml"], "state": "built", "gated": true,
+      "cells": [
+        { "env": ["container"], "fault": ["blackhole", "loss", "mtu"], "layer": ["L3"], "load": ["idle"] },
+        { "env": ["container"], "fault": ["reset"], "layer": ["L4"], "load": ["idle"] }
+      ]
+    },
+    {
+      "id": "netdiag.fabric", "title": "Path loops and asymmetric paths in a fabric", "state": "planned", "gated": true,
+      "cells": [
+        { "env": ["fabric"], "fault": ["blackhole", "route-flap"], "layer": ["L3"], "load": ["idle"] }
+      ]
+    }
+  ]
+}
