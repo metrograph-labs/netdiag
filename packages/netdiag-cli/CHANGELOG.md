@@ -1,5 +1,11 @@
 # @mark1russell7/netdiag-cli
 
+## 0.5.29
+
+### Patch Changes
+
+- c90c5a8: The WHOIS socket keeps its side of the connection open after the query. The server `whois.iana.org` closes a half-closed connection with no answer, so each lookup of a top-level domain with no RDAP server had no registrar. From this version, an empty answer is an error, not an answer with no record.
+
 ## 0.5.28
 
 ### Patch Changes
