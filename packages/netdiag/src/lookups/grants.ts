@@ -1,6 +1,7 @@
 import type { HostGrant } from "../scope.ts";
 import { CYMRU_ZONES } from "./cymru.ts";
 import { RDAP_BOOTSTRAP, RDAP_DNS_BOOTSTRAP, RDAP_DOMAIN_REGISTRIES, RDAP_REGISTRIES } from "./rdap.ts";
+import { WHOIS_IANA, WHOIS_SERVERS } from "./whois.ts";
 
 // The grants of the lookups. The probes of the owners and of the origins send the addresses of a path to hosts that
 // the user does not name as a target. Thus a check grants these hosts by name only when the user turns the lookups on.
@@ -24,4 +25,13 @@ export function lookupGrants(reason: string): HostGrant[] {
 export function registrationGrants(reason: string, registries: readonly string[] = RDAP_DOMAIN_REGISTRIES): HostGrant[] {
   const hosts = [...new Set([new URL(RDAP_DNS_BOOTSTRAP).hostname, ...registries])];
   return hosts.map((host): HostGrant => ({ kind: "host", host, basis: "named", note: `a registry of RDAP for ${reason}` }));
+}
+
+/**
+ * This function gives the grants by name of each host that the WHOIS probe reaches. The hosts are the WHOIS server of
+ * IANA and each server of `servers`. The probe sends names to these hosts, so a check grants them only on request.
+ */
+export function whoisGrants(reason: string, servers: readonly string[] = WHOIS_SERVERS): HostGrant[] {
+  const hosts = [...new Set([WHOIS_IANA, ...servers])];
+  return hosts.map((host): HostGrant => ({ kind: "host", host, basis: "named", note: `a WHOIS server for ${reason}` }));
 }

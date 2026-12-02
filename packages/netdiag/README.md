@@ -14,7 +14,7 @@ This package has the core model of netdiag. It has the typed facts at each layer
 | `@mark1russell7/netdiag/diagnosis` | The probability model, the next probe and the lab score. |
 | `@mark1russell7/netdiag/tools` | The adapters of outside tools. |
 
-The core has the layers, the targets, the facts, the scope and the runner. It has the addresses, the diagnosis, the kinds of facts, the metrics and the readers. It also has the data of a visit and the limits of the echo requests. The readers of RDAP and of the DNS of Team Cymru are in it too.
+The core has the layers, the targets, the facts, the scope and the runner. It has the addresses, the diagnosis, the kinds of facts, the metrics and the readers. It also has the data of a visit and the limits of the echo requests. The readers of RDAP, of WHOIS and of the DNS of Team Cymru are in it too.
 
 ## Facts
 
@@ -226,14 +226,22 @@ The probe `registrationProbe(get)` gives the fact `dns.registration` for each na
 - The probe sends each different request one time, and one request at a time. The port `get` is the port of the probe of the owners. The input has `MAX_REGISTRATION_NAMES` (64) names or fewer.
 - `decideRegistration(name, state)` is the walk as a pure function. The probe and the parse of the raw output use it, so a record of the raw output gives the same facts again.
 
+Some registries have no RDAP server, for example the registries of `edu` and `eu`. The probe `whoisProbe(query)` gives the same fact for these names from WHOIS (RFC 3912).
+
+- The probe asks `whois.iana.org` for the WHOIS server of the top-level domain. It asks only the servers of the input, and the default is `WHOIS_SERVERS`.
+- The probe asks the server for the shortest parent name below the top-level domain, and then for each longer name. The first answer with a record is the registered domain.
+- `readWhois(reply, server)` reads two forms of an answer: a value on the line of its field, or a block of indented lines. A registry that is the only registrar of its names (`SOLE_REGISTRARS`) gives the registrar.
+- The port `query` sends one query and gives the text of the answer. `whoisGrants(reason)` gives the grants of the peers. The terms of many servers forbid fast queries, so the port of the computer rests each server.
+- `decideWhois(name, state)` is the walk as a pure function.
+
 ## The parts of the names
 
 The function `lookupNames(input, options)` gives the parts that each name of a service needs. A model of a stack can record each part as a need of the service.
 
 - The zone probe gives the zone of the name and of each alias. Each zone has its name servers.
-- The probe of the registrations gives the registrar of each zone, when `options.rdap` gives the port of RDAP.
+- The probe of the registrations gives the registrar of each zone, when `options.rdap` gives the port of RDAP. When `options.whois` gives the port of WHOIS, the WHOIS probe asks for each zone with the outcome `unlisted`.
 - One TLS handshake with the first address of the name gives its certificate. The organization of the root of the chain is the CA that the name needs. `tls: false` sends no handshake.
-- The scope grants the resolver, the hosts of RDAP and each address that the resolver gives for a name. The handshake uses the name for SNI.
+- The scope grants the resolver, the hosts of RDAP and of WHOIS, and each address that the resolver gives for a name. The handshake uses the name for SNI.
 - `nameRecords(names, facts)` gives the record of each name from the facts, as a pure function. Each record has the chain of aliases, the zones, the certificate and the problems.
 
 ## Diagnosis
