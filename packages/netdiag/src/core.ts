@@ -3,7 +3,7 @@
  *
  * The entry has the layers, the targets, the facts, the scope and the runner. It has the addresses, the diagnosis, the
  * kinds of facts, the metrics and the readers. It also has the data of a visit and the limits of the echo requests. The
- * readers of RDAP and of the DNS of Team Cymru are in it too. The probes and the visit are in the root entry.
+ * readers of RDAP, of WHOIS and of the DNS of Team Cymru are in it too. The probes and the visit are in the root entry.
  *
  * @packageDocumentation
  */
@@ -69,7 +69,21 @@ export {
   type RegisteredDomain,
 } from "./lookups/rdap.ts";
 export { CYMRU_ZONES, originQuery, readOrigin, type CymruOrigin } from "./lookups/cymru.ts";
-export { lookupGrants, registrationGrants } from "./lookups/grants.ts";
+export { lookupGrants, registrationGrants, whoisGrants } from "./lookups/grants.ts";
+export {
+  DEFAULT_WHOIS_REPLY,
+  SOLE_REGISTRARS,
+  WHOIS_IANA,
+  WHOIS_PORT,
+  WHOIS_SERVERS,
+  readWhois,
+  whoisServerOf,
+  type WhoisExchange,
+  type WhoisQuery,
+  type WhoisRead,
+  type WhoisRecord,
+  type WhoisRequest,
+} from "./lookups/whois.ts";
 export { DEFAULT_MTR_CYCLES, DEFAULT_PING_COUNT, MAX_MTR_CYCLES, MAX_PING_COUNT } from "./tools/counts.ts";
 export {
   MTU_SEARCHES,

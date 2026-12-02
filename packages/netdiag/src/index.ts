@@ -107,6 +107,18 @@ export {
 } from "./lookups/registration.ts";
 export type { RdapExchange } from "./lookups/exchange.ts";
 export {
+  MAX_WHOIS_NAMES,
+  WHOIS_PROBE_ID,
+  decideWhois,
+  whoisExchange,
+  whoisProbe,
+  type WhoisDecision,
+  type WhoisInput,
+  type WhoisProbeOptions,
+  type WhoisRaw,
+  type WhoisState,
+} from "./lookups/whois.ts";
+export {
   lookupNames,
   nameRecords,
   type NameCertificate,

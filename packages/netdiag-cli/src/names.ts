@@ -1,11 +1,13 @@
 import { getServers } from "node:dns";
 import { realClock, type Clock } from "@mark1russell7/algebra/clock";
-import { lookupNames, nodeResolveZone, parseTarget, type NamesReport, type RdapGet, type TlsProbeOptions, type ZoneResolve } from "@mark1russell7/netdiag";
+import { lookupNames, nodeResolveZone, parseTarget, type NamesReport, type RdapGet, type TlsProbeOptions, type WhoisQuery, type ZoneResolve } from "@mark1russell7/netdiag";
 import { systemRdap } from "./rdap.ts";
 import { packageVersion } from "./version.ts";
+import { systemWhois } from "./whois.ts";
 
 // The command `names`: the parts of each name of a service. The lookup sends each name to the DNS resolver, to the
 // bootstrap host of IANA and to the registry of the name in RDAP, and one TLS handshake to the first address of the name.
+// A zone of a top-level domain with no RDAP server goes to the WHOIS server of IANA and to the WHOIS server of its registry.
 
 /** The options of the command `names`. */
 export interface NamesCommandOptions {
@@ -26,14 +28,16 @@ export interface NamesDeps {
   readonly resolveZone: ZoneResolve;
   /** The port of the lookups in RDAP. Without it, the result has no registrar. */
   readonly rdap?: RdapGet | undefined;
+  /** The port of the lookups in WHOIS. Without it, a zone of a top-level domain with no RDAP server has no registrar. */
+  readonly whois?: WhoisQuery | undefined;
   /** The trust stores of the TLS handshakes. The default is the roots of Node.js. */
   readonly tls?: TlsProbeOptions | undefined;
   readonly signal?: AbortSignal | undefined;
 }
 
-/** This function gives the parts of this computer: the monotonic clock, the DNS resolvers, the zone port over `node:dns` and the RDAP port over `polite-crawler`. */
+/** This function gives the parts of this computer: the clock, the DNS resolvers, the zone port over `node:dns`, the RDAP port and the WHOIS port. */
 export function systemNamesDeps(): NamesDeps {
-  return { clock: realClock, resolvers: getServers(), resolveZone: nodeResolveZone, rdap: systemRdap(packageVersion()) };
+  return { clock: realClock, resolvers: getServers(), resolveZone: nodeResolveZone, rdap: systemRdap(packageVersion()), whois: systemWhois() };
 }
 
 /**
@@ -48,7 +52,7 @@ export async function names(options: NamesCommandOptions, deps: NamesDeps): Prom
   const resolver = parsed.value.port === undefined ? { address: parsed.value.host } : { address: parsed.value.host, port: parsed.value.port };
   return lookupNames(
     { names: options.names, resolver },
-    { clock: deps.clock, resolveZone: deps.resolveZone, rdap: deps.rdap, tls: options.tls === false ? false : deps.tls, signal: deps.signal },
+    { clock: deps.clock, resolveZone: deps.resolveZone, rdap: deps.rdap, whois: deps.whois, tls: options.tls === false ? false : deps.tls, signal: deps.signal },
   );
 }
 

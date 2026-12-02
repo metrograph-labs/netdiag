@@ -55,6 +55,7 @@ DEFAULT_OWNER_REDIRECTS: build/index.d.ts#DEFAULT_OWNER_REDIRECTS
 DEFAULT_PING_COUNT: build/counts.chunk.d.ts#DEFAULT_PING_COUNT
 DEFAULT_RDAP_BODY: build/index.d.ts#DEFAULT_RDAP_BODY
 DEFAULT_TIMEOUT_MS: build/index.d.ts#DEFAULT_TIMEOUT_MS
+DEFAULT_WHOIS_REPLY: build/core.chunk.d.ts#DEFAULT_WHOIS_REPLY
 DEFAULT_ZONE_TIMEOUT_MS: build/index.d.ts#DEFAULT_ZONE_TIMEOUT_MS
 DNS_ANSWER: build/counts.chunk.d.ts#DNS_ANSWER
 DNS_ANSWER_VALUES: build/core.chunk.d.ts#DNS_ANSWER_VALUES
@@ -175,6 +176,7 @@ MAX_OWNER_ADDRESSES: build/index.d.ts#MAX_OWNER_ADDRESSES
 MAX_PING_COUNT: build/counts.chunk.d.ts#MAX_PING_COUNT
 MAX_REGISTRATION_NAMES: build/index.d.ts#MAX_REGISTRATION_NAMES
 MAX_REGISTRY_TEXT: build/core.chunk.d.ts#MAX_REGISTRY_TEXT
+MAX_WHOIS_NAMES: build/core.chunk.d.ts#MAX_WHOIS_NAMES
 MAX_ZONE_ALIASES: build/index.d.ts#MAX_ZONE_ALIASES
 MAX_ZONE_NAMES: build/index.d.ts#MAX_ZONE_NAMES
 MIN_CONNECT_MS: build/core.chunk.d.ts#MIN_CONNECT_MS
@@ -284,6 +286,7 @@ type RtoOptions: build/core.chunk.d.ts#RtoOptions
 type RuledVariant: build/index.chunk2.d.ts#RuledVariant
 type Runner: build/core.chunk.d.ts#Runner
 type RunnerOptions: build/core.chunk.d.ts#RunnerOptions
+SOLE_REGISTRARS: build/core.chunk.d.ts#SOLE_REGISTRARS
 STANDARD_ACTIONS: build/index.chunk2.d.ts#STANDARD_ACTIONS
 STANDARD_CATALOG: build/index.chunk2.d.ts#STANDARD_CATALOG
 STANDARD_CATALOG_SPEC: build/index.chunk2.d.ts#STANDARD_CATALOG_SPEC
@@ -342,6 +345,10 @@ type VisitProbes: build/index.d.ts#VisitProbes
 type VisitResolver: build/core.chunk.d.ts#VisitResolver
 type VisitRole: build/core.chunk.d.ts#VisitRole
 type VisitStep: build/core.chunk.d.ts#VisitStep
+WHOIS_IANA: build/core.chunk.d.ts#WHOIS_IANA
+WHOIS_PORT: build/core.chunk.d.ts#WHOIS_PORT
+WHOIS_PROBE_ID: build/core.chunk.d.ts#WHOIS_PROBE_ID
+WHOIS_SERVERS: build/core.chunk.d.ts#WHOIS_SERVERS
 WIFI_BANDS: build/counts.chunk.d.ts#WIFI_BANDS
 WIFI_CHANGE_KINDS: build/core.chunk.d.ts#WIFI_CHANGE_KINDS
 WIFI_FLOOR_DBM: build/counts.chunk.d.ts#WIFI_FLOOR_DBM
@@ -351,6 +358,16 @@ WIFI_SIGNAL_BINS: build/core.chunk.d.ts#WIFI_SIGNAL_BINS
 WIFI_STATES: build/counts.chunk.d.ts#WIFI_STATES
 WIFI_WIDTHS: build/counts.chunk.d.ts#WIFI_WIDTHS
 type WaitOn: build/index.chunk2.d.ts#WaitOn
+type WhoisDecision: build/core.chunk.d.ts#WhoisDecision
+type WhoisExchange: build/core.chunk.d.ts#WhoisExchange
+type WhoisInput: build/core.chunk.d.ts#WhoisInput
+type WhoisProbeOptions: build/core.chunk.d.ts#WhoisProbeOptions
+type WhoisQuery: build/core.chunk.d.ts#WhoisQuery
+type WhoisRaw: build/core.chunk.d.ts#WhoisRaw
+type WhoisRead: build/core.chunk.d.ts#WhoisRead
+type WhoisRecord: build/core.chunk.d.ts#WhoisRecord
+type WhoisRequest: build/core.chunk.d.ts#WhoisRequest
+type WhoisState: build/core.chunk.d.ts#WhoisState
 WifiBand: build/counts.chunk.d.ts#WifiBand
 type WifiChange: build/core.chunk.d.ts#WifiChange
 type WifiChangeKind: build/core.chunk.d.ts#WifiChangeKind
@@ -399,6 +416,7 @@ connectOutcome: build/index.d.ts#connectOutcome
 createRunner: build/core.chunk.d.ts#createRunner
 decideRegistration: build/index.d.ts#decideRegistration
 decideScope: build/core.chunk.d.ts#decideScope
+decideWhois: build/core.chunk.d.ts#decideWhois
 decideZone: build/index.d.ts#decideZone
 defineFactKind: build/counts.chunk.d.ts#defineFactKind
 defineProbe: build/counts.chunk.d.ts#defineProbe
@@ -470,6 +488,7 @@ readEvidence: build/core.chunk.d.ts#readEvidence
 readFact: build/counts.chunk.d.ts#readFact
 readNetwork: build/core.chunk.d.ts#readNetwork
 readOrigin: build/core.chunk.d.ts#readOrigin
+readWhois: build/core.chunk.d.ts#readWhois
 registrationGrants: build/core.chunk.d.ts#registrationGrants
 registrationProbe: build/index.d.ts#registrationProbe
 resolvedGrant: build/core.chunk.d.ts#resolvedGrant
@@ -491,6 +510,10 @@ triesOf: build/index.d.ts#triesOf
 tryTimeoutOf: build/index.d.ts#tryTimeoutOf
 upInterfaces: build/index.d.ts#upInterfaces
 visitTarget: build/index.d.ts#visitTarget
+whoisExchange: build/core.chunk.d.ts#whoisExchange
+whoisGrants: build/core.chunk.d.ts#whoisGrants
+whoisProbe: build/core.chunk.d.ts#whoisProbe
+whoisServerOf: build/core.chunk.d.ts#whoisServerOf
 widen: build/core.chunk.d.ts#widen
 wifiChanges: build/core.chunk.d.ts#wifiChanges
 wifiSignalOf: build/core.chunk.d.ts#wifiSignalOf
@@ -542,6 +565,7 @@ type CymruOrigin: build/core.chunk.d.ts#CymruOrigin
 DEFAULT_MAX_PORTS_PER_HOST: build/core.chunk.d.ts#DEFAULT_MAX_PORTS_PER_HOST
 DEFAULT_MTR_CYCLES: build/counts.chunk.d.ts#DEFAULT_MTR_CYCLES
 DEFAULT_PING_COUNT: build/counts.chunk.d.ts#DEFAULT_PING_COUNT
+DEFAULT_WHOIS_REPLY: build/core.chunk.d.ts#DEFAULT_WHOIS_REPLY
 DNS_ANSWER: build/counts.chunk.d.ts#DNS_ANSWER
 DNS_ANSWER_VALUES: build/core.chunk.d.ts#DNS_ANSWER_VALUES
 DNS_OUTCOMES: build/counts.chunk.d.ts#DNS_OUTCOMES
@@ -718,6 +742,7 @@ type RtoOptions: build/core.chunk.d.ts#RtoOptions
 type RuledVariant: build/index.chunk2.d.ts#RuledVariant
 type Runner: build/core.chunk.d.ts#Runner
 type RunnerOptions: build/core.chunk.d.ts#RunnerOptions
+SOLE_REGISTRARS: build/core.chunk.d.ts#SOLE_REGISTRARS
 STANDARD_ACTIONS: build/index.chunk2.d.ts#STANDARD_ACTIONS
 STANDARD_CATALOG: build/index.chunk2.d.ts#STANDARD_CATALOG
 STANDARD_CATALOG_SPEC: build/index.chunk2.d.ts#STANDARD_CATALOG_SPEC
@@ -760,6 +785,9 @@ type VisitInput: build/core.chunk.d.ts#VisitInput
 type VisitResolver: build/core.chunk.d.ts#VisitResolver
 type VisitRole: build/core.chunk.d.ts#VisitRole
 type VisitStep: build/core.chunk.d.ts#VisitStep
+WHOIS_IANA: build/core.chunk.d.ts#WHOIS_IANA
+WHOIS_PORT: build/core.chunk.d.ts#WHOIS_PORT
+WHOIS_SERVERS: build/core.chunk.d.ts#WHOIS_SERVERS
 WIFI_BANDS: build/counts.chunk.d.ts#WIFI_BANDS
 WIFI_CHANGE_KINDS: build/core.chunk.d.ts#WIFI_CHANGE_KINDS
 WIFI_FLOOR_DBM: build/counts.chunk.d.ts#WIFI_FLOOR_DBM
@@ -769,6 +797,11 @@ WIFI_SIGNAL_BINS: build/core.chunk.d.ts#WIFI_SIGNAL_BINS
 WIFI_STATES: build/counts.chunk.d.ts#WIFI_STATES
 WIFI_WIDTHS: build/counts.chunk.d.ts#WIFI_WIDTHS
 type WaitOn: build/index.chunk2.d.ts#WaitOn
+type WhoisExchange: build/core.chunk.d.ts#WhoisExchange
+type WhoisQuery: build/core.chunk.d.ts#WhoisQuery
+type WhoisRead: build/core.chunk.d.ts#WhoisRead
+type WhoisRecord: build/core.chunk.d.ts#WhoisRecord
+type WhoisRequest: build/core.chunk.d.ts#WhoisRequest
 WifiBand: build/counts.chunk.d.ts#WifiBand
 type WifiChange: build/core.chunk.d.ts#WifiChange
 type WifiChangeKind: build/core.chunk.d.ts#WifiChangeKind
@@ -857,6 +890,7 @@ readEvidence: build/core.chunk.d.ts#readEvidence
 readFact: build/counts.chunk.d.ts#readFact
 readNetwork: build/core.chunk.d.ts#readNetwork
 readOrigin: build/core.chunk.d.ts#readOrigin
+readWhois: build/core.chunk.d.ts#readWhois
 registrationGrants: build/core.chunk.d.ts#registrationGrants
 resolvedGrant: build/core.chunk.d.ts#resolvedGrant
 rfc3550Jitter: build/core.chunk.d.ts#rfc3550Jitter
@@ -871,6 +905,8 @@ secureBase: build/core.chunk.d.ts#secureBase
 serviceFor: build/core.chunk.d.ts#serviceFor
 target: build/counts.chunk.d.ts#target
 temper: build/index.chunk2.d.ts#temper
+whoisGrants: build/core.chunk.d.ts#whoisGrants
+whoisServerOf: build/core.chunk.d.ts#whoisServerOf
 widen: build/core.chunk.d.ts#widen
 wifiChanges: build/core.chunk.d.ts#wifiChanges
 wifiSignalOf: build/core.chunk.d.ts#wifiSignalOf
@@ -1128,6 +1164,9 @@ interface CymruOrigin {
 ### build/core.chunk.d.ts#DEFAULT_MAX_PORTS_PER_HOST
 declare const DEFAULT_MAX_PORTS_PER_HOST = 8;
 
+### build/core.chunk.d.ts#DEFAULT_WHOIS_REPLY
+declare const DEFAULT_WHOIS_REPLY = 65536;
+
 ### build/core.chunk.d.ts#DNS_ANSWER_VALUES
 declare const DNS_ANSWER_VALUES: Readonly<Partial<Record<DnsOutcome, string>>>;
 
@@ -1306,6 +1345,9 @@ interface LossStart {
 ### build/core.chunk.d.ts#MAX_REGISTRY_TEXT
 declare const MAX_REGISTRY_TEXT = 200;
 
+### build/core.chunk.d.ts#MAX_WHOIS_NAMES
+declare const MAX_WHOIS_NAMES = 64;
+
 ### build/core.chunk.d.ts#MIN_CONNECT_MS
 declare const MIN_CONNECT_MS = 1;
 
@@ -1456,6 +1498,9 @@ interface RunnerOptions {
   readonly wall?: string | undefined;
 }
 
+### build/core.chunk.d.ts#SOLE_REGISTRARS
+declare const SOLE_REGISTRARS: Readonly<Record<string, string>>;
+
 ### build/core.chunk.d.ts#Scope
 interface Scope {
   readonly grants: readonly Grant[];
@@ -1533,11 +1578,89 @@ type VisitStep = {
   readonly problem: string;
 };
 
+### build/core.chunk.d.ts#WHOIS_IANA
+declare const WHOIS_IANA = "whois.iana.org";
+
+### build/core.chunk.d.ts#WHOIS_PORT
+declare const WHOIS_PORT = 43;
+
+### build/core.chunk.d.ts#WHOIS_PROBE_ID
+declare const WHOIS_PROBE_ID = "whois.registration";
+
+### build/core.chunk.d.ts#WHOIS_SERVERS
+declare const WHOIS_SERVERS: readonly string[];
+
 ### build/core.chunk.d.ts#WIFI_CHANGE_KINDS
 declare const WIFI_CHANGE_KINDS: readonly ["roam", "network", "channel", "drop", "join"];
 
 ### build/core.chunk.d.ts#WIFI_SIGNAL_BINS
 declare const WIFI_SIGNAL_BINS: readonly Bin[];
+
+### build/core.chunk.d.ts#WhoisDecision
+type WhoisDecision = {
+  readonly next: WhoisRequest;
+} | {
+  readonly registration: DomainRegistration;
+};
+
+### build/core.chunk.d.ts#WhoisExchange
+interface WhoisExchange {
+  readonly host: string;
+  readonly query: string;
+  readonly reply?: string | undefined;
+  readonly error?: string | undefined;
+}
+
+### build/core.chunk.d.ts#WhoisInput
+interface WhoisInput {
+  readonly names: readonly string[];
+  readonly servers?: readonly string[] | undefined;
+}
+
+### build/core.chunk.d.ts#WhoisProbeOptions
+interface WhoisProbeOptions {
+  readonly maxReply?: number | undefined;
+}
+
+### build/core.chunk.d.ts#WhoisQuery
+type WhoisQuery = (request: WhoisRequest, signal: AbortSignal) => Promise<string>;
+
+### build/core.chunk.d.ts#WhoisRaw
+interface WhoisRaw {
+  readonly exchanges: readonly WhoisExchange[];
+}
+
+### build/core.chunk.d.ts#WhoisRead
+type WhoisRead = {
+  readonly kind: "absent";
+} | {
+  readonly kind: "record";
+  readonly record: WhoisRecord;
+} | {
+  readonly kind: "unknown";
+};
+
+### build/core.chunk.d.ts#WhoisRecord
+interface WhoisRecord {
+  readonly domain?: string | undefined;
+  readonly registrar?: string | undefined;
+  readonly registered?: string | undefined;
+  readonly expires?: string | undefined;
+  readonly nameservers: readonly string[];
+}
+
+### build/core.chunk.d.ts#WhoisRequest
+interface WhoisRequest {
+  readonly host: string;
+  readonly query: string;
+  readonly what: string;
+}
+
+### build/core.chunk.d.ts#WhoisState
+interface WhoisState {
+  readonly find: (host: string, query: string) => WhoisExchange | undefined;
+  readonly servers: ReadonlySet<string>;
+}
 
 ### build/core.chunk.d.ts#WifiChange
 interface WifiChange {
@@ -1581,6 +1704,9 @@ declare function createRunner(options: RunnerOptions): Runner;
 
 ### build/core.chunk.d.ts#decideScope
 declare function decideScope(scope: Scope, peer: Target, ledger?: PortLedger): ScopeDecision;
+
+### build/core.chunk.d.ts#decideWhois
+declare function decideWhois(name: string, state: WhoisState): WhoisDecision;
 
 ### build/core.chunk.d.ts#delayMetrics
 declare function delayMetrics(delaysMs: readonly number[]): DelayMetrics | undefined;
@@ -1660,6 +1786,9 @@ declare function readNetwork(text: string): Result<OwnerNetwork, string>;
 ### build/core.chunk.d.ts#readOrigin
 declare function readOrigin(records: readonly (readonly string[])[], address: string): Result<CymruOrigin, string>;
 
+### build/core.chunk.d.ts#readWhois
+declare function readWhois(reply: string, server: string): WhoisRead;
+
 ### build/core.chunk.d.ts#registrationGrants
 declare function registrationGrants(reason: string, registries?: readonly string[]): HostGrant[];
 
@@ -1684,6 +1813,18 @@ declare function secureBase(service: {
 
 ### build/core.chunk.d.ts#serviceFor
 declare function serviceFor(bootstrap: RdapBootstrap, address: string): RdapService | undefined;
+
+### build/core.chunk.d.ts#whoisExchange
+declare function whoisExchange(query: WhoisQuery, maxReply: number, request: WhoisRequest, signal: AbortSignal): Promise<WhoisExchange>;
+
+### build/core.chunk.d.ts#whoisGrants
+declare function whoisGrants(reason: string, servers?: readonly string[]): HostGrant[];
+
+### build/core.chunk.d.ts#whoisProbe
+declare function whoisProbe(query: WhoisQuery, options?: WhoisProbeOptions): Probe<WhoisInput, WhoisRaw>;
+
+### build/core.chunk.d.ts#whoisServerOf
+declare function whoisServerOf(reply: string): string | undefined;
 
 ### build/core.chunk.d.ts#widen
 declare function widen(scope: Scope, grants: readonly Grant[]): Result<Scope, string[]>;
@@ -3121,6 +3262,7 @@ interface NamesInput {
   readonly names: readonly string[];
   readonly resolver: VisitResolver;
   readonly registries?: readonly string[] | undefined;
+  readonly whoisServers?: readonly string[] | undefined;
   readonly tlsPort?: number | undefined;
 }
 
@@ -3129,6 +3271,7 @@ interface NamesOptions {
   readonly clock: Clock;
   readonly resolveZone: ZoneResolve;
   readonly rdap?: RdapGet | undefined;
+  readonly whois?: WhoisQuery | undefined;
   readonly tls?: TlsProbeOptions | false | undefined;
   readonly probes?: Partial<NamesProbes> | undefined;
   readonly dnsTimeoutMs?: number | undefined;
@@ -3142,6 +3285,7 @@ interface NamesOptions {
 interface NamesProbes {
   readonly zone: Probe<ZoneInput, ZoneRaw>;
   readonly registration: Probe<RegistrationInput, RegistrationRaw>;
+  readonly whois: Probe<WhoisInput, WhoisRaw>;
   readonly dns: Probe<DnsInput, DnsRaw>;
   readonly tls: Probe<TlsInput, TlsRaw>;
 }
