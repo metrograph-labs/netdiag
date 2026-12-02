@@ -160,6 +160,19 @@ describe("the reader of WHOIS", () => {
     expect(readWhois("Too many queries. Try again later.\n", "whois.eu")).toEqual({ kind: "unknown" });
     expect(readWhois("% Domain: not.a.record\n% The domain is not found.\n", "whois.eu")).toEqual({ kind: "unknown" });
   });
+
+  // The inputs of the class "slow regular expression": long runs of spaces and tabs around a colon. A reader with two
+  // groups that can match the same spaces takes a time that grows as the square of the run, far past the test limit.
+  it("reads long runs of spaces and tabs around a colon in a time that is linear in their length", () => {
+    const run = 150_000;
+    const spaces = " ".repeat(run);
+    const tabs = "\t".repeat(run);
+    expect(readWhois(`A${spaces}\nA:${tabs}\n${"\n".repeat(run)}Status:${tabs}x\n`, "whois.eu")).toEqual({ kind: "unknown" });
+    expect(readWhois(`Domain${spaces}:${tabs}example.eu${tabs}\nRegistrar:\n  name:${tabs}\n  Name:${tabs}Example SAS${tabs}\n`, "whois.eu")).toEqual({
+      kind: "record",
+      record: { domain: "example.eu", registrar: "Example SAS", nameservers: [] },
+    });
+  });
 });
 
 describe("the WHOIS probe", () => {

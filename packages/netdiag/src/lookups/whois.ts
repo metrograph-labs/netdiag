@@ -119,14 +119,26 @@ export interface WhoisState {
   readonly servers: ReadonlySet<string>;
 }
 
-const FIELD = /^\s*([A-Za-z][A-Za-z /-]*?)\s*:\s*(.*?)\s*$/u;
-const ABSENT = [/\b(?:no match|not found|no entries found|no data found|no object found)\b/iu, /^\s*status:\s*(?:available|free)\s*$/imu];
+const KEY = /^[A-Za-z][A-Za-z /-]*$/u;
+const ABSENT = [/\b(?:no match|not found|no entries found|no data found|no object found)\b/iu, /^[ \t]*status:[ \t]*(?:available|free)[ \t]*$/imu];
 const DOMAIN_KEYS = ["domain name", "domain"];
 const REGISTRAR_KEYS = ["registrar", "registrar name", "sponsoring registrar"];
 const REGISTERED_KEYS = ["creation date", "created", "registered", "registered on", "registration date", "domain record activated"];
 const EXPIRES_KEYS = ["registry expiry date", "registrar registration expiration date", "expiry date", "expiration date", "expire date", "expires", "domain expires", "paid-till"];
 const NAMESERVER_KEYS = ["name server", "name servers", "nameserver", "nameservers", "nserver"];
 const HOST = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/u;
+
+/**
+ * This function reads one line as a field: the key before the first colon, and the value after it. It removes the
+ * spaces at the two ends of each part. A line with no colon, or with a key that is not a word, gives `undefined`.
+ * No pattern has two groups that can match the same spaces, so the time is linear in the length of the line.
+ */
+function fieldOf(line: string): { readonly key: string; readonly value: string } | undefined {
+  const colon = line.indexOf(":");
+  if (colon < 0) return undefined;
+  const key = line.slice(0, colon).trim();
+  return KEY.test(key) ? { key: key.toLowerCase(), value: line.slice(colon + 1).trim() } : undefined;
+}
 
 function exchangeKey(host: string, query: string): string {
   return `${host}\n${query}`;
@@ -145,9 +157,9 @@ function fieldValues(lines: readonly string[], keys: readonly string[]): string[
   for (let at = 0; at < lines.length; at += 1) {
     const line = lines[at] ?? "";
     if (/^[%#]/u.test(line)) continue;
-    const match = FIELD.exec(line);
-    if (match === null || !keys.includes((match[1] ?? "").toLowerCase())) continue;
-    const value = match[2] ?? "";
+    const field = fieldOf(line);
+    if (field === undefined || !keys.includes(field.key)) continue;
+    const value = field.value;
     if (value !== "") {
       values.push(value);
       continue;
@@ -159,7 +171,7 @@ function fieldValues(lines: readonly string[], keys: readonly string[]): string[
 
 /** This function gives the name of a registrar from its values: the value of the line `Name:` of a block, or the first value. */
 function registrarOf(values: readonly string[]): string | undefined {
-  const named = values.map((value) => /^name\s*:\s*(.+)$/iu.exec(value)?.[1]?.trim()).find((value) => value !== undefined && value !== "");
+  const named = values.map((value) => fieldOf(value)).map((field) => (field?.key === "name" ? field.value : undefined)).find((value) => value !== undefined && value !== "");
   const first = named ?? values[0];
   return first === undefined || first === "" ? undefined : shown(first);
 }
