@@ -7,6 +7,7 @@ import { observe, type Fact } from "./fact.ts";
 import type { RdapGet } from "./lookups/owner.ts";
 import { registrationProbe, type RegistrationInput, type RegistrationRaw } from "./lookups/registration.ts";
 import type { ZoneAnswer, ZoneResolve } from "./lookups/zone.ts";
+import type { WhoisQuery } from "./lookups/whois.ts";
 import { lookupNames, nameRecords, type NamesOptions } from "./names.ts";
 import { DNS_PROBE, type DnsInput, type DnsRaw } from "./probes/native.ts";
 import type { Probe } from "./probe.ts";
@@ -37,6 +38,10 @@ const ZONES: Readonly<Record<string, ZoneAnswer>> = {
   "SOA cdn.example.net": soa("a.cdn.example.net"),
   "NS cdn.example.net": names("a.cdn.example.net", "b.cdn.example.net"),
   "CNAME broken.example": { outcome: "servfail", code: "ESERVFAIL" },
+  "CNAME www.example.edu": NODATA,
+  "SOA www.example.edu": NODATA,
+  "SOA example.edu": soa("ns-1.example.edu"),
+  "NS example.edu": names("ns-1.example.edu"),
 };
 
 const resolveZone: ZoneResolve = (query) => Promise.resolve(ZONES[`${query.type} ${query.name}`] ?? { outcome: "nxdomain", code: "ENOTFOUND" });
@@ -138,6 +143,31 @@ describe("the lookup of names", () => {
   it("refuses a name that is not a DNS name and a resolver that is not an IP address before the first probe", async () => {
     await expect(lookupNames({ names: ["not a name"], resolver: { address: RESOLVER } }, options())).rejects.toThrow(TypeError);
     await expect(lookupNames({ names: ["example.com"], resolver: { address: "resolver.example" } }, options())).rejects.toThrow(TypeError);
+  });
+});
+
+describe("the registrar of a zone with no RDAP server", () => {
+  /** The answers of the fake port of WHOIS, by `host query`: IANA names the server of `edu`, and that server has example.edu. */
+  const ANSWERS: Readonly<Record<string, string>> = {
+    "whois.iana.org edu": ["domain:       EDU", "", "whois:        whois.educause.edu", ""].join("\n"),
+    "whois.educause.edu example.edu": ["Domain Name: EXAMPLE.EDU", "", "Name Servers:", "\tNS-1.EXAMPLE.EDU", "", "Domain expires:             31-Jul-2027", ""].join("\n"),
+  };
+
+  it("asks WHOIS only for the zones that RDAP has not listed, and the WHOIS fact gives the registrar", async () => {
+    const queries: string[] = [];
+    const whois: WhoisQuery = (request) => {
+      queries.push(`${request.host} ${request.query}`);
+      const answer = ANSWERS[`${request.host} ${request.query}`];
+      return answer === undefined ? Promise.reject(new Error("The test has no answer.")) : Promise.resolve(answer);
+    };
+    const report = await lookupNames({ names: ["www.example.edu", "www.example.com"], resolver: { address: RESOLVER } }, options({ tls: false, whois }));
+    expect(queries).toEqual(["whois.iana.org edu", "whois.educause.edu example.edu"]);
+    const [edu, com] = report.names;
+    expect(edu?.zones).toMatchObject([{ zone: "example.edu", registration: { outcome: "found", registrar: "EDUCAUSE" } }]);
+    expect(edu?.problems).toEqual([]);
+    expect(com?.zones).toMatchObject([{ zone: "example.com", registration: { registrar: "Registrar A" } }]);
+    const sources = report.facts.filter((fact) => fact.kind === DNS_REGISTRATION.kind).map((fact) => `${fact.subject.host} ${fact.source.probe}`);
+    expect(sources).toEqual(["example.edu rdap.registration", "example.com rdap.registration", "example.edu whois.registration"]);
   });
 });
 

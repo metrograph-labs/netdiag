@@ -1,10 +1,11 @@
 import type { Clock } from "@mark1russell7/algebra/clock";
 import { factsOf, type Fact } from "./fact.ts";
 import { DNS_ANSWER, DNS_REGISTRATION, DNS_ZONE, TLS_HANDSHAKE, type CertProblem, type DomainRegistration, type NameZone, type RecordType, type Trust } from "./kinds.ts";
-import { registrationGrants } from "./lookups/grants.ts";
+import { registrationGrants, whoisGrants } from "./lookups/grants.ts";
 import type { RdapGet } from "./lookups/owner.ts";
 import { RDAP_DOMAIN_REGISTRIES } from "./lookups/rdap.ts";
 import { registrationProbe, type RegistrationInput, type RegistrationRaw } from "./lookups/registration.ts";
+import { WHOIS_SERVERS, whoisProbe, type WhoisInput, type WhoisQuery, type WhoisRaw } from "./lookups/whois.ts";
 import { MAX_ZONE_NAMES, zoneName, zoneProbe, type ZoneInput, type ZoneRaw, type ZoneResolve } from "./lookups/zone.ts";
 import { DNS_PROBE, tlsProbe, type DnsInput, type DnsRaw, type TlsInput, type TlsProbeOptions, type TlsRaw } from "./probes/native.ts";
 import type { Probe } from "./probe.ts";
@@ -15,13 +16,14 @@ import { describeOutcome } from "./visit.ts";
 import type { VisitResolver } from "./visit-types.ts";
 
 // The lookup of the names of a service: the DNS zone of each name and of each alias, the registrar of each zone, and
-// the root CA of the certificate of each name. A model of the parts of a service reads these facts: a name needs its
+// the root CA of the certificate of each name. A zone of a top-level domain with no RDAP server gets its registrar from WHOIS. A model of the parts of a service reads these facts: a name needs its
 // zones, each zone needs its registrar and its name servers, and a name with TLS needs the CA of its root.
 
 /** The probes of a lookup of names. A test gives its own probes, with the parse of the real probes. */
 export interface NamesProbes {
   readonly zone: Probe<ZoneInput, ZoneRaw>;
   readonly registration: Probe<RegistrationInput, RegistrationRaw>;
+  readonly whois: Probe<WhoisInput, WhoisRaw>;
   readonly dns: Probe<DnsInput, DnsRaw>;
   readonly tls: Probe<TlsInput, TlsRaw>;
 }
@@ -34,6 +36,8 @@ export interface NamesInput {
   readonly resolver: VisitResolver;
   /** The hosts of the registries that the lookup can send names to. The default is `RDAP_DOMAIN_REGISTRIES`. */
   readonly registries?: readonly string[] | undefined;
+  /** The hosts of the WHOIS servers that the lookup can send names to. The default is `WHOIS_SERVERS`. */
+  readonly whoisServers?: readonly string[] | undefined;
   /** The port of the TLS handshake with each name. The default is 443. */
   readonly tlsPort?: number | undefined;
 }
@@ -45,6 +49,8 @@ export interface NamesOptions {
   readonly resolveZone: ZoneResolve;
   /** The port of the lookups in RDAP. Without it, the lookup finds no registrar. */
   readonly rdap?: RdapGet | undefined;
+  /** The port of the lookups in WHOIS, for the zones of a top-level domain with no RDAP server. Without it, such a zone has no registrar. */
+  readonly whois?: WhoisQuery | undefined;
   /** The trust stores of the TLS handshakes. `false` starts no handshake, so the lookup finds no CA. */
   readonly tls?: TlsProbeOptions | false | undefined;
   /** The probes that replace the real probes. */
@@ -67,7 +73,7 @@ export interface NameZoneLink {
   /** The name of the chain that the zone holds: the name or one of its aliases. */
   readonly holds: string;
   readonly nameservers: readonly string[];
-  /** The registration of the zone, when the lookup asked RDAP. */
+  /** The registration of the zone, when the lookup asked RDAP or WHOIS. */
   readonly registration?: DomainRegistration | undefined;
 }
 
@@ -119,9 +125,11 @@ function namesOf(input: NamesInput): string[] {
 
 /**
  * This function looks up the parts of each name. They are the zones of the name and of its aliases, and the
- * registration of each zone in RDAP. One TLS handshake gives the certificate of the name.
+ * registration of each zone. The registration comes from RDAP, or from WHOIS when RDAP has no server for the zone. One TLS handshake
+ * gives the certificate of the name.
  *
- * - The scope grants the resolver, the hosts of RDAP when `rdap` is given, and each address that the resolver gives for a name.
+ * - The scope grants the resolver and each address that the resolver gives for a name.
+ * - The scope also grants the hosts of RDAP when `rdap` is given, and the hosts of WHOIS when `whois` is also given.
  * - The handshake goes to the first address of the name, with the name for SNI.
  * - It throws before the first probe for a name that is not a DNS name or for a resolver that is not an IP address.
  */
@@ -131,12 +139,15 @@ export async function lookupNames(input: NamesInput, options: NamesOptions): Pro
   const given = options.probes ?? {};
   const zone = given.zone ?? zoneProbe(options.resolveZone);
   const registration = given.registration ?? (options.rdap === undefined ? undefined : registrationProbe(options.rdap));
+  const whoisServers = input.whoisServers ?? WHOIS_SERVERS;
+  const whois = registration === undefined ? undefined : (given.whois ?? (options.whois === undefined ? undefined : whoisProbe(options.whois)));
   const dns = given.dns ?? DNS_PROBE;
   const tls = options.tls === false ? undefined : (given.tls ?? tlsProbe(options.tls));
   const resolver = target(input.resolver.address);
   if (resolver.kind === "name") throw new TypeError(`"${input.resolver.address}" is not an IP address of a resolver.`);
   const grants: Grant[] = [namedGrant(resolver, "the DNS resolver")];
   if (registration !== undefined) grants.push(...registrationGrants("the registrations of the names", registries));
+  if (whois !== undefined) grants.push(...whoisGrants("the registrations of the names", whoisServers));
   const scope = scopeOf(grants);
   if (scope.tag === "err") throw new RangeError(`The grants of the lookup have problems: ${scope.error.join(" ")}`);
   const runner = createRunner({ scope: scope.value, clock: options.clock, wall: options.wall });
@@ -151,7 +162,11 @@ export async function lookupNames(input: NamesInput, options: NamesOptions): Pro
 
   const zoneFacts = await run("lookup of the zones", zone, { names, ...query });
   const zones = [...new Set(factsOf(DNS_ZONE, zoneFacts).flatMap((fact) => (fact.value.outcome === "found" && fact.value.zone !== undefined ? [fact.value.zone] : [])))];
-  if (registration !== undefined && zones.length > 0) await run("lookup of the registrations", registration, { names: zones, registries });
+  if (registration !== undefined && zones.length > 0) {
+    const facts = await run("lookup of the registrations", registration, { names: zones, registries });
+    const unlisted = factsOf(DNS_REGISTRATION, facts).flatMap((fact) => (fact.value.outcome === "unlisted" ? [fact.value.name] : []));
+    if (whois !== undefined && unlisted.length > 0) await run("lookup of the registrations in WHOIS", whois, { names: unlisted, servers: whoisServers });
+  }
 
   if (tls !== undefined) {
     for (const name of names) {
@@ -183,7 +198,9 @@ export async function lookupNames(input: NamesInput, options: NamesOptions): Pro
  */
 export function nameRecords(names: readonly string[], facts: readonly Fact[]): NameRecord[] {
   const zoneOf = new Map<string, NameZone>(factsOf(DNS_ZONE, facts).map((fact) => [fact.value.name, fact.value]));
-  const registrationOf = new Map<string, DomainRegistration>(factsOf(DNS_REGISTRATION, facts).map((fact) => [fact.value.name, fact.value]));
+  // A later fact of a zone replaces an earlier fact that did not find it: a fact of WHOIS comes after the fact `unlisted` of RDAP.
+  const registrationOf = new Map<string, DomainRegistration>();
+  for (const { value } of factsOf(DNS_REGISTRATION, facts)) if (registrationOf.get(value.name)?.outcome !== "found") registrationOf.set(value.name, value);
   const handshakes = factsOf(TLS_HANDSHAKE, facts);
   return names.map((name): NameRecord => {
     const chain: string[] = [];

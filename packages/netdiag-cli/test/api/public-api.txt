@@ -31,6 +31,13 @@ RDAP_SOURCE: build/index.d.ts#RDAP_SOURCE
 SCHEMES: build/report.chunk.d.ts#SCHEMES
 type Scheme: build/report.chunk.d.ts#Scheme
 TOP_CAUSES: build/report.chunk.d.ts#TOP_CAUSES
+WHOIS_ACTIVE_HOSTS: build/index.d.ts#WHOIS_ACTIVE_HOSTS
+WHOIS_MAX_BYTES: build/index.d.ts#WHOIS_MAX_BYTES
+WHOIS_REST_MS: build/index.d.ts#WHOIS_REST_MS
+WHOIS_TIMEOUT_MS: build/index.d.ts#WHOIS_TIMEOUT_MS
+type WhoisPace: build/index.d.ts#WhoisPace
+type WhoisSocket: build/index.d.ts#WhoisSocket
+type WhoisSocketLimits: build/index.d.ts#WhoisSocketLimits
 check: build/index.d.ts#check
 createNetdiagCli: build/index.d.ts#createNetdiagCli
 formatNames: build/index.d.ts#formatNames
@@ -42,6 +49,7 @@ main: build/index.d.ts#main
 names: build/index.d.ts#names
 networkName: build/report.chunk.d.ts#networkName
 nextSteps: build/report.chunk.d.ts#nextSteps
+nodeWhoisSocket: build/index.d.ts#nodeWhoisSocket
 originAsText: build/report.chunk.d.ts#originAsText
 originLines: build/report.chunk.d.ts#originLines
 originText: build/report.chunk.d.ts#originText
@@ -57,7 +65,9 @@ subjectText: build/report.chunk.d.ts#subjectText
 systemDeps: build/index.d.ts#systemDeps
 systemNamesDeps: build/index.d.ts#systemNamesDeps
 systemRdap: build/index.d.ts#systemRdap
+systemWhois: build/index.d.ts#systemWhois
 userAgentOf: build/index.d.ts#userAgentOf
+whoisPort: build/index.d.ts#whoisPort
 
 ## ./report (build/report.d.ts): names
 
@@ -110,6 +120,7 @@ interface NamesDeps {
   readonly resolvers: readonly string[];
   readonly resolveZone: ZoneResolve;
   readonly rdap?: RdapGet | undefined;
+  readonly whois?: WhoisQuery | undefined;
   readonly tls?: TlsProbeOptions | undefined;
   readonly signal?: AbortSignal | undefined;
 }
@@ -132,6 +143,34 @@ export declare const RDAP_ACTIVE_HOSTS = 2;
 ### build/index.d.ts#RDAP_SOURCE
 export declare const RDAP_SOURCE = "RDAP";
 
+### build/index.d.ts#WHOIS_ACTIVE_HOSTS
+export declare const WHOIS_ACTIVE_HOSTS = 2;
+
+### build/index.d.ts#WHOIS_MAX_BYTES
+export declare const WHOIS_MAX_BYTES = 65536;
+
+### build/index.d.ts#WHOIS_REST_MS
+export declare const WHOIS_REST_MS = 2e3;
+
+### build/index.d.ts#WHOIS_TIMEOUT_MS
+export declare const WHOIS_TIMEOUT_MS = 1e4;
+
+### build/index.d.ts#WhoisPace
+interface WhoisPace {
+  readonly scheduler: HostScheduler;
+  readonly restMs?: number | undefined;
+}
+
+### build/index.d.ts#WhoisSocket
+type WhoisSocket = (host: string, query: string, signal: AbortSignal) => Promise<string>;
+
+### build/index.d.ts#WhoisSocketLimits
+interface WhoisSocketLimits {
+  readonly port?: number | undefined;
+  readonly timeoutMs?: number | undefined;
+  readonly maxBytes?: number | undefined;
+}
+
 ### build/index.d.ts#check
 export declare function check(options: CheckOptions, deps: CheckDeps): Promise<CheckReport>;
 
@@ -146,6 +185,9 @@ export declare function main(argv: readonly string[]): Promise<number>;
 
 ### build/index.d.ts#names
 export declare function names(options: NamesCommandOptions, deps: NamesDeps): Promise<NamesReport>;
+
+### build/index.d.ts#nodeWhoisSocket
+export declare function nodeWhoisSocket(limits?: WhoisSocketLimits): WhoisSocket;
 
 ### build/index.d.ts#packageVersion
 export declare function packageVersion(): string;
@@ -162,8 +204,14 @@ export declare function systemNamesDeps(): NamesDeps;
 ### build/index.d.ts#systemRdap
 export declare function systemRdap(version: string): RdapGet;
 
+### build/index.d.ts#systemWhois
+export declare function systemWhois(): WhoisQuery;
+
 ### build/index.d.ts#userAgentOf
 export declare function userAgentOf(version: string): string;
+
+### build/index.d.ts#whoisPort
+export declare function whoisPort(pace: WhoisPace, socket: WhoisSocket): WhoisQuery;
 
 ### build/report.chunk.d.ts#ADD_GATEWAY
 declare const ADD_GATEWAY = "Give the address of your router with --gateway <address>.";

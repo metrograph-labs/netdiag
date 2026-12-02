@@ -1196,7 +1196,7 @@ export interface DomainRegistration {
   readonly outcome: RegistrationOutcome;
   /** The registered domain that holds the name, for example `example.com` for `www.example.com`. */
   readonly domain?: string | undefined;
-  /** The host of the RDAP server of the registry that gave the last answer. */
+  /** The host of the RDAP or WHOIS server of the registry that gave the last answer. */
   readonly registry?: string | undefined;
   /** The name of the registrar of the domain. */
   readonly registrar?: string | undefined;
@@ -1218,7 +1218,7 @@ export interface DomainRegistration {
 export const DNS_REGISTRATION: FactKind<DomainRegistration> = defineFactKind<DomainRegistration>({
   kind: "dns.registration",
   layer: "dns",
-  summary: "The registered domain that holds a name, its registry, its registrar and the end of its registration, from a lookup in RDAP.",
+  summary: "The registered domain that holds a name, its registry, its registrar and the end of its registration, from a lookup in RDAP or WHOIS.",
   check: (value): value is DomainRegistration =>
     isRecord(value) &&
     isText(value["name"]) &&

@@ -38,6 +38,7 @@ netdiag names <name...> [--resolver <address>] [--no-tls]
 The command gives the parts of each name. They are the DNS zone of the name and of each alias, and the name servers and the registrar of each zone. The root CA of the certificate is a part too.
 
 - It sends the names to the DNS resolver, to the bootstrap host of IANA and to the registry of each zone in RDAP.
+- For a zone with no RDAP server, it asks `whois.iana.org` and the WHOIS server of the registry over TCP port 43. It rests each WHOIS server 2 seconds between two queries.
 - It sends one TLS handshake to the first address of each name. `--no-tls` sends none, so the output has no CA.
 - `--json` gives the record of each name and each fact.
 
