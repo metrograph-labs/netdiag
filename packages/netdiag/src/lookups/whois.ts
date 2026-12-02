@@ -133,7 +133,7 @@ const HOST = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9]
  * spaces at the two ends of each part. A line with no colon, or with a key that is not a word, gives `undefined`.
  * No pattern has two groups that can match the same spaces, so the time is linear in the length of the line.
  */
-function fieldOf(line: string): { readonly key: string; readonly value: string } | undefined {
+function whoisLineField(line: string): { readonly key: string; readonly value: string } | undefined {
   const colon = line.indexOf(":");
   if (colon < 0) return undefined;
   const key = line.slice(0, colon).trim();
@@ -157,7 +157,7 @@ function fieldValues(lines: readonly string[], keys: readonly string[]): string[
   for (let at = 0; at < lines.length; at += 1) {
     const line = lines[at] ?? "";
     if (/^[%#]/u.test(line)) continue;
-    const field = fieldOf(line);
+    const field = whoisLineField(line);
     if (field === undefined || !keys.includes(field.key)) continue;
     const value = field.value;
     if (value !== "") {
@@ -171,7 +171,7 @@ function fieldValues(lines: readonly string[], keys: readonly string[]): string[
 
 /** This function gives the name of a registrar from its values: the value of the line `Name:` of a block, or the first value. */
 function registrarOf(values: readonly string[]): string | undefined {
-  const named = values.map((value) => fieldOf(value)).map((field) => (field?.key === "name" ? field.value : undefined)).find((value) => value !== undefined && value !== "");
+  const named = values.map((value) => whoisLineField(value)).map((field) => (field?.key === "name" ? field.value : undefined)).find((value) => value !== undefined && value !== "");
   const first = named ?? values[0];
   return first === undefined || first === "" ? undefined : shown(first);
 }
