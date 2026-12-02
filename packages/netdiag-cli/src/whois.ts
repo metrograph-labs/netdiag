@@ -32,7 +32,8 @@ export interface WhoisSocketLimits {
 
 /**
  * This function makes a WHOIS socket over `node:net`. The socket sends the query and a CR LF, and reads the answer
- * until the server closes the connection. It rejects on a time-out, on an answer that is too long and on the signal.
+ * until the server closes the connection. It keeps its side open after the query. It rejects on a time-out, on an
+ * empty answer, on an answer that is too long and on the signal.
  */
 export function nodeWhoisSocket(limits: WhoisSocketLimits = {}): WhoisSocket {
   const port = limits.port ?? WHOIS_PORT;
@@ -55,7 +56,8 @@ export function nodeWhoisSocket(limits: WhoisSocketLimits = {}): WhoisSocket {
       const abort = (): void => stop(signal.reason);
       signal.addEventListener("abort", abort, { once: true });
       socket.setTimeout(timeoutMs, () => stop(new Error(`The WHOIS server ${host} gave no complete answer in ${timeoutMs} ms.`)));
-      socket.on("connect", () => socket.end(`${query}\r\n`));
+      // The socket keeps its side open after the query: whois.iana.org closes a half-closed connection with no answer.
+      socket.on("connect", () => socket.write(`${query}\r\n`));
       socket.on("data", (chunk: Buffer) => {
         size += chunk.length;
         if (size > maxBytes) stop(new Error(`The answer of the WHOIS server ${host} is longer than ${maxBytes} bytes.`));
@@ -64,7 +66,9 @@ export function nodeWhoisSocket(limits: WhoisSocketLimits = {}): WhoisSocket {
       socket.on("error", (error) => stop(error));
       socket.on("close", () => {
         signal.removeEventListener("abort", abort);
-        if (size <= maxBytes) resolve(Buffer.concat(chunks).toString("utf8"));
+        if (size > maxBytes) return;
+        if (size === 0) reject(new Error(`The WHOIS server ${host} closed the connection with no answer.`));
+        else resolve(Buffer.concat(chunks).toString("utf8"));
       });
     });
 }

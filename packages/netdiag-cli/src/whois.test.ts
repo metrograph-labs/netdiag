@@ -90,6 +90,23 @@ describe("the socket of node:net", () => {
     expect(answer).toBe('query: "example.edu\\r\\n"\nDomain Name: EXAMPLE.EDU\n');
   });
 
+  it("gets the answer of a server that closes a half-closed connection with no answer, as whois.iana.org does", async () => {
+    const port = await serve((socket) => {
+      let ended = false;
+      socket.on("end", () => {
+        ended = true;
+        socket.destroy();
+      });
+      socket.on("data", () => setTimeout(() => (ended ? undefined : socket.end("domain: EDU\nwhois: whois.educause.edu\n")), 20));
+    });
+    await expect(nodeWhoisSocket({ port })("127.0.0.1", "edu", signal)).resolves.toBe("domain: EDU\nwhois: whois.educause.edu\n");
+  });
+
+  it("refuses an empty answer, so that the lookup does not read it as an answer with no record", async () => {
+    const port = await serve((socket) => socket.on("data", () => socket.end()));
+    await expect(nodeWhoisSocket({ port })("127.0.0.1", "edu", signal)).rejects.toThrow("The WHOIS server 127.0.0.1 closed the connection with no answer.");
+  });
+
   it("refuses an answer that is longer than the limit", async () => {
     const port = await serve((socket) => socket.end("x".repeat(200)));
     await expect(nodeWhoisSocket({ port, maxBytes: 100 })("127.0.0.1", "example.edu", signal)).rejects.toThrow(/longer than 100 bytes/);
