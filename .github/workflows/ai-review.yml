@@ -14,6 +14,6 @@ permissions:
 
 jobs:
   review:
-    uses: mark1russell7/template/.github/workflows/reusable-ai-review.yml@70f126c78c99415b9d00c3b2a0f1e7dac8d3eb5d # main
+    uses: mark1russell7/template/.github/workflows/reusable-ai-review.yml@8a9d8ff3dcf942949dfd77b7303578a7fdc51ba9 # main
     secrets:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
