@@ -17,7 +17,7 @@
     "@mark1russell7/netdiag": "workspace:*",
     "@mark1russell7/netdiag-cli": "workspace:*",
     "@mark1russell7/rigor-generators": "^0.1.16",
-    "@mark1russell7/site-pages": "^0.8.0",
+    "@mark1russell7/site-pages": "^0.9.2",
     "@netdiag/lab": "workspace:*",
     "@types/node": "^26.6.5",
     "@vitest/coverage-v8": "^5.0.3",
