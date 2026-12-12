@@ -159,6 +159,7 @@ Each run of `netdiag` is one span of a trace, with the service name `netdiag` an
 
 - With no value in `OTEL_EXPORTER_OTLP_ENDPOINT`, no span leaves the computer, and the program loads no exporter.
 - With a value, the program sends the spans to that OpenTelemetry collector over OTLP before it ends.
+- The protocol comes from `OTEL_EXPORTER_OTLP_PROTOCOL`: `http/protobuf` (the default) or `http/json`. The package installs the exporters of the two protocols.
 - The span has the exit code in the attribute `process.exit.code`. An exit code that is not 0 gives the status `error`.
 - The span has no argument of the command. A target can be the name of a private host.
 - Each run of a probe is a child span of the run, with the name `probe <id>`, for example `probe tcp.connect`. Thus a trace shows which probe was slow or failed.

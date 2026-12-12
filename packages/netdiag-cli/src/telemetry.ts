@@ -5,8 +5,10 @@ import { context, SpanStatusCode, trace } from "@opentelemetry/api";
 // with the resource of the program, and runs its command in one span. The check runs in that span, so each span of the
 // check is in the trace of the run.
 //
-// - The spans leave the process only when `OTEL_EXPORTER_OTLP_ENDPOINT` has a value. Then the program loads the exporters of
-//   `@mark1russell7/otel-ts/node/export`, and the stop of the context flushes them before the program ends.
+// - The spans leave the process only when `OTEL_EXPORTER_OTLP_ENDPOINT` has a value. Then the program loads the entry
+//   `@mark1russell7/otel-ts/node/export` and the trace exporter of the protocol, and the stop of the context flushes it.
+// - The protocol comes from `OTEL_EXPORTER_OTLP_PROTOCOL`: `http/protobuf` (the default) or `http/json`. This package
+//   installs the exporters of the two protocols.
 // - With no endpoint, the program loads no exporter, and no span leaves the computer.
 // - The span has no argument of the command line. A target can be the name of a private host.
 
@@ -29,10 +31,17 @@ export interface TelemetryOptions {
 /** This function registers the context of the traces of a run, with the resource of the program. */
 export async function startTelemetry(options: TelemetryOptions): Promise<NodeContext> {
   const env = options.env ?? process.env;
-  const spanProcessors =
-    options.spanProcessors ??
-    (env["OTEL_EXPORTER_OTLP_ENDPOINT"] ? (await import("@mark1russell7/otel-ts/node/export")).exportSpanProcessors({ env }) : []);
+  const spanProcessors = options.spanProcessors ?? (await exportProcessors(env));
   return startNodeContext({ serviceName: SERVICE_NAME, resourceAttributes: { "service.version": options.version }, spanProcessors, env });
+}
+
+/** This function gives the span processors that export to the endpoint of `env`. With no endpoint, it gives no processor. */
+async function exportProcessors(env: NodeJS.ProcessEnv): Promise<NonNullable<NodeContextOptions["spanProcessors"]>> {
+  if (!env["OTEL_EXPORTER_OTLP_ENDPOINT"]) return [];
+  const exporting = await import("@mark1russell7/otel-ts/node/export");
+  // This program is an ES module, so it loads the trace exporter with `import()` first. Then no CommonJS copy of it loads.
+  await exporting.preloadOtlpExporters(env, ["traces"]);
+  return exporting.exportSpanProcessors({ env });
 }
 
 /**

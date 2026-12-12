@@ -100,6 +100,21 @@ describe("the traces of the command line", () => {
     expect(collector.spansByScope().get(SERVICE_NAME)).toEqual(new Set([RUN_SPAN]));
   });
 
+  it("exports the spans of a run with the default protocol, http/protobuf", async () => {
+    const collector: StubCollector = await startStubCollector();
+    stops.push(() => collector.close());
+    vi.stubEnv("OTEL_EXPORTER_OTLP_ENDPOINT", collector.endpoint);
+    // With no protocol in the variables, the exporter of `http/protobuf` loads. This package must install it.
+    const telemetry = await startTelemetry({ version: "0.0.0-test", env: { OTEL_EXPORTER_OTLP_ENDPOINT: collector.endpoint } });
+
+    await runTraced(["check", "shop.example"], []);
+    await telemetry.shutdown();
+
+    // The stub collector counts each export, but it reads only JSON. A protobuf export gives it no span names.
+    expect(collector.exports).toBeGreaterThan(0);
+    expect(collector.spansByScope().size).toBe(0);
+  });
+
   it("exports nothing with no endpoint", async () => {
     const collector: StubCollector = await startStubCollector();
     stops.push(() => collector.close());
