@@ -1,5 +1,11 @@
 # @mark1russell7/netdiag-cli
 
+## 0.5.30
+
+### Patch Changes
+
+- 53df9e9: The command line uses `@mark1russell7/otel-ts` 0.16. That version installs no SDK package, so this package installs the packages of the entries that it imports. These are `/node/context` and `/node/export`, with the trace exporters of the two OTLP protocols. The API does not change.
+
 ## 0.5.29
 
 ### Patch Changes
