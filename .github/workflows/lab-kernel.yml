@@ -5,7 +5,8 @@
 # The command is packages/lab/src/kernel/main.ts. The job fails when a case gives no read, or when the recall of a
 # class is below its bar in packages/lab/bars/kernel.json. The bars hold for 5 rounds, so a run with other rounds has
 # no gate. A dispatch with 5 runs or more and `bars` true computes new bars (step 4). The job `where` starts the
-# where cases of ND-15 in their own worlds, with the bars in packages/lab/bars/where.json.
+# where cases of ND-15 in their own worlds, with the bars in packages/lab/bars/where.json. The job `e4` starts the
+# same command in the guest of a VM, layer E4.
 name: Lab (kernel)
 
 on:
@@ -25,6 +26,11 @@ on:
         default: "[1]"
       bars:
         description: Compute the bars of the gate from the scores of the runs. This needs 5 runs or more.
+        type: boolean
+        required: false
+        default: false
+      e4:
+        description: Also start the kernel lab in the guest of a VM, layer E4. Each run of the list is one guest.
         type: boolean
         required: false
         default: false
@@ -88,6 +94,7 @@ jobs:
   # The where cases (ND-15): a loss on one link of the path, and the part of the path that lossStart of netdiag gives.
   # The command is packages/lab/src/kernel/where-main.ts. The job fails for a run with no read, and for a hit rate
   # below its bar. The bars hold for 5 rounds. Until a dispatch gives the file of the bars, the job has no gate.
+  # A case below its bar gets up to 20 rounds (packages/lab/src/looks.ts), so the job has 90 minutes.
   where:
     name: Kernel lab, where the loss starts
     strategy:
@@ -96,7 +103,7 @@ jobs:
       matrix:
         run: ${{ fromJSON(inputs.runs || '[1]') }}
     runs-on: ubuntu-26.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       ROUNDS: ${{ inputs.rounds || '5' }}
     steps:
@@ -131,6 +138,74 @@ jobs:
           path: lab-where-out/
           if-no-files-found: error
           retention-days: 30
+
+  # The kernel lab on layer E4: the command of the job `lab`, in the guest of a VM with its own kernel.
+  # The workflow vm-run.yml of systems makes the guest. The commit of the uses line is also the input
+  # harness. The guest installs this checkout from its lockfile. A runner with no KVM gives a void run with no record.
+  # E4 has no bars yet, so the job is not in the check `Kernel lab OK`. It starts on a push to main and on a dispatch
+  # with e4 true. A dispatch with 5 runs gives the bars of E4. Then the job goes into the check of each pull request.
+  e4:
+    name: Kernel lab in a VM guest (E4)
+    if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.e4) }}
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        run: ${{ fromJSON(inputs.runs || '[1]') }}
+    uses: metrograph-labs/systems/.github/workflows/vm-run.yml@e28ef1d31f40430691e037f4676e62d1ad35ea4f # main
+    with:
+      harness: e28ef1d31f40430691e037f4676e62d1ad35ea4f
+      argv: ${{ format('["node", "packages/lab/src/kernel/main.ts", "--rounds", "{0}", "--out", "/out/lab"]', fromJSON(inputs.rounds || '5')) }}
+      limit: 120
+      artifact: lab-e4-${{ github.sha }}-${{ matrix.run }}
+
+  # The read of the E4 runs. Each guest writes run.json: why the run ended, its exit code and the kernel of the guest.
+  # A run with no record has no read, and a missing read is not a pass. Thus the job fails on a void run.
+  e4-read:
+    name: Read of the E4 runs
+    needs: [e4]
+    if: ${{ !cancelled() && needs.e4.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: lab-e4-${{ github.sha }}-*
+          path: e4-runs
+      - name: The end of each guest
+        run: |
+          shopt -s nullglob
+          # The download puts a single artifact in the path itself, with no folder of its own. Give it a folder, as with more runs.
+          if [ -f e4-runs/runner.txt ]; then mv e4-runs e4-one && mkdir e4-runs && mv e4-one e4-runs/run-1; fi
+          folders=(e4-runs/*/)
+          if [ ${#folders[@]} -eq 0 ]; then echo "::error::no artifact of an E4 run"; exit 1; fi
+          {
+            echo "## The kernel lab on layer E4"
+            echo
+            echo "| Run | Guest | Ended | Status | Kernel | Install (s) | Lab (s) |"
+            echo "| --- | --- | --- | --- | --- | --- | --- |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          bad=0
+          for folder in "${folders[@]}"; do
+            run="$(basename "$folder")"
+            record="${folder}out/run.json"
+            if [ ! -f "$record" ]; then
+              why="$(grep -h '^void' "${folder}runner.txt" 2>/dev/null || echo 'the guest gave no record')"
+              echo "| $run | no read: $why | - | - | - | - | - |" >> "$GITHUB_STEP_SUMMARY"
+              echo "::error::$run: no read, because $why"
+              bad=1
+              continue
+            fi
+            jq -r --arg run "$run" '"| \($run) | yes | \(.ended) | \(.status) | \(.kernel) | \(.installMs / 1000 | floor) | \(.ms / 1000 | floor) |"' "$record" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$(jq -r .ended "$record")" != exit ] || [ "$(jq -r .status "$record")" != 0 ]; then
+              echo "::error::$run: the lab ended with $(jq -r .ended "$record"), status $(jq -r .status "$record")"
+              bad=1
+            fi
+          done
+          for summary in e4-runs/*/out/lab/summary.md; do
+            { echo; echo "### $(basename "$(dirname "$(dirname "$(dirname "$summary")")")")"; echo; cat "$summary"; } >> "$GITHUB_STEP_SUMMARY"
+          done
+          exit $bad
 
   # The bars of the gate (ND-7, step 4): the least lower end of the recall of each hypothesis over the runs, minus the
   # spread of these lower ends. A dispatch with runs [1,2,3,4,5] and bars true gives them. A pull request commits them.
