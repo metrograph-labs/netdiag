@@ -479,6 +479,11 @@ export function actionLimitsText(limits: ActionLimits): string {
   return `${JSON.stringify(limits, null, 2)}\n`;
 }
 
+/** This function gives a problem for each class whose harmful actions have a high end above `SIM_HARM_LIMIT`. */
+export function harmProblems(rates: Readonly<Record<string, SimActionRate>>): readonly string[] {
+  return Object.entries(rates).flatMap(([label, rate]) => (rate.harmHigh > SIM_HARM_LIMIT ? [`The harmful actions of the class ${label} have the high end ${rate.harmHigh}, over the limit ${SIM_HARM_LIMIT}.`] : []));
+}
+
 /**
  * This function gives a problem for each class with actions that has no limit, or a correct low end under its limit. It
  * also gives a problem for a calibration error over its limit, and for runs with no action.

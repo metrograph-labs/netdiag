@@ -359,7 +359,7 @@ The bands of `SIM_BANDS` keep each fault in the range that a visit can detect. E
 The file `bars/sim.json` keeps the bars of the simulated world. `labBars` gives them from the scores of the seeds 1 to 5.
 
 ```sh
-pnpm --filter @netdiag/lab sim [--out <folder>] [--write] [--base <commit>]
+pnpm --filter @netdiag/lab sim [--out <folder>] [--write] [--base <commit>] [--fresh <commit>]
 ```
 
 - The command prints the hits of each class, the hits of each option at each place, and the bands.
@@ -370,10 +370,11 @@ pnpm --filter @netdiag/lab sim [--out <folder>] [--write] [--base <commit>]
 - The workflow `sim.yml` starts the command with `--write` on each pull request. Its summary gives the diff of each file of the bars, and its artifact has the files.
 - With `--out`, the command also writes `summary.md` and the outcome of each case into the folder. Each outcome has the number of its visits.
 
-The gate has two more limits:
+The gate has three more limits:
 
 - **The histories.** An authority moves one host at a time to a new root. Thus a history can have a new root at each host, at the target only, or at the reference only. The file `bars/histories.json` has the rates of each history. The gate visits each healthy case one time for each of these rotations, and it holds the false actions of each rotation.
 - **The counts of the gaps.** The file `bars/gap-counts.json` has the count of the cases of each known gap. With `--base`, the command reads this file from the base branch. Thus a branch cannot raise a count for itself. A raise needs its own pull request that changes only this file, with the reason in the file.
+- **The fresh seeds.** With `--fresh`, the command also visits five seeds that come from the id of a commit. No fit, no limit and no rule read them before. The gate holds the harm, the false actions and the rotations on them. A class under its limit of the correct actions is a problem when it also has fewer correct actions than on the gate seeds. A permutation test with the correction of Holm decides that.
 
 A class with a bar above 0 is covered on E0. Each class has a bar above 0 today.
 

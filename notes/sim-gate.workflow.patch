@@ -1,0 +1,48 @@
+diff --git a/.github/workflows/sim.yml b/.github/workflows/sim.yml
+index 080cca8..75f613f 100644
+--- a/.github/workflows/sim.yml
++++ b/.github/workflows/sim.yml
+@@ -2,8 +2,13 @@
+ # policy of the actions on the held-out seed sets, and it writes each file of the bars from the runs. The summary of the
+ # job gives the diff of each file against the commit. The files go up as an artifact.
+ #
+-# The job does not gate. The tests of src/sim/sim.test.ts in the job ci / checks hold the files. This job tells the new
+-# values when a change of the catalog or of the world moves them, so a pull request can give the old and the new values.
++# The tests of src/sim/sim.test.ts in the job ci / checks hold the files. This job tells the new values when a change of
++# the catalog or of the world moves them, so a pull request can give the old and the new values.
++#
++# The job fails when a limit fails. Two of its limits are not in the unit tests:
++# - The counts of the known gaps come from the base of the pull request. Thus a branch cannot raise a count for itself.
++# - The limits also hold on a fresh set of seeds that comes from the commit. No fit and no rule read that set before.
++#
+ # A dispatch with a reason in `limits` also fits the limits of the correct low end from the five seed sets.
+ name: Sim
+ 
+@@ -35,10 +40,13 @@ jobs:
+     timeout-minutes: 60
+     env:
+       LIMITS: ${{ inputs.limits || '' }}
++      BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+     steps:
+       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+         with:
+           persist-credentials: false
++          # The merge commit of a pull request and its first parent, which is the head of the base branch.
++          fetch-depth: 2
+       - uses: mark1russell7/template/.github/actions/setup-pnpm@07b6c23e2b9df1b144b41e230bf37f70a1f86c2c # main
+       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+         with:
+@@ -47,9 +55,10 @@ jobs:
+       - uses: mark1russell7/template/.github/actions/pnpm-install@e925b4eafad204447aa33c6073a737e81e16be57 # main
+       - name: Fit and write the bars
+         run: |
+-          limits=()
+-          if [ -n "$LIMITS" ]; then limits=(--limits "$LIMITS"); fi
+-          pnpm --filter @netdiag/lab sim --write --out "$GITHUB_WORKSPACE/sim-out" "${limits[@]}" > /dev/null
++          options=(--fresh "$GITHUB_SHA")
++          if [ -n "$LIMITS" ]; then options+=(--limits "$LIMITS"); fi
++          if [ -n "$BASE" ]; then options+=(--base "$BASE"); fi
++          pnpm --filter @netdiag/lab sim --write --out "$GITHUB_WORKSPACE/sim-out" "${options[@]}" > /dev/null
+       - name: Give the diff of the files
+         if: ${{ always() }}
+         run: |
