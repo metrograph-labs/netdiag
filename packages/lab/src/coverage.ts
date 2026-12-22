@@ -1,4 +1,5 @@
 import { LAYERS, STANDARD_FAULTS, layerRank, type Catalog, type LabBars, type Layer } from "@mark1russell7/netdiag/core";
+import { RIG_MAP_FORMAT, rigMatrix, rigProblems, type MatrixSquare, type RigMap } from "@mark1russell7/rigor-testkit/rigs";
 import { countOf } from "@mark1russell7/text";
 import { ATLAS_WORLDS, ATLAS_WORLD_NAMES, type AtlasEntry, type AtlasWorld } from "./atlas.ts";
 import {
@@ -338,7 +339,7 @@ export function coverage(input: CoverageInput): Coverage {
       layers: LAYERS.filter((layer) => !caseLayers.has(layer)),
     },
     atlas,
-    ladder: ladderOf(rows, proposalsOf(classes, faults, atlas, problems), classes, worlds, limits),
+    ladder: ladderOf(rows, proposalsOf(classes, faults, atlas, problems), classes, worlds, limits, problems),
     problems,
   };
 }
@@ -398,10 +399,60 @@ function proposalsOf(classes: readonly GrammarClass[], faults: readonly string[]
   return proposals;
 }
 
+/** This function gives the id of the rig of a world cell. The classes of a world with a bar and those with no bar are two rigs. */
+function rigIdOf(cell: WorldCell): string {
+  return cell.bar ? cell.world : `${cell.world}/no-bar`;
+}
+
 /**
- * This function gives the ladder: a cell for each class on each layer of `LAB_LAYERS`. A cell is impossible when the
- * class needs a trait that the layer cannot have. Else the worlds of the layer give its state. A proposed class has no
- * case, so each cell of it that is not impossible is a gap of the catalog.
+ * This function gives the map of the ladder for `rigMatrix` of `rigor-testkit`. The dimensions are `class` and `layer`.
+ *
+ * - A class needs the traits of its row. A layer gives each trait of a world, but not the traits of its limits.
+ * - Each world is one or two built rigs at its layer. The rig with the classes that have a bar is gated.
+ * - A world on no layer of the ladder gives no rig, because `ladderProblems` tells it.
+ */
+export function ladderMap(
+  classes: readonly Pick<LadderRow, "id" | "needs">[],
+  rows: readonly CoverageRow[],
+  worlds: readonly CoverageWorld[],
+  limits: Readonly<Record<LabLayer, readonly LayerLimit[]>> = LAYER_LIMITS,
+): RigMap {
+  const rigs = new Map<string, { gated: boolean; layer: LabLayer; classes: string[] }>();
+  for (const row of rows) {
+    row.worlds.forEach((cell, at) => {
+      const layer = worlds[at]?.layer;
+      if (cell.cases.length === 0 || layer === undefined || !LAB_LAYERS.includes(layer)) return;
+      const rig = rigs.get(rigIdOf(cell)) ?? { gated: cell.bar, layer, classes: [] };
+      rig.classes.push(row.hypothesis);
+      rigs.set(rigIdOf(cell), rig);
+    });
+  }
+  const cannot = (layer: LabLayer, trait: string): boolean => limits[layer].some((each) => each.trait === trait);
+  return {
+    format: RIG_MAP_FORMAT,
+    dimensions: { class: classes.map((each) => each.id), layer: LAB_LAYERS },
+    traits: {
+      class: Object.fromEntries(classes.map((each) => [each.id, { needs: each.needs }])),
+      layer: Object.fromEntries(LAB_LAYERS.map((layer) => [layer, { gives: Object.keys(TRAIT_NAMES).filter((trait) => !cannot(layer, trait)) }])),
+    },
+    rigs: [...rigs].map(([id, rig]) => ({ id, state: "built", gated: rig.gated, cells: [{ class: rig.classes, layer: [rig.layer] }] })),
+  };
+}
+
+/** The state of the ladder for each state of a square of `rigMatrix`. The ladder has no planned rig, so `planned` is a gap. */
+const SQUARE_STATES: Readonly<Record<MatrixSquare["state"], LadderState>> = {
+  gated: "covered",
+  ungated: "no-bar",
+  planned: "gap",
+  gap: "gap",
+  infeasible: "impossible",
+};
+
+/**
+ * This function gives the ladder: a cell for each class on each layer of `LAB_LAYERS`. The states are the squares of
+ * `rigMatrix` over `ladderMap`. A cell is impossible when the class needs a trait that the layer cannot have. Else the
+ * worlds of the layer give its state. A proposed class has no case, so its gap is a gap of the catalog.
+ * The function adds the problems of the map to `problems`.
  */
 function ladderOf(
   rows: readonly CoverageRow[],
@@ -409,40 +460,44 @@ function ladderOf(
   grammar: readonly GrammarClass[],
   worlds: readonly CoverageWorld[],
   limits: Readonly<Record<LabLayer, readonly LayerLimit[]>>,
+  problems: string[],
 ): Ladder {
-  const classes: LadderRow[] = rows.map((row) => ({
-    id: row.hypothesis,
-    kind: "class",
-    layer: row.layer,
-    needs: row.needs,
-    entries: [],
-    options: grammar.find((each) => each.id === row.hypothesis)?.options ?? [],
-    cells: LAB_LAYERS.map((layer): LadderCell => {
-      const hits = limitsOf(layer, row.needs, limits);
-      if (hits.length > 0) return { layer, state: "impossible", worlds: [], limits: hits };
-      const cells = row.worlds.filter((cell, at) => worlds[at]?.layer === layer && cell.cases.length > 0);
-      const state: LadderState = cells.some((cell) => cell.bar) ? "covered" : cells.length > 0 ? "no-bar" : "gap";
-      return { layer, state, worlds: cells, limits: [] };
+  const heads: readonly Omit<LadderRow, "cells">[] = [
+    ...rows.map((row) => ({
+      id: row.hypothesis,
+      kind: "class" as const,
+      layer: row.layer,
+      needs: row.needs,
+      entries: [],
+      options: grammar.find((each) => each.id === row.hypothesis)?.options ?? [],
+    })),
+    ...proposed.map(({ id, layer, needs, entries, options }) => ({ id, kind: "proposal" as const, layer, needs, entries, options })),
+  ];
+  const map = ladderMap(heads, rows, worlds, limits);
+  problems.push(...rigProblems(map).map((problem) => `The map of the ladder: ${problem}`));
+  const matrix = rigMatrix(map, "class", "layer");
+  const all = heads.map(
+    (head, at): LadderRow => ({
+      ...head,
+      cells: LAB_LAYERS.map((layer, column): LadderCell => {
+        const square = matrix[at]![column]!;
+        const state = SQUARE_STATES[square.state];
+        const cells = (rows[at]?.worlds ?? []).filter((cell) => cell.cases.length > 0 && square.rigs.includes(rigIdOf(cell)));
+        return {
+          layer,
+          state: head.kind === "proposal" && state === "gap" ? "no-class" : state,
+          worlds: cells,
+          limits: state === "impossible" ? limitsOf(layer, head.needs, limits) : [],
+        };
+      }),
     }),
-  }));
-  const proposals: LadderRow[] = proposed.map((proposal) => ({
-    id: proposal.id,
-    kind: "proposal",
-    layer: proposal.layer,
-    needs: proposal.needs,
-    entries: proposal.entries,
-    options: proposal.options,
-    cells: LAB_LAYERS.map((layer): LadderCell => {
-      const hits = limitsOf(layer, proposal.needs, limits);
-      return { layer, state: hits.length > 0 ? "impossible" : "no-class", worlds: [], limits: hits };
-    }),
-  }));
+  );
   return {
     layers: LAB_LAYERS,
-    rows: [...classes, ...proposals],
-    classes: ladderCounts(classes),
-    proposals: ladderCounts(proposals),
-    total: ladderCounts([...classes, ...proposals]),
+    rows: all,
+    classes: ladderCounts(all.filter((row) => row.kind === "class")),
+    proposals: ladderCounts(all.filter((row) => row.kind === "proposal")),
+    total: ladderCounts(all),
   };
 }
 

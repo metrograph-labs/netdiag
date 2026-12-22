@@ -4,9 +4,12 @@
 //
 //   node packages/lab/src/kernel/where-main.ts --rounds 5 --out lab-where-out [--bars bars/where.json] [--commit <sha>]
 //
+// With --bars, a case below its bar gets more rounds, up to its last look (`looks.ts`). Thus one miss does not fail a
+// clean run. The option --rounds is then the count of the rounds of each look. Without --bars, there are no more rounds.
+//
 // The exit code is 0 when each run gave a read and the gate passed, 1 when the gate failed, and 2 for a run with no read.
 // A file of samples that `readSamples` refuses also gives 2.
-// The file `score.json` has the recalls of the cases in the field `score`, so `bars-main.ts` gives their bars.
+// The file `score.json` has the recalls of the first look in the field `score`, so `bars-main.ts` gives their bars.
 // The file `samples.json` has the report of the first read of each case, for the site (ND-14).
 
 import { appendFileSync, readFileSync } from "node:fs";
@@ -15,6 +18,7 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { labGate, type LabBars, type LabGate } from "@mark1russell7/netdiag";
 import { authority } from "@netdiag/fixtures";
+import { firstLook, lookPlans, visitLooks, type LookPlan } from "../looks.ts";
 import { visitRounds, type Visit } from "../run.ts";
 import { SAMPLES_FORMAT, readSamples, type CheckSample, type CheckSamples } from "../samples.ts";
 import type { AgentPlan } from "./protocol.ts";
@@ -58,17 +62,29 @@ const read = (labCase: WhereCase, round: number, visit: Visit): WhereRun => {
   return run;
 };
 
-const runs = await visitRounds(WHERE_CASES, rounds, () => startKernelRound<WhereCase>(trust, labImage(), planOf), read, (run) => {
+const onRun = (run: WhereRun): void => {
   const line = run.status === "read" ? `${run.hit ? "hit" : "miss"} ${JSON.stringify(run.answer)}` : `no read: ${run.reason}`;
   process.stdout.write(`round ${run.round} ${run.case}: ${line}\n`);
-});
+};
+const visit = (cases: readonly WhereCase[], first: number, count: number): Promise<WhereRun[]> =>
+  visitRounds(cases, count, () => startKernelRound<WhereCase>(trust, labImage(), planOf), read, onRun, undefined, first);
+
+// The command reads the bars before the first round. A file with problems then stops the command before a world starts.
+let bars: LabBars | undefined;
+let plans: readonly LookPlan[] | undefined;
+if (values.bars !== undefined) {
+  bars = JSON.parse(await readFile(values.bars, "utf8")) as LabBars;
+  const planned = lookPlans(bars, rounds);
+  if (planned.tag === "err") throw new Error(`The bars have problems: ${planned.error.join(" ")}`);
+  plans = planned.value;
+}
+const runs = plans === undefined ? await visit(WHERE_CASES, 0, rounds) : await visitLooks(WHERE_CASES, plans, rounds, visit);
 const scores = whereScores(WHERE_CASES, runs);
 const recalls = whereRecalls(scores);
 const noReads = scores.reduce((sum, score) => sum + score.noReads, 0);
 
 let gate: LabGate | undefined;
-if (values.bars !== undefined) {
-  const bars = JSON.parse(await readFile(values.bars, "utf8")) as LabBars;
+if (bars !== undefined) {
   const checked = labGate(recalls, bars);
   if (checked.tag === "err") throw new Error(`The bars have problems: ${checked.error.join(" ")}`);
   // Each where case is a case of the gate. A case with no bar is a fault of the file of the bars, not a pass.
@@ -87,10 +103,10 @@ const sampleProblems = sampleRead.tag === "err" ? sampleRead.error : [];
 
 await mkdir(values.out, { recursive: true });
 await writeFile(join(values.out, "where.ndjson"), runs.map((run) => JSON.stringify(run)).join("\n") + "\n");
-await writeFile(join(values.out, "score.json"), JSON.stringify({ rounds, cases: WHERE_CASES, scores, score: recalls, noReads }, null, 2) + "\n");
+await writeFile(join(values.out, "score.json"), JSON.stringify({ rounds, cases: WHERE_CASES, scores, score: whereRecalls(whereScores(WHERE_CASES, firstLook(runs, rounds))), noReads }, null, 2) + "\n");
 await writeFile(join(values.out, "samples.json"), JSON.stringify(sampleFile, null, 2) + "\n");
-if (gate !== undefined) await writeFile(join(values.out, "gate.json"), JSON.stringify(gate, null, 2) + "\n");
-const markdown = whereMarkdown(scores, runs, rounds, gate);
+if (gate !== undefined) await writeFile(join(values.out, "gate.json"), JSON.stringify({ ...gate, plans }, null, 2) + "\n");
+const markdown = whereMarkdown(scores, runs, rounds, gate, plans);
 await writeFile(join(values.out, "summary.md"), markdown);
 if (process.env["GITHUB_STEP_SUMMARY"] !== undefined) appendFileSync(process.env["GITHUB_STEP_SUMMARY"], markdown);
 process.stdout.write(`\n${markdown}`);

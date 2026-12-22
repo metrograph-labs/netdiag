@@ -1,0 +1,32 @@
+{
+  "format": "netdiag.lab-gate-log/1",
+  "gate": "where",
+  "changes": [
+    {
+      "date": "2026-11-19",
+      "change": "The gate got its bars from 5 runs. Each case had one look at 5 reads, so one miss failed the gate.",
+      "looks": { "loss.last-link": [5], "loss.first-link": [5], "none": [5] },
+      "past": {
+        "source": "The runs of lab-kernel.yml on pushes and pull requests, from 2026-11-19 to 2026-12-22. A run that passed had 5 hits in 5 reads of each case.",
+        "runs": 284,
+        "failed": 2,
+        "reads": { "loss.last-link": 1420, "loss.first-link": 1420, "none": 1420 },
+        "hits": { "loss.last-link": 1420, "loss.first-link": 1418, "none": 1420 }
+      },
+      "falseFail": { "clean": 0.5367, "past": 0.007 }
+    },
+    {
+      "date": "2026-12-22",
+      "change": "A case below its bar gets 5 more reads, up to 20. The rates come from the runs of the gate before this change.",
+      "looks": { "loss.last-link": [5, 10, 15, 20], "loss.first-link": [5, 10, 15, 20], "none": [5, 10, 15, 20] },
+      "past": {
+        "source": "The runs of lab-kernel.yml on pushes and pull requests, from 2026-11-19 to 2026-12-22. A run that passed had 5 hits in 5 reads of each case.",
+        "runs": 284,
+        "failed": 2,
+        "reads": { "loss.last-link": 1420, "loss.first-link": 1420, "none": 1420 },
+        "hits": { "loss.last-link": 1420, "loss.first-link": 1418, "none": 1420 }
+      },
+      "falseFail": { "clean": 0.0056, "past": 0 }
+    }
+  ]
+}

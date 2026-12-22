@@ -37,6 +37,7 @@
     "@mark1russell7/rigor-generators": "^0.1.16",
     "@mark1russell7/rigor-proxy": "^0.2.1",
     "@mark1russell7/rigor-statistics": "^0.2.15",
+    "@mark1russell7/rigor-testkit": "^0.2.17",
     "@mark1russell7/strategy-space": "^0.1.0",
     "@mark1russell7/text": "^0.0.6",
     "@netdiag/fixtures": "workspace:*",
