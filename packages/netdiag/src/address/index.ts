@@ -39,8 +39,11 @@ export type AddressClass =
 
 /** A CIDR range: an address of the network and the length of its prefix. */
 export interface Cidr {
+  /** The address of the network. */
   readonly address: string;
+  /** The length of the prefix, in bits. */
   readonly prefix: number;
+  /** The address family. */
   readonly family: AddressFamily;
 }
 

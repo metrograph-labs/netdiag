@@ -8,14 +8,19 @@ import type { HostKind, Target } from "./target.ts";
  * The field `origin` of the runner gives the wall-clock time of one monotonic time. Thus each fact time has a wall-clock time.
  */
 export interface FactTime {
+  /** The start, in milliseconds. */
   readonly start: number;
+  /** The end, in milliseconds. */
   readonly end: number;
 }
 
 /** The source of a fact: the probe and its version, and the outside tool when the probe starts one. */
 export interface FactSource {
+  /** The id of the probe. */
   readonly probe: string;
+  /** The version of the probe. */
   readonly version: string;
+  /** The name of the outside tool. */
   readonly tool?: string | undefined;
 }
 
@@ -28,11 +33,17 @@ export interface FactSource {
 export interface Fact<V = unknown> {
   /** The id is unique in the facts of one runner, for example `f12`. */
   readonly id: string;
+  /** The name of the kind of the fact. */
   readonly kind: string;
+  /** The layer of the network stack. */
   readonly layer: Layer;
+  /** The target that the fact is about. */
   readonly subject: Target;
+  /** The time of the fact. */
   readonly time: FactTime;
+  /** The source of the fact. */
   readonly source: FactSource;
+  /** The value, of the type that the kind names. */
   readonly value: V;
 }
 

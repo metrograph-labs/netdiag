@@ -47,13 +47,17 @@ import {
 
 /** A fact that gave no evidence, with the reason in plain words. */
 export interface Skipped {
+  /** The id of the fact. */
   readonly fact: string;
+  /** The reason, in plain words. */
   readonly reason: string;
 }
 
 /** The evidence of a list of facts, and the facts that gave no evidence. */
 export interface Reading {
+  /** The evidence for the model. */
   readonly evidence: readonly Evidence[];
+  /** The facts that gave no evidence. */
   readonly skipped: readonly Skipped[];
 }
 
