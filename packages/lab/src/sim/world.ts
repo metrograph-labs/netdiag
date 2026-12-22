@@ -52,6 +52,14 @@ export const SIM_INPUT: VisitInput = {
  */
 export const SIM_VISITS = 10;
 
+/** The options of the visits of one case. */
+export interface SimVisitOptions {
+  /** The most visits of the case. The default is `SIM_VISITS`. A user makes one check, so a sweep of a floor gives 1. */
+  readonly most?: number | undefined;
+  /** The number of echo requests to each address. The default is `SIM_PING_COUNT`. */
+  readonly pings?: number | undefined;
+}
+
 /** A visit of a case, the number of visits of the case, and the faults that passed each of their draws in the last visit. */
 export interface SimVisit {
   readonly visit: Visit;
@@ -64,13 +72,14 @@ export interface SimVisit {
  * has no sign of the fault. Thus no diagnosis can name the fault, and the function visits the case again with a new
  * seed, `SIM_VISITS` times or fewer. A fault that is silent in each visit gives a problem, so the case has no read.
  */
-export async function simVisit(labCase: SimCase): Promise<SimVisit> {
+export async function simVisit(labCase: SimCase, options: SimVisitOptions = {}): Promise<SimVisit> {
+  const most = options.most ?? SIM_VISITS;
   for (let visits = 1; ; visits += 1) {
-    const { visit, silent } = await visitOnce(labCase, visits === 1 ? labCase.seed : `${labCase.seed}/visit-${visits}`);
+    const { visit, silent } = await visitOnce(labCase, visits === 1 ? labCase.seed : `${labCase.seed}/visit-${visits}`, options.pings);
     if (silent.length === 0) return { visit, visits, silent };
-    if (visits >= SIM_VISITS) {
+    if (visits >= most) {
       const names = silent.map((fault) => `${fault.option} at ${fault.place}`).join(", ");
-      const problem = `The faults ${names} passed each of their draws in ${SIM_VISITS} visits.`;
+      const problem = `The faults ${names} passed each of their draws in ${most} visits.`;
       return { visit: visit.status === "visited" ? { ...visit, problems: [...visit.problems, problem] } : visit, visits, silent };
     }
   }
@@ -112,12 +121,12 @@ function withHistory(host: VisitHost, history: ReadonlyMap<string, HostHistory>)
 }
 
 /** This function visits one case once, with its history. The random source of the network comes from the seed. */
-async function visitOnce(labCase: SimCase, seed: string): Promise<{ visit: Visit; silent: readonly PlacedFault[] }> {
-  return visitWorld({ term: labCase.term, medium: labCase.medium, ipv6: labCase.ipv6 }, seed, await caseHistory(labCase));
+async function visitOnce(labCase: SimCase, seed: string, pings?: number): Promise<{ visit: Visit; silent: readonly PlacedFault[] }> {
+  return visitWorld({ term: labCase.term, medium: labCase.medium, ipv6: labCase.ipv6 }, seed, await caseHistory(labCase), pings);
 }
 
 /** This function visits one world once, with the history of its hosts. The random source of the network comes from the seed. */
-async function visitWorld(setup: SimSetup, seed: string, history: ReadonlyMap<string, HostHistory>): Promise<{ visit: Visit; silent: readonly PlacedFault[] }> {
+async function visitWorld(setup: SimSetup, seed: string, history: ReadonlyMap<string, HostHistory>, pings: number = SIM_PING_COUNT): Promise<{ visit: Visit; silent: readonly PlacedFault[] }> {
   const clock = fakeClock(0);
   const net = new SimNetwork(setup, random(seed));
   const facts: Fact[] = [];
@@ -132,7 +141,7 @@ async function visitWorld(setup: SimSetup, seed: string, history: ReadonlyMap<st
     interfaces: () => interfacesOf(net),
     // A real visit reads the Wi-Fi tool on each computer. On a wired case, `iw dev` lists no interface.
     wifi: true,
-    pingCount: SIM_PING_COUNT,
+    pingCount: pings,
     mtrCycles: 0,
     mtu: "auto",
     dnsTimeoutMs: DNS_TIMEOUT_MS,

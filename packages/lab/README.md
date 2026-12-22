@@ -384,6 +384,18 @@ A silent visit is a visit where a fault passed each of its draws, for example a 
 - A fault that is silent in each of these visits gives no read.
 - The summary gives the silent visits of each class. A unit test holds their count, 20 of 8,800 today.
 
+### The detection floor of a path loss
+
+The cases of the plan have a band of shares, and the plan visits a silent fault again. A user makes one check. Thus a second command sweeps fixed shares, with one visit of each case:
+
+```sh
+pnpm --filter @netdiag/lab floor --write
+```
+
+The sweep has a cell for each medium, for a loss in the two directions or in one, and for three kinds of check. A check has addresses of the two families, or IPv4 only, or IPv4 only with 40 requests. Each cell has the same seeds. The command writes `bars/loss-floor.json`: the points and the floor of each cell. The test `floor.test.ts` makes the points at each floor again, so a change of the model shows in the file.
+
+The gate missed 7 cases with a small share. Each was IPv4, and 6 of the 7 were on Wi-Fi. The sweep tells the cause: a host with one address gets half the requests. The medium has no effect.
+
 ### What the simulated world found
 
 The simulated world gives each fault at each place of the grammar. The labs give only one place for each class. Thus the simulated world found these weak points of the catalog. Each is a later step of ND-17, with the bars as its measure.

@@ -17,7 +17,8 @@
     "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
     "roadmap": "node src/coverage-main.ts",
-    "sim": "node src/sim/main.ts"
+    "sim": "node src/sim/main.ts",
+    "floor": "node src/sim/floor-main.ts"
   },
   "devDependencies": {
     "@mark1russell7/cue": "^2.0.0",

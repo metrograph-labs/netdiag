@@ -351,6 +351,17 @@ Then `calibration.scale` gives each kind of action a slope and a bias. A kind wi
 | `wifi.signal` | The signal level of each connected Wi-Fi interface: `strong` at -60 dBm or more, `weak` below -75 dBm. The quality of Windows changes to dBm. |
 | `wifi.state` | `connected` when a Wi-Fi fact tells of a connected interface. A fact `wifi.interfaces` with no connected interface gives `none`. Then `wifi.weak` is not the cause. |
 
+**The detection floor of a loss.** A check with 20 echo requests to each address cannot find a small loss. The lab swept the share of lost packets on the simulated network. The floor is the smallest share that 9 of 10 checks or more name as `path.loss`.
+
+| The loss | IPv4 and IPv6 addresses | IPv4 addresses only |
+| --- | --- | --- |
+| In the two directions | 10 % | 10 % |
+| In one direction | 10 % | 15 % |
+
+- Wi-Fi and a wired link have the same floor. The count of the echo requests makes the difference: a host with the two families gets two times as many.
+- With 40 requests to each address, a check of an IPv4 host finds 92 % of the losses of 10 % in one direction. With 20 requests, it finds 81 %. The option `pingCount` sets the count.
+- Under the floor, a check usually gives the cause `none`. Thus `none` does not tell that the path loses no packet.
+
 - The reader gives one evidence for each feature, subject and role. When a subject has more facts, the last fact decides.
 - A fact that gives no evidence goes in `skipped`, with the reason. For example, the catalog has no value for the TLS outcome `not-tls` yet.
 - When `ip.family` marks one family of a name as broken, a fact of an address of that family gives only `ip.family`. The echo, the handshake and the MTU facts of that address go in `skipped`. Thus the model does not count one failure two times.
