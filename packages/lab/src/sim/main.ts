@@ -46,6 +46,7 @@ import {
   type SimActionRate,
   type SimCalibration,
 } from "./report.ts";
+import { pairProblems, pairRuns, pairsText, pairSummary } from "./pairs.ts";
 import { freshSeeds, freshSummary, readFresh } from "./fresh.ts";
 import { gapCountsText, gapCountSummary, gapRaiseProblems, gapSizeProblems, loweredCounts, readGapBase, type GapCount } from "./gap-counts.ts";
 import { concentrationCatalog, concentrationIntervals, concentrationsSource, concentrationSummary, repeatConcentrations, repeatUnits, STANDARD_CONCENTRATIONS_FILE } from "./repeats.ts";
@@ -61,6 +62,7 @@ const concentrations = repeatConcentrations(fitRuns.outcomes);
 const catalog = concentrationCatalog(concentrations);
 const fit = fitPolicy(withCatalog(fitRuns.outcomes, catalog));
 const runs = await simRuns(SIM_SEEDS, fit.policy, catalog);
+const pairs = await pairRuns(undefined, catalog);
 const rotations = await rotationOutcomes(SIM_SEEDS, fit.policy, catalog);
 const limitRuns: string[] = [];
 if (values.limits !== undefined) {
@@ -88,7 +90,7 @@ const base = values.base === undefined ? undefined : await readGapBase(values.ba
 const freshRuns = seeds === undefined ? undefined : { ...(await simRuns(seeds, fit.policy, catalog)), rotations: await rotationOutcomes(seeds, fit.policy, catalog) };
 const fresh = freshRuns === undefined ? undefined : readFresh({ outcomes: runs.outcomes, rotations }, freshRuns, limits);
 const freshText = values.fresh === undefined || seeds === undefined || freshRuns === undefined || fresh === undefined ? "" : `\n${freshSummary(values.fresh, seeds, fresh)}`;
-const summary = `${simSummary(runs, limits)}\n${historySummary(runs.outcomes, rotations)}\n${gapCountSummary(runs.outcomes, counts, base)}\n${policySummary(fit)}\n${falseActionSummary(runs.outcomes, fit.policy)}\n${concentrationSummary(concentrations, runs.outcomes, catalog, concentrationIntervals(repeatUnits(fitRuns.outcomes), concentrations))}${freshText}`;
+const summary = `${simSummary(runs, limits)}\n${pairSummary(pairs)}\n${historySummary(runs.outcomes, rotations)}\n${gapCountSummary(runs.outcomes, counts, base)}\n${policySummary(fit)}\n${falseActionSummary(runs.outcomes, fit.policy)}\n${concentrationSummary(concentrations, runs.outcomes, catalog, concentrationIntervals(repeatUnits(fitRuns.outcomes), concentrations))}${freshText}`;
 if (values.out !== undefined) {
   await mkdir(values.out, { recursive: true });
   await writeFile(join(values.out, "summary.md"), summary);
@@ -96,7 +98,7 @@ if (values.out !== undefined) {
   await writeFile(join(values.out, "outcomes.json"), `${JSON.stringify(outcomes, null, 2)}\n`);
 }
 process.stdout.write(summary);
-const problems = [...fitRuns.problems.map((problem) => `The fit: ${problem}`), ...fit.problems, ...runs.problems, ...limitRuns];
+const problems = [...fitRuns.problems.map((problem) => `The fit: ${problem}`), ...fit.problems, ...runs.problems, ...limitRuns, ...pairProblems(pairs)];
 if (limits === undefined) problems.push("The file bars/action-limits.json has no limits. Start the command with --limits <reason>.");
 else problems.push(...limitProblems(actionRates(runs.outcomes), gateCalibration(runs.outcomes), limits));
 problems.push(...binProblems(gateCalibration(runs.outcomes)));
@@ -114,6 +116,7 @@ let stale = false;
 for (const [file, text] of [
   [new URL("sim.json", BARS_FOLDER), barsText(runs.bars.value)],
   [new URL("sim-gaps.json", BARS_FOLDER), gapsText(runs)],
+  [new URL("pairs.json", BARS_FOLDER), pairsText(pairs)],
   [new URL("actions.json", BARS_FOLDER), actionsText(runs.outcomes)],
   [new URL("histories.json", BARS_FOLDER), historiesText(runs.outcomes, rotations)],
   [new URL("calibration.json", BARS_FOLDER), calibrationText(runs.outcomes)],

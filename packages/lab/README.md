@@ -388,6 +388,17 @@ The gate has three more limits:
 
 A class with a bar above 0 is covered on E0. Each class has a bar above 0 today.
 
+### Two faults at one time
+
+A bar is from cases with one fault. `pairRuns` of `src/sim/pairs.ts` visits cases with two independent faults of different classes. The catalog has no hypothesis for two faults, so the score examines the ranking.
+
+- The first cause must be one of the two faults. After the repair of that fault, the next check has one fault.
+- The seeds 201 to 205 give 10 cases of each of the 190 pairs of classes. No bar and no fit uses these seeds.
+- The first cause is correct in 1,861 of 1,900 cases. The first two causes are the two faults in 372 cases. One fault frequently hides the other.
+- The file `bars/pairs.json` keeps the counts of each class and the weak pairs. The sim command writes it with `--write`.
+- The gate fails when the low end of a class is under `PAIR_FOUND_LIMIT` (0.85), or when a count changes.
+- The weakest pair is `ipv6.broken` and `port.closed`. The diagnosis reads it as `host.down` in 10 of 10 cases.
+
 The world also has the logs of Certificate Transparency (`src/sim/logs.ts`). They have each name with a public certificate, and an interception does not change them. In half of the cases, the user permits the lookup of a name. A private root of such a case then has the feature `tls.logged`. With no permission and no history, the known gap `none/private-root` stays.
 
 A silent visit is a visit where a fault passed each of its draws, for example a proxy that passed each request. The visit has no sign of the fault, so no diagnosis of the visit can name it.
