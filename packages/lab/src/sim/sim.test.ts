@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
-import { DEFAULT_TIMEOUT_MS, DNS_TRIES, LOSS_STEPS, readEvidence, STANDARD_CATALOG, STANDARD_CONCENTRATIONS, STANDARD_POLICY, tryTimeoutOf, type Fact } from "@mark1russell7/netdiag";
+import { DEFAULT_TIMEOUT_MS, diagnose, DNS_TRIES, LOSS_STEPS, readEvidence, STANDARD_CATALOG, STANDARD_CONCENTRATIONS, STANDARD_POLICY, tryTimeoutOf, type Fact } from "@mark1russell7/netdiag";
 import { random } from "@mark1russell7/rigor-generators";
 import { reliabilityTest } from "@mark1russell7/rigor-statistics";
 import { describe, expect, it } from "vitest";
-import { fault, faults, faultsOf, faultValues, GRAMMAR_ENGINE, NO_FAULT, termClasses, termNeeds, type FaultTerm } from "../grammar.ts";
+import { fault, faults, faultsOf, faultValues, GRAMMAR_ENGINE, NO_FAULT, OPTION_DEGREES, termClasses, termNeeds, type FaultTerm } from "../grammar.ts";
 import { REFERENCE_NAME, TARGET_NAME } from "../cases.ts";
 import { DNS_TIMEOUT_MS, readVisit, type Visit } from "../run.ts";
 import { BARS_FOLDER } from "../worlds.ts";
@@ -21,6 +21,7 @@ import {
   barsText,
   binProblems,
   calibrationText,
+  caseVariant,
   closedGaps,
   falseActionProblems,
   gapSizeProblems,
@@ -104,6 +105,23 @@ describe("the visits of the simulated world", () => {
     const down = values(await visitSim(simCase(fault("dns/down", { place: "resolver" }))), "dns.answer");
     expect(down.map((answer) => [answer["outcome"], answer["ms"]])).toEqual(down.map(() => ["timeout", DNS_TRIES * each]));
     expect(DNS_TRIES * each).toBeLessThanOrEqual(DNS_TIMEOUT_MS);
+  });
+
+  it("show the degree of each fault with a degree: it is the most probable degree of its hypothesis", async () => {
+    for (const entry of OPTION_DEGREES) {
+      for (const place of entry.when?.["place"] ?? [undefined]) {
+        const kind = entry.when?.["kind"]?.[0];
+        const labCase = simCase(fault(entry.option, { ...(place === undefined ? {} : { place }), ...(kind === undefined ? {} : { kind }) }));
+        const visit = await visitSim(labCase);
+        const name = `${entry.option} at ${String(place)} ${String(kind)}`;
+        if (visit.status !== "visited") throw new Error(`The case ${name} has no visit.`);
+        const variant = caseVariant(labCase);
+        expect(variant?.degree, name).toBe(entry.degree);
+        const cause = diagnose(STANDARD_CATALOG, readEvidence(visit.facts, visit.read).evidence).causes.find((each) => each.id === variant?.hypothesis);
+        const best = [...(cause?.degrees ?? [])].sort((a, b) => b.probability - a.probability)[0];
+        expect(best?.degree, name).toBe(entry.degree);
+      }
+    }
   });
 
   it("find an MTU black hole with the search of netdiag, after the TLS handshake times out", async () => {
