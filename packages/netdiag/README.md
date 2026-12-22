@@ -397,6 +397,21 @@ const { loss, delay } = echoMetrics(echo);
 const rto = rtoOf(ackSamples(capture), { minMs: 200 });
 ```
 
+### The estimates as metrics
+
+`estimatesOf(fact)` gives the values of the estimators as one list, in base units. `recordEstimates(fact, role)` records each one in a gauge of the OpenTelemetry API. `visitTarget` uses it for each fact, and with no SDK in the program it records nothing.
+
+| Metric | Unit | The source |
+| --- | --- | --- |
+| `netdiag.loss` | `1` | The share of the requests of an `icmp.echo` fact with no reply. |
+| `netdiag.delay` | `s` | The median round-trip time of an `icmp.echo` fact. |
+| `netdiag.delay.variation` | `s` | The quantile 0.99 of the PDV of an `icmp.echo` fact. |
+| `netdiag.jitter` | `s` | The interarrival jitter of an `icmp.echo` fact with 2 or more replies. |
+| `netdiag.rto` | `s` | The retransmission timeout from the ACKs of a `path.capture` fact. |
+| `netdiag.bandwidth` | `bit/s` | The narrowest link from the packet pairs of a `path.capture` fact. |
+
+The attributes are `netdiag.probe.id`, `netdiag.role` and `network.type`. No attribute names a host.
+
 ### The start of a loss
 
 `lossStart(report)` gives the part of the path of a `path.report` fact where the loss to the destination starts. A router can drop its own answers to `mtr` and pass the other packets. So the loss of one hop tells only a little.

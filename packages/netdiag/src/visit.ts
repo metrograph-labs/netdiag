@@ -1,4 +1,5 @@
 import type { Clock } from "@mark1russell7/algebra/clock";
+import { recordEstimates } from "./estimate-metrics.ts";
 import { factsOf, type Fact } from "./fact.ts";
 import { DNS_ANSWER, HTTP_RESPONSE, PATH_REPORT, TCP_CONNECT, TLS_HANDSHAKE, type RecordType } from "./kinds.ts";
 import { originProbe, type OriginInput, type OriginRaw, type TxtResolve } from "./lookups/origin.ts";
@@ -131,8 +132,10 @@ function hopAddresses(facts: readonly Fact[]): string[] {
   return [...new Set(addresses)];
 }
 
+/** This function gives the steps of a probe. It also records the estimates of each fact as metrics, with the role of the host. */
 function stepsOf(role: VisitRole, host: string, what: string, outcome: ProbeOutcome<unknown>): VisitStep[] {
   if (outcome.status !== "done") return [{ kind: "problem", role, host, problem: `The ${what} did not end: ${describeOutcome(outcome)}.` }];
+  for (const fact of outcome.facts) recordEstimates(fact, role);
   return outcome.facts.map((fact) => ({ kind: "fact", role, host, fact }));
 }
 

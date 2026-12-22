@@ -2,16 +2,18 @@ import { mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { createServer as createHttpsServer } from "node:https";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { realClock } from "@mark1russell7/algebra/clock";
+import { realClock, type Clock } from "@mark1russell7/algebra/clock";
 import type { ToolRunOptions } from "@mark1russell7/netdiag/tools";
 import { authority, fakeToolHost, listen, startDnsServer, type Authority, type DnsServer, type FakeRule, type Pems } from "@netdiag/fixtures";
 import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
+import { SimpleSpanProcessor } from "@opentelemetry/sdk-trace";
 import { afterEach, beforeAll, describe, expect, it, onTestFinished } from "vitest";
-import { PATH_ORIGIN, PATH_OWNER, RDAP_BOOTSTRAP, isFactOf, type RdapGet, type TxtResolve, type VisitRole } from "@mark1russell7/netdiag";
+import { PATH_ORIGIN, PATH_OWNER, RDAP_BOOTSTRAP, isFactOf, type Cause, type RdapGet, type TxtResolve, type VisitRole } from "@mark1russell7/netdiag";
 import { check, isGoodCheck, type CheckDeps } from "./check.ts";
 import { createNetdiagCli } from "./cli.ts";
 import { openHistory } from "./history-store.ts";
 import { formatReport, readCheckReport, type CheckReport } from "./report.ts";
+import { inRunSpan, RUN_SPAN, startTelemetry } from "./telemetry.ts";
 
 // The check from end to end on the loopback addresses: a DNS server of the fixtures on 127.0.0.1, an HTTPS server on
 // 127.0.0.2 and a fake host of ping. No assertion examines a time.
@@ -53,6 +55,15 @@ async function dnsServer(): Promise<DnsServer> {
   });
   closers.push(() => server.close());
   return server;
+}
+
+/**
+ * This clock adds 1 ms at each read, and its timers are real. On a loopback address, a TCP connect takes a small part of
+ * 1 ms and a TLS handshake takes the time of its calculations. Thus the ratio of the two real times has no meaning there.
+ */
+function countingClock(): Clock {
+  let ms = 0;
+  return Object.assign(Object.create(realClock) as Clock, { now: () => (ms += 1) });
 }
 
 /** The English output of iputils ping: two requests, two replies. */
@@ -197,6 +208,44 @@ describe("a check from end to end", () => {
   });
 });
 
+describe("the telemetry of the check", () => {
+  it("gives the estimates of the visit as metrics and records, with no host", async () => {
+    const port = await httpsServer();
+    const capture = captureTelemetry();
+    onTestFinished(capture.register());
+    const deps = { clock: realClock, tools: pingHost(), resolvers: [], tls: { roots: [ca.cert] } };
+    await check({ target: `${SERVER}:${port}`, pingCount: 2 }, deps);
+
+    const records = (await capture.logRecords()).filter((each) => each.attributes["netdiag.estimate.name"] !== undefined);
+    const loss = records.find((each) => each.attributes["netdiag.estimate.name"] === "netdiag.loss" && each.attributes["netdiag.role"] === "target");
+    expect(loss?.attributes).toMatchObject({ "netdiag.probe.id": "icmp.ping", "netdiag.estimate.value": 0, "netdiag.estimate.samples": 2 });
+    // Two replies give a point value and a wide interval. The record keeps the interval, and the gauge does not have it.
+    expect(loss?.attributes["netdiag.estimate.high"]).toBeGreaterThan(0.1);
+    const delay = records.find((each) => each.attributes["netdiag.estimate.name"] === "netdiag.delay");
+    expect(delay?.attributes["netdiag.estimate.value"]).toBeCloseTo(0.000_048, 9);
+
+    const points = await capture.metricPoints();
+    expect(points.filter((point) => point.attributes["netdiag.probe.id"] === "icmp.ping").map((point) => point.name)).toEqual(expect.arrayContaining(["netdiag.loss", "netdiag.delay"]));
+
+    for (const attributes of [...records, ...points].map((each) => JSON.stringify(each.attributes))) expect(attributes).not.toContain(SERVER);
+  });
+
+  it("puts the most probable cause on the span of the run", async () => {
+    const port = await httpsServer();
+    const capture = captureTelemetry({ sdk: "external" });
+    const telemetry = await startTelemetry({ version: "0.0.0-test", spanProcessors: [new SimpleSpanProcessor({ exporter: capture.spanExporter })], env: {} });
+    onTestFinished(() => telemetry.shutdown());
+    let cause: Cause | undefined;
+    await inRunSpan(async () => {
+      cause = (await check({ target: `${SERVER}:${port}`, pingCount: 0 }, { clock: realClock, tools: pingHost(), resolvers: [], tls: { roots: [ca.cert] } })).causes[0];
+      return 0;
+    });
+    const run = (await capture.spans()).find((span) => span.name === RUN_SPAN);
+    expect(run?.attributes).toMatchObject({ "netdiag.cause.id": cause?.id, "netdiag.cause.kind": cause?.kind, "netdiag.cause.probability": cause?.probability });
+    expect(JSON.stringify(run?.attributes)).not.toContain(SERVER);
+  });
+});
+
 describe("a check with the history of the good checks", () => {
   /** This function gives the parts of a check with a history in a new folder, and a server with a root that no public store has. */
   async function setup(): Promise<{ readonly folder: string; readonly target: string; readonly deps: CheckDeps }> {
@@ -204,7 +253,7 @@ describe("a check with the history of the good checks", () => {
     onTestFinished(() => rmSync(folder, { recursive: true, force: true }));
     const port = await httpsServer();
     const history = () => openHistory({ folder, system: { platform: "linux", run: () => Promise.reject(new Error("No program.")) } });
-    return { folder, target: `${SERVER}:${port}`, deps: { clock: realClock, tools: pingHost(), resolvers: [], tls: { roots: [ca.cert] }, history } };
+    return { folder, target: `${SERVER}:${port}`, deps: { clock: countingClock(), tools: pingHost(), resolvers: [], tls: { roots: [ca.cert] }, history } };
   }
 
   it("compares a host with its last good check, and keeps the values of a good check", async () => {

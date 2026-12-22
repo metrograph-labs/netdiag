@@ -1,9 +1,10 @@
 import { getServers } from "node:dns";
 import { realClock, type Clock } from "@mark1russell7/algebra/clock";
-import { LINK_SUBJECT, nodeResolveTxt, visitTarget, type Cause, type RdapGet, type TlsProbeOptions, type TxtResolve, type VisitHost, type VisitRole, type VisitStep } from "@mark1russell7/netdiag";
+import { estimateAttributes, estimatesOf, LINK_SUBJECT, nodeResolveTxt, visitTarget, type Cause, type RdapGet, type TlsProbeOptions, type TxtResolve, type VisitHost, type VisitRole, type VisitStep } from "@mark1russell7/netdiag";
 import { commandHost, type ToolHost } from "@mark1russell7/netdiag/tools";
 import { diagnostics, type Diagnostics } from "@mark1russell7/otel-ts/log";
 import { errorMessage } from "@mark1russell7/text";
+import { trace } from "@opentelemetry/api";
 import { runCommand } from "@procedures/shell/command";
 import { dataFolder, openHistory, withHistory, type HistoryStore } from "./history-store.ts";
 import { planCheck, type CheckOptions, type CheckPlan } from "./plan.ts";
@@ -103,6 +104,8 @@ export async function check(options: CheckOptions, deps: CheckDeps): Promise<Che
   );
   for await (const step of visit) steps.push(step);
   const report = reportOf(plan, steps, history?.store.hasher);
+  logEstimates(log, steps);
+  markSpan(report);
   if (history === undefined) return report;
   let kept = 0;
   if (isGoodCheck(report)) {
@@ -118,6 +121,34 @@ export async function check(options: CheckOptions, deps: CheckDeps): Promise<Che
   }
   logHistory(log, known, kept);
   return report;
+}
+
+/**
+ * This function writes one log record for each estimate of the visit: the value, its samples and its interval. The gauges of
+ * the visit keep the last value of each series, and the records keep each value. No record names a host.
+ */
+function logEstimates(log: Diagnostics, steps: readonly VisitStep[]): void {
+  if (!log.enabled("info")) return;
+  for (const step of steps) {
+    if (step.kind !== "fact") continue;
+    for (const estimate of estimatesOf(step.fact)) {
+      log.info(`An estimate of ${estimate.name}.`, {
+        ...estimateAttributes(estimate, step.role),
+        "netdiag.estimate.name": estimate.name,
+        "netdiag.estimate.value": estimate.value,
+        "netdiag.estimate.samples": estimate.samples,
+        ...(estimate.low === undefined ? {} : { "netdiag.estimate.low": estimate.low }),
+        ...(estimate.high === undefined ? {} : { "netdiag.estimate.high": estimate.high }),
+      });
+    }
+  }
+}
+
+/** This function gives the active span the most probable cause of the report: its id, its kind and its probability. The id comes from the catalog, thus it names no host. */
+function markSpan(report: CheckReport): void {
+  const cause = report.causes[0];
+  if (cause === undefined) return;
+  trace.getActiveSpan()?.setAttributes({ "netdiag.cause.id": cause.id, "netdiag.cause.kind": cause.kind, "netdiag.cause.probability": cause.probability });
 }
 
 /** This function writes one log record of the use of the history: counts only, with no host and no value. */

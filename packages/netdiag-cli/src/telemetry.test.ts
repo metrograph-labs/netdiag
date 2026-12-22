@@ -1,7 +1,11 @@
+import { createServer } from "node:http";
+import { ICMP_ECHO, recordEstimates, target } from "@mark1russell7/netdiag";
+import { diagnostics } from "@mark1russell7/otel-ts/log";
 import { startStubCollector, type StubCollector } from "@mark1russell7/otel-ts/node/testing";
 import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
 import { isSpanContextValid, SpanStatusCode, trace } from "@opentelemetry/api";
 import { SimpleSpanProcessor } from "@opentelemetry/sdk-trace";
+import { listen } from "@netdiag/fixtures";
 import type { Print } from "@procedures/cli-kit";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createNetdiagCli } from "./cli.ts";
@@ -113,6 +117,28 @@ describe("the traces of the command line", () => {
     // The stub collector counts each export, but it reads only JSON. A protobuf export gives it no span names.
     expect(collector.exports).toBeGreaterThan(0);
     expect(collector.spansByScope().size).toBe(0);
+  });
+
+  it.each(["http/json", "http/protobuf"])("exports the metrics and the log records of a run with the protocol %s", async (protocol) => {
+    const paths: string[] = [];
+    const server = createServer((request, response) => {
+      request.resume().on("end", () => {
+        paths.push(request.url ?? "");
+        response.writeHead(200, { "content-type": request.headers["content-type"] ?? "application/json" }).end(protocol === "http/json" ? "{}" : "");
+      });
+    });
+    const collector = await listen(server, "127.0.0.1");
+    stops.push(() => collector.close());
+    const endpoint = `http://127.0.0.1:${collector.port}`;
+    vi.stubEnv("OTEL_EXPORTER_OTLP_ENDPOINT", endpoint);
+    const telemetry = await startTelemetry({ version: "0.0.0-test", env: { OTEL_EXPORTER_OTLP_ENDPOINT: endpoint, OTEL_EXPORTER_OTLP_PROTOCOL: protocol } });
+
+    const value = { address: "192.0.2.7", outcome: "reply", sent: 2, received: 2, rttMs: [10, 12] };
+    recordEstimates({ id: "f1", kind: ICMP_ECHO.kind, layer: ICMP_ECHO.layer, subject: target("192.0.2.7"), time: { start: 0, end: 1 }, source: { probe: "icmp.ping", version: "1" }, value }, "target");
+    diagnostics("netdiag.test").info("A record.");
+    await telemetry.shutdown();
+
+    expect([...new Set(paths)].sort()).toEqual(["/v1/logs", "/v1/metrics"]);
   });
 
   it("exports nothing with no endpoint", async () => {

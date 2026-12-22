@@ -8,10 +8,12 @@
  * - The capacity of the narrowest link, from packet pairs.
  * - The search for the MTU of a path, with "do not fragment".
  * - The roams, the drops, the changes of channel and the signal of a Wi-Fi link.
+ * - The estimates of a fact as one list, with the names and the units of the metrics.
  *
  * @packageDocumentation
  */
 export { JITTER_GAIN, PDV_QUANTILE, delayMetrics, ipdv, pdv, rfc3550Jitter, type DelayMetrics } from "./delay.ts";
+export { ESTIMATE_METRICS, estimatesOf, type Estimate, type EstimateName } from "./estimates.ts";
 export { echoMetrics, lossOf, type EchoMetrics, type LossEstimate } from "./loss.ts";
 export { LOSS_START_LEVEL, lossNetworks, lossOrigins, lossStart, type LossHop, type LossNetwork, type LossOrigin, type LossStart } from "./origin.ts";
 export { PAIR_LEVEL, bandwidthOf, packetPairs, type BandwidthEstimate } from "./pairs.ts";

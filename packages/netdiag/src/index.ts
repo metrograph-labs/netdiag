@@ -1,4 +1,5 @@
 export * from "./core.ts";
+export { ESTIMATE_METER, estimateAttributes, recordEstimates } from "./estimate-metrics.ts";
 export { HISTORY_KEY_BYTES, machineHasher } from "./history-key.ts";
 export { HISTORY_PROBE, historyProbe, type HistoryInput, type HistoryRaw } from "./probes/history.ts";
 export {

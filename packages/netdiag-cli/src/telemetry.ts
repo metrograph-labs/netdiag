@@ -1,16 +1,18 @@
 import { startNodeContext, type NodeContext, type NodeContextOptions } from "@mark1russell7/otel-ts/node/context";
 import { context, SpanStatusCode, trace } from "@opentelemetry/api";
 
-// The traces of the command line. Each run of `netdiag` registers the context of `@mark1russell7/otel-ts/node/context`,
+// The telemetry of the command line: its traces, its metrics and its log records. Each run of `netdiag` registers the context of `@mark1russell7/otel-ts/node/context`,
 // with the resource of the program, and runs its command in one span. The check runs in that span, so each span of the
 // check is in the trace of the run.
 //
-// - The spans leave the process only when `OTEL_EXPORTER_OTLP_ENDPOINT` has a value. Then the program loads the entry
-//   `@mark1russell7/otel-ts/node/export` and the trace exporter of the protocol, and the stop of the context flushes it.
+// - The telemetry leaves the process only when `OTEL_EXPORTER_OTLP_ENDPOINT` has a value. Then the program loads the entry
+//   `@mark1russell7/otel-ts/node/export` and the exporters of the protocol, and the stop of the context flushes them.
 // - The protocol comes from `OTEL_EXPORTER_OTLP_PROTOCOL`: `http/protobuf` (the default) or `http/json`. This package
 //   installs the exporters of the two protocols.
-// - With no endpoint, the program loads no exporter, and no span leaves the computer.
-// - The span has no argument of the command line. A target can be the name of a private host.
+// - With no endpoint, the program loads no exporter, and no telemetry leaves the computer.
+// - The metrics are the estimates of the visit: the delay, the jitter and the loss of each probe. The log records are the
+//   estimates with their intervals, and the use of the history.
+// - No span, metric or record has an argument of the command line. A target can be the name of a private host.
 
 /** The name of the service in the resource of each span, and the name of the tracer of the command line. */
 export const SERVICE_NAME = "netdiag";
@@ -31,17 +33,19 @@ export interface TelemetryOptions {
 /** This function registers the context of the traces of a run, with the resource of the program. */
 export async function startTelemetry(options: TelemetryOptions): Promise<NodeContext> {
   const env = options.env ?? process.env;
-  const spanProcessors = options.spanProcessors ?? (await exportProcessors(env));
-  return startNodeContext({ serviceName: SERVICE_NAME, resourceAttributes: { "service.version": options.version }, spanProcessors, env });
+  const providers = options.spanProcessors === undefined ? await exportProviders(env) : { spanProcessors: options.spanProcessors };
+  return startNodeContext({ serviceName: SERVICE_NAME, resourceAttributes: { "service.version": options.version }, ...providers, env });
 }
 
-/** This function gives the span processors that export to the endpoint of `env`. With no endpoint, it gives no processor. */
-async function exportProcessors(env: NodeJS.ProcessEnv): Promise<NonNullable<NodeContextOptions["spanProcessors"]>> {
-  if (!env["OTEL_EXPORTER_OTLP_ENDPOINT"]) return [];
+/** This function gives the processors and the providers that export to the endpoint of `env`. With no endpoint, it gives none. */
+async function exportProviders(env: NodeJS.ProcessEnv): Promise<Pick<NodeContextOptions, "spanProcessors" | "meterProvider" | "loggerProvider">> {
+  if (!env["OTEL_EXPORTER_OTLP_ENDPOINT"]) return {};
   const exporting = await import("@mark1russell7/otel-ts/node/export");
-  // This program is an ES module, so it loads the trace exporter with `import()` first. Then no CommonJS copy of it loads.
-  await exporting.preloadOtlpExporters(env, ["traces"]);
-  return exporting.exportSpanProcessors({ env });
+  // This program is an ES module, so it loads the exporters with `import()` first. Then no CommonJS copy of them loads.
+  await exporting.preloadOtlpExporters(env);
+  const meterProvider = exporting.exportMeterProvider({ env });
+  const loggerProvider = exporting.exportLoggerProvider({ env });
+  return { spanProcessors: exporting.exportSpanProcessors({ env }), ...(meterProvider === undefined ? {} : { meterProvider }), ...(loggerProvider === undefined ? {} : { loggerProvider }) };
 }
 
 /**

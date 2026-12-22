@@ -79,9 +79,13 @@ type DnsService: build/core.chunk.d.ts#DnsService
 type DnsServiceMatch: build/core.chunk.d.ts#DnsServiceMatch
 DomainRegistration: build/counts.chunk.d.ts#DomainRegistration
 ECHO_OUTCOMES: build/counts.chunk.d.ts#ECHO_OUTCOMES
+ESTIMATE_METER: build/index.d.ts#ESTIMATE_METER
+ESTIMATE_METRICS: build/core.chunk.d.ts#ESTIMATE_METRICS
 ETHERNET_MTU: build/counts.chunk.d.ts#ETHERNET_MTU
 type EchoMetrics: build/core.chunk.d.ts#EchoMetrics
 EchoOutcome: build/counts.chunk.d.ts#EchoOutcome
+type Estimate: build/core.chunk.d.ts#Estimate
+type EstimateName: build/core.chunk.d.ts#EstimateName
 type Evidence: build/index.chunk2.d.ts#Evidence
 type Expectation: build/index.chunk2.d.ts#Expectation
 FEATURE_SOURCES: build/core.chunk.d.ts#FEATURE_SOURCES
@@ -429,6 +433,8 @@ dnsOutcome: build/index.d.ts#dnsOutcome
 dnsServiceFor: build/core.chunk.d.ts#dnsServiceFor
 domainQuery: build/core.chunk.d.ts#domainQuery
 echoMetrics: build/core.chunk.d.ts#echoMetrics
+estimateAttributes: build/index.d.ts#estimateAttributes
+estimatesOf: build/core.chunk.d.ts#estimatesOf
 expand: build/index.chunk2.d.ts#expand
 explain: build/index.chunk2.d.ts#explain
 factsOf: build/counts.chunk.d.ts#factsOf
@@ -490,6 +496,7 @@ readFact: build/counts.chunk.d.ts#readFact
 readNetwork: build/core.chunk.d.ts#readNetwork
 readOrigin: build/core.chunk.d.ts#readOrigin
 readWhois: build/core.chunk.d.ts#readWhois
+recordEstimates: build/index.d.ts#recordEstimates
 registrationGrants: build/core.chunk.d.ts#registrationGrants
 registrationProbe: build/index.d.ts#registrationProbe
 resolvedGrant: build/core.chunk.d.ts#resolvedGrant
@@ -584,9 +591,12 @@ type DnsService: build/core.chunk.d.ts#DnsService
 type DnsServiceMatch: build/core.chunk.d.ts#DnsServiceMatch
 DomainRegistration: build/counts.chunk.d.ts#DomainRegistration
 ECHO_OUTCOMES: build/counts.chunk.d.ts#ECHO_OUTCOMES
+ESTIMATE_METRICS: build/core.chunk.d.ts#ESTIMATE_METRICS
 ETHERNET_MTU: build/counts.chunk.d.ts#ETHERNET_MTU
 type EchoMetrics: build/core.chunk.d.ts#EchoMetrics
 EchoOutcome: build/counts.chunk.d.ts#EchoOutcome
+type Estimate: build/core.chunk.d.ts#Estimate
+type EstimateName: build/core.chunk.d.ts#EstimateName
 type Evidence: build/index.chunk2.d.ts#Evidence
 type Expectation: build/index.chunk2.d.ts#Expectation
 FEATURE_SOURCES: build/core.chunk.d.ts#FEATURE_SOURCES
@@ -846,6 +856,7 @@ diagnose: build/index.chunk2.d.ts#diagnose
 dnsServiceFor: build/core.chunk.d.ts#dnsServiceFor
 domainQuery: build/core.chunk.d.ts#domainQuery
 echoMetrics: build/core.chunk.d.ts#echoMetrics
+estimatesOf: build/core.chunk.d.ts#estimatesOf
 expand: build/index.chunk2.d.ts#expand
 explain: build/index.chunk2.d.ts#explain
 factsOf: build/counts.chunk.d.ts#factsOf
@@ -1204,12 +1215,32 @@ interface DnsServiceMatch {
   readonly entry: string;
 }
 
+### build/core.chunk.d.ts#ESTIMATE_METRICS
+declare const ESTIMATE_METRICS: Readonly<Record<EstimateName, {
+  readonly unit: string;
+  readonly description: string;
+}>>;
+
 ### build/core.chunk.d.ts#EchoMetrics
 interface EchoMetrics {
   readonly address: string;
   readonly loss?: LossEstimate | undefined;
   readonly delay?: DelayMetrics | undefined;
 }
+
+### build/core.chunk.d.ts#Estimate
+interface Estimate {
+  readonly name: EstimateName;
+  readonly value: number;
+  readonly samples: number;
+  readonly low?: number | undefined;
+  readonly high?: number | undefined;
+  readonly probe: string;
+  readonly family?: AddressFamily | undefined;
+}
+
+### build/core.chunk.d.ts#EstimateName
+type EstimateName = "netdiag.delay" | "netdiag.jitter" | "netdiag.delay.variation" | "netdiag.loss" | "netdiag.rto" | "netdiag.bandwidth";
 
 ### build/core.chunk.d.ts#FEATURE_SOURCES
 declare const FEATURE_SOURCES: Readonly<Record<string, readonly (readonly string[])[]>>;
@@ -1722,6 +1753,9 @@ declare function domainQuery(base: URL, name: string): URL;
 
 ### build/core.chunk.d.ts#echoMetrics
 declare function echoMetrics(echo: IcmpEcho): EchoMetrics;
+
+### build/core.chunk.d.ts#estimatesOf
+declare function estimatesOf(fact: Fact): readonly Estimate[];
 
 ### build/core.chunk.d.ts#featuresOf
 declare function featuresOf(kinds: readonly string[], options?: FeaturesOptions): string[];
@@ -3134,6 +3168,9 @@ interface DnsRaw {
   readonly tries?: number | undefined;
 }
 
+### build/index.d.ts#ESTIMATE_METER
+export declare const ESTIMATE_METER = "@mark1russell7/netdiag";
+
 ### build/index.d.ts#HISTORY_KEY_BYTES
 export declare const HISTORY_KEY_BYTES = 32;
 
@@ -3645,6 +3682,9 @@ export declare function dnsBootstrapOf(exchange: RdapExchange | undefined): DnsB
 ### build/index.d.ts#dnsOutcome
 export declare function dnsOutcome(code: string | undefined): DnsOutcome;
 
+### build/index.d.ts#estimateAttributes
+export declare function estimateAttributes(estimate: Estimate, role?: VisitRole): Attributes;
+
 ### build/index.d.ts#handshakeOutcome
 export declare function handshakeOutcome(thrown: unknown, expired: boolean): HandshakeOutcome;
 
@@ -3686,6 +3726,9 @@ export declare function originProbe(resolve: TxtResolve): Probe<OriginInput, Ori
 
 ### build/index.d.ts#ownerProbe
 export declare function ownerProbe(get: RdapGet, options?: OwnerProbeOptions): Probe<OwnerInput, OwnerRaw>;
+
+### build/index.d.ts#recordEstimates
+export declare function recordEstimates(fact: Fact, role?: VisitRole): readonly Estimate[];
 
 ### build/index.d.ts#registrationProbe
 export declare function registrationProbe(get: RdapGet, options?: RegistrationProbeOptions): Probe<RegistrationInput, RegistrationRaw>;
