@@ -111,6 +111,8 @@ export interface LabCase {
   readonly target: HostSpec;
   readonly reference: HostSpec;
   readonly signs: readonly CaseSign[];
+  /** The reach of the fault, for the action of the case. */
+  readonly variant?: { readonly reach: "shared" | "target" } | undefined;
 }
 
 /** The host of the captive portal. Its certificate is self-signed, for the name of the portal. */
@@ -212,6 +214,7 @@ export const LOOPBACK_CASES: readonly LabCase[] = [
     id: "tls.proxy",
     truth: "tls.proxy",
     summary: "A TLS proxy with a root that the user trusts examines each connection.",
+    variant: { reach: "shared" },
     dns: ANSWER,
     target: { certificate: "proxy", handshakeDelayMs: PROXY_DELAY_MS },
     reference: { certificate: "proxy", handshakeDelayMs: PROXY_DELAY_MS },

@@ -191,6 +191,16 @@ The files `bars/loopback.json` and `bars/kernel.json` keep the bars of the two l
 - The where gate gives a case below its bar more rounds. The gates of the two labs have one look only.
 - To change the bars, start a new dispatch with `bars` set to `true`. Then commit its files in a pull request.
 
+### The gate of the actions
+
+The loopback lab and the kernel lab also give the action of a service for each read. `labActions` of `src/actions.ts` takes the action of `STANDARD_POLICY`, and compares it with the action of the rule of the fault. The command writes `actions.json`, and a failed gate gives the exit code 1.
+
+- The bar of the correct actions of a class is the bar of its diagnoses. Thus the gate fails when the policy takes a wrong action from a correct diagnosis.
+- The harmful actions of each class must agree with the limit of 5 %. An exact binomial test with the correction of Holm decides that, with and without `--bars`.
+- A case names the reach and the degree of its fault only when the action of its class changes with them.
+- `KERNEL_OPEN_ACTIONS` has `path.loss`: its loss of 20 % is near the border of 22.5 %, where the action changes. The gate holds only the harm of this class.
+- The where cases have no gate of the actions. They score the place where a loss starts, not a cause.
+
 ## The coverage of the fault classes
 
 The coverage query tells which fault classes of the catalog have a case in which world, on each layer of the lab (ND-17). A gap is not a pass.
