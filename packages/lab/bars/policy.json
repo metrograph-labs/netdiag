@@ -42,554 +42,554 @@
       "variant": 1,
       "scale": {
         "none": {
-          "slope": 0.375,
-          "bias": -1.374
+          "slope": 0.317,
+          "bias": -2.269
         },
         "retry": {
-          "slope": 1.096,
-          "bias": -0.366
+          "slope": 1.209,
+          "bias": -0.236
         },
         "back-off": {
-          "slope": 0.985,
-          "bias": 0.14
+          "slope": 0.856,
+          "bias": 0.083
         },
         "change-path": {
-          "slope": 5.463,
-          "bias": 3.642
+          "slope": 5.173,
+          "bias": 3.058
         },
         "change-copy": {
-          "slope": 1.424,
-          "bias": 0.617
+          "slope": 1.33,
+          "bias": 0.6
         },
         "wait-network": {
-          "slope": 1.188,
-          "bias": -0.652
+          "slope": 0.89,
+          "bias": -0.524
         },
         "stop": {
-          "slope": 1.158,
-          "bias": -2.008
+          "slope": 1.432,
+          "bias": -0.711
         }
       }
     },
     "costs": {
       "none": 1,
       "useless": 1,
-      "needless": 1,
-      "harmful": 8
+      "needless": 1.5,
+      "harmful": 25
     }
   },
   "temperatures": [
     {
       "cause": 0.088,
       "variant": 1,
-      "logLoss": 0.0579
+      "logLoss": 0.0532
     },
     {
       "cause": 0.063,
       "variant": 1,
-      "logLoss": 0.0591
+      "logLoss": 0.0544
     },
     {
       "cause": 0.125,
       "variant": 1,
-      "logLoss": 0.0569
+      "logLoss": 0.0522
     },
     {
       "cause": 0.177,
       "variant": 1,
-      "logLoss": 0.0565
+      "logLoss": 0.0516
     },
     {
       "cause": 0.25,
       "variant": 1,
-      "logLoss": 0.0564
+      "logLoss": 0.0513
     },
     {
       "cause": 0.354,
       "variant": 1,
-      "logLoss": 0.057
+      "logLoss": 0.0516
     },
     {
       "cause": 0.5,
       "variant": 1,
-      "logLoss": 0.0585
+      "logLoss": 0.0527
     },
     {
       "cause": 0.707,
       "variant": 1,
-      "logLoss": 0.0609
+      "logLoss": 0.0544
     },
     {
       "cause": 1,
       "variant": 1,
-      "logLoss": 0.064
+      "logLoss": 0.0563
     },
     {
       "cause": 1.414,
       "variant": 1,
-      "logLoss": 0.0703
+      "logLoss": 0.0603
     },
     {
       "cause": 2,
       "variant": 1,
-      "logLoss": 0.0796
+      "logLoss": 0.0671
     },
     {
       "cause": 2.828,
       "variant": 1,
-      "logLoss": 0.0949
+      "logLoss": 0.0807
     },
     {
       "cause": 4,
       "variant": 1,
-      "logLoss": 0.1186
+      "logLoss": 0.1083
     },
     {
       "cause": 5.657,
       "variant": 1,
-      "logLoss": 0.1459
+      "logLoss": 0.1402
     },
     {
       "cause": 8,
       "variant": 1,
-      "logLoss": 0.1846
+      "logLoss": 0.191
     },
     {
       "cause": 11.314,
       "variant": 1,
-      "logLoss": 0.25
+      "logLoss": 0.2755
     },
     {
       "cause": 16,
       "variant": 1,
-      "logLoss": 0.3517
+      "logLoss": 0.3853
     },
     {
       "cause": 0.25,
       "variant": 0.088,
-      "logLoss": 0.0794
+      "logLoss": 0.0695
     },
     {
       "cause": 0.25,
       "variant": 0.063,
-      "logLoss": 0.0873
+      "logLoss": 0.0766
     },
     {
       "cause": 0.25,
       "variant": 0.125,
-      "logLoss": 0.0728
+      "logLoss": 0.0638
     },
     {
       "cause": 0.25,
       "variant": 0.177,
-      "logLoss": 0.0675
+      "logLoss": 0.0596
     },
     {
       "cause": 0.25,
       "variant": 0.25,
-      "logLoss": 0.0632
+      "logLoss": 0.0563
     },
     {
       "cause": 0.25,
       "variant": 0.354,
-      "logLoss": 0.0599
+      "logLoss": 0.0538
     },
     {
       "cause": 0.25,
       "variant": 0.5,
-      "logLoss": 0.0577
+      "logLoss": 0.0521
     },
     {
       "cause": 0.25,
       "variant": 0.707,
-      "logLoss": 0.0566
+      "logLoss": 0.0513
     },
     {
       "cause": 0.25,
       "variant": 1.414,
-      "logLoss": 0.057
+      "logLoss": 0.052
     },
     {
       "cause": 0.25,
       "variant": 2,
-      "logLoss": 0.0584
+      "logLoss": 0.0531
     },
     {
       "cause": 0.25,
       "variant": 2.828,
-      "logLoss": 0.0603
+      "logLoss": 0.0547
     },
     {
       "cause": 0.25,
       "variant": 4,
-      "logLoss": 0.0631
+      "logLoss": 0.0567
     },
     {
       "cause": 0.25,
       "variant": 5.657,
-      "logLoss": 0.0672
+      "logLoss": 0.0594
     },
     {
       "cause": 0.25,
       "variant": 8,
-      "logLoss": 0.0729
+      "logLoss": 0.063
     },
     {
       "cause": 0.25,
       "variant": 11.314,
-      "logLoss": 0.0787
+      "logLoss": 0.0673
     },
     {
       "cause": 0.25,
       "variant": 16,
-      "logLoss": 0.0849
+      "logLoss": 0.0723
     }
   ],
   "scale": {
     "kinds": [
       {
         "kind": "none",
-        "slope": 0.375,
-        "bias": -1.374,
-        "slopeSe": 0.023,
-        "biasSe": 3.786
+        "slope": 0.317,
+        "bias": -2.269,
+        "slopeSe": 0.029,
+        "biasSe": 3.789
       },
       {
         "kind": "retry",
-        "slope": 1.096,
-        "bias": -0.366,
-        "slopeSe": 0.106,
-        "biasSe": 3.783
+        "slope": 1.209,
+        "bias": -0.236,
+        "slopeSe": 0.112,
+        "biasSe": 3.784
       },
       {
         "kind": "back-off",
-        "slope": 0.985,
-        "bias": 0.14,
-        "slopeSe": 0.041,
+        "slope": 0.856,
+        "bias": 0.083,
+        "slopeSe": 0.039,
         "biasSe": 3.783
       },
       {
         "kind": "change-path",
-        "slope": 5.463,
-        "bias": 3.642,
-        "slopeSe": 4.778,
-        "biasSe": 3.872
+        "slope": 5.173,
+        "bias": 3.058,
+        "slopeSe": 4.943,
+        "biasSe": 3.873
       },
       {
         "kind": "change-copy",
-        "slope": 1.424,
-        "bias": 0.617,
-        "slopeSe": 0.099,
+        "slope": 1.33,
+        "bias": 0.6,
+        "slopeSe": 0.101,
         "biasSe": 3.785
       },
       {
         "kind": "wait-network",
-        "slope": 1.188,
-        "bias": -0.652,
-        "slopeSe": 0.091,
+        "slope": 0.89,
+        "bias": -0.524,
+        "slopeSe": 0.084,
         "biasSe": 3.784
       },
       {
         "kind": "stop",
-        "slope": 1.158,
-        "bias": -2.008,
-        "slopeSe": 0.229,
-        "biasSe": 3.785
+        "slope": 1.432,
+        "bias": -0.711,
+        "slopeSe": 0.293,
+        "biasSe": 3.787
       }
     ],
     "cases": 44000,
     "skipped": 0,
-    "iterations": 15,
+    "iterations": 14,
     "converged": true,
-    "brierBefore": 0.0051,
-    "brierAfter": 0.0048
+    "brierBefore": 0.0047,
+    "brierAfter": 0.0044
   },
   "costs": [
     {
       "harmful": 1.5,
       "needless": 1,
       "worst": "none",
-      "harmHigh": 0.207,
+      "harmHigh": 0.088,
       "sets": [
-        0.207,
-        0.173,
-        0.122,
-        0.198,
-        0.143
+        0.081,
+        0.068,
+        0.082,
+        0.088,
+        0.073
       ],
-      "falseHigh": 0.199,
+      "falseHigh": 0.085,
       "falseSets": [
-        0.199,
-        0.176,
-        0.126,
-        0.193,
-        0.143
+        0.077,
+        0.068,
+        0.07,
+        0.085,
+        0.072
       ],
-      "correct": 0.976
+      "correct": 0.978
     },
     {
       "harmful": 2,
       "needless": 1,
       "worst": "none",
-      "harmHigh": 0.207,
+      "harmHigh": 0.088,
       "sets": [
-        0.207,
-        0.173,
-        0.122,
-        0.198,
-        0.143
+        0.081,
+        0.068,
+        0.079,
+        0.088,
+        0.073
       ],
-      "falseHigh": 0.199,
+      "falseHigh": 0.085,
       "falseSets": [
-        0.199,
-        0.176,
-        0.126,
-        0.193,
-        0.143
+        0.077,
+        0.068,
+        0.07,
+        0.085,
+        0.072
       ],
-      "correct": 0.976
+      "correct": 0.978
     },
     {
       "harmful": 3,
       "needless": 1,
       "worst": "none",
-      "harmHigh": 0.207,
+      "harmHigh": 0.088,
       "sets": [
-        0.207,
-        0.173,
-        0.122,
-        0.198,
-        0.143
+        0.081,
+        0.068,
+        0.069,
+        0.088,
+        0.073
       ],
-      "falseHigh": 0.199,
+      "falseHigh": 0.085,
       "falseSets": [
-        0.199,
-        0.176,
-        0.126,
-        0.193,
-        0.143
+        0.077,
+        0.068,
+        0.07,
+        0.085,
+        0.072
       ],
-      "correct": 0.975
+      "correct": 0.977
     },
     {
       "harmful": 4,
       "needless": 1,
       "worst": "none",
-      "harmHigh": 0.207,
+      "harmHigh": 0.088,
       "sets": [
-        0.207,
-        0.173,
-        0.122,
-        0.198,
-        0.143
+        0.081,
+        0.068,
+        0.069,
+        0.088,
+        0.073
       ],
-      "falseHigh": 0.199,
+      "falseHigh": 0.085,
       "falseSets": [
-        0.199,
-        0.176,
-        0.126,
-        0.193,
-        0.143
+        0.077,
+        0.068,
+        0.07,
+        0.085,
+        0.072
       ],
-      "correct": 0.974
+      "correct": 0.976
     },
     {
       "harmful": 5,
       "needless": 1,
       "worst": "none",
-      "harmHigh": 0.207,
+      "harmHigh": 0.088,
       "sets": [
-        0.207,
-        0.173,
-        0.122,
-        0.198,
-        0.143
+        0.081,
+        0.068,
+        0.069,
+        0.088,
+        0.073
       ],
-      "falseHigh": 0.199,
+      "falseHigh": 0.085,
       "falseSets": [
-        0.199,
-        0.176,
-        0.126,
-        0.193,
-        0.143
+        0.077,
+        0.068,
+        0.07,
+        0.085,
+        0.072
       ],
-      "correct": 0.968
+      "correct": 0.975
     },
     {
       "harmful": 6,
       "needless": 1,
       "worst": "none",
-      "harmHigh": 0.207,
+      "harmHigh": 0.088,
       "sets": [
-        0.207,
-        0.173,
-        0.122,
-        0.198,
-        0.143
+        0.081,
+        0.068,
+        0.069,
+        0.088,
+        0.073
       ],
-      "falseHigh": 0.199,
+      "falseHigh": 0.085,
       "falseSets": [
-        0.199,
-        0.176,
-        0.126,
-        0.193,
-        0.143
+        0.077,
+        0.068,
+        0.07,
+        0.085,
+        0.072
       ],
-      "correct": 0.968
+      "correct": 0.975
     },
     {
       "harmful": 8,
       "needless": 1,
-      "worst": "wifi.weak",
-      "harmHigh": 0.042,
+      "worst": "none",
+      "harmHigh": 0.088,
       "sets": [
-        0.029,
-        0.022,
-        0.042,
-        0.018,
-        0.029
+        0.072,
+        0.068,
+        0.069,
+        0.088,
+        0.073
       ],
-      "falseHigh": 0.022,
+      "falseHigh": 0.085,
       "falseSets": [
-        0.022,
-        0.01,
-        0.014,
-        0.018,
-        0.01
+        0.077,
+        0.068,
+        0.07,
+        0.085,
+        0.072
       ],
-      "correct": 0.965
+      "correct": 0.97
     },
     {
       "harmful": 10,
       "needless": 1,
-      "worst": "wifi.weak",
-      "harmHigh": 0.042,
+      "worst": "none",
+      "harmHigh": 0.088,
       "sets": [
-        0.025,
-        0.022,
-        0.042,
-        0.018,
-        0.029
+        0.063,
+        0.068,
+        0.069,
+        0.088,
+        0.073
       ],
-      "falseHigh": 0.022,
+      "falseHigh": 0.085,
       "falseSets": [
-        0.022,
-        0.01,
-        0.014,
-        0.018,
-        0.01
+        0.077,
+        0.068,
+        0.07,
+        0.085,
+        0.072
       ],
-      "correct": 0.964
+      "correct": 0.969
     },
     {
       "harmful": 12,
       "needless": 1,
-      "worst": "wifi.weak",
-      "harmHigh": 0.042,
+      "worst": "none",
+      "harmHigh": 0.088,
       "sets": [
-        0.022,
-        0.022,
-        0.042,
-        0.018,
-        0.029
+        0.063,
+        0.068,
+        0.069,
+        0.088,
+        0.073
       ],
-      "falseHigh": 0.022,
+      "falseHigh": 0.085,
       "falseSets": [
-        0.022,
-        0.01,
-        0.014,
-        0.018,
-        0.01
+        0.077,
+        0.068,
+        0.07,
+        0.085,
+        0.072
       ],
-      "correct": 0.964
+      "correct": 0.969
     },
     {
       "harmful": 15,
       "needless": 1,
-      "worst": "wifi.weak",
-      "harmHigh": 0.042,
+      "worst": "none",
+      "harmHigh": 0.088,
       "sets": [
-        0.022,
-        0.022,
-        0.042,
-        0.018,
-        0.029
+        0.063,
+        0.068,
+        0.069,
+        0.088,
+        0.073
       ],
-      "falseHigh": 0.022,
+      "falseHigh": 0.085,
       "falseSets": [
-        0.022,
-        0.01,
-        0.014,
-        0.018,
-        0.01
+        0.077,
+        0.068,
+        0.07,
+        0.085,
+        0.072
       ],
-      "correct": 0.962
+      "correct": 0.969
     },
     {
       "harmful": 20,
       "needless": 1,
-      "worst": "wifi.weak",
-      "harmHigh": 0.036,
+      "worst": "none",
+      "harmHigh": 0.088,
       "sets": [
-        0.022,
-        0.018,
-        0.036,
-        0.018,
-        0.025
+        0.063,
+        0.068,
+        0.069,
+        0.088,
+        0.073
       ],
-      "falseHigh": 0.022,
+      "falseHigh": 0.085,
       "falseSets": [
-        0.022,
-        0.01,
-        0.014,
-        0.018,
-        0.01
+        0.077,
+        0.068,
+        0.07,
+        0.085,
+        0.072
       ],
-      "correct": 0.961
+      "correct": 0.968
     },
     {
       "harmful": 25,
       "needless": 1,
-      "worst": "wifi.weak",
-      "harmHigh": 0.032,
+      "worst": "path.loss",
+      "harmHigh": 0.018,
       "sets": [
-        0.022,
-        0.018,
-        0.032,
-        0.018,
-        0.025
-      ],
-      "falseHigh": 0.022,
-      "falseSets": [
-        0.022,
-        0.01,
         0.014,
+        0.01,
         0.018,
-        0.01
+        0.014,
+        0.018
       ],
-      "correct": 0.961
+      "falseHigh": 0.063,
+      "falseSets": [
+        0.063,
+        0.026,
+        0.019,
+        0.045,
+        0.031
+      ],
+      "correct": 0.959
     },
     {
       "harmful": 30,
       "needless": 1,
-      "worst": "wifi.weak",
-      "harmHigh": 0.025,
+      "worst": "path.loss",
+      "harmHigh": 0.018,
       "sets": [
-        0.022,
-        0.018,
-        0.025,
-        0.018,
-        0.018
-      ],
-      "falseHigh": 0.022,
-      "falseSets": [
-        0.022,
-        0.01,
         0.014,
+        0.01,
         0.018,
-        0.01
+        0.014,
+        0.014
       ],
-      "correct": 0.959
+      "falseHigh": 0.063,
+      "falseSets": [
+        0.063,
+        0.026,
+        0.019,
+        0.045,
+        0.031
+      ],
+      "correct": 0.958
     },
     {
       "harmful": 40,
@@ -603,15 +603,15 @@
         0.014,
         0.014
       ],
-      "falseHigh": 0.022,
+      "falseHigh": 0.063,
       "falseSets": [
-        0.022,
-        0.01,
-        0.014,
-        0.018,
-        0.01
+        0.063,
+        0.026,
+        0.019,
+        0.045,
+        0.031
       ],
-      "correct": 0.954
+      "correct": 0.957
     },
     {
       "harmful": 50,
@@ -625,83 +625,105 @@
         0.014,
         0.014
       ],
-      "falseHigh": 0.022,
+      "falseHigh": 0.063,
       "falseSets": [
-        0.022,
-        0.01,
-        0.014,
-        0.018,
-        0.01
+        0.063,
+        0.026,
+        0.019,
+        0.045,
+        0.031
       ],
-      "correct": 0.954
+      "correct": 0.955
     },
     {
       "harmful": 70,
       "needless": 1,
-      "worst": "captive.portal",
-      "harmHigh": 0.01,
+      "worst": "path.loss",
+      "harmHigh": 0.018,
       "sets": [
-        0.01,
-        0.01,
-        0.01,
-        0.01,
-        0.01
-      ],
-      "falseHigh": 0.022,
-      "falseSets": [
-        0.022,
-        0.01,
         0.014,
+        0.01,
         0.018,
-        0.01
+        0.014,
+        0.014
       ],
-      "correct": 0.953
+      "falseHigh": 0.063,
+      "falseSets": [
+        0.063,
+        0.026,
+        0.019,
+        0.045,
+        0.031
+      ],
+      "correct": 0.954
     },
     {
       "harmful": 100,
       "needless": 1,
-      "worst": "captive.portal",
-      "harmHigh": 0.01,
+      "worst": "path.loss",
+      "harmHigh": 0.018,
       "sets": [
-        0.01,
-        0.01,
-        0.01,
-        0.01,
-        0.01
-      ],
-      "falseHigh": 0.022,
-      "falseSets": [
-        0.022,
-        0.01,
         0.014,
+        0.01,
         0.018,
-        0.01
+        0.014,
+        0.014
+      ],
+      "falseHigh": 0.063,
+      "falseSets": [
+        0.063,
+        0.026,
+        0.019,
+        0.045,
+        0.031
       ],
       "correct": 0.953
     }
   ],
   "needless": [
     {
-      "harmful": 8,
+      "harmful": 25,
       "needless": 1,
-      "worst": "wifi.weak",
-      "harmHigh": 0.042,
+      "worst": "path.loss",
+      "harmHigh": 0.018,
       "sets": [
-        0.029,
-        0.022,
-        0.042,
+        0.014,
+        0.01,
         0.018,
-        0.029
+        0.014,
+        0.018
       ],
-      "falseHigh": 0.022,
+      "falseHigh": 0.063,
       "falseSets": [
-        0.022,
+        0.063,
+        0.026,
+        0.019,
+        0.045,
+        0.031
+      ],
+      "correct": 0.959
+    },
+    {
+      "harmful": 25,
+      "needless": 1.5,
+      "worst": "path.loss",
+      "harmHigh": 0.018,
+      "sets": [
+        0.014,
+        0.01,
+        0.018,
+        0.014,
+        0.018
+      ],
+      "falseHigh": 0.018,
+      "falseSets": [
+        0.018,
+        0.01,
         0.01,
         0.014,
-        0.018,
         0.01
       ],
-      "correct": 0.965
+      "correct": 0.959
     }
   ]
 }

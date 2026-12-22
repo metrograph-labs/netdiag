@@ -366,7 +366,7 @@ describe("the known gaps of the simulated world", () => {
   it("give a problem for a gap with no bars on the gate seeds, and for no small gap on other seeds", () => {
     const gap = SIM_GAPS[0];
     if (gap === undefined) throw new Error("SIM_GAPS has no gap.");
-    const runs = (count: number) => [{ gap, scores: Array.from({ length: count }, () => ({ catalog: "", classes: {} })), bars: { tag: "err" as const, error: ["No bars."] } }];
+    const runs = (count: number) => [{ gap, scores: Array.from({ length: count }, () => ({ catalog: "", classes: [] })), bars: { tag: "err" as const, error: ["No bars."] } }];
     expect(gapBarProblems(SIM_SEEDS, runs(4))).toEqual([`The gap ${gap.id}: No bars.`]);
     expect(gapBarProblems([21, 22, 23, 24, 25], runs(4))).toEqual([]);
     expect(gapBarProblems([21, 22, 23, 24, 25], runs(5))).toEqual([`The gap ${gap.id}: No bars.`]);
