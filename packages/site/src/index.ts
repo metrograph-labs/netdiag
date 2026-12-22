@@ -8,7 +8,6 @@ import { examples, verdict } from "@mark1russell7/site-pages/demo";
 import { GAIN_RESOLUTION, LAYERS, NONE, UNKNOWN, type Diagnosis, type Evidence } from "@mark1russell7/netdiag/diagnosis";
 import { readCheckReport, type CheckReport } from "@mark1russell7/netdiag-cli/report";
 import type { LadderCell, LadderRow, LadderState, SiteLadder } from "@netdiag/lab/coverage";
-import { readSamples, type CheckSample } from "@netdiag/lab/samples";
 import {
   CATALOG,
   FEATURE_NAMES,
@@ -30,6 +29,7 @@ import {
   search,
   searchDone,
 } from "./model.ts";
+import { labSamples } from "./lab-samples.ts";
 import { flowOf, pathsOf, ringsOf, timelineOf, type FlowItem, type PathHop, type PathView, type RingId } from "./report-views.ts";
 import coverageJson from "./coverage.json";
 import samplesJson from "./samples.json";
@@ -511,21 +511,7 @@ const SAMPLE_FILES = [
   { key: "where", label: "The kernel lab: where the loss starts", json: whereSamplesJson },
 ] as const;
 
-/** A sample of a file of the lab. The key has the key of the file and the id of the case, because two files can have one id. */
-interface LabSample {
-  readonly key: string;
-  readonly file: string;
-  readonly sample: CheckSample;
-}
-
-const samples: readonly LabSample[] = SAMPLE_FILES.flatMap((file) => {
-  const read = readSamples(file.json);
-  if (read.tag === "err") {
-    console.error(`The samples of ${file.label} have problems:`, read.error);
-    return [];
-  }
-  return read.value.samples.map((sample) => ({ key: `${file.key}/${sample.id}`, file: file.key, sample }));
-});
+const { samples, problems: sampleProblems } = labSamples(SAMPLE_FILES);
 
 /** This function shows the problems of a file that is not a report, and removes the views of the last report. */
 function showReportProblems(what: string, problems: readonly string[]): void {
@@ -741,7 +727,10 @@ async function readReportFile(file: File): Promise<void> {
 /** This function shows the selected sample of the lab, or the first sample. */
 function showSample(): void {
   const chosen = samples.find((each) => each.key === reportSample.value) ?? samples[0];
-  if (chosen === undefined) return;
+  if (chosen === undefined) {
+    showReportProblems("the samples of the lab", [...sampleProblems.values()].flat());
+    return;
+  }
   reportSample.value = chosen.key;
   showReport(chosen.sample.report, `The lab case ${chosen.sample.id}`, chosen.sample.truth);
 }
@@ -750,7 +739,7 @@ reportSample.replaceChildren(
   ...SAMPLE_FILES.map((file) =>
     h(
       "optgroup",
-      { label: file.label },
+      { label: sampleProblems.has(file.key) ? `${file.label} (the page cannot read this file)` : file.label },
       ...samples.filter((each) => each.file === file.key).map((each) => h("option", { value: each.key }, `${each.sample.id}: ${each.sample.summary}`)),
     ),
   ),
