@@ -47,6 +47,7 @@ type ConnectOptions: build/index.d.ts#ConnectOptions
 ConnectOutcome: build/counts.chunk.d.ts#ConnectOutcome
 type Contribution: build/index.chunk2.d.ts#Contribution
 type CymruOrigin: build/core.chunk.d.ts#CymruOrigin
+DEFAULT_HOLD_MS: build/index.d.ts#DEFAULT_HOLD_MS
 DEFAULT_MAX_BYTES: build/index.d.ts#DEFAULT_MAX_BYTES
 DEFAULT_MAX_PORTS_PER_HOST: build/core.chunk.d.ts#DEFAULT_MAX_PORTS_PER_HOST
 DEFAULT_MTR_CYCLES: build/counts.chunk.d.ts#DEFAULT_MTR_CYCLES
@@ -54,6 +55,7 @@ DEFAULT_ORIGIN_TIMEOUT_MS: build/index.d.ts#DEFAULT_ORIGIN_TIMEOUT_MS
 DEFAULT_OWNER_REDIRECTS: build/core.chunk.d.ts#DEFAULT_OWNER_REDIRECTS
 DEFAULT_PING_COUNT: build/counts.chunk.d.ts#DEFAULT_PING_COUNT
 DEFAULT_RDAP_BODY: build/core.chunk.d.ts#DEFAULT_RDAP_BODY
+DEFAULT_STOP_MS: build/index.d.ts#DEFAULT_STOP_MS
 DEFAULT_TIMEOUT_MS: build/index.d.ts#DEFAULT_TIMEOUT_MS
 DEFAULT_TRANSPARENCY_BODY: build/core.chunk.d.ts#DEFAULT_TRANSPARENCY_BODY
 DEFAULT_WHOIS_REPLY: build/core.chunk.d.ts#DEFAULT_WHOIS_REPLY
@@ -69,6 +71,7 @@ type Degree: build/index.chunk2.d.ts#Degree
 type DegreeShare: build/index.chunk2.d.ts#DegreeShare
 type DelayMetrics: build/core.chunk.d.ts#DelayMetrics
 type Diagnosis: build/index.chunk2.d.ts#Diagnosis
+type DiagnosisPortOptions: build/index.d.ts#DiagnosisPortOptions
 type Dial: build/index.d.ts#Dial
 type Distribution: build/index.chunk2.d.ts#Distribution
 DnsAnswer: build/counts.chunk.d.ts#DnsAnswer
@@ -252,7 +255,13 @@ PathOwner: build/counts.chunk.d.ts#PathOwner
 PathReport: build/counts.chunk.d.ts#PathReport
 PathThroughput: build/counts.chunk.d.ts#PathThroughput
 PathTrace: build/counts.chunk.d.ts#PathTrace
+type PortAction: build/index.d.ts#PortAction
+type PortAmount: build/index.d.ts#PortAmount
+type PortBudget: build/index.d.ts#PortBudget
+type PortFailure: build/index.d.ts#PortFailure
 type PortLedger: build/core.chunk.d.ts#PortLedger
+type PortVerdict: build/index.d.ts#PortVerdict
+type PortVisit: build/index.d.ts#PortVisit
 type Prediction: build/index.chunk2.d.ts#Prediction
 type Probe: build/counts.chunk.d.ts#Probe
 type ProbeChoice: build/index.chunk2.d.ts#ProbeChoice
@@ -266,6 +275,7 @@ RDAP_DOMAIN_REGISTRIES: build/core.chunk.d.ts#RDAP_DOMAIN_REGISTRIES
 RDAP_REGISTRIES: build/core.chunk.d.ts#RDAP_REGISTRIES
 REACHES: build/index.chunk2.d.ts#REACHES
 RECORD_TYPES: build/counts.chunk.d.ts#RECORD_TYPES
+RECOVERY_SPAN: build/index.d.ts#RECOVERY_SPAN
 REGISTRATION_OUTCOMES: build/counts.chunk.d.ts#REGISTRATION_OUTCOMES
 REGISTRATION_PROBE_ID: build/index.d.ts#REGISTRATION_PROBE_ID
 RTO_ALPHA: build/core.chunk.d.ts#RTO_ALPHA
@@ -284,6 +294,7 @@ type ReachShare: build/index.chunk2.d.ts#ReachShare
 ReadOptions: build/core.chunk.d.ts#ReadOptions
 Reading: build/core.chunk.d.ts#Reading
 RecordType: build/counts.chunk.d.ts#RecordType
+type RecoveryPort: build/index.d.ts#RecoveryPort
 type RegisteredDomain: build/core.chunk.d.ts#RegisteredDomain
 type RegistrationDecision: build/index.d.ts#RegistrationDecision
 type RegistrationInput: build/index.d.ts#RegistrationInput
@@ -368,6 +379,7 @@ type VisitProbes: build/index.d.ts#VisitProbes
 type VisitResolver: build/core.chunk.d.ts#VisitResolver
 type VisitRole: build/core.chunk.d.ts#VisitRole
 type VisitStep: build/core.chunk.d.ts#VisitStep
+WEB_SCHEMES: build/index.d.ts#WEB_SCHEMES
 WHOIS_IANA: build/core.chunk.d.ts#WHOIS_IANA
 WHOIS_PORT: build/core.chunk.d.ts#WHOIS_PORT
 WHOIS_PROBE_ID: build/core.chunk.d.ts#WHOIS_PROBE_ID
@@ -448,6 +460,7 @@ defineProbe: build/counts.chunk.d.ts#defineProbe
 delayMetrics: build/core.chunk.d.ts#delayMetrics
 describeOutcome: build/index.d.ts#describeOutcome
 diagnose: build/index.chunk2.d.ts#diagnose
+diagnosisPort: build/index.d.ts#diagnosisPort
 dnsBootstrapOf: build/index.d.ts#dnsBootstrapOf
 dnsOutcome: build/index.d.ts#dnsOutcome
 dnsServiceFor: build/core.chunk.d.ts#dnsServiceFor
@@ -508,6 +521,7 @@ parseCidr: build/index.chunk.d.ts#parseCidr
 parseTarget: build/counts.chunk.d.ts#parseTarget
 pdv: build/core.chunk.d.ts#pdv
 predictive: build/index.chunk2.d.ts#predictive
+probeBytes: build/index.d.ts#probeBytes
 rankProbes: build/index.chunk2.d.ts#rankProbes
 readBootstrap: build/core.chunk.d.ts#readBootstrap
 readDnsBootstrap: build/core.chunk.d.ts#readDnsBootstrap
@@ -543,6 +557,7 @@ triesOf: build/index.d.ts#triesOf
 tryTimeoutOf: build/index.d.ts#tryTimeoutOf
 upInterfaces: build/index.d.ts#upInterfaces
 visitTarget: build/index.d.ts#visitTarget
+waitKey: build/index.d.ts#waitKey
 whoisExchange: build/core.chunk.d.ts#whoisExchange
 whoisGrants: build/core.chunk.d.ts#whoisGrants
 whoisProbe: build/core.chunk.d.ts#whoisProbe
@@ -3309,11 +3324,17 @@ interface ConnectOptions {
   readonly dial?: Dial | undefined;
 }
 
+### build/index.d.ts#DEFAULT_HOLD_MS
+export declare const DEFAULT_HOLD_MS = 6e4;
+
 ### build/index.d.ts#DEFAULT_MAX_BYTES
 export declare const DEFAULT_MAX_BYTES = 65536;
 
 ### build/index.d.ts#DEFAULT_ORIGIN_TIMEOUT_MS
 export declare const DEFAULT_ORIGIN_TIMEOUT_MS = 5e3;
+
+### build/index.d.ts#DEFAULT_STOP_MS
+export declare const DEFAULT_STOP_MS = 36e5;
 
 ### build/index.d.ts#DEFAULT_TIMEOUT_MS
 export declare const DEFAULT_TIMEOUT_MS = 5e3;
@@ -3326,6 +3347,16 @@ export declare const DNS_PROBE: Probe<DnsInput, DnsRaw>;
 
 ### build/index.d.ts#DNS_TRIES
 export declare const DNS_TRIES = 3;
+
+### build/index.d.ts#DiagnosisPortOptions
+interface DiagnosisPortOptions {
+  readonly clock: Clock;
+  readonly visitOf: (failure: PortFailure) => PortVisit | null;
+  readonly holdMs?: number | undefined;
+  readonly stopMs?: number | undefined;
+  readonly policy?: ActionPolicy | undefined;
+  readonly history?: HistoryHasher | undefined;
+}
 
 ### build/index.d.ts#Dial
 type Dial = (options: TcpNetConnectOpts) => Socket;
@@ -3589,8 +3620,75 @@ interface OwnerRaw {
   }[];
 }
 
+### build/index.d.ts#PortAction
+type PortAction = {
+  readonly kind: "none";
+} | {
+  readonly kind: "retry";
+} | {
+  readonly kind: "back-off";
+  readonly least: PortAmount;
+} | {
+  readonly kind: "change-path";
+  readonly prefer?: string | undefined;
+} | {
+  readonly kind: "change-copy";
+} | {
+  readonly kind: "wait-network";
+  readonly key: string;
+} | {
+  readonly kind: "stop";
+  readonly until: PortAmount | null;
+};
+
+### build/index.d.ts#PortAmount
+interface PortAmount {
+  readonly value: number;
+  readonly unit: string;
+}
+
+### build/index.d.ts#PortBudget
+interface PortBudget {
+  readonly signal: AbortSignal;
+  spend(bytes: number): boolean;
+}
+
+### build/index.d.ts#PortFailure
+interface PortFailure {
+  readonly target: {
+    readonly scheme: string;
+    readonly host: string;
+    readonly port: number;
+  } | null;
+}
+
+### build/index.d.ts#PortVerdict
+interface PortVerdict {
+  readonly cause: string;
+  readonly confidence: number;
+  readonly action: PortAction;
+  readonly until: number;
+  readonly facts: readonly string[];
+}
+
+### build/index.d.ts#PortVisit
+interface PortVisit {
+  readonly input: VisitInput;
+  readonly options?: Partial<Omit<VisitOptions, "clock" | "signal" | "admit">> | undefined;
+}
+
+### build/index.d.ts#RECOVERY_SPAN
+export declare const RECOVERY_SPAN = "netdiag recovery";
+
 ### build/index.d.ts#REGISTRATION_PROBE_ID
 export declare const REGISTRATION_PROBE_ID = "rdap.registration";
+
+### build/index.d.ts#RecoveryPort
+interface RecoveryPort {
+  key(failure: PortFailure): string;
+  diagnose(failure: PortFailure, budget: PortBudget): Promise<PortVerdict>;
+  recovered(key: string, budget: PortBudget): Promise<boolean>;
+}
 
 ### build/index.d.ts#RegistrationDecision
 type RegistrationDecision = {
@@ -3739,6 +3837,7 @@ interface VisitOptions {
   readonly httpTimeoutMs?: number | undefined;
   readonly wall?: string | undefined;
   readonly signal?: AbortSignal | undefined;
+  readonly admit?: ((probe: Probe<unknown, unknown>, input: unknown) => boolean) | undefined;
 }
 
 ### build/index.d.ts#VisitProbes
@@ -3755,6 +3854,9 @@ interface VisitProbes {
   readonly transparency: Probe<TransparencyInput, TransparencyRaw>;
   readonly history: Probe<HistoryInput, HistoryRaw>;
 }
+
+### build/index.d.ts#WEB_SCHEMES
+export declare const WEB_SCHEMES: Readonly<Record<string, "http" | "https">>;
 
 ### build/index.d.ts#ZONE_PROBE_ID
 export declare const ZONE_PROBE_ID = "dns.zone";
@@ -3837,6 +3939,9 @@ export declare function decideZone(name: string, steps: readonly ZoneStep[]): Zo
 ### build/index.d.ts#describeOutcome
 export declare function describeOutcome(outcome: ProbeOutcome<unknown>): string;
 
+### build/index.d.ts#diagnosisPort
+export declare function diagnosisPort(options: DiagnosisPortOptions): RecoveryPort;
+
 ### build/index.d.ts#dnsBootstrapOf
 export declare function dnsBootstrapOf(exchange: RdapExchange | undefined): DnsBootstrap | string;
 
@@ -3888,6 +3993,9 @@ export declare function originProbe(resolve: TxtResolve): Probe<OriginInput, Ori
 ### build/index.d.ts#ownerProbe
 export declare function ownerProbe(get: RdapGet, options?: OwnerProbeOptions): Probe<OwnerInput, OwnerRaw>;
 
+### build/index.d.ts#probeBytes
+export declare function probeBytes(id: string, input: unknown): number;
+
 ### build/index.d.ts#recordEstimates
 export declare function recordEstimates(fact: Fact, role?: VisitRole): readonly Estimate[];
 
@@ -3911,6 +4019,9 @@ export declare function upInterfaces(table: InterfaceTable): LinkInterface[];
 
 ### build/index.d.ts#visitTarget
 export declare function visitTarget(input: VisitInput, options: VisitOptions): AsyncGenerator<VisitStep, void, undefined>;
+
+### build/index.d.ts#waitKey
+export declare function waitKey(on: WaitOn, input: VisitInput): string;
 
 ### build/index.d.ts#zoneName
 export declare function zoneName(text: string): string | undefined;

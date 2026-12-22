@@ -107,6 +107,11 @@ export interface VisitOptions {
   /** The wall-clock time of the start of the runner, as an ISO 8601 text. */
   readonly wall?: string | undefined;
   readonly signal?: AbortSignal | undefined;
+  /**
+   * This function tells if an active probe can start. A budget uses it. The visit asks it before each active probe, and
+   * after the first `false` the visit asks no more and starts no more active probe. Without it, each probe starts.
+   */
+  readonly admit?: ((probe: Probe<unknown, unknown>, input: unknown) => boolean) | undefined;
 }
 
 /** The record types of the DNS queries of a visit, in their order. */
@@ -176,7 +181,14 @@ export async function* visitTarget(input: VisitInput, options: VisitOptions): As
   const scope = scopeOf(input.grants);
   if (scope.tag === "err") throw new RangeError(`The grants of the visit have problems: ${scope.error.join(" ")}`);
   const runner = createRunner({ scope: scope.value, clock: options.clock, wall: options.wall });
-  const run = <I, R>(probe: Probe<I, R>, probeInput: I): Promise<ProbeOutcome<R>> => runner.run(probe, probeInput, options.signal);
+  let spent = false;
+  const run = <I, R>(probe: Probe<I, R>, probeInput: I): Promise<ProbeOutcome<R>> => {
+    if (probe.mode === "active" && options.admit !== undefined && !options.signal?.aborted) {
+      spent ||= !options.admit(probe as Probe<unknown, unknown>, probeInput);
+      if (spent) return Promise.resolve({ status: "aborted", reason: "The budget has no place for the probe." });
+    }
+    return runner.run(probe, probeInput, options.signal);
+  };
   const pingCount = options.pingCount ?? DEFAULT_PING_COUNT;
   const mtrCycles = options.mtrCycles ?? 0;
   const given = options.probes ?? {};
