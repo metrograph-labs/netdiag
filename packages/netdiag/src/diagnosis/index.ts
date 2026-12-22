@@ -67,11 +67,13 @@ export {
   type ActionPolicy,
   type ActionRule,
   type Calibration,
+  type KindScale,
   type KindShare,
   type RuledVariant,
   type WaitOn,
 } from "./actions.ts";
 export { GAIN_RESOLUTION, MAX_JOINT_VALUES, rankProbes, type Candidate, type Observable, type ProbeChoice, type RankOptions } from "./next.ts";
+export { chooseStep, type ProbeValue, type Step, type StepOptions } from "./step.ts";
 export {
   LAB_BAR_STEP,
   LAB_RECORD_FORMAT,

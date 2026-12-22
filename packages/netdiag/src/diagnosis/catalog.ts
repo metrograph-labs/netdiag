@@ -136,6 +136,16 @@ const FEATURES: readonly Feature[] = [
     healthy: { same: 0.98, changed: 0.02 },
   },
   {
+    // The reader gives this feature only for a handshake with a private root. So each distribution is for such a handshake.
+    // An authority that browsers trust puts each certificate in the logs. A site with a private authority by design can
+    // also have a public certificate, for example at a content delivery network or as a wildcard of its domain.
+    id: "tls.logged",
+    layer: "tls",
+    summary: "The name of a handshake with a private root, in the logs of Certificate Transparency: logged with a current certificate, or none.",
+    values: ["logged", "none"],
+    healthy: { logged: 0.1, none: 0.9 },
+  },
+  {
     id: "http.status",
     layer: "http",
     summary: "The class of the HTTP status: ok (2xx and 3xx), client-error (4xx), server-error (5xx), or none.",
@@ -408,9 +418,11 @@ export const STANDARD_FAULTS: readonly Fault[] = [
     step: "Open a web page in a browser, and accept the terms of the network.",
     predicts: {
       "dns.address": { expect: "private", strength: "usual" },
-      "tls.handshake": { expect: "cert-error", strength: "strong" },
+      // A portal has no certificate for the name of the target, so its handshake cannot be good (as for tls.cert-invalid).
+      "tls.handshake": { "cert-error": 0.975 - FLOOR, ok: FLOOR, alert: 0.01, timeout: 0.01, reset: 0.005 },
       "tls.trust": { expect: "private", strength: "usual" },
       "tls.root": { expect: "changed", strength: "usual" },
+      "tls.logged": { expect: "logged", strength: "usual" },
     },
   },
   {
@@ -609,6 +621,10 @@ export const STANDARD_FAULTS: readonly Fault[] = [
       // certificates. Thus a public trust gets the floor.
       "tls.trust": { private: 1 - FLOOR, public: FLOOR },
       "tls.root": { expect: "changed", strength: "usual" },
+      // A device makes its own TLS connection to the site, and it examines the certificate of the site. A site with a
+      // public root has its certificate in the logs. A site with a private root does not pass that check at the device,
+      // so the device gives no usual handshake for it. Thus a name that is not in the logs gets the floor.
+      "tls.logged": { logged: 1 - FLOOR, none: FLOOR },
       "tcp.time": { expect: "short", strength: "strong" },
     },
   },
@@ -620,7 +636,9 @@ export const STANDARD_FAULTS: readonly Fault[] = [
     summary: "The certificate of the server is not valid: it expired, it is for a different name, or its chain ends at no trusted root.",
     step: "Renew the certificate of the server, or correct its names and its chain.",
     predicts: {
-      "tls.handshake": { expect: "cert-error", strength: "strong" },
+      // The probe refuses such a certificate, so a good handshake is almost impossible. With `expect`, the value `ok` got
+      // 0.097. Then a healthy private root that is new to the history, with no certificate in the logs, was read as this fault.
+      "tls.handshake": { "cert-error": 0.975 - FLOOR, ok: FLOOR, alert: 0.01, timeout: 0.01, reset: 0.005 },
     },
     degrees: [
       { id: "kept-root", summary: "A certificate of the chain expired, or the certificate is for a different name. The root of the chain does not change.", share: 2 },
@@ -628,7 +646,7 @@ export const STANDARD_FAULTS: readonly Fault[] = [
         id: "chain",
         summary: "The chain of the certificate ends at a root that the client does not trust.",
         share: 1,
-        predicts: { "tls.trust": { expect: "private", strength: "usual" }, "tls.root": { expect: "changed", strength: "usual" } },
+        predicts: { "tls.trust": { expect: "private", strength: "usual" }, "tls.root": { expect: "changed", strength: "usual" }, "tls.logged": { expect: "logged", strength: "usual" } },
       },
     ],
   },
@@ -678,6 +696,8 @@ export const STANDARD_FAULTS: readonly Fault[] = [
       // The root of that proxy is not the root of the site in a good check. A public trust gets the floor, as for tls.proxy.
       "tls.trust": { private: 1 - FLOOR, public: FLOOR },
       "tls.root": { expect: "changed", strength: "usual" },
+      // The certificate of the site is in the logs, as for tls.proxy.
+      "tls.logged": { logged: 1 - FLOOR, none: FLOOR },
       "http.status": { expect: "server-error", strength: "strong" },
     },
   },
@@ -685,7 +705,7 @@ export const STANDARD_FAULTS: readonly Fault[] = [
 
 /** The standard catalog: the rules of practice as the first likelihoods. Each hypothesis has the prior weight 1. */
 export const STANDARD_CATALOG_SPEC: CatalogSpec = {
-  version: "15",
+  version: "16",
   features: STANDARD_FEATURES,
   faults: STANDARD_FAULTS,
 };

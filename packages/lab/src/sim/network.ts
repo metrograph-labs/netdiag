@@ -31,10 +31,10 @@ export interface SimSetup {
   readonly medium: Medium;
   readonly ipv6: boolean;
   /**
-   * The epoch of the roots of the certificate authorities. A root changes from one epoch to the next, as when an authority
-   * moves to a new root. The default is 0.
+   * The epoch of the root of each end. A root changes from one epoch to the next, as when an authority moves to a new
+   * root. An end with no epoch has the epoch 0. Real authorities change one host at a time, so each end has its own epoch.
    */
-  readonly epoch?: number | undefined;
+  readonly epochs?: Readonly<Partial<Record<End, number>>> | undefined;
 }
 
 /** The addresses of each host of the world, for each family. */
@@ -472,12 +472,12 @@ export class SimNetwork {
 
   /**
    * This method gives the fingerprint of the root of the chain of a server that sends a full chain. The root is the root
-   * of the authority of the epoch, a private root, or the root of an inspection device. A self-signed or short chain has
+   * of the authority of the epoch of the end, a private root, or the root of an inspection device. A self-signed or short chain has
    * no root.
    */
   rootOf(end: End, proxied: boolean): string {
     if (proxied) return "SIM-ROOT:inspection";
-    const epoch = this.setup.epoch ?? 0;
+    const epoch = this.setup.epochs?.[end] ?? 0;
     return this.privateRoot(end) ? `SIM-ROOT:private:${epoch}` : `SIM-ROOT:public:${epoch}`;
   }
 

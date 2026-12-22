@@ -57,6 +57,8 @@ The command gives the parts of each name. They are the DNS zone of the name and 
 | `--mtu`, `--no-mtu` | A search after a time-out | `--mtu` searches the MTU of the path to each address. `--no-mtu` starts no search. |
 | `--mtr-cycles <count>` | 0, or 20 with `--owners` | It sets the number of cycles of `mtr` to each address, from 0 to 100. 0 starts no `mtr`. |
 | `--owners` | Off | It looks up the owner network of each hop of `mtr` in the registries of RDAP, and its origin AS in the DNS of Team Cymru. |
+| `--cert-logs` | Off | It looks up a name with a private root in the logs of Certificate Transparency. |
+| `--history`, `--no-history` | On | It compares the check with the last good check of each host. `--no-history` reads and keeps nothing. |
 | `--json` | Off | It writes the whole report as JSON. |
 | `--help` | Off | It shows the options. |
 | `--version` | Off | It shows the version. |
@@ -76,12 +78,43 @@ netdiag sends packets only to the hosts that you name or own. The check grants o
 - each address that the resolver gives for a granted name
 - with `--owners`, the bootstrap host of IANA (`data.iana.org`) and the RDAP host of each regional registry
 - with `--owners`, the DNS zones of Team Cymru (`origin.asn.cymru.com` and `origin6.asn.cymru.com`)
+- with `--cert-logs`, the search service of the certificate logs (`crt.sh`)
 
 The check sends no packet to another host. A grant with a problem stops the check before the first probe. Thus a typing error cannot make the scope wider.
 
 The lookups of `--owners` send the address of each public hop to its registry, over HTTPS. They go through `polite-crawler`, so each registry gets one request at a time, with a rest between two requests. A registry that refuses netdiag stops for the rest of the check.
 
 The lookups of `--owners` also send a TXT query for each public hop to the DNS resolver. The name of the query has the address of the hop, so the resolver sends it to Team Cymru. The answer gives the BGP prefix and the origin AS of the hop. The check sends 4 queries at a time or fewer.
+
+## The logs of the certificates
+
+An authority that browsers trust puts each certificate in the public logs of Certificate Transparency. A site with a private authority usually has no certificate there. A device that intercepts a public site gives a certificate from a private root, and the name of the site is in the logs.
+
+With `--cert-logs`, the check looks up the name of a host after a handshake with a private root. A name in the logs is a sign of an interception. A name that is not in the logs is a sign of a private root by design. Without the option, the next step of the report can tell you to use it.
+
+- The lookup sends the name of the host to `crt.sh`, over HTTPS. Do not use the option when the name is a secret.
+- The check sends no name with a public root, and no local name, for example a name below `.lan`.
+- A lookup that fails gives no evidence. The report has the reason.
+
+## The history of the good checks
+
+A certificate from a private root can be healthy, or it can come from an interception. One check with no history cannot tell the two apart. Thus the command keeps a history.
+
+- A check is good when its most probable cause is "no fault". A good check keeps the root of the certificate of the target and of each reference host.
+- The next check compares the root with the history. The same root explains a private trust. A different root is a sign of an interception.
+- When the diagnosis is a fault, the check keeps nothing. The history stays as it was.
+
+The files are in the data folder of the user:
+
+| System | Folder |
+| --- | --- |
+| Linux | `$XDG_DATA_HOME/netdiag`, or `~/.local/share/netdiag` |
+| macOS | `~/Library/Application Support/netdiag` |
+| Windows | `%LOCALAPPDATA%\netdiag` |
+
+The file `history.key` has 32 random bytes. The first check makes it, and only the user can read it. Each other file has the keyed hashes (HMAC-SHA256) of one host and port. Its name is also a keyed hash. Thus the files hold no host name, no address and no root.
+
+A report has the id of the key and the keyed hashes, and not the key. When a server gets a new private root on purpose, remove the folder. The next good check makes a new history. A history that fails is a problem in the report, and the check goes on without it.
 
 ## The output
 
@@ -153,18 +186,22 @@ The option `--json` writes the object `CheckReport` in the format `netdiag-check
 
 The entry `@mark1russell7/netdiag-cli/report` has the report functions only. It starts no probe, so a page can read a report with it.
 
-## The traces
+## The telemetry
 
 Each run of `netdiag` is one span of a trace, with the service name `netdiag` and the version of the package. The check operates in that span.
 
-- With no value in `OTEL_EXPORTER_OTLP_ENDPOINT`, no span leaves the computer, and the program loads no exporter.
-- With a value, the program sends the spans to that OpenTelemetry collector over OTLP before it ends.
+- With no value in `OTEL_EXPORTER_OTLP_ENDPOINT`, no telemetry leaves the computer, and the program loads no exporter.
+- With a value, the program sends its spans, metrics and log records to that OpenTelemetry collector over OTLP before it ends.
 - The protocol comes from `OTEL_EXPORTER_OTLP_PROTOCOL`: `http/protobuf` (the default) or `http/json`. The package installs the exporters of the two protocols.
 - The span has the exit code in the attribute `process.exit.code`. An exit code that is not 0 gives the status `error`.
 - The span has no argument of the command. A target can be the name of a private host.
 - Each run of a probe is a child span of the run, with the name `probe <id>`, for example `probe tcp.connect`. Thus a trace shows which probe was slow or failed.
 - The span of a probe has its id, version, layer, mode and tool (`netdiag.probe.*`). It also has its status and the count and the kinds of its facts (`netdiag.fact.*`). The status is `done`, `refused`, `unavailable`, `failed` or `aborted`.
 - A probe that fails gives its span the status `error`, with the stage of the failure. The span has no value of a fact, no subject and no error text, because each one can name a private host.
+- The span of the run has the most probable cause: `netdiag.cause.id`, `netdiag.cause.kind` and `netdiag.cause.probability`.
+- The estimates of the visit are gauges, with the probe, the role of the host and the address family as attributes. The gauges are `netdiag.loss`, `netdiag.delay`, `netdiag.delay.variation` and `netdiag.jitter`.
+- Each estimate is also a log record in the trace of the run, with its value, its count of samples and its interval. A gauge keeps only the last value, and the interval shows how sure the value is.
+- No metric and no record names a host.
 
 ```text
 $ OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 netdiag check shop.example.com

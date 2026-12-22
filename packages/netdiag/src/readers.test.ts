@@ -32,6 +32,8 @@ import {
   TCP_CONNECT_VALUES,
   TCP_TIME_BINS,
   TLS_HANDSHAKE,
+  TLS_LOGGED_VALUES,
+  TLS_TRANSPARENCY,
   TLS_HANDSHAKE_VALUES,
   TLS_RATIO_BINS,
   TLS_TRUST_VALUES,
@@ -54,6 +56,7 @@ import {
   type HttpResponse,
   type IcmpEcho,
   type LinkState,
+  type NameTransparency,
   type PathMtu,
   type PathReport,
   type PathTrace,
@@ -177,6 +180,7 @@ describe("the tables of the readers", () => {
     ["tcp.connect", TCP_CONNECT_VALUES],
     ["tls.handshake", TLS_HANDSHAKE_VALUES],
     ["tls.trust", TLS_TRUST_VALUES],
+    ["tls.logged", TLS_LOGGED_VALUES],
     ["icmp.reply", ICMP_REPLY_VALUES],
     ["gateway.reply", GATEWAY_REPLY_VALUES],
     ["link.state", LINK_STATE_VALUES],
@@ -213,7 +217,7 @@ describe("the tables of the readers", () => {
   });
 
   it("name only features of the catalog, with the fact kinds of the readers", () => {
-    const kinds = [DNS_ANSWER, TCP_CONNECT, TLS_HANDSHAKE, HTTP_RESPONSE, ICMP_ECHO, PATH_REPORT, LINK_STATE, PATH_MTU, WIFI_LINK, WIFI_INTERFACES, ...Object.values(BASELINE_KINDS)].map((kind) => kind.kind);
+    const kinds = [DNS_ANSWER, TCP_CONNECT, TLS_HANDSHAKE, TLS_TRANSPARENCY, HTTP_RESPONSE, ICMP_ECHO, PATH_REPORT, LINK_STATE, PATH_MTU, WIFI_LINK, WIFI_INTERFACES, ...Object.values(BASELINE_KINDS)].map((kind) => kind.kind);
     for (const [feature, sources] of Object.entries(FEATURE_SOURCES)) {
       expect(STANDARD_FEATURES.map((f) => f.id)).toContain(feature);
       for (const source of sources) for (const kind of source) expect(kinds).toContain(kind);
@@ -607,6 +611,56 @@ describe("the reader of the Wi-Fi link", () => {
       }),
       { seed: 20261115, numRuns: 500 },
     );
+  });
+});
+
+describe("the reader of the certificate logs", () => {
+  const names = (id: string, value: Partial<NameTransparency> & Pick<NameTransparency, "outcome">): Fact => ({
+    id,
+    kind: TLS_TRANSPARENCY.kind,
+    layer: "tls",
+    subject: target("a.test"),
+    time: { start: 5, end: 6 },
+    source: { probe: "test", version: "1" },
+    value: { name: "a.test", service: "logs.test", ...value },
+  });
+  const found = names("l", { outcome: "found", identity: "a.test", count: 2 });
+  const handshake = (id: string, trust: Trust, root = "AB:CD"): Fact => ({
+    ...names(id, { outcome: "none" }),
+    kind: TLS_HANDSHAKE.kind,
+    subject: target("192.0.2.1", 443),
+    time: { start: 0, end: 1 },
+    value: { address: "192.0.2.1", port: 443, servername: "A.test", outcome: "ok", ms: 20, certificate: { ...certificate(trust), root } } satisfies TlsHandshake,
+  });
+  const logged = (facts: readonly Fact[], options: ReadOptions = {}): string[] => valuesOf(readEvidence(facts, options).evidence, "tls.logged");
+
+  it("gives tls.logged for a name with a private root, from the outcome of the lookup", () => {
+    expect(logged([handshake("h", "private"), found])).toEqual(["logged"]);
+    expect(logged([handshake("h", "none"), found])).toEqual(["logged"]);
+    expect(logged([handshake("h", "private"), names("l", { outcome: "none" })])).toEqual(["none"]);
+  });
+
+  it("gives no evidence for a name with a public root, for another role or for a lookup that failed, and tells why", () => {
+    const open = readEvidence([handshake("h", "public"), found]);
+    expect(valuesOf(open.evidence, "tls.logged")).toEqual([]);
+    expect(open.skipped).toContainEqual({ fact: "l", reason: "No handshake of a.test has a private root to explain, so the logs give no evidence." });
+    expect(logged([found])).toEqual([]);
+    expect(logged([handshake("h", "private"), found], { primary: (fact) => fact.id === "l" })).toEqual([]);
+    const failed = readEvidence([handshake("h", "private"), names("l", { outcome: "failed", detail: "no answer" })]);
+    expect(valuesOf(failed.evidence, "tls.logged")).toEqual([]);
+    expect(failed.skipped.map((each) => each.fact)).toEqual(["l"]);
+  });
+
+  it("gives no evidence for a private root of a good check: the history explains it", () => {
+    const hasher = machineHasher(new Uint8Array(HISTORY_KEY_BYTES).fill(3));
+    const baseline = (root: string): Fact => ({
+      ...names("b", { outcome: "none" }),
+      kind: BASELINE_KINDS.tls.kind,
+      time: { start: 0, end: 0 },
+      value: { feature: "tls.root", values: [hasher.hash(root)], checked: "2026-11-18T12:00:00.000Z", key: hasher.id } satisfies Baseline,
+    });
+    expect(logged([baseline("AB:CD"), handshake("h", "private"), found], { history: hasher })).toEqual([]);
+    expect(logged([baseline("EE:FF"), handshake("h", "private"), found], { history: hasher })).toEqual(["logged"]);
   });
 });
 

@@ -1,5 +1,5 @@
 {
-  "set": "ND-18 Step 3a: the repeats of one feature and role follow the fitted Dirichlet-multinomial law",
+  "set": "A visit of half of the cases can ask the certificate logs, and the feature tls.logged is in the catalog. Each host rotates its root on its own.",
   "sets": [
     [
       1,
@@ -109,11 +109,11 @@
       0.99
     ],
     "path.loss": [
-      0.625,
-      0.643,
-      0.661,
-      0.666,
-      0.653
+      0.605,
+      0.638,
+      0.638,
+      0.635,
+      0.633
     ],
     "path.mtu": [
       0.99,
@@ -146,7 +146,7 @@
     "resolver.failing": [
       0.99,
       0.99,
-      0.982,
+      0.986,
       0.99,
       0.99
     ],
@@ -179,18 +179,18 @@
       0.99
     ],
     "tls.proxy": [
-      0.277,
-      0.248,
-      0.274,
-      0.245,
-      0.28
+      0.368,
+      0.436,
+      0.508,
+      0.434,
+      0.491
     ],
     "wifi.weak": [
-      0.653,
-      0.671,
-      0.708,
-      0.682,
-      0.677
+      0.534,
+      0.569,
+      0.566,
+      0.58,
+      0.531
     ]
   },
   "highs": {
@@ -265,11 +265,11 @@
       0.01
     ],
     "path.loss": [
-      0.029,
-      0.025,
-      0.032,
+      0.014,
       0.01,
-      0.032
+      0.014,
+      0.01,
+      0.018
     ],
     "path.mtu": [
       0.01,
@@ -342,11 +342,11 @@
       0.01
     ],
     "wifi.weak": [
-      0.025,
-      0.029,
       0.01,
-      0.025,
-      0.014
+      0.01,
+      0.01,
+      0.01,
+      0.01
     ]
   },
   "limits": {
@@ -360,52 +360,52 @@
     "ipv6.broken": 0.99,
     "name.missing": 0.99,
     "none": 0.99,
-    "path.loss": 0.584,
+    "path.loss": 0.572,
     "path.mtu": 0.99,
     "port.closed": 0.99,
     "proxy.error": 0.99,
     "resolver.down": 0.99,
-    "resolver.failing": 0.974,
+    "resolver.failing": 0.982,
     "server.error": 0.99,
     "server.slow": 0.99,
     "tls.cert-invalid": 0.99,
     "tls.mismatch": 0.99,
-    "tls.proxy": 0.21,
-    "wifi.weak": 0.598
+    "tls.proxy": 0.228,
+    "wifi.weak": 0.482
   },
   "unsureCases": [
-    623,
-    649,
-    629,
-    654,
-    609
+    708,
+    694,
+    681,
+    696,
+    674
   ],
   "errors": {
     "top": [
-      0.0073,
-      0.0051,
-      0.0052,
-      0.0057,
-      0.0069
+      0.0043,
+      0.0044,
+      0.0027,
+      0.0034,
+      0.0041
     ],
     "kinds": [
-      0.0021,
-      0.0013,
-      0.0015,
-      0.0017,
-      0.002
+      0.0011,
+      0.0008,
+      0.0007,
+      0.0012,
+      0.0012
     ],
     "unsure": [
-      0.0773,
-      0.0439,
-      0.0487,
-      0.0402,
-      0.0641
+      0.0447,
+      0.0493,
+      0.0316,
+      0.028,
+      0.0447
     ]
   },
   "errorLimits": {
-    "top": 0.0095,
-    "kinds": 0.0029,
-    "unsure": 0.1144
+    "top": 0.0061,
+    "kinds": 0.0017,
+    "unsure": 0.0706
   }
 }

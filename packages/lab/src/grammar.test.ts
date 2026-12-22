@@ -1,8 +1,9 @@
-import { LAYERS, STANDARD_CATALOG, type Reach } from "@mark1russell7/netdiag";
+import { LAYERS, LOSS_DEGREES, STANDARD_CATALOG, type Reach } from "@mark1russell7/netdiag";
 import { checkSpace } from "@mark1russell7/strategy-space";
 import { describe, expect, it } from "vitest";
 import { FAULT_ATLAS } from "./atlas.ts";
 import {
+  DEGREE_REASONS,
   FAULT_GRAMMAR,
   FAULT_MODES,
   FAULT_PLACES,
@@ -144,5 +145,36 @@ describe("the fault grammar", () => {
     const [mismatch] = faultsOf(fault("tls/mismatch"));
     if (mismatch === undefined) throw new Error("The fault tls/mismatch has no choice.");
     expect(faultVariant(mismatch, reach).degree).toBeUndefined();
+  });
+
+  it("gives each degree of the catalog from a fault, or tells the reason", () => {
+    const loss = new Set(LOSS_DEGREES.map((each) => each.id));
+    const made = new Set<string>();
+    for (const entry of OPTION_DEGREES) {
+      const params = Object.fromEntries(Object.entries(entry.when ?? {}).map(([name, values]) => [name, values[0] as string]));
+      for (const choice of faultsOf(fault(entry.option, params))) made.add(`${faultClass(choice)}/${entry.degree}`);
+    }
+    const all = STANDARD_CATALOG.hypotheses.flatMap((each) => (each.degree ?? []).filter((degree) => !loss.has(degree)).map((degree) => `${each.id}/${degree}`));
+    expect(all.length).toBeGreaterThan(10);
+    expect(all.filter((id) => !made.has(id) && DEGREE_REASONS[id] === undefined)).toEqual([]);
+    expect(Object.keys(DEGREE_REASONS).filter((id) => made.has(id) || !all.includes(id))).toEqual([]);
+  });
+
+  it("gives a degree to each value of a fault whose hypothesis has degrees", () => {
+    for (const option of GRAMMAR_OPTIONS) {
+      const id = `${option.layer}/${option.mode}`;
+      const kinds = option.params?.find((param) => param.name === "kind");
+      const values = kinds?.kind === "enum" ? (kinds.values ?? []) : [undefined];
+      for (const place of option.places) {
+        for (const kind of values) {
+          const [choice] = faultsOf(fault(id, { place, ...(kind === undefined ? {} : { kind }) }));
+          if (choice === undefined) throw new Error(`The fault ${id} has no choice.`);
+          const hypothesis = STANDARD_CATALOG.hypotheses.find((each) => each.id === faultClass(choice));
+          const degree = faultVariant(choice, () => "target").degree;
+          if (hypothesis?.degree === undefined) continue;
+          expect(hypothesis.degree, `${id} at ${place} ${kind ?? ""}`).toContain(degree);
+        }
+      }
+    }
   });
 });

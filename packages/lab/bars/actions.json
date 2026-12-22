@@ -133,7 +133,7 @@
     },
     "correctLow": 0.99,
     "harmHigh": 0.01,
-    "brier": 0.0002
+    "brier": 0
   },
   "name.missing": {
     "cases": 400,
@@ -154,8 +154,8 @@
   },
   "none": {
     "cases": 400,
-    "counted": 373,
-    "correct": 373,
+    "counted": 389,
+    "correct": 389,
     "harmful": 0,
     "wilson": {
       "correctLow": 0.99,
@@ -167,24 +167,24 @@
     },
     "correctLow": 0.99,
     "harmHigh": 0.01,
-    "brier": 0.0191
+    "brier": 0.0073
   },
   "path.loss": {
     "cases": 400,
     "counted": 400,
-    "correct": 260,
-    "harmful": 3,
+    "correct": 261,
+    "harmful": 1,
     "wilson": {
-      "correctLow": 0.602,
-      "harmHigh": 0.022
+      "correctLow": 0.605,
+      "harmHigh": 0.014
     },
     "bootstrap": {
-      "correctLow": 0.603,
-      "harmHigh": 0.018
+      "correctLow": 0.605,
+      "harmHigh": 0.008
     },
-    "correctLow": 0.602,
-    "harmHigh": 0.022,
-    "brier": 0.0532
+    "correctLow": 0.605,
+    "harmHigh": 0.014,
+    "brier": 0.0475
   },
   "path.mtu": {
     "cases": 400,
@@ -342,35 +342,35 @@
   "tls.proxy": {
     "cases": 400,
     "counted": 400,
-    "correct": 305,
+    "correct": 317,
     "harmful": 0,
     "wilson": {
-      "correctLow": 0.718,
+      "correctLow": 0.75,
       "harmHigh": 0.01
     },
     "bootstrap": {
-      "correctLow": 0.277,
+      "correctLow": 0.368,
       "harmHigh": 0
     },
-    "correctLow": 0.277,
+    "correctLow": 0.368,
     "harmHigh": 0.01,
-    "brier": 0.0003
+    "brier": 0.0007
   },
   "wifi.weak": {
     "cases": 400,
     "counted": 400,
-    "correct": 274,
-    "harmful": 2,
+    "correct": 233,
+    "harmful": 0,
     "wilson": {
-      "correctLow": 0.638,
-      "harmHigh": 0.018
+      "correctLow": 0.534,
+      "harmHigh": 0.01
     },
     "bootstrap": {
-      "correctLow": 0.64,
-      "harmHigh": 0.013
+      "correctLow": 0.535,
+      "harmHigh": 0
     },
-    "correctLow": 0.638,
-    "harmHigh": 0.018,
-    "brier": 0.0453
+    "correctLow": 0.534,
+    "harmHigh": 0.01,
+    "brier": 0.043
   }
 }

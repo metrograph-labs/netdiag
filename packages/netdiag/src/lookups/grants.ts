@@ -1,6 +1,7 @@
 import type { HostGrant } from "../scope.ts";
 import { CYMRU_ZONES } from "./cymru.ts";
 import { RDAP_BOOTSTRAP, RDAP_DNS_BOOTSTRAP, RDAP_DOMAIN_REGISTRIES, RDAP_REGISTRIES } from "./rdap.ts";
+import { TRANSPARENCY_HOST } from "./transparency.ts";
 import { WHOIS_IANA, WHOIS_SERVERS } from "./whois.ts";
 
 // The grants of the lookups. The probes of the owners and of the origins send the addresses of a path to hosts that
@@ -25,6 +26,14 @@ export function lookupGrants(reason: string): HostGrant[] {
 export function registrationGrants(reason: string, registries: readonly string[] = RDAP_DOMAIN_REGISTRIES): HostGrant[] {
   const hosts = [...new Set([new URL(RDAP_DNS_BOOTSTRAP).hostname, ...registries])];
   return hosts.map((host): HostGrant => ({ kind: "host", host, basis: "named", note: `a registry of RDAP for ${reason}` }));
+}
+
+/**
+ * This function gives the grant by name of the search service of the logs of Certificate Transparency. The probe sends
+ * the name of a target to this host, so a check grants it only on request.
+ */
+export function transparencyGrants(reason: string): HostGrant[] {
+  return [{ kind: "host", host: TRANSPARENCY_HOST, basis: "named", note: `a search service of the certificate logs for ${reason}` }];
 }
 
 /**

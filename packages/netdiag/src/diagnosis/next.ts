@@ -1,5 +1,5 @@
 import { informationGain } from "@mark1russell7/rigor-statistics";
-import { causeVariants, repeatedLikelihood, repeatKey, tallies, type Catalog, type Cause, type Diagnosis, type Tally } from "./model.ts";
+import { causeVariants, repeatedLikelihood, repeatKey, tallies, type Catalog, type Cause, type CauseVariant, type Diagnosis, type Tally } from "./model.ts";
 
 /** One feature that a probe observes, of the primary target or of a reference host. */
 export interface Observable {
@@ -53,18 +53,38 @@ function groupsOf(causes: readonly Cause[], top: number | undefined): readonly (
   return [...causes.slice(0, size).map((cause) => [cause]), causes.slice(size)];
 }
 
+/** One variant of a cause in a row of a likelihood table, with its weight in the row. */
+export interface RowVariant extends Omit<CauseVariant, "probability"> {
+  readonly cause: string;
+  readonly weight: number;
+}
+
 /**
- * This function gives the likelihood table of the features of a candidate. The table has one row for each group of
- * causes, and one column for each joint value of the features. The model is the model of `diagnose`.
+ * This function gives the row of each group of causes. The weight of a variant is its share of the probability of the
+ * group. A group with a probability of 0 adds nothing to the gain, so its row is the mean of the rows of its variants.
+ */
+function rowsOf(groups: readonly (readonly Cause[])[]): readonly (readonly RowVariant[])[] {
+  return groups.map((group) => {
+    const mass = group.reduce((sum, cause) => sum + cause.probability, 0);
+    return group.flatMap((cause) => {
+      const variants = causeVariants(cause);
+      return variants.map(({ probability, ...variant }) => ({ cause: cause.id, ...variant, weight: mass > 0 ? probability / mass : 1 / (group.length * variants.length) }));
+    });
+  });
+}
+
+/**
+ * This function gives the likelihood table of the features of a candidate. The table has one row for each list of
+ * variants, and one column for each joint value of the features. The model is the model of `diagnose`.
  *
- * - For a cause, the probability of a joint value is the product of the probabilities of its values. A feature with a
+ * - For a variant of a cause, the probability of a joint value is the product of the probabilities of its values. A feature with a
  *   concentration depends on the earlier observations of its feature and role: in the evidence, and earlier in the joint value.
  * - The first feature is the most significant digit of the index of a column, and the last feature is the least
  *   significant digit.
- * - A walk over the features computes each product of a prefix one time for each cause. A value with the probability
+ * - A walk over the features computes each product of a prefix one time for each variant. A value with the probability
  *   0 stops its branch, because each joint value under it has the probability 0.
  */
-function tableOf(catalog: Catalog, groups: readonly (readonly Cause[])[], observes: readonly Observable[], earlier: ReadonlyMap<string, Tally>): number[][] {
+export function tableOf(catalog: Catalog, rows: readonly (readonly RowVariant[])[], observes: readonly Observable[], earlier: ReadonlyMap<string, Tally>): number[][] {
   const columns = observes.map((item, index) => {
     const feature = catalog.features.get(item.feature);
     if (feature === undefined) throw new RangeError(`The catalog has no feature ${item.feature}.`);
@@ -75,19 +95,16 @@ function tableOf(catalog: Catalog, groups: readonly (readonly Cause[])[], observ
   });
   const joint = columns.reduce((count, column) => count * column.values.length, 1);
   if (joint > MAX_JOINT_VALUES) throw new RangeError(`The features of a candidate have ${joint} joint values. The limit is ${MAX_JOINT_VALUES}.`);
-  return groups.map((group) => {
-    const mass = group.reduce((sum, cause) => sum + cause.probability, 0);
+  return rows.map((variants) => {
     const row = new Array<number>(joint).fill(0);
-    for (const cause of group) for (const variant of causeVariants(cause)) {
-      // A group with a probability of 0 adds nothing to the gain. Its row is the mean of the rows of its variants.
-      const weight = mass > 0 ? variant.probability / mass : 1 / (group.length * causeVariants(cause).length);
+    for (const variant of variants) {
       // The likelihood of each value of each feature for the variant of the cause, before the repeats.
-      const rows = columns.map((column) => column.values.map((value) => catalog.likelihood(cause.id, column.feature, value, column.primary, variant.reach, variant.degree)));
+      const likelihoods = columns.map((column) => column.values.map((value) => catalog.likelihood(variant.cause, column.feature, value, column.primary, variant.reach, variant.degree)));
       // The index of the value of each column on the path of the walk.
       const chosen: number[] = [];
       const walk = (depth: number, index: number, p: number): void => {
         const column = columns[depth];
-        const bases = rows[depth];
+        const bases = likelihoods[depth];
         if (column === undefined || bases === undefined) {
           row[index] = (row[index] ?? 0) + p;
           return;
@@ -101,7 +118,7 @@ function tableOf(catalog: Catalog, groups: readonly (readonly Cause[])[], observ
           walk(depth + 1, index * bases.length + value, p * q);
         });
       };
-      if (weight > 0) walk(0, 0, weight);
+      if (variant.weight > 0) walk(0, 0, variant.weight);
     }
     return row;
   });
@@ -121,9 +138,10 @@ function tableOf(catalog: Catalog, groups: readonly (readonly Cause[])[], observ
 export function rankProbes(catalog: Catalog, diagnosis: Diagnosis, candidates: readonly Candidate[], options: RankOptions = {}): ProbeChoice[] {
   const groups = groupsOf(diagnosis.causes, options.top);
   const prior = groups.map((group) => group.reduce((sum, cause) => sum + cause.probability, 0));
+  const rows = rowsOf(groups);
   const earlier = tallies(diagnosis.used);
   const choices = candidates.map((candidate, order) => {
-    const gain = candidate.observes.length === 0 ? 0 : informationGain(prior, tableOf(catalog, groups, candidate.observes, earlier));
+    const gain = candidate.observes.length === 0 ? 0 : informationGain(prior, tableOf(catalog, rows, candidate.observes, earlier));
     return { choice: { candidate, gain }, order };
   });
   const level = (gain: number): number => Math.round(gain / GAIN_RESOLUTION);

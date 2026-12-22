@@ -1,0 +1,25 @@
+{
+  "price": 0.01,
+  "rows": [
+    {"group":"plan","price":null,"cases":440,"correct":424,"harmful":0,"harmHigh":0.009,"cost":0.036,"probes":0,"seconds":0,"started":{}},
+    {"group":"plan","price":0.05,"cases":440,"correct":430,"harmful":0,"harmHigh":0.009,"cost":0.023,"probes":0.068,"seconds":0.259,"started":{"reference.https":5,"reference.ping":2,"target.https":2,"target.logs":3,"target.ping":3}},
+    {"group":"plan","price":0.02,"cases":440,"correct":432,"harmful":0,"harmHigh":0.009,"cost":0.018,"probes":0.082,"seconds":0.368,"started":{"reference.https":3,"reference.ping":5,"target.logs":3,"target.ping":6}},
+    {"group":"plan","price":0.01,"cases":440,"correct":432,"harmful":0,"harmHigh":0.009,"cost":0.018,"probes":0.232,"seconds":0.936,"started":{"reference.https":6,"reference.ping":10,"target.https":10,"target.logs":3,"target.ping":12}},
+    {"group":"plan","price":0.005,"cases":440,"correct":432,"harmful":0,"harmHigh":0.009,"cost":0.018,"probes":0.407,"seconds":1.552,"started":{"reference.https":6,"reference.ping":13,"target.https":29,"target.logs":3,"target.ping":20}},
+    {"group":"path.loss","price":null,"cases":400,"correct":247,"harmful":0,"harmHigh":0.01,"cost":0.383,"probes":0,"seconds":0,"started":{}},
+    {"group":"path.loss","price":0.05,"cases":400,"correct":252,"harmful":2,"harmHigh":0.018,"cost":0.49,"probes":0.293,"seconds":1.218,"started":{"reference.https":19,"reference.ping":7,"target.https":12,"target.ping":26}},
+    {"group":"path.loss","price":0.02,"cases":400,"correct":259,"harmful":1,"harmHigh":0.014,"cost":0.413,"probes":0.703,"seconds":3.388,"started":{"reference.https":8,"reference.ping":20,"target.https":7,"target.ping":78}},
+    {"group":"path.loss","price":0.01,"cases":400,"correct":264,"harmful":0,"harmHigh":0.01,"cost":0.34,"probes":1.243,"seconds":5.958,"started":{"reference.https":12,"reference.ping":50,"target.https":17,"target.ping":130}},
+    {"group":"path.loss","price":0.005,"cases":400,"correct":266,"harmful":0,"harmHigh":0.01,"cost":0.335,"probes":1.683,"seconds":8.108,"started":{"reference.https":15,"reference.ping":72,"target.https":19,"target.ping":173}},
+    {"group":"wifi.weak","price":null,"cases":400,"correct":225,"harmful":0,"harmHigh":0.01,"cost":0.438,"probes":0,"seconds":0,"started":{}},
+    {"group":"wifi.weak","price":0.05,"cases":400,"correct":228,"harmful":5,"harmHigh":0.029,"cost":0.73,"probes":0.383,"seconds":1.323,"started":{"reference.https":14,"reference.ping":5,"target.https":47,"target.ping":12}},
+    {"group":"wifi.weak","price":0.02,"cases":400,"correct":229,"harmful":10,"harmHigh":0.045,"cost":1.028,"probes":0.493,"seconds":2.158,"started":{"reference.https":11,"reference.ping":30,"target.https":21,"target.ping":44}},
+    {"group":"wifi.weak","price":0.01,"cases":400,"correct":236,"harmful":8,"harmHigh":0.039,"cost":0.89,"probes":1.21,"seconds":5.585,"started":{"reference.https":12,"reference.ping":103,"target.https":32,"target.ping":118}},
+    {"group":"wifi.weak","price":0.005,"cases":400,"correct":237,"harmful":8,"harmHigh":0.039,"cost":0.888,"probes":1.775,"seconds":8.235,"started":{"reference.https":19,"reference.ping":144,"target.https":42,"target.ping":169}},
+    {"group":"private-root","price":null,"cases":200,"correct":100,"harmful":0,"harmHigh":0.019,"cost":0.5,"probes":0,"seconds":0,"started":{}},
+    {"group":"private-root","price":0.05,"cases":200,"correct":200,"harmful":0,"harmHigh":0.019,"cost":0,"probes":1,"seconds":5,"started":{"target.logs":200}},
+    {"group":"private-root","price":0.02,"cases":200,"correct":200,"harmful":0,"harmHigh":0.019,"cost":0,"probes":1,"seconds":5,"started":{"target.logs":200}},
+    {"group":"private-root","price":0.01,"cases":200,"correct":200,"harmful":0,"harmHigh":0.019,"cost":0,"probes":1.25,"seconds":5.75,"started":{"target.https":50,"target.logs":200}},
+    {"group":"private-root","price":0.005,"cases":200,"correct":200,"harmful":0,"harmHigh":0.019,"cost":0,"probes":1.75,"seconds":7.25,"started":{"target.https":100,"target.logs":200}}
+  ]
+}

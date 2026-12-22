@@ -315,12 +315,15 @@ export type LinkStateValue = (typeof LINK_STATES)[number];
 
 /** An interface that is up, with its addresses as CIDR ranges, for example `192.168.1.20/24`. */
 export interface LinkInterface {
+  /** The name of the interface. */
   readonly name: string;
+  /** The addresses of the interface, as CIDR ranges. */
   readonly addresses: readonly string[];
 }
 
 /** The state of the link of this computer, to its gateway when the probe knows the gateway. */
 export interface LinkState {
+  /** The state of the link: `up` or `down`. */
   readonly state: LinkStateValue;
   /** The interfaces that are up and are not loopback. */
   readonly interfaces: readonly LinkInterface[];
@@ -367,7 +370,9 @@ export type EchoOutcome = (typeof ECHO_OUTCOMES)[number];
 
 /** The result of the ICMP echo requests to one address. */
 export interface IcmpEcho {
+  /** The IP address of the target. */
   readonly address: string;
+  /** The outcome: `reply`, `none`, `unreachable` or `error`. */
   readonly outcome: EchoOutcome;
   /** The number of echo requests that the tool sent. */
   readonly sent: number;
@@ -433,7 +438,9 @@ export interface TraceHop {
 
 /** The trace of the path to one address: the hops of the tool `traceroute`, or `tracert` on Windows. */
 export interface PathTrace {
+  /** The IP address of the target. */
   readonly address: string;
+  /** The outcome: `reached`, `stopped`, `unreachable` or `error`. */
   readonly outcome: TraceOutcome;
   /** The largest TTL of the probes. */
   readonly maxHops: number;
@@ -484,6 +491,7 @@ export const PATH_TRACE: FactKind<PathTrace> = defineFactKind<PathTrace>({
 
 /** One hop of a report of `mtr`: the counts and the times of many cycles of probes with one TTL. */
 export interface ReportHop {
+  /** The TTL (IPv4) or the hop limit (IPv6) of the probes, from 1. */
   readonly ttl: number;
   /** The address that answered. A hop with no answer has no address. */
   readonly address?: string | undefined;
@@ -501,11 +509,13 @@ export interface ReportHop {
 
 /** The report of the tool `mtr` for the path to one address. */
 export interface PathReport {
+  /** The IP address of the target. */
   readonly address: string;
   /** The outcome. A report of `mtr` has no messages of an unreachable address, so it does not have the outcome `unreachable`. */
   readonly outcome: TraceOutcome;
   /** The number of cycles of probes. */
   readonly cycles: number;
+  /** The hops in the order of their TTL. */
   readonly hops: readonly ReportHop[];
   /** The text of the tool for the outcome `error`. */
   readonly detail?: string | undefined;
@@ -566,7 +576,9 @@ export interface ThroughputInterval {
   readonly startMs: number;
   /** The end of the interval, in milliseconds from the start of the test. */
   readonly endMs: number;
+  /** The bytes of the interval. */
   readonly bytes: number;
+  /** The rate of the interval, in bits per second. */
   readonly bitsPerSecond: number;
   /** The TCP retransmits of the interval. Only a sender that reads them from its operating system has them. */
   readonly retransmits?: number | undefined;
@@ -580,8 +592,11 @@ export interface ThroughputInterval {
 
 /** The result of a throughput test of the tool `iperf3` against one server. */
 export interface PathThroughput {
+  /** The IP address of the server. */
   readonly address: string;
+  /** The port of the server. */
   readonly port: number;
+  /** The transport protocol of the test. */
   readonly protocol: ThroughputProtocol;
   /** This field is true when the server sends and this computer receives (the option `-R`). */
   readonly reverse: boolean;
@@ -589,12 +604,15 @@ export interface PathThroughput {
   readonly streams: number;
   /** The planned time of the test, in seconds. */
   readonly seconds: number;
+  /** The outcome: `measured`, `refused`, `busy` or `error`. */
   readonly outcome: ThroughputOutcome;
   /** The rate of the sender over the test, in bits per second. With `reverse`, the server is the sender. */
   readonly sentBitsPerSecond?: number | undefined;
   /** The rate of the receiver over the test, in bits per second. A UDP report before iperf3 3.10 does not have it. */
   readonly receivedBitsPerSecond?: number | undefined;
+  /** The bytes that the sender sent. */
   readonly sentBytes?: number | undefined;
+  /** The bytes that the receiver got. */
   readonly receivedBytes?: number | undefined;
   /** The TCP retransmits of the sender. Only a sender that reads them from its operating system has them. */
   readonly retransmits?: number | undefined;
@@ -723,6 +741,7 @@ export interface PathCapture {
   readonly device: string;
   /** The capture filter that `tshark` received. */
   readonly filter: string;
+  /** The outcome: `captured`, `none` or `error`. */
   readonly outcome: CaptureOutcome;
   /** The time of the first packet, as the text of `frame.time_epoch`: seconds since 1970 and a fraction. */
   readonly epoch?: string | undefined;
@@ -795,6 +814,7 @@ export type MtuTryResult = (typeof MTU_TRY_RESULTS)[number];
 export interface MtuTry {
   /** The size of the IP packet in bytes, with the IP header and the ICMP header. */
   readonly size: number;
+  /** The result: `reply`, `too-big`, `none` or `error`. */
   readonly result: MtuTryResult;
   /** The MTU that the message of the result `too-big` tells, in bytes. Some messages do not tell it. */
   readonly mtu?: number | undefined;
@@ -825,7 +845,9 @@ export type MtuStop = (typeof MTU_STOPS)[number];
 
 /** The result of a search for the MTU of the path to one address, with echo requests that have "do not fragment". */
 export interface PathMtu {
+  /** The IP address of the target. */
   readonly address: string;
+  /** The outcome: `measured`, `none` or `error`. */
   readonly outcome: MtuOutcome;
   /** The largest size of the search, in bytes. */
   readonly ceiling: number;
@@ -1237,5 +1259,55 @@ export const DNS_REGISTRATION: FactKind<DomainRegistration> = defineFactKind<Dom
     (value["outcome"] === "unlisted" || value["outcome"] === "failed") === (value["detail"] !== undefined),
 });
 
-/** The fact kinds of the lookups in the public registries and in the DNS. */
-export const LOOKUP_KINDS: readonly FactKind<unknown>[] = [PATH_OWNER, PATH_ORIGIN, DNS_ZONE, DNS_REGISTRATION];
+/**
+ * The outcomes of a lookup of a name in the logs of Certificate Transparency.
+ *
+ * - `found`: the logs have one certificate or more that is valid for the name and did not expire.
+ * - `none`: the search service answered, and the logs have no such certificate.
+ * - `failed`: the search service gave no answer that the probe can read. It tells nothing about the name.
+ */
+export const TRANSPARENCY_OUTCOMES = ["found", "none", "failed"] as const;
+
+/** The outcome of a lookup of a name in the logs of Certificate Transparency. */
+export type TransparencyOutcome = (typeof TRANSPARENCY_OUTCOMES)[number];
+
+/** The certificates of one name in the logs of Certificate Transparency. */
+export interface NameTransparency {
+  /** The name, in lower case, with no final dot. */
+  readonly name: string;
+  /** The host of the search service that gave the answer. */
+  readonly service: string;
+  readonly outcome: TransparencyOutcome;
+  /** The identity of the certificates: the name, or the wildcard of its parent, for example `*.example.com`. */
+  readonly identity?: string | undefined;
+  /** The number of the certificates that did not expire. */
+  readonly count?: number | undefined;
+  /** The names of the issuers, each one time. The list has a limit. */
+  readonly issuers?: readonly string[] | undefined;
+  /** The last start of the validity of a certificate, as the service gives it. */
+  readonly newest?: string | undefined;
+  /** The reason in plain words for the outcome `failed`. */
+  readonly detail?: string | undefined;
+}
+
+/** The fact kind `tls.transparency`. */
+export const TLS_TRANSPARENCY: FactKind<NameTransparency> = defineFactKind<NameTransparency>({
+  kind: "tls.transparency",
+  layer: "tls",
+  summary: "The certificates of a name in the logs of Certificate Transparency, from a search service of the logs.",
+  check: (value): value is NameTransparency =>
+    isRecord(value) &&
+    isText(value["name"]) &&
+    isText(value["service"]) &&
+    isOneOf(TRANSPARENCY_OUTCOMES, value["outcome"]) &&
+    optional(value["identity"], isText) &&
+    optional(value["count"], isCount) &&
+    optional(value["issuers"], isTextList) &&
+    optional(value["newest"], isText) &&
+    optional(value["detail"], isText) &&
+    (value["outcome"] === "found") === (typeof value["count"] === "number" && value["count"] > 0 && value["identity"] !== undefined) &&
+    (value["outcome"] === "failed") === (value["detail"] !== undefined),
+});
+
+/** The fact kinds of the lookups in the public registries, in the DNS and in the logs of the certificates. */
+export const LOOKUP_KINDS: readonly FactKind<unknown>[] = [PATH_OWNER, PATH_ORIGIN, DNS_ZONE, DNS_REGISTRATION, TLS_TRANSPARENCY];

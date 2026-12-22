@@ -191,6 +191,16 @@ The files `bars/loopback.json` and `bars/kernel.json` keep the bars of the two l
 - The where gate gives a case below its bar more rounds. The gates of the two labs have one look only.
 - To change the bars, start a new dispatch with `bars` set to `true`. Then commit its files in a pull request.
 
+### The gate of the actions
+
+The loopback lab and the kernel lab also give the action of a service for each read. `labActions` of `src/actions.ts` takes the action of `STANDARD_POLICY`, and compares it with the action of the rule of the fault. The command writes `actions.json`, and a failed gate gives the exit code 1.
+
+- The bar of the correct actions of a class is the bar of its diagnoses. Thus the gate fails when the policy takes a wrong action from a correct diagnosis.
+- The harmful actions of each class must agree with the limit of 5 %. An exact binomial test with the correction of Holm decides that, with and without `--bars`.
+- A case names the reach and the degree of its fault only when the action of its class changes with them.
+- `KERNEL_OPEN_ACTIONS` has `path.loss`: its loss of 20 % is near the border of 22.5 %, where the action changes. The gate holds only the harm of this class.
+- The where cases have no gate of the actions. They score the place where a loss starts, not a cause.
+
 ## The coverage of the fault classes
 
 The coverage query tells which fault classes of the catalog have a case in which world, on each layer of the lab (ND-17). A gap is not a pass.
@@ -359,7 +369,7 @@ The bands of `SIM_BANDS` keep each fault in the range that a visit can detect. E
 The file `bars/sim.json` keeps the bars of the simulated world. `labBars` gives them from the scores of the seeds 1 to 5.
 
 ```sh
-pnpm --filter @netdiag/lab sim [--out <folder>] [--write]
+pnpm --filter @netdiag/lab sim [--out <folder>] [--write] [--base <commit>] [--fresh <commit>]
 ```
 
 - The command prints the hits of each class, the hits of each option at each place, and the bands.
@@ -369,6 +379,12 @@ pnpm --filter @netdiag/lab sim [--out <folder>] [--write]
 - To change the bars, start the command with `--write`. Tell the reason in the pull request.
 - The workflow `sim.yml` starts the command with `--write` on each pull request. Its summary gives the diff of each file of the bars, and its artifact has the files.
 - With `--out`, the command also writes `summary.md` and the outcome of each case into the folder. Each outcome has the number of its visits.
+
+The gate has three more limits:
+
+- **The histories.** An authority moves one host at a time to a new root. Thus a history can have a new root at each host, at the target only, or at the reference only. The file `bars/histories.json` has the rates of each history. The gate visits each healthy case one time for each of these rotations, and it holds the false actions of each rotation.
+- **The counts of the gaps.** The file `bars/gap-counts.json` has the count of the cases of each known gap. With `--base`, the command reads this file from the base branch. Thus a branch cannot raise a count for itself. A raise needs its own pull request that changes only this file, with the reason in the file.
+- **The fresh seeds.** With `--fresh`, the command also visits five seeds that come from the id of a commit. No fit, no limit and no rule read them before. The gate holds the harm, the false actions and the rotations on them. A class under its limit of the correct actions is a problem when it also has fewer correct actions than on the gate seeds. A permutation test with the correction of Holm decides that.
 
 A class with a bar above 0 is covered on E0. Each class has a bar above 0 today.
 
@@ -383,11 +399,54 @@ A bar is from cases with one fault. `pairRuns` of `src/sim/pairs.ts` visits case
 - The gate fails when the low end of a class is under `PAIR_FOUND_LIMIT` (0.85), or when a count changes.
 - The weakest pair is `ipv6.broken` and `port.closed`. The diagnosis reads it as `host.down` in 10 of 10 cases.
 
+The world also has the logs of Certificate Transparency (`src/sim/logs.ts`). They have each name with a public certificate, and an interception does not change them. In half of the cases, the user permits the lookup of a name. A private root of such a case then has the feature `tls.logged`. With no permission and no history, the known gap `none/private-root` stays.
+
 A silent visit is a visit where a fault passed each of its draws, for example a proxy that passed each request. The visit has no sign of the fault, so no diagnosis of the visit can name it.
 
 - The world then visits the case again with a new seed, `SIM_VISITS` (10) times or fewer.
 - A fault that is silent in each of these visits gives no read.
 - The summary gives the silent visits of each class. A unit test holds their count, 20 of 8,800 today.
+
+### The detection floor of a path loss
+
+The cases of the plan have a band of shares, and the plan visits a silent fault again. A user makes one check. Thus a second command sweeps fixed shares, with one visit of each case:
+
+```sh
+pnpm --filter @netdiag/lab floor --write
+```
+
+The sweep has a cell for each medium, for a loss in the two directions or in one, and for three kinds of check. A check has addresses of the two families, or IPv4 only, or IPv4 only with 40 requests. Each cell has the same seeds. The command writes `bars/loss-floor.json`: the points and the floor of each cell. The test `floor.test.ts` makes the points at each floor again, so a change of the model shows in the file.
+
+The gate missed 7 cases with a small share. Each was IPv4, and 6 of the 7 were on Wi-Fi. The sweep tells the cause: a host with one address gets half the requests. The medium has no effect.
+
+### The choice between a probe and an action
+
+The gate of the policy gives the action after one visit. A service can also pay for one more probe before it acts. `chooseStep` of netdiag makes that choice from the price of a second of probes. A third command measures it:
+
+```sh
+pnpm --filter @netdiag/lab steps --write
+```
+
+The command writes `bars/steps.json`, with a row for each group of cases at each price. The test `steps.test.ts` makes the rows of the gate again.
+
+- `plan` has 20 cases of each class, from a seed that no fit reads. It gives the probes of a usual visit.
+- `path.loss` and `wifi.weak` have a loss in a band of 5 % on each side of a border, where the correct action changes.
+- `private-root` has a private root and no history. Half of its cases are healthy sites, and half are interceptions. Only the certificate logs tell them apart.
+
+These are the rows at the price of the gate, 0.01 for each second:
+
+| Group | Correct, no probe | Correct, with probes | Harmful, no probe | Harmful, with probes | Cost, no probe | Cost and price, with probes |
+| --- | --- | --- | --- | --- | --- | --- |
+| `plan` | 424 of 440 | 432 of 440 | 0 | 0 | 0.036 | 0.027 |
+| `private-root` | 100 of 200 | 200 of 200 | 0 | 0 | 0.5 | 0.058 |
+| `path.loss` | 247 of 400 | 264 of 400 | 0 | 0 | 0.383 | 0.400 |
+| `wifi.weak` | 225 of 400 | 236 of 400 | 0 | 8 | 0.438 | 0.946 |
+
+- In the plan and after a private root, the probes pay for their price, with no harm. The certificate logs give the correct action in each case of a private root.
+- At the two borders of a loss, the probes do not pay for their price. More echo requests confirm the share, and they do not move the case to one degree.
+- At the border of `wifi.weak`, the probes also add harmful actions. The model takes each degree as exact, so more requests make it too sure. Thus a service must not repeat a probe there. A continuous degree of the loss is the next step.
+
+A price is a preference of the service: how many seconds are as bad as one useless action. No lab can measure it. The gate uses 0.01, the best price on a first set of cases. The rows come from other seeds.
 
 ### What the simulated world found
 

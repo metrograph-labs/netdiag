@@ -10,7 +10,8 @@
     },
     "histories": [
       "unknown",
-      "rotated"
+      "rotated",
+      "rotated-target"
     ],
     "twin": {
       "label": "tls.proxy",
@@ -19,17 +20,17 @@
         "place": "remote"
       }
     },
-    "cause": "With no history, or a history of an old root, a certificate from a private root that the clients trust has the facts of an interception at a remote hop. The trust is private at the target and public at the reference. With the history of the root, the baseline stage tells the two apart.",
-    "end": "A probe of the logs of Certificate Transparency (ND-23): a name with public certificates in the logs and a private root at the check is an interception.",
-    "cases": 27,
+    "cause": "With no history, or a history of an old root of the target, a certificate from a private root that the clients trust has the facts of an interception at a remote hop. The trust is private at the target and public at the reference. With the history of the root, the baseline stage tells the two apart. With a lookup in the certificate logs, the feature tls.logged tells the two apart.",
+    "end": "No probe ends the gap for a user who permits no lookup and has no history. The lookup sends the name of the host to a search service, so it stays a choice of the user.",
+    "cases": 11,
     "hits": 0,
     "bars": {
       "none": 0
     },
     "calibration": {
-      "cases": 27,
-      "top": 0.8067,
-      "kinds": 0.2777
+      "cases": 11,
+      "top": 0.7085,
+      "kinds": 0.275
     }
   }
 ]

@@ -1,0 +1,185 @@
+{
+  "bar": 0.9,
+  "cells": [
+    {
+      "cell": {"medium":"wired","direction":"both","ipv6":true,"pings":20},
+      "floor": 0.1,
+      "points": [
+        {"share":0.02,"cases":400,"hits":218,"low":0.496,"silent":12,"others":{"none":170}},
+        {"share":0.05,"cases":400,"hits":368,"low":0.889,"silent":0,"others":{"none":32}},
+        {"share":0.1,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
+        {"share":0.15,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
+        {"share":0.2,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
+        {"share":0.25,"cases":400,"hits":397,"low":0.978,"silent":0,"others":{"resolver.down":3}},
+        {"share":0.3,"cases":400,"hits":397,"low":0.978,"silent":0,"others":{"resolver.down":3}},
+        {"share":0.4,"cases":400,"hits":398,"low":0.981,"silent":0,"others":{"resolver.down":2}},
+        {"share":0.5,"cases":400,"hits":396,"low":0.974,"silent":0,"others":{"resolver.down":4}}
+      ]
+    },
+    {
+      "cell": {"medium":"wired","direction":"both","ipv6":false,"pings":20},
+      "floor": 0.1,
+      "points": [
+        {"share":0.02,"cases":400,"hits":159,"low":0.35,"silent":45,"others":{"none":184,"ipv6.broken":12}},
+        {"share":0.05,"cases":400,"hits":309,"low":0.728,"silent":7,"others":{"none":74,"ipv6.broken":10}},
+        {"share":0.1,"cases":400,"hits":391,"low":0.957,"silent":0,"others":{"none":5,"ipv6.broken":3,"filter.drop":1}},
+        {"share":0.15,"cases":400,"hits":399,"low":0.985,"silent":0,"others":{"none":1}},
+        {"share":0.2,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
+        {"share":0.25,"cases":400,"hits":396,"low":0.974,"silent":0,"others":{"none":1,"resolver.down":3}},
+        {"share":0.3,"cases":400,"hits":396,"low":0.974,"silent":0,"others":{"resolver.down":3,"none":1}},
+        {"share":0.4,"cases":400,"hits":394,"low":0.967,"silent":0,"others":{"none":4,"resolver.down":2}},
+        {"share":0.5,"cases":400,"hits":387,"low":0.945,"silent":0,"others":{"none":4,"resolver.down":9}}
+      ]
+    },
+    {
+      "cell": {"medium":"wired","direction":"both","ipv6":false,"pings":40},
+      "floor": 0.1,
+      "points": [
+        {"share":0.02,"cases":400,"hits":237,"low":0.543,"silent":17,"others":{"none":134,"ipv6.broken":12}},
+        {"share":0.05,"cases":400,"hits":362,"low":0.872,"silent":1,"others":{"none":35,"ipv6.broken":2}},
+        {"share":0.1,"cases":400,"hits":399,"low":0.985,"silent":0,"others":{"ipv6.broken":1}},
+        {"share":0.15,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
+        {"share":0.2,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
+        {"share":0.25,"cases":400,"hits":396,"low":0.974,"silent":0,"others":{"none":1,"resolver.down":3}},
+        {"share":0.3,"cases":400,"hits":396,"low":0.974,"silent":0,"others":{"resolver.down":3,"none":1}},
+        {"share":0.4,"cases":400,"hits":395,"low":0.971,"silent":0,"others":{"none":4,"resolver.down":1}},
+        {"share":0.5,"cases":400,"hits":387,"low":0.945,"silent":0,"others":{"none":4,"resolver.down":9}}
+      ]
+    },
+    {
+      "cell": {"medium":"wired","direction":"one","ipv6":true,"pings":20},
+      "floor": 0.1,
+      "points": [
+        {"share":0.02,"cases":400,"hits":82,"low":0.168,"silent":52,"others":{"none":266}},
+        {"share":0.05,"cases":400,"hits":283,"low":0.661,"silent":3,"others":{"none":114}},
+        {"share":0.1,"cases":400,"hits":381,"low":0.927,"silent":0,"others":{"none":19}},
+        {"share":0.15,"cases":400,"hits":395,"low":0.971,"silent":0,"others":{"none":5}},
+        {"share":0.2,"cases":400,"hits":398,"low":0.981,"silent":0,"others":{"none":2}},
+        {"share":0.25,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
+        {"share":0.3,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
+        {"share":0.4,"cases":400,"hits":399,"low":0.985,"silent":0,"others":{"resolver.down":1}},
+        {"share":0.5,"cases":400,"hits":396,"low":0.974,"silent":0,"others":{"path.mtu":1,"resolver.down":3}}
+      ]
+    },
+    {
+      "cell": {"medium":"wired","direction":"one","ipv6":false,"pings":20},
+      "floor": 0.15,
+      "points": [
+        {"share":0.02,"cases":400,"hits":59,"low":0.116,"silent":115,"others":{"none":213,"ipv6.broken":13}},
+        {"share":0.05,"cases":400,"hits":189,"low":0.424,"silent":30,"others":{"none":163,"ipv6.broken":18}},
+        {"share":0.1,"cases":400,"hits":334,"low":0.795,"silent":8,"others":{"none":50,"ipv6.broken":8}},
+        {"share":0.15,"cases":400,"hits":373,"low":0.903,"silent":0,"others":{"ipv6.broken":8,"none":19}},
+        {"share":0.2,"cases":400,"hits":383,"low":0.932,"silent":0,"others":{"ipv6.broken":4,"none":13}},
+        {"share":0.25,"cases":400,"hits":394,"low":0.967,"silent":0,"others":{"none":5,"ipv6.broken":1}},
+        {"share":0.3,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
+        {"share":0.4,"cases":400,"hits":398,"low":0.981,"silent":0,"others":{"none":1,"resolver.down":1}},
+        {"share":0.5,"cases":400,"hits":395,"low":0.971,"silent":0,"others":{"resolver.down":3,"none":2}}
+      ]
+    },
+    {
+      "cell": {"medium":"wired","direction":"one","ipv6":false,"pings":40},
+      "floor": 0.15,
+      "points": [
+        {"share":0.02,"cases":400,"hits":114,"low":0.242,"silent":69,"others":{"none":208,"ipv6.broken":9}},
+        {"share":0.05,"cases":400,"hits":261,"low":0.604,"silent":6,"others":{"none":119,"ipv6.broken":14}},
+        {"share":0.1,"cases":400,"hits":368,"low":0.889,"silent":0,"others":{"none":28,"ipv6.broken":4}},
+        {"share":0.15,"cases":400,"hits":395,"low":0.971,"silent":0,"others":{"none":4,"ipv6.broken":1}},
+        {"share":0.2,"cases":400,"hits":399,"low":0.985,"silent":0,"others":{"none":1}},
+        {"share":0.25,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
+        {"share":0.3,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
+        {"share":0.4,"cases":400,"hits":398,"low":0.981,"silent":0,"others":{"none":1,"resolver.down":1}},
+        {"share":0.5,"cases":400,"hits":396,"low":0.974,"silent":0,"others":{"resolver.down":2,"none":2}}
+      ]
+    },
+    {
+      "cell": {"medium":"wifi","direction":"both","ipv6":true,"pings":20},
+      "floor": 0.05,
+      "points": [
+        {"share":0.02,"cases":400,"hits":228,"low":0.521,"silent":11,"others":{"none":161}},
+        {"share":0.05,"cases":400,"hits":379,"low":0.921,"silent":0,"others":{"none":21}},
+        {"share":0.1,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
+        {"share":0.15,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
+        {"share":0.2,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
+        {"share":0.25,"cases":400,"hits":399,"low":0.985,"silent":0,"others":{"resolver.down":1}},
+        {"share":0.3,"cases":400,"hits":399,"low":0.985,"silent":0,"others":{"resolver.down":1}},
+        {"share":0.4,"cases":400,"hits":396,"low":0.974,"silent":0,"others":{"resolver.down":4}},
+        {"share":0.5,"cases":400,"hits":398,"low":0.981,"silent":0,"others":{"resolver.down":2}}
+      ]
+    },
+    {
+      "cell": {"medium":"wifi","direction":"both","ipv6":false,"pings":20},
+      "floor": 0.1,
+      "points": [
+        {"share":0.02,"cases":400,"hits":163,"low":0.36,"silent":48,"others":{"none":173,"ipv6.broken":16}},
+        {"share":0.05,"cases":400,"hits":315,"low":0.744,"silent":6,"others":{"none":69,"ipv6.broken":10}},
+        {"share":0.1,"cases":400,"hits":390,"low":0.954,"silent":0,"others":{"none":9,"ipv6.broken":1}},
+        {"share":0.15,"cases":400,"hits":399,"low":0.985,"silent":0,"others":{"none":1}},
+        {"share":0.2,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
+        {"share":0.25,"cases":400,"hits":398,"low":0.981,"silent":0,"others":{"server.slow":1,"resolver.down":1}},
+        {"share":0.3,"cases":400,"hits":398,"low":0.981,"silent":0,"others":{"resolver.down":1,"none":1}},
+        {"share":0.4,"cases":400,"hits":391,"low":0.957,"silent":0,"others":{"none":3,"resolver.down":6}},
+        {"share":0.5,"cases":400,"hits":391,"low":0.957,"silent":0,"others":{"none":4,"resolver.down":5}}
+      ]
+    },
+    {
+      "cell": {"medium":"wifi","direction":"both","ipv6":false,"pings":40},
+      "floor": 0.1,
+      "points": [
+        {"share":0.02,"cases":400,"hits":227,"low":0.518,"silent":17,"others":{"none":140,"ipv6.broken":16}},
+        {"share":0.05,"cases":400,"hits":364,"low":0.877,"silent":0,"others":{"ipv6.broken":4,"none":31,"server.slow":1}},
+        {"share":0.1,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
+        {"share":0.15,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
+        {"share":0.2,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
+        {"share":0.25,"cases":400,"hits":399,"low":0.985,"silent":0,"others":{"resolver.down":1}},
+        {"share":0.3,"cases":400,"hits":397,"low":0.978,"silent":0,"others":{"resolver.down":2,"none":1}},
+        {"share":0.4,"cases":400,"hits":394,"low":0.967,"silent":0,"others":{"none":3,"resolver.down":3}},
+        {"share":0.5,"cases":400,"hits":391,"low":0.957,"silent":0,"others":{"none":4,"resolver.down":5}}
+      ]
+    },
+    {
+      "cell": {"medium":"wifi","direction":"one","ipv6":true,"pings":20},
+      "floor": 0.1,
+      "points": [
+        {"share":0.02,"cases":400,"hits":90,"low":0.186,"silent":55,"others":{"none":255}},
+        {"share":0.05,"cases":400,"hits":270,"low":0.627,"silent":6,"others":{"none":124}},
+        {"share":0.1,"cases":400,"hits":372,"low":0.9,"silent":0,"others":{"none":27,"ipv6.broken":1}},
+        {"share":0.15,"cases":400,"hits":397,"low":0.978,"silent":0,"others":{"ipv6.broken":1,"none":2}},
+        {"share":0.2,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
+        {"share":0.25,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
+        {"share":0.3,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
+        {"share":0.4,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
+        {"share":0.5,"cases":400,"hits":393,"low":0.964,"silent":0,"others":{"resolver.down":7}}
+      ]
+    },
+    {
+      "cell": {"medium":"wifi","direction":"one","ipv6":false,"pings":20},
+      "floor": 0.15,
+      "points": [
+        {"share":0.02,"cases":400,"hits":67,"low":0.134,"silent":125,"others":{"none":198,"ipv6.broken":9,"filter.drop":1}},
+        {"share":0.05,"cases":400,"hits":193,"low":0.433,"silent":38,"others":{"none":156,"ipv6.broken":13}},
+        {"share":0.1,"cases":400,"hits":317,"low":0.75,"silent":5,"others":{"none":68,"ipv6.broken":10}},
+        {"share":0.15,"cases":400,"hits":372,"low":0.9,"silent":1,"others":{"ipv6.broken":9,"none":17,"filter.drop":1}},
+        {"share":0.2,"cases":400,"hits":390,"low":0.954,"silent":0,"others":{"none":9,"ipv6.broken":1}},
+        {"share":0.25,"cases":400,"hits":397,"low":0.978,"silent":0,"others":{"ipv6.broken":1,"none":2}},
+        {"share":0.3,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
+        {"share":0.4,"cases":400,"hits":399,"low":0.985,"silent":0,"others":{"none":1}},
+        {"share":0.5,"cases":400,"hits":393,"low":0.964,"silent":0,"others":{"resolver.down":7}}
+      ]
+    },
+    {
+      "cell": {"medium":"wifi","direction":"one","ipv6":false,"pings":40},
+      "floor": 0.15,
+      "points": [
+        {"share":0.02,"cases":400,"hits":117,"low":0.25,"silent":79,"others":{"none":193,"ipv6.broken":11}},
+        {"share":0.05,"cases":400,"hits":258,"low":0.596,"silent":16,"others":{"none":117,"ipv6.broken":9}},
+        {"share":0.1,"cases":400,"hits":366,"low":0.883,"silent":0,"others":{"none":30,"ipv6.broken":4}},
+        {"share":0.15,"cases":400,"hits":396,"low":0.974,"silent":0,"others":{"none":3,"ipv6.broken":1}},
+        {"share":0.2,"cases":400,"hits":399,"low":0.985,"silent":0,"others":{"none":1}},
+        {"share":0.25,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
+        {"share":0.3,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
+        {"share":0.4,"cases":400,"hits":399,"low":0.985,"silent":0,"others":{"none":1}},
+        {"share":0.5,"cases":400,"hits":395,"low":0.971,"silent":0,"others":{"resolver.down":5}}
+      ]
+    }
+  ]
+}

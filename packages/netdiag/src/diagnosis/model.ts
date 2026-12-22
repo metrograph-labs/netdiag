@@ -49,13 +49,17 @@ export const REACHES: readonly Reach[] = ["shared", "upstream", "target"];
 
 /** The probability of one reach of a cause. The probabilities of the reaches of a cause add up to the probability of the cause. */
 export interface ReachShare {
+  /** The reach. */
   readonly reach: Reach;
+  /** The probability of the reach. */
   readonly probability: number;
 }
 
 /** The probability of one degree of a cause. The probabilities of the degrees of a cause add up to the probability of the cause. */
 export interface DegreeShare {
+  /** The id of the degree. */
   readonly degree: string;
+  /** The probability of the degree. */
   readonly probability: number;
 }
 
@@ -403,9 +407,13 @@ function degreeProblems(fault: Fault): string[] {
  * that gave the observation, for the explanation.
  */
 export interface Evidence {
+  /** The id of the feature. */
   readonly feature: string;
+  /** The value of the feature. */
   readonly value: string;
+  /** The value `true` tells that the observation is of the primary target. */
   readonly primary: boolean;
+  /** The ids of the facts that gave the observation. */
   readonly facts?: readonly string[] | undefined;
 }
 
@@ -414,8 +422,11 @@ export interface Evidence {
  * with degrees also gives the probability of each degree.
  */
 export interface Cause extends Hypothesis {
+  /** The probability of the cause. */
   readonly probability: number;
+  /** The probability of each reach. */
   readonly reaches?: readonly ReachShare[] | undefined;
+  /** The probability of each degree. */
   readonly degrees?: readonly DegreeShare[] | undefined;
   /**
    * The probability of each variant: each reach with each degree. Only a fault with degrees has them. The probabilities
@@ -426,8 +437,11 @@ export interface Cause extends Hypothesis {
 
 /** The result of a diagnosis: the causes from the most probable, and the evidence that the model did not use, with the reason. */
 export interface Diagnosis {
+  /** The causes, from the most probable. */
   readonly causes: readonly Cause[];
+  /** The evidence that the model used. */
   readonly used: readonly Evidence[];
+  /** The evidence that the model did not use, with the reason. */
   readonly ignored: readonly { readonly evidence: Evidence; readonly reason: string }[];
 }
 
@@ -567,9 +581,11 @@ export function diagnose(catalog: Catalog, evidence: readonly Evidence[]): Diagn
 
 /** One variant of a cause: the reach and the degree of a fault, or no reach for the cause itself, with its probability. */
 export interface CauseVariant {
+  /** The reach of the variant. */
   readonly reach: Reach | undefined;
   /** The degree of the variant. Only a fault with degrees has it. */
   readonly degree?: string | undefined;
+  /** The probability of the variant. */
   readonly probability: number;
 }
 

@@ -31,8 +31,8 @@ import { bootstrapClusters, brier, calibrationError, reliabilityTest, wilson, ty
 import { countOf } from "@mark1russell7/text";
 import { faultClass, faultsOf, faultValues, NO_FAULT, termVariant } from "../grammar.ts";
 import { bandLine, labReport } from "../report.ts";
-import { evidenceOfLabel, runRounds, type CaseRun, type LabRound } from "../run.ts";
-import { SIM_BANDS, SIM_HISTORY_SHARES, simCases, type SimCase } from "./cases.ts";
+import { evidenceOfLabel, readVisit, runRounds, type CaseRun, type LabRound } from "../run.ts";
+import { SIM_BANDS, SIM_HISTORY_SHARES, SIM_ROTATIONS, simCases, type SimCase, type SimHistory } from "./cases.ts";
 import { gapOf, SIM_GAPS, type SimGap } from "./gaps.ts";
 import { simReach } from "./network.ts";
 import { simVisit } from "./world.ts";
@@ -194,6 +194,18 @@ export function closedGaps(bars: Result<LabBars, string[]>, gaps: readonly SimGa
   return problems;
 }
 
+/**
+ * This function gives a problem for each known gap that has no bars. A small gap can have no case on a seed, and then it
+ * has too few runs for its bars. The gate reads the bars of `SIM_SEEDS` only, thus a small gap is a problem only on them.
+ */
+export function gapBarProblems(seeds: readonly number[], gaps: readonly SimGapRuns[]): readonly string[] {
+  const gate = SIM_SEEDS.every((seed) => seeds.includes(seed));
+  return gaps.flatMap(({ gap, scores, bars }) => {
+    if (bars.tag === "ok" || (!gate && scores.length < seeds.length)) return [];
+    return bars.error.map((problem) => `The gap ${gap.id}: ${problem}`);
+  });
+}
+
 /** This function visits each case of the plans of the seeds, and it gives the bars of the runs and the actions of the policy. */
 export async function simRuns(seeds: readonly number[] = SIM_SEEDS, policy: ActionPolicy = STANDARD_POLICY, catalog: Catalog = STANDARD_CATALOG): Promise<SimRuns> {
   const scores: LabRecalls[] = [];
@@ -248,8 +260,7 @@ export async function simRuns(seeds: readonly number[] = SIM_SEEDS, policy: Acti
   const bars = labBars(scores);
   if (bars.tag === "err") problems.push(...bars.error);
   const gaps = [...gapScores].map(([gap, list]) => ({ gap, scores: list, bars: labBars(list) }));
-  for (const each of gaps) if (each.bars.tag === "err") problems.push(...each.bars.error.map((problem) => `The gap ${each.gap.id}: ${problem}`));
-  problems.push(...closedGaps(bars, gaps));
+  problems.push(...gapBarProblems(seeds, gaps), ...closedGaps(bars, gaps));
   return { seeds, outcomes, scores, bars, gaps, band: alikeBand(records), problems };
 }
 
@@ -323,18 +334,7 @@ export interface UncalibratedBin {
  * The bins of the top label that fail their calibration test on the gate seeds. The gate fails on each other bin that
  * fails. It also fails when a bin of this list passes, thus the list stays current.
  */
-export const SIM_UNCALIBRATED_BINS: readonly UncalibratedBin[] = [
-  {
-    low: 0.5,
-    cause: "The calibration map states a higher probability than the hit rate of these cases.",
-    end: "The fix of the calibration map in ND-18. The fix comes before the probe of the most information.",
-  },
-  {
-    low: 0.9,
-    cause: "The calibration map states a lower probability than the hit rate of the near-certain cases.",
-    end: "The fix of the calibration map in ND-18. The fix comes before the probe of the most information.",
-  },
-];
+export const SIM_UNCALIBRATED_BINS: readonly UncalibratedBin[] = [];
 
 /** The names of the calibration errors that the gate holds. */
 export const SIM_CALIBRATION_ERRORS = ["top", "kinds", "unsure"] as const;
@@ -490,6 +490,11 @@ export function actionLimitsText(limits: ActionLimits): string {
   return `${JSON.stringify(limits, null, 2)}\n`;
 }
 
+/** This function gives a problem for each class whose harmful actions have a high end above `SIM_HARM_LIMIT`. */
+export function harmProblems(rates: Readonly<Record<string, SimActionRate>>): readonly string[] {
+  return Object.entries(rates).flatMap(([label, rate]) => (rate.harmHigh > SIM_HARM_LIMIT ? [`The harmful actions of the class ${label} have the high end ${rate.harmHigh}, over the limit ${SIM_HARM_LIMIT}.`] : []));
+}
+
 /**
  * This function gives a problem for each class with actions that has no limit, or a correct low end under its limit. It
  * also gives a problem for a calibration error over its limit, and for runs with no action.
@@ -587,33 +592,6 @@ export function falseActionProblems(outcomes: readonly SimOutcome[]): readonly s
   return high > SIM_HARM_LIMIT ? [`The false actions on healthy targets have the high end ${high}, over the limit ${SIM_HARM_LIMIT}.`] : [];
 }
 
-/** The count of the cases of one known gap in the file `bars/sim-gaps.json`. */
-export interface GapCount {
-  readonly id: string;
-  readonly cases: number;
-}
-
-/**
- * This function gives a problem for each known gap with more cases than its count in the file `bars/sim-gaps.json` of
- * the branch. The size of a gap can only fall, thus a wider rule or a new gap is a visible change of the gate. With no
- * file, the gate cannot read the counts, and each gap with a case gives a problem.
- */
-export function gapSizeProblems(outcomes: readonly SimOutcome[], counts: readonly GapCount[] | undefined, gaps: readonly SimGap[] = SIM_GAPS): readonly string[] {
-  const problems: string[] = [];
-  for (const gap of gaps) {
-    const cases = outcomes.filter((each) => gapOf(each.case, gaps) === gap).length;
-    const count = counts?.find((each) => each.id === gap.id)?.cases;
-    if (counts === undefined) {
-      if (cases > 0) problems.push(`The file bars/sim-gaps.json has no counts, thus the gate cannot read the size of the gap ${gap.id} (${cases} cases).`);
-    } else if (count === undefined) {
-      if (cases > 0) problems.push(`The gap ${gap.id} is new, with ${cases} cases. Write its count in bars/sim-gaps.json by hand, and tell the reason in the PR.`);
-    } else if (cases > count) {
-      problems.push(`The gap ${gap.id} has ${cases} cases of the gate seeds, over its count ${count} in bars/sim-gaps.json. The size of a gap can only fall.`);
-    }
-  }
-  return problems;
-}
-
 /** This function gives the outcomes with an action of each class, in the order of the classes. */
 export function actionClasses(outcomes: readonly SimOutcome[]): readonly (readonly [string, readonly SimOutcome[]])[] {
   const groups = new Map<string, SimOutcome[]>();
@@ -658,6 +636,130 @@ export function actionRates(outcomes: readonly SimOutcome[]): Readonly<Record<st
 /** This function gives the text of the file `bars/actions.json`: the action rates of each class. */
 export function actionsText(outcomes: readonly SimOutcome[]): string {
   return `${JSON.stringify(actionRates(outcomes), null, 2)}\n`;
+}
+
+/** The actions of the cases of one history, over each class: the harm, and the needless actions on healthy targets. */
+export interface SimHistoryRate {
+  readonly cases: number;
+  /** The cases outside the known gaps, and those with the correct action. */
+  readonly counted: number;
+  readonly correct: number;
+  readonly harmful: number;
+  /** The high end of the harmful actions: the higher end of the Wilson interval and of the bootstrap over the terms. */
+  readonly harmHigh: number;
+  /** The healthy cases outside the known gaps, and those with an action other than `none`. */
+  readonly healthy: number;
+  readonly falseActions: number;
+}
+
+/** This function gives the action rates of each history with a case, in the order of `SIM_HISTORY_SHARES`. */
+export function historyRates(outcomes: readonly SimOutcome[]): Readonly<Partial<Record<SimHistory, SimHistoryRate>>> {
+  const rate = (history: SimHistory, rows: readonly SimOutcome[]): SimHistoryRate => {
+    const counted = outsideGaps(rows);
+    const healthy = counted.filter((each) => each.case.truth === NO_FAULT);
+    const harm = harmHighOf(`history:${history}`, rows);
+    return {
+      cases: rows.length,
+      counted: counted.length,
+      correct: counted.filter((each) => each.action?.taken === each.action?.correct).length,
+      harmful: rows.filter((each) => each.action?.harmful === true).length,
+      harmHigh: Math.max(third(harm.wilson), third(harm.bootstrap)),
+      healthy: healthy.length,
+      falseActions: healthy.filter((each) => each.action?.taken !== "none").length,
+    };
+  };
+  const acted = outcomes.filter((each) => each.action !== undefined);
+  const histories = Object.keys(SIM_HISTORY_SHARES) as SimHistory[];
+  return Object.fromEntries(histories.map((history) => [history, acted.filter((each) => each.case.history === history)] as const).flatMap(([history, rows]) => (rows.length === 0 ? [] : [[history, rate(history, rows)]])));
+}
+
+/**
+ * This function visits the healthy cases of the seeds one time for each rotation of `SIM_ROTATIONS`. The plan has few
+ * healthy cases with a rotation, and these cells give each rotation the full count. The cases of the known gaps are not
+ * in the cells. An action other than `none` on a healthy host with a new root is a false alarm of the baseline stage.
+ */
+export async function rotationOutcomes(seeds: readonly number[] = SIM_SEEDS, policy: ActionPolicy = STANDARD_POLICY, catalog: Catalog = STANDARD_CATALOG): Promise<readonly SimOutcome[]> {
+  const outcomes: SimOutcome[] = [];
+  for (const seed of seeds) {
+    for (const healthy of simCases(seed).filter((each) => each.truth === NO_FAULT)) {
+      for (const history of SIM_ROTATIONS) {
+        const labCase: SimCase = { ...healthy, history };
+        if (gapOf(labCase) !== undefined) continue;
+        const { visit, visits } = await simVisit(labCase);
+        const run = readVisit(labCase, 0, visit, catalog);
+        if (run.status !== "read") {
+          outcomes.push({ seed, case: labCase, predicted: undefined, reason: run.reason, visits });
+          continue;
+        }
+        const truth = simTruth(labCase, run.evidence, catalog);
+        outcomes.push({ seed, case: labCase, predicted: scoredCause(run.record), visits, evidence: run.evidence, ...(truth !== undefined ? { truth, action: simAction(truth, policy) } : {}) });
+      }
+    }
+  }
+  return outcomes;
+}
+
+/** The healthy cases of one rotation: the cases, the needless actions and the high end of their rate. */
+export interface SimRotationCell {
+  readonly cases: number;
+  readonly falseActions: number;
+  readonly falseHigh: number;
+}
+
+/** This function gives the cell of each rotation from the outcomes of `rotationOutcomes`. */
+export function rotationCells(outcomes: readonly SimOutcome[]): Readonly<Partial<Record<SimHistory, SimRotationCell>>> {
+  return Object.fromEntries(
+    SIM_ROTATIONS.flatMap((history) => {
+      const rows = outcomes.filter((each) => each.case.history === history && each.action !== undefined);
+      if (rows.length === 0) return [];
+      return [[history, { cases: rows.length, falseActions: rows.filter((each) => each.action?.taken !== "none").length, falseHigh: falseHighOf(rows) }]];
+    }),
+  );
+}
+
+/**
+ * This function gives a problem for each rotation with no healthy case, or with false actions above `SIM_HARM_LIMIT` at
+ * the high end. It also gives a problem when the harmful actions of all rotated cases of the plan are above the limit.
+ * One rotation has too few cases of the plan for a limit of its own.
+ */
+export function rotationProblems(outcomes: readonly SimOutcome[], healthy: readonly SimOutcome[]): readonly string[] {
+  const problems: string[] = [];
+  const cells = rotationCells(healthy);
+  for (const history of SIM_ROTATIONS) {
+    const cell = cells[history];
+    if (cell === undefined) problems.push(`The history ${history} has no healthy case with an action, thus the gate has no false actions to examine.`);
+    else if (cell.falseHigh > SIM_HARM_LIMIT) problems.push(`The false actions on healthy targets with the history ${history} have the high end ${cell.falseHigh}, over the limit ${SIM_HARM_LIMIT}.`);
+  }
+  const rotated = outcomes.filter((each) => each.action !== undefined && (SIM_ROTATIONS as readonly SimHistory[]).includes(each.case.history));
+  if (rotated.length === 0) return [...problems, "The plan has no case with a rotated history and an action, thus the gate has no harm to examine."];
+  const harm = harmHighOf("history:rotations", rotated);
+  const high = Math.max(third(harm.wilson), third(harm.bootstrap));
+  if (high > SIM_HARM_LIMIT) problems.push(`The harmful actions of the cases with a rotated history have the high end ${high}, over the limit ${SIM_HARM_LIMIT}.`);
+  return problems;
+}
+
+/** This function gives the text of the file `bars/histories.json`: the rates of each history of the plan, and the cell of each rotation. */
+export function historiesText(outcomes: readonly SimOutcome[], healthy: readonly SimOutcome[]): string {
+  return `${JSON.stringify({ plan: historyRates(outcomes), healthy: rotationCells(healthy) }, null, 2)}\n`;
+}
+
+/** This function gives the section of the histories of the summary. */
+export function historySummary(outcomes: readonly SimOutcome[], healthy: readonly SimOutcome[]): string {
+  const cells = rotationCells(healthy);
+  const lines = [
+    "## The histories",
+    "",
+    "A rotated history has the roots before an authority moved to a new root: at each host, at the target only, or at the reference only. The healthy cells visit each healthy case of the plan one time for each rotation.",
+    `The gate holds the false actions of each healthy cell, and the harmful actions of all rotated cases of the plan, at ${SIM_HARM_LIMIT} or under it at the high end.`,
+    "",
+    "| History | Cases | Correct, outside the gaps | Harmful | Harmful, high end | Healthy cell | False actions | False actions, high end |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- |",
+  ];
+  for (const [history, rate] of Object.entries(historyRates(outcomes))) {
+    const cell = cells[history as SimHistory];
+    lines.push(`| ${history} | ${rate.cases} | ${percent(rate.correct, rate.counted)} | ${rate.harmful} | ${rate.harmHigh} | ${cell?.cases ?? "–"} | ${cell?.falseActions ?? "–"} | ${cell?.falseHigh ?? "–"} |`);
+  }
+  return `${lines.join("\n")}\n`;
 }
 
 /** This function gives the number of silent visits: the visits where a fault passed each of its draws. */

@@ -69,7 +69,14 @@ export {
   type RegisteredDomain,
 } from "./lookups/rdap.ts";
 export { CYMRU_ZONES, originQuery, readOrigin, type CymruOrigin } from "./lookups/cymru.ts";
-export { lookupGrants, registrationGrants, whoisGrants } from "./lookups/grants.ts";
+export { lookupGrants, registrationGrants, transparencyGrants, whoisGrants } from "./lookups/grants.ts";
+export {
+  TRANSPARENCY_HOST,
+  identitiesOf,
+  readTransparency,
+  transparencyQuery,
+  type LoggedCertificates,
+} from "./lookups/transparency.ts";
 export {
   DEFAULT_WHOIS_REPLY,
   SOLE_REGISTRARS,

@@ -12,8 +12,11 @@ export const LOSS_START_LEVEL = 0.05;
 
 /** A hop of a report with an address and its loss. */
 export interface LossHop {
+  /** The TTL of the hop. */
   readonly ttl: number;
+  /** The address of the hop. */
   readonly address: string;
+  /** The loss at the hop. */
   readonly loss: LossEstimate;
 }
 
