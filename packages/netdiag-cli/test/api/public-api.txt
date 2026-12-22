@@ -15,6 +15,10 @@ type CheckOptions: build/report.chunk.d.ts#CheckOptions
 type CheckPlan: build/report.chunk.d.ts#CheckPlan
 type CheckProblem: build/report.chunk.d.ts#CheckProblem
 type CheckReport: build/report.chunk.d.ts#CheckReport
+HISTORY_FORMAT: build/index.d.ts#HISTORY_FORMAT
+HISTORY_KEY_FILE: build/index.d.ts#HISTORY_KEY_FILE
+type HistoryStore: build/index.d.ts#HistoryStore
+type HistoryStoreOptions: build/index.d.ts#HistoryStoreOptions
 MAX_REPORT_PROBLEMS: build/report.chunk.d.ts#MAX_REPORT_PROBLEMS
 NEXT_PROBES: build/report.chunk.d.ts#NEXT_PROBES
 type NamesCommandOptions: build/index.d.ts#NamesCommandOptions
@@ -26,8 +30,10 @@ type NextStep: build/report.chunk.d.ts#NextStep
 PATH_LOSS_FAULT: build/report.chunk.d.ts#PATH_LOSS_FAULT
 PROGRAM: build/index.d.ts#PROGRAM
 type PlanSystem: build/report.chunk.d.ts#PlanSystem
+type PrivateFileSystem: build/index.d.ts#PrivateFileSystem
 RDAP_ACTIVE_HOSTS: build/index.d.ts#RDAP_ACTIVE_HOSTS
 RDAP_SOURCE: build/index.d.ts#RDAP_SOURCE
+type RunProgram: build/index.d.ts#RunProgram
 SCHEMES: build/report.chunk.d.ts#SCHEMES
 type Scheme: build/report.chunk.d.ts#Scheme
 TOP_CAUSES: build/report.chunk.d.ts#TOP_CAUSES
@@ -40,16 +46,19 @@ type WhoisSocket: build/index.d.ts#WhoisSocket
 type WhoisSocketLimits: build/index.d.ts#WhoisSocketLimits
 check: build/index.d.ts#check
 createNetdiagCli: build/index.d.ts#createNetdiagCli
+dataFolder: build/index.d.ts#dataFolder
 formatNames: build/index.d.ts#formatNames
 formatReport: build/report.chunk.d.ts#formatReport
 hopText: build/report.chunk.d.ts#hopText
 hopsText: build/report.chunk.d.ts#hopsText
+isGoodCheck: build/index.d.ts#isGoodCheck
 isScheme: build/report.chunk.d.ts#isScheme
 main: build/index.d.ts#main
 names: build/index.d.ts#names
 networkName: build/report.chunk.d.ts#networkName
 nextSteps: build/report.chunk.d.ts#nextSteps
 nodeWhoisSocket: build/index.d.ts#nodeWhoisSocket
+openHistory: build/index.d.ts#openHistory
 originAsText: build/report.chunk.d.ts#originAsText
 originLines: build/report.chunk.d.ts#originLines
 originText: build/report.chunk.d.ts#originText
@@ -104,7 +113,28 @@ interface CheckDeps {
   readonly tls?: TlsProbeOptions | undefined;
   readonly rdap?: RdapGet | undefined;
   readonly origins?: TxtResolve | undefined;
+  readonly history?: (() => Promise<HistoryStore>) | undefined;
   readonly signal?: AbortSignal | undefined;
+}
+
+### build/index.d.ts#HISTORY_FORMAT
+export declare const HISTORY_FORMAT = "netdiag-history/1";
+
+### build/index.d.ts#HISTORY_KEY_FILE
+export declare const HISTORY_KEY_FILE = "history.key";
+
+### build/index.d.ts#HistoryStore
+interface HistoryStore {
+  readonly hasher: HistoryHasher;
+  readonly read: (host: string, port: number) => Promise<HostHistory | undefined>;
+  readonly keep: (host: string, port: number, steps: readonly VisitStep[]) => Promise<boolean>;
+}
+
+### build/index.d.ts#HistoryStoreOptions
+interface HistoryStoreOptions {
+  readonly folder: string;
+  readonly system: PrivateFileSystem;
+  readonly now?: (() => string) | undefined;
 }
 
 ### build/index.d.ts#NamesCommandOptions
@@ -137,11 +167,26 @@ interface NetdiagCliOptions {
 ### build/index.d.ts#PROGRAM
 export declare const PROGRAM = "netdiag";
 
+### build/index.d.ts#PrivateFileSystem
+interface PrivateFileSystem {
+  readonly platform: NodeJS.Platform;
+  readonly run: RunProgram;
+  readonly systemRoot?: string | undefined;
+}
+
 ### build/index.d.ts#RDAP_ACTIVE_HOSTS
 export declare const RDAP_ACTIVE_HOSTS = 2;
 
 ### build/index.d.ts#RDAP_SOURCE
 export declare const RDAP_SOURCE = "RDAP";
+
+### build/index.d.ts#RunProgram
+type RunProgram = (command: string, options: {
+  readonly args: string[];
+}) => Promise<{
+  readonly success: boolean;
+  readonly stdout: string;
+}>;
 
 ### build/index.d.ts#WHOIS_ACTIVE_HOSTS
 export declare const WHOIS_ACTIVE_HOSTS = 2;
@@ -177,8 +222,18 @@ export declare function check(options: CheckOptions, deps: CheckDeps): Promise<C
 ### build/index.d.ts#createNetdiagCli
 export declare function createNetdiagCli(options: NetdiagCliOptions): ProcedureCli;
 
+### build/index.d.ts#dataFolder
+export declare function dataFolder(platform?: NodeJS.Platform, env?: NodeJS.ProcessEnv, home?: string): string;
+
 ### build/index.d.ts#formatNames
 export declare function formatNames(report: NamesReport): string;
+
+### build/index.d.ts#isGoodCheck
+export declare function isGoodCheck(report: {
+  readonly causes: readonly {
+    readonly kind: Cause["kind"];
+  }[];
+}): boolean;
 
 ### build/index.d.ts#main
 export declare function main(argv: readonly string[]): Promise<number>;
@@ -188,6 +243,9 @@ export declare function names(options: NamesCommandOptions, deps: NamesDeps): Pr
 
 ### build/index.d.ts#nodeWhoisSocket
 export declare function nodeWhoisSocket(limits?: WhoisSocketLimits): WhoisSocket;
+
+### build/index.d.ts#openHistory
+export declare function openHistory(options: HistoryStoreOptions): Promise<HistoryStore>;
 
 ### build/index.d.ts#packageVersion
 export declare function packageVersion(): string;
@@ -243,6 +301,7 @@ interface CheckOptions {
   readonly mtu?: boolean | undefined;
   readonly mtrCycles?: number | undefined;
   readonly owners?: boolean | undefined;
+  readonly history?: boolean | undefined;
 }
 
 ### build/report.chunk.d.ts#CheckPlan
@@ -253,6 +312,7 @@ interface CheckPlan {
   readonly pingCount: number;
   readonly mtrCycles: number;
   readonly owners: boolean;
+  readonly history?: boolean | undefined;
   readonly mtu?: MtuSearch | undefined;
   readonly visit: VisitInput;
 }
@@ -364,7 +424,7 @@ declare function planCheck(options: CheckOptions, system: PlanSystem): Result<Ch
 declare function readCheckReport(value: unknown): Result<CheckReport, string[]>;
 
 ### build/report.chunk.d.ts#reportOf
-declare function reportOf(plan: CheckPlan, steps: readonly VisitStep[]): CheckReport;
+declare function reportOf(plan: CheckPlan, steps: readonly VisitStep[], history?: HistoryHasher): CheckReport;
 
 ### build/report.chunk.d.ts#stepText
 declare function stepText(probe: NextProbe, observes: readonly Observable[], plan: CheckPlan): string;

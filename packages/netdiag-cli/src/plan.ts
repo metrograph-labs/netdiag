@@ -54,6 +54,11 @@ export interface CheckOptions {
    * of each hop in the DNS of Team Cymru. The check then grants the bootstrap host of IANA, each registry of `RDAP_REGISTRIES` and each zone of `CYMRU_ZONES`.
    */
   readonly owners?: boolean | undefined;
+  /**
+   * `false` does not read the history of the good checks, and keeps nothing after the check. The default is `true`. A check
+   * uses the history only when its caller gives a store.
+   */
+  readonly history?: boolean | undefined;
 }
 
 /** The parts of the computer that a plan reads. */
@@ -73,6 +78,8 @@ export interface CheckPlan {
   readonly mtrCycles: number;
   /** `true` looks up the owner of each hop in RDAP and its origin AS in the DNS of Team Cymru. */
   readonly owners: boolean;
+  /** `true` compares the check with the history of the good checks, and keeps the values of a good check. The default is `true`. */
+  readonly history?: boolean | undefined;
   /** When the visit searches the MTU of the path to an address. The default is `auto`. */
   readonly mtu?: MtuSearch | undefined;
   /** The input of `visitTarget`, with the grants of the scope. */
@@ -198,5 +205,5 @@ export function planCheck(options: CheckOptions, system: PlanSystem): Result<Che
     grants,
   };
   const mtu: MtuSearch = options.mtu === undefined ? "auto" : options.mtu ? "always" : "never";
-  return ok({ target, scheme, path, pingCount, mtrCycles, owners, mtu, visit });
+  return ok({ target, scheme, path, pingCount, mtrCycles, owners, history: options.history !== false, mtu, visit });
 }

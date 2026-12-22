@@ -1,12 +1,17 @@
+import { mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { createServer as createHttpsServer } from "node:https";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { realClock } from "@mark1russell7/algebra/clock";
 import type { ToolRunOptions } from "@mark1russell7/netdiag/tools";
 import { authority, fakeToolHost, listen, startDnsServer, type Authority, type DnsServer, type FakeRule, type Pems } from "@netdiag/fixtures";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
+import { afterEach, beforeAll, describe, expect, it, onTestFinished } from "vitest";
 import { PATH_ORIGIN, PATH_OWNER, RDAP_BOOTSTRAP, isFactOf, type RdapGet, type TxtResolve, type VisitRole } from "@mark1russell7/netdiag";
-import { check } from "./check.ts";
+import { check, isGoodCheck, type CheckDeps } from "./check.ts";
 import { createNetdiagCli } from "./cli.ts";
-import { formatReport, type CheckReport } from "./report.ts";
+import { openHistory } from "./history-store.ts";
+import { formatReport, readCheckReport, type CheckReport } from "./report.ts";
 
 // The check from end to end on the loopback addresses: a DNS server of the fixtures on 127.0.0.1, an HTTPS server on
 // 127.0.0.2 and a fake host of ping. No assertion examines a time.
@@ -189,5 +194,70 @@ describe("a check from end to end", () => {
     const report = JSON.parse(out.join("\n")) as CheckReport;
     expect(report).toMatchObject({ format: "netdiag-check/1", target: `${NAME}:${port}` });
     expect(report.problems.filter((item) => ROLES.includes(item.role))).toEqual([]);
+  });
+});
+
+describe("a check with the history of the good checks", () => {
+  /** This function gives the parts of a check with a history in a new folder, and a server with a root that no public store has. */
+  async function setup(): Promise<{ readonly folder: string; readonly target: string; readonly deps: CheckDeps }> {
+    const folder = mkdtempSync(join(tmpdir(), "netdiag-check-"));
+    onTestFinished(() => rmSync(folder, { recursive: true, force: true }));
+    const port = await httpsServer();
+    const history = () => openHistory({ folder, system: { platform: "linux", run: () => Promise.reject(new Error("No program.")) } });
+    return { folder, target: `${SERVER}:${port}`, deps: { clock: realClock, tools: pingHost(), resolvers: [], tls: { roots: [ca.cert] }, history } };
+  }
+
+  it("compares a host with its last good check, and keeps the values of a good check", async () => {
+    const { folder, target, deps } = await setup();
+    const first = await check({ target, pingCount: 2 }, { ...deps, history: undefined });
+    // A private root with no history has the facts of an interception. The check has a doubt, thus it keeps nothing.
+    expect(isGoodCheck(first)).toBe(false);
+    await check({ target, pingCount: 2 }, deps);
+    expect(readdirSync(folder)).toEqual(["history.key"]);
+
+    // The root of an earlier good check explains the private trust.
+    const store = await deps.history?.();
+    const steps = first.facts.map((item) => ({ kind: "fact" as const, ...item }));
+    expect(await store?.keep(SERVER, Number(target.split(":")[1]), steps)).toBe(true);
+    const capture = captureTelemetry();
+    onTestFinished(capture.register());
+    const good = await check({ target, pingCount: 2 }, deps);
+    expect(good.evidence).toContainEqual(expect.objectContaining({ feature: "tls.root", value: "same", primary: true }));
+    expect(isGoodCheck(good)).toBe(true);
+    expect(formatReport(good).join("\n")).toContain("The history of the good checks (1)");
+    // The report with a baseline fact is a valid report. It has the id of the key and no key.
+    expect(readCheckReport(JSON.parse(JSON.stringify(good))).tag).toBe("ok");
+    expect(JSON.stringify(good)).toContain(store?.hasher.id);
+    const record = (await capture.logRecords()).find((each) => each.attributes["netdiag.history.hosts"] !== undefined);
+    expect(record?.attributes).toMatchObject({ "netdiag.history.hosts": 1, "netdiag.history.read": 1, "netdiag.history.kept": 1 });
+    expect(JSON.stringify(record?.attributes)).not.toContain(SERVER);
+  });
+
+  it("gives a changed root as evidence, and does not keep the new root", async () => {
+    const { target, deps } = await setup();
+    const store = await deps.history?.();
+    const steps = (await check({ target, pingCount: 0 }, { ...deps, history: undefined })).facts.map((item) => ({ kind: "fact" as const, ...item }));
+    const port = Number(target.split(":")[1]);
+    const other = JSON.parse(JSON.stringify(steps).replace(/"root":"[^"]*"/g, '"root":"00:11"')) as typeof steps;
+    await store?.keep(SERVER, port, other);
+    const before = await store?.read(SERVER, port);
+    const report = await check({ target, pingCount: 2 }, deps);
+    expect(report.evidence).toContainEqual(expect.objectContaining({ feature: "tls.root", value: "changed", primary: true }));
+    expect(isGoodCheck(report)).toBe(false);
+    expect(await store?.read(SERVER, port)).toEqual(before);
+  });
+
+  it("reads and keeps nothing with the option history off", async () => {
+    const { folder, target, deps } = await setup();
+    const report = await check({ target, pingCount: 0, history: false }, deps);
+    expect(readdirSync(folder)).toEqual([]);
+    expect(report.problems.filter((item) => item.problem.includes("history"))).toEqual([]);
+  });
+
+  it("goes on with a problem of this computer when the history fails", async () => {
+    const { target, deps } = await setup();
+    const report = await check({ target, pingCount: 0 }, { ...deps, history: () => Promise.reject(new Error("The disk is full.")) });
+    expect(report.problems).toContainEqual({ role: "local", host: "localhost", problem: "The read of the history of the good checks failed. The disk is full." });
+    expect(report.facts.length).toBeGreaterThan(0);
   });
 });

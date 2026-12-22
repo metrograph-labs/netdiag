@@ -64,6 +64,10 @@ const CHECK_INPUT = z.object({
     .boolean()
     .optional()
     .describe("Look up the owner network of each hop of mtr in RDAP, and its origin AS in the DNS of Team Cymru. It grants these hosts"),
+  history: z
+    .boolean()
+    .optional()
+    .describe("Compare the check with the last good check of each host. A good check keeps keyed hashes in the data folder of the user. --no-history does neither"),
 });
 
 const NAMES_INPUT = z.object({
@@ -81,7 +85,7 @@ export function createNetdiagCli(options: NetdiagCliOptions): ProcedureCli {
     metadata: {
       description: "Check a target, and show the probable causes of a fault and the next step",
       args: ["target"],
-      effects: { reads: ["network"], writes: ["process"], destructive: false },
+      effects: { reads: ["network", "filesystem"], writes: ["process", "filesystem"], destructive: false },
     },
     handler: (input, context) => options.check(input, context.signal),
   });

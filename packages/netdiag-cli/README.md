@@ -57,6 +57,7 @@ The command gives the parts of each name. They are the DNS zone of the name and 
 | `--mtu`, `--no-mtu` | A search after a time-out | `--mtu` searches the MTU of the path to each address. `--no-mtu` starts no search. |
 | `--mtr-cycles <count>` | 0, or 20 with `--owners` | It sets the number of cycles of `mtr` to each address, from 0 to 100. 0 starts no `mtr`. |
 | `--owners` | Off | It looks up the owner network of each hop of `mtr` in the registries of RDAP, and its origin AS in the DNS of Team Cymru. |
+| `--history`, `--no-history` | On | It compares the check with the last good check of each host. `--no-history` reads and keeps nothing. |
 | `--json` | Off | It writes the whole report as JSON. |
 | `--help` | Off | It shows the options. |
 | `--version` | Off | It shows the version. |
@@ -82,6 +83,26 @@ The check sends no packet to another host. A grant with a problem stops the chec
 The lookups of `--owners` send the address of each public hop to its registry, over HTTPS. They go through `polite-crawler`, so each registry gets one request at a time, with a rest between two requests. A registry that refuses netdiag stops for the rest of the check.
 
 The lookups of `--owners` also send a TXT query for each public hop to the DNS resolver. The name of the query has the address of the hop, so the resolver sends it to Team Cymru. The answer gives the BGP prefix and the origin AS of the hop. The check sends 4 queries at a time or fewer.
+
+## The history of the good checks
+
+A certificate from a private root can be healthy, or it can come from an interception. One check with no history cannot tell the two apart. Thus the command keeps a history.
+
+- A check is good when its most probable cause is "no fault". A good check keeps the root of the certificate of the target and of each reference host.
+- The next check compares the root with the history. The same root explains a private trust. A different root is a sign of an interception.
+- When the diagnosis is a fault, the check keeps nothing. The history stays as it was.
+
+The files are in the data folder of the user:
+
+| System | Folder |
+| --- | --- |
+| Linux | `$XDG_DATA_HOME/netdiag`, or `~/.local/share/netdiag` |
+| macOS | `~/Library/Application Support/netdiag` |
+| Windows | `%LOCALAPPDATA%\netdiag` |
+
+The file `history.key` has 32 random bytes. The first check makes it, and only the user can read it. Each other file has the keyed hashes (HMAC-SHA256) of one host and port. Its name is also a keyed hash. Thus the files hold no host name, no address and no root.
+
+A report has the id of the key and the keyed hashes, and not the key. When a server gets a new private root on purpose, remove the folder. The next good check makes a new history. A history that fails is a problem in the report, and the check goes on without it.
 
 ## The output
 
