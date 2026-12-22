@@ -50,7 +50,7 @@ export function pairCases(seed: number, n: number = CASES_PER_PAIR): readonly Pa
       const medium: Medium = needs.includes("wifi") || draw.chance(0.5) ? "wifi" : "wired";
       const ipv6 = needs.includes("ipv6") || draw.chance(0.5);
       const id = `${first}+${second}#${index}`;
-      cases.push({ id, truth: first, classes: [first, second], signs: [], term, medium, ipv6, history: "unknown", seed: `sim:${seed}:${id}` });
+      cases.push({ id, truth: first, classes: [first, second], signs: [], term, medium, ipv6, history: "unknown", logs: false, seed: `sim:${seed}:${id}` });
     }
   }
   return cases;
