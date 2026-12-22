@@ -51,8 +51,11 @@ export type Action =
 export interface ActionRule {
   /** The id of a fault of the catalog, or `NONE`, or `UNKNOWN`. */
   readonly cause: string;
+  /** The reaches that the rule applies to. */
   readonly reaches?: readonly Reach[] | undefined;
+  /** The ids of the degrees that the rule applies to. */
   readonly degrees?: readonly string[] | undefined;
+  /** The action for these variants. */
   readonly action: Action;
   /**
    * The kinds of action that are harmful for these variants. A harmful action is worse than `none`. The default is
@@ -278,7 +281,9 @@ export function actionCost(catalog: Catalog, rule: ActionRule, kind: ActionKind,
 
 /** The rule of one variant of a diagnosis, and its probability after the calibration map. */
 export interface RuledVariant {
+  /** The rule of the variant. */
   readonly rule: ActionRule;
+  /** The probability of the variant, after the calibration map. */
   readonly probability: number;
 }
 
@@ -375,6 +380,7 @@ export function kindProbabilities(variants: readonly RuledVariant[]): Partial<Re
 
 /** The probability and the expected cost of one kind of action. */
 export interface KindShare {
+  /** The kind of action. */
   readonly kind: ActionKind;
   /** The sum of the probabilities of the variants whose rule has this kind, after the calibration map. */
   readonly probability: number;
@@ -384,6 +390,7 @@ export interface KindShare {
 
 /** The action that a diagnosis chooses, with its confidence, its expected cost and the share of each candidate kind. */
 export interface ActionChoice {
+  /** The action with the least expected cost. */
   readonly action: Action;
   /** The probability that the chosen kind is the correct kind, from 0 to 1, after the calibration map. */
   readonly confidence: number;

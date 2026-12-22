@@ -23,7 +23,9 @@ export type ProbeOutcome<R> =
 
 /** The wall-clock time of one monotonic time of the runner. */
 export interface ClockOrigin {
+  /** The wall-clock time, as an ISO 8601 text. */
   readonly wall: string;
+  /** The monotonic time, in milliseconds. */
   readonly monotonic: number;
 }
 

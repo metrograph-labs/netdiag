@@ -39,9 +39,13 @@ export function pdv(delaysMs: readonly number[]): number[] {
 export interface DelayMetrics {
   /** The number of delays. */
   readonly samples: number;
+  /** The least delay. */
   readonly minMs: number;
+  /** The median delay. */
   readonly medianMs: number;
+  /** The mean delay. */
   readonly meanMs: number;
+  /** The largest delay. */
   readonly maxMs: number;
   /** The sample standard deviation. A list with fewer than 2 delays does not have it. */
   readonly sdMs?: number | undefined;

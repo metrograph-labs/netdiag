@@ -10,8 +10,11 @@ export type HostKind = "name" | "ipv4" | "ipv6";
  * The host is in its canonical form: lower case, with no final dot and no brackets around an IPv6 address.
  */
 export interface Target {
+  /** The host, in its canonical form. */
   readonly host: string;
+  /** The kind of the host. */
   readonly kind: HostKind;
+  /** The port. */
   readonly port?: number | undefined;
 }
 

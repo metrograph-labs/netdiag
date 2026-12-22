@@ -93,9 +93,13 @@ export function availabilityOf(tool: string, output: ToolOutput, version?: RegEx
 
 /** A command of an outside tool: the program, its arguments, its time limit and the environment variables to add. */
 export interface ToolCommand {
+  /** The program. */
   readonly command: string;
+  /** The arguments of the program. */
   readonly args: readonly string[];
+  /** The time limit, in milliseconds. */
   readonly timeoutMs: number;
+  /** The environment variables to add. */
   readonly env?: Readonly<Record<string, string>> | undefined;
 }
 

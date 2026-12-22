@@ -4,7 +4,9 @@ import { delayMetrics, type DelayMetrics } from "./delay.ts";
 
 /** The loss of a stream of packets: the counts, the share of the lost packets, and the Wilson interval of the share at 95 %. */
 export interface LossEstimate {
+  /** The count of the packets that the sender sent. */
   readonly sent: number;
+  /** The count of the lost packets. */
   readonly lost: number;
   /** The share of the lost packets, from 0 to 1. */
   readonly ratio: number;
@@ -27,6 +29,7 @@ export function lossOf(sent: number, received: number): LossEstimate | undefined
 
 /** The metrics of the ICMP echo requests to one address. */
 export interface EchoMetrics {
+  /** The IP address of the target. */
   readonly address: string;
   /**
    * The loss of the round trip. A packet that the path loses in one direction or in the other is a loss of the round trip.

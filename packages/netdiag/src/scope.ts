@@ -22,18 +22,27 @@ export type Grant = HostGrant | RangeGrant;
 
 /** A grant of a DNS name, and with `subdomains` of each name under it. */
 export interface HostGrant {
+  /** The kind of the grant: `host`. */
   readonly kind: "host";
+  /** The DNS name. */
   readonly host: string;
+  /** The value `true` puts each name under the DNS name in the scope. */
   readonly subdomains?: boolean | undefined;
+  /** The reason that the name is in the scope. */
   readonly basis: GrantBasis;
+  /** A note for a person. */
   readonly note?: string | undefined;
 }
 
 /** A grant of the addresses of a CIDR range, for example `192.0.2.0/24` or `2001:db8::/32`. */
 export interface RangeGrant {
+  /** The kind of the grant: `range`. */
   readonly kind: "range";
+  /** The CIDR range. */
   readonly cidr: string;
+  /** The reason that the range is in the scope. */
   readonly basis: GrantBasis;
+  /** A note for a person. */
   readonly note?: string | undefined;
 }
 
@@ -44,7 +53,9 @@ export interface RangeGrant {
  * vulnerability scan.
  */
 export interface Scope {
+  /** The grants of the scope. */
   readonly grants: readonly Grant[];
+  /** The largest number of ports for each host. */
   readonly maxPortsPerHost: number;
 }
 
