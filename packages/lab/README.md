@@ -388,6 +388,8 @@ The gate has three more limits:
 
 A class with a bar above 0 is covered on E0. Each class has a bar above 0 today.
 
+The world also has the logs of Certificate Transparency (`src/sim/logs.ts`). They have each name with a public certificate, and an interception does not change them. In half of the cases, the user permits the lookup of a name. A private root of such a case then has the feature `tls.logged`. With no permission and no history, the known gap `none/private-root` stays.
+
 A silent visit is a visit where a fault passed each of its draws, for example a proxy that passed each request. The visit has no sign of the fault, so no diagnosis of the visit can name it.
 
 - The world then visits the case again with a new seed, `SIM_VISITS` (10) times or fewer.
@@ -405,6 +407,35 @@ pnpm --filter @netdiag/lab floor --write
 The sweep has a cell for each medium, for a loss in the two directions or in one, and for three kinds of check. A check has addresses of the two families, or IPv4 only, or IPv4 only with 40 requests. Each cell has the same seeds. The command writes `bars/loss-floor.json`: the points and the floor of each cell. The test `floor.test.ts` makes the points at each floor again, so a change of the model shows in the file.
 
 The gate missed 7 cases with a small share. Each was IPv4, and 6 of the 7 were on Wi-Fi. The sweep tells the cause: a host with one address gets half the requests. The medium has no effect.
+
+### The choice between a probe and an action
+
+The gate of the policy gives the action after one visit. A service can also pay for one more probe before it acts. `chooseStep` of netdiag makes that choice from the price of a second of probes. A third command measures it:
+
+```sh
+pnpm --filter @netdiag/lab steps --write
+```
+
+The command writes `bars/steps.json`, with a row for each group of cases at each price. The test `steps.test.ts` makes the rows of the gate again.
+
+- `plan` has 20 cases of each class, from a seed that no fit reads. It gives the probes of a usual visit.
+- `path.loss` and `wifi.weak` have a loss in a band of 5 % on each side of a border, where the correct action changes.
+- `private-root` has a private root and no history. Half of its cases are healthy sites, and half are interceptions. Only the certificate logs tell them apart.
+
+These are the rows at the price of the gate, 0.01 for each second:
+
+| Group | Correct, no probe | Correct, with probes | Harmful, no probe | Harmful, with probes | Cost, no probe | Cost and price, with probes |
+| --- | --- | --- | --- | --- | --- | --- |
+| `plan` | 424 of 440 | 432 of 440 | 0 | 0 | 0.036 | 0.027 |
+| `private-root` | 100 of 200 | 200 of 200 | 0 | 0 | 0.5 | 0.058 |
+| `path.loss` | 247 of 400 | 264 of 400 | 0 | 0 | 0.383 | 0.400 |
+| `wifi.weak` | 225 of 400 | 236 of 400 | 0 | 8 | 0.438 | 0.946 |
+
+- In the plan and after a private root, the probes pay for their price, with no harm. The certificate logs give the correct action in each case of a private root.
+- At the two borders of a loss, the probes do not pay for their price. More echo requests confirm the share, and they do not move the case to one degree.
+- At the border of `wifi.weak`, the probes also add harmful actions. The model takes each degree as exact, so more requests make it too sure. Thus a service must not repeat a probe there. A continuous degree of the loss is the next step.
+
+A price is a preference of the service: how many seconds are as bad as one useless action. No lab can measure it. The gate uses 0.01, the best price on a first set of cases. The rows come from other seeds.
 
 ### What the simulated world found
 
