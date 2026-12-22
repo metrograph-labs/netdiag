@@ -1,5 +1,5 @@
 {
-  "set": "The calibration map has a scale for each kind of action, and the sim gives the degree of each fault with degrees.",
+  "set": "A visit of half of the cases can ask the certificate logs, and the feature tls.logged is in the catalog. Each host rotates its root on its own.",
   "sets": [
     [
       1,
@@ -109,11 +109,11 @@
       0.99
     ],
     "path.loss": [
-      0.69,
-      0.666,
-      0.679,
-      0.705,
-      0.713
+      0.605,
+      0.638,
+      0.638,
+      0.635,
+      0.633
     ],
     "path.mtu": [
       0.99,
@@ -146,7 +146,7 @@
     "resolver.failing": [
       0.99,
       0.99,
-      0.982,
+      0.986,
       0.99,
       0.99
     ],
@@ -179,18 +179,18 @@
       0.99
     ],
     "tls.proxy": [
-      0.292,
-      0.256,
-      0.282,
-      0.294,
-      0.296
+      0.368,
+      0.436,
+      0.508,
+      0.434,
+      0.491
     ],
     "wifi.weak": [
-      0.697,
-      0.716,
-      0.747,
-      0.703,
-      0.703
+      0.534,
+      0.569,
+      0.566,
+      0.58,
+      0.531
     ]
   },
   "highs": {
@@ -258,18 +258,18 @@
       0.01
     ],
     "none": [
-      0.014,
       0.01,
       0.01,
-      0.014,
-      0.014
+      0.01,
+      0.01,
+      0.01
     ],
     "path.loss": [
-      0.032,
-      0.029,
-      0.029,
+      0.014,
       0.01,
-      0.032
+      0.014,
+      0.01,
+      0.018
     ],
     "path.mtu": [
       0.01,
@@ -342,11 +342,11 @@
       0.01
     ],
     "wifi.weak": [
-      0.025,
-      0.029,
       0.01,
-      0.025,
-      0.014
+      0.01,
+      0.01,
+      0.01,
+      0.01
     ]
   },
   "limits": {
@@ -360,52 +360,52 @@
     "ipv6.broken": 0.99,
     "name.missing": 0.99,
     "none": 0.99,
-    "path.loss": 0.619,
+    "path.loss": 0.572,
     "path.mtu": 0.99,
     "port.closed": 0.99,
     "proxy.error": 0.99,
     "resolver.down": 0.99,
-    "resolver.failing": 0.974,
+    "resolver.failing": 0.982,
     "server.error": 0.99,
     "server.slow": 0.99,
     "tls.cert-invalid": 0.99,
     "tls.mismatch": 0.99,
-    "tls.proxy": 0.216,
-    "wifi.weak": 0.647
+    "tls.proxy": 0.228,
+    "wifi.weak": 0.482
   },
   "unsureCases": [
-    602,
-    615,
-    600,
-    625,
-    590
+    708,
+    694,
+    681,
+    696,
+    674
   ],
   "errors": {
     "top": [
-      0.0036,
-      0.0036,
-      0.0024,
-      0.004,
-      0.0039
+      0.0043,
+      0.0044,
+      0.0027,
+      0.0034,
+      0.0041
     ],
     "kinds": [
-      0.0009,
+      0.0011,
       0.0008,
-      0.001,
-      0.0014,
-      0.0011
+      0.0007,
+      0.0012,
+      0.0012
     ],
     "unsure": [
-      0.0475,
-      0.0512,
-      0.0309,
-      0.0362,
-      0.0431
+      0.0447,
+      0.0493,
+      0.0316,
+      0.028,
+      0.0447
     ]
   },
   "errorLimits": {
-    "top": 0.0056,
-    "kinds": 0.002,
-    "unsure": 0.0715
+    "top": 0.0061,
+    "kinds": 0.0017,
+    "unsure": 0.0706
   }
 }

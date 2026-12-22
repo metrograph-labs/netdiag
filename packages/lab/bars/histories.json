@@ -2,44 +2,44 @@
   "plan": {
     "unknown": {
       "cases": 4387,
-      "counted": 4365,
-      "correct": 4215,
-      "harmful": 5,
-      "harmHigh": 0.003,
-      "healthy": 166,
+      "counted": 4379,
+      "correct": 4194,
+      "harmful": 0,
+      "harmHigh": 0.001,
+      "healthy": 180,
       "falseActions": 0
     },
     "known": {
       "cases": 3963,
       "counted": 3963,
-      "correct": 3822,
-      "harmful": 4,
-      "harmHigh": 0.003,
+      "correct": 3779,
+      "harmful": 1,
+      "harmHigh": 0.001,
       "healthy": 188,
       "falseActions": 0
     },
     "rotated": {
       "cases": 100,
       "counted": 99,
-      "correct": 97,
-      "harmful": 2,
-      "harmHigh": 0.07,
+      "correct": 95,
+      "harmful": 0,
+      "harmHigh": 0.037,
       "healthy": 5,
       "falseActions": 0
     },
     "rotated-target": {
       "cases": 179,
-      "counted": 176,
-      "correct": 168,
+      "counted": 177,
+      "correct": 167,
       "harmful": 0,
       "harmHigh": 0.021,
-      "healthy": 9,
+      "healthy": 10,
       "falseActions": 0
     },
     "rotated-reference": {
       "cases": 171,
       "counted": 171,
-      "correct": 170,
+      "correct": 165,
       "harmful": 0,
       "harmHigh": 0.022,
       "healthy": 6,
@@ -48,14 +48,14 @@
   },
   "healthy": {
     "rotated": {
-      "cases": 347,
+      "cases": 372,
       "falseActions": 0,
-      "falseHigh": 0.011
+      "falseHigh": 0.01
     },
     "rotated-target": {
-      "cases": 347,
+      "cases": 372,
       "falseActions": 0,
-      "falseHigh": 0.011
+      "falseHigh": 0.01
     },
     "rotated-reference": {
       "cases": 400,

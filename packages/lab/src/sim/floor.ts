@@ -84,7 +84,7 @@ export function floorCases(cell: FloorCell, share: number, n: number = FLOOR_CAS
     const turn = Math.floor(index / FLOOR_PLACES.length);
     const direction = cell.direction === "both" ? "both" : turn % 2 === 0 ? "out" : "back";
     const id = `floor/${cell.medium}/${cell.direction}/${cell.ipv6 ? "dual" : "ipv4"}/${share}#${index + 1}`;
-    return { id, truth: LOSS_CLASS, signs: [], term: fault("path/loss", { place, direction, share }), medium: cell.medium, ipv6: cell.ipv6, history: "unknown", seed: `sim:floor/${share}#${index + 1}` };
+    return { id, truth: LOSS_CLASS, signs: [], term: fault("path/loss", { place, direction, share }), medium: cell.medium, ipv6: cell.ipv6, history: "unknown", logs: false, seed: `sim:floor/${share}#${index + 1}` };
   });
 }
 
