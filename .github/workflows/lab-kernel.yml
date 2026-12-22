@@ -88,6 +88,7 @@ jobs:
   # The where cases (ND-15): a loss on one link of the path, and the part of the path that lossStart of netdiag gives.
   # The command is packages/lab/src/kernel/where-main.ts. The job fails for a run with no read, and for a hit rate
   # below its bar. The bars hold for 5 rounds. Until a dispatch gives the file of the bars, the job has no gate.
+  # A case below its bar gets up to 20 rounds (packages/lab/src/looks.ts), so the job has 90 minutes.
   where:
     name: Kernel lab, where the loss starts
     strategy:
@@ -96,7 +97,7 @@ jobs:
       matrix:
         run: ${{ fromJSON(inputs.runs || '[1]') }}
     runs-on: ubuntu-26.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       ROUNDS: ${{ inputs.rounds || '5' }}
     steps:
