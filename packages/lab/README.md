@@ -117,11 +117,31 @@ The where cases examine `lossStart` of netdiag: the part of a path where a loss 
 - The bars of the cases are in `bars/where.json`. They come from 5 runs in CI, as the bars of the gate do.
 - Until a dispatch gives this file, the job `where` has no gate. A file with no bar for a case stops the command.
 
+#### The looks of the where gate
+
+With 5 reads, one miss puts a case below its bar of 0.565. A clean lab with a hit rate of 95% then fails in 54% of its runs. Thus a case below its bar gets more reads before the gate decides.
+
+- The gate looks at each case after 5, 10, 15 and 20 reads. The case passes at the first look with its bar.
+- The needs are 5 of 5, 9 of 10, 13 of 15 and 16 of 20 hits. A case with no way to a later need fails at once.
+- `lookPlans` of `src/looks.ts` computes the looks from the bars. The gate then fails a clean run in less than 1% of the runs.
+- The rates are exact, not simulated. They use a hit rate of 95% (`CLEAN_RATE`) and independent reads.
+- A broken case with a hit rate of 50% passes in 4.0% of the runs. With one look, it was 3.1%.
+- A run with no read stops the looks, and the command fails. More reads do not make such a run pass.
+
+The file `bars/where-log.json` has each change of this gate. An entry has the looks, the counts of the past CI runs, and two false-fail rates:
+
+| Change | Reads at each look | At a hit rate of 95% | At the hit rates of 284 past runs |
+| --- | --- | ---: | ---: |
+| 2026-11-19 | 5 | 53.67% | 0.70% (2 runs failed) |
+| 2026-12-22 | 5, 10, 15, 20 | 0.56% | less than 0.01% |
+
+A test computes the rates of each entry again. When you change the bars or the looks, add an entry to the log.
+
 ```sh
 node packages/lab/src/kernel/where-main.ts --rounds 5 --out lab-where-out --bars packages/lab/bars/where.json
 ```
 
-The command writes `where.ndjson`, `score.json`, `samples.json` and `summary.md`, and `gate.json` with `--bars`. The field `score` of `score.json` has the recalls, so `bars-main.ts` reads the file. The exit code is 2 when a run has no read, and 1 when the gate fails. Each other result gives 0.
+The command writes `where.ndjson`, `score.json`, `samples.json` and `summary.md`, and `gate.json` with `--bars`. The file `gate.json` has the plan of the looks in the field `plans`. The field `score` of `score.json` has the recalls of the first look, so `bars-main.ts` reads the file. The exit code is 2 when a run has no read, and 1 when the gate fails. Each other result gives 0.
 
 #### The samples of the where cases
 
@@ -168,6 +188,7 @@ The files `bars/loopback.json` and `bars/kernel.json` keep the bars of the two l
 
 - Each lab job passes its file with `--bars`. A recall below its bar fails the job, and thus the pull request.
 - The bars hold for 5 rounds. A job with a different number of rounds gets no file, and thus no gate.
+- The where gate gives a case below its bar more rounds. The gates of the two labs have one look only.
 - To change the bars, start a new dispatch with `bars` set to `true`. Then commit its files in a pull request.
 
 ## The coverage of the fault classes

@@ -160,6 +160,7 @@ export function roundOrder<T>(cases: readonly T[], round: number): T[] {
  *
  * - A round that does not start gives a visit `no-visit` for each of its cases. A visit that throws gives a visit `no-visit`.
  * - When `again` is true for a visit, the function visits the case again, `LAB_VISITS` times or fewer. `read` gets the last visit.
+ * - `first` is the number of the first round. A gate with looks continues the numbers of its earlier rounds.
  */
 export async function visitRounds<C, R>(
   cases: readonly C[],
@@ -168,6 +169,7 @@ export async function visitRounds<C, R>(
   read: (labCase: C, round: number, visit: Visit, visits: number) => R,
   onRun?: (run: R) => void,
   again: (labCase: C, visit: Visit) => boolean = () => false,
+  first = 0,
 ): Promise<R[]> {
   if (!Number.isInteger(rounds) || rounds < 1) throw new RangeError(`The number of rounds ${rounds} is not a positive integer.`);
   const runs: R[] = [];
@@ -175,7 +177,7 @@ export async function visitRounds<C, R>(
     runs.push(run);
     onRun?.(run);
   };
-  for (let round = 0; round < rounds; round++) {
+  for (let round = first; round < first + rounds; round++) {
     const order = roundOrder(cases, round);
     let labRound: LabRound<C>;
     try {

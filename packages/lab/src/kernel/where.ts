@@ -2,6 +2,7 @@ import { PATH_REPORT, factsOf, lossStart, target, type LabGate, type LabRecalls,
 import type { CheckPlan } from "@mark1russell7/netdiag-cli";
 import { reportOf } from "@mark1russell7/netdiag-cli/report";
 import { wilson, type Proportion } from "@mark1russell7/rigor-statistics";
+import { lookLines, type LookPlan } from "../looks.ts";
 import { gateLines, percent } from "../report.ts";
 import type { Visit } from "../run.ts";
 import type { CheckSample } from "../samples.ts";
@@ -205,8 +206,11 @@ export function partText(part: WherePart | null): string {
   return part.after === null ? `from the first link: ${hops}` : `after \`${part.after}\`: ${hops}`;
 }
 
-/** This function gives the scores, the runs and the gate of the where cases as Markdown, for the summary of a CI run. */
-export function whereMarkdown(scores: readonly WhereScore[], runs: readonly WhereRun[], rounds: number, gate?: LabGate): string {
+/**
+ * This function gives the scores, the runs and the gate of the where cases as Markdown, for the summary of a CI run.
+ * `rounds` is the count of the rounds with each case. `plans` gives the looks of the gate.
+ */
+export function whereMarkdown(scores: readonly WhereScore[], runs: readonly WhereRun[], rounds: number, gate?: LabGate, plans?: readonly LookPlan[]): string {
   const reads = runs.filter(isRead).length;
   const lines = ["## The where cases of the kernel lab", ""];
   lines.push(`${scores.length} cases, ${rounds} rounds, ${WHERE_CYCLES} cycles of mtr: ${reads} reads and ${runs.length - reads} runs with no read.`, "");
@@ -229,5 +233,6 @@ export function whereMarkdown(scores: readonly WhereScore[], runs: readonly Wher
     lines.push("");
   }
   if (gate !== undefined) lines.push(...gateLines(gate, "Case", "Reads"));
+  if (plans !== undefined) lines.push(...lookLines(plans));
   return lines.join("\n");
 }
