@@ -214,6 +214,13 @@ A case of a class that needs a trait counts only in a world with that trait. For
 
 Each fault class must have a test on each layer E0 to E6 of the lab. The work of ND-17 ends only at zero gaps. The layers come from the table of [the plan S7](https://github.com/metrograph-labs/systems/blob/main/docs/S7.md#the-layers). Their ids are `LAYERS` of `@mark1russell7/harness`.
 
+The states come from `rigMatrix` of `@mark1russell7/rigor-testkit/rigs`. `ladderMap` gives the ladder as a rig map with the dimensions `class` and `layer`:
+
+- A class needs its traits. A layer gives each trait of a world, but not the traits of its limits.
+- Each world is a built rig at its layer, with the classes of its cases. The rig is gated when the world has a bar for the classes.
+- The classes of a world with no bar are a second rig, for example `where/no-bar`. That rig is not gated.
+- The cases, the bars and the fault atlas stay in this package.
+
 The field `ladder` of the result has one cell for each class and each layer. The simulated world is on E0, and the other worlds of today are on E1. A cell has one of these states:
 
 | State | Mark | What it tells |
@@ -233,7 +240,7 @@ A cell is impossible only by a query. Nobody marks a cell by hand.
 - `LAYER_FACTS` of the entry `@mark1russell7/harness/layers` gives the name, the proofs, the limits, the tools and the state of each layer, from S7. The lab keeps no copy.
 - `LAYER_STATE_TEXT` gives the text of each state for the site. The text of `waiting` names no person.
 - `LAYER_LIMITS` gives the traits that each layer cannot have. Each limit is an item of the column "What it cannot prove" of S7, with its row as the source.
-- A cell is impossible when its class needs a trait of a limit of its layer.
+- A cell is impossible when its class needs a trait of a limit of its layer. `rigMatrix` gives such a square the state `infeasible`.
 - When nobody verified a limit, the cell stays a gap. For example, Wi-Fi is not impossible on E1 to E3, because `mac80211_hwsim` can possibly make a Wi-Fi link.
 - E0 and E6 have no limit. Today one cell is impossible: `link.duplex` on E4, because a VM has no physical NIC.
 

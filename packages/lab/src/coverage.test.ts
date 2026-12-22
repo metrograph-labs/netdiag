@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { LAYERS, STANDARD_CATALOG } from "@mark1russell7/netdiag";
+import { rigCoverage, rigProblems } from "@mark1russell7/rigor-testkit/rigs";
 import { describe, expect, it } from "vitest";
 import { FAULT_ATLAS } from "./atlas.ts";
 import {
@@ -13,6 +14,7 @@ import {
   coverage,
   coverageMarkdown,
   gateCounts,
+  ladderMap,
   markedPart,
   roadmapPart,
   siteLadderText,
@@ -216,6 +218,42 @@ describe("the ladder", () => {
     expect(result.ladder.total.impossible).toBe(E1.ladder.total.impossible + 3);
     expect(result.ladder.total.gaps).toBe(E1.ladder.total.gaps - 3);
     for (const row of result.ladder.rows) expect(row.cells[0]?.state, row.id).not.toBe("impossible");
+  });
+
+  it("is the rig map of the worlds: each class and layer is one square, and each world is one rig for its classes with a bar", () => {
+    const map = ladderMap(ladder.rows, TODAY.rows, WORLDS);
+    expect(rigProblems(map)).toEqual([]);
+    expect(map.dimensions).toEqual({ class: ladder.rows.map((row) => row.id), layer: LAB_LAYERS });
+    expect(map.traits?.["class"]?.["link.duplex"]).toEqual({ needs: ["nic"] });
+    expect(map.traits?.["layer"]?.["E4"]?.gives).not.toContain("nic");
+    const worldOf = new Map(WORLDS.map((world) => [world.id, world]));
+    for (const rig of map.rigs) {
+      const world = worldOf.get(rig.id.replace("/no-bar", ""));
+      expect(rig.cells.map((each) => each["layer"]), rig.id).toEqual([[world?.layer]]);
+      expect(rig.gated, rig.id).toBe(!rig.id.endsWith("/no-bar"));
+    }
+    // The counts of the gap query of the map are the counts of the ladder.
+    const { counts, infeasible } = rigCoverage(map);
+    const { total } = ladder;
+    expect({ ...counts, infeasible }).toEqual({ gated: total.covered, ungated: total.noBar, planned: 0, gap: total.gap + total.noClass, infeasible: total.impossible });
+  });
+
+  it("names the limits of a cell exactly when the cell is impossible", () => {
+    const needs = { ...STANDARD_CLASS_NEEDS, "wifi.weak": ["wifi", "nic"] as const, "path.loss": ["kernel", "power"] as const };
+    const result = coverage({ catalog: STANDARD_CATALOG, worlds: E1_WORLDS, needs });
+    for (const row of result.ladder.rows) {
+      for (const cell of row.cells) expect(cell.limits.length > 0, `${row.id} on ${cell.layer}`).toBe(cell.state === "impossible");
+    }
+    expect(cellOf(result, "path.loss", "E1")?.limits.map((each) => each.trait)).toEqual(["kernel", "power", "power"]);
+  });
+
+  it("tells a case on a layer that cannot have the class of the case", () => {
+    const world: CoverageWorld = { ...IPV6_WORLD, layer: "E4", traits: ["ipv6", "nic"] };
+    const result = coverage({ catalog: STANDARD_CATALOG, worlds: [world], needs: { "ipv6.broken": ["nic"] } });
+    expect(result.problems.at(-1)).toBe(
+      'The map of the ladder: Cell set 0 of the rig "ipv6" has 1 cells that cannot exist, for example class=ipv6.broken&layer=E4.',
+    );
+    expect(cellOf(result, "ipv6.broken", "E4")).toMatchObject({ state: "impossible", worlds: [] });
   });
 
   it("tells a world with a trait that its layer cannot have, and a world on no layer of the ladder", () => {
