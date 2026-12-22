@@ -81,7 +81,7 @@
   "dependencies": {
     "@mark1russell7/algebra": "^0.8.8",
     "@mark1russell7/optional": "^1.2.0",
-    "@mark1russell7/rigor-statistics": "^0.2.14",
+    "@mark1russell7/rigor-statistics": "^0.2.16",
     "@mark1russell7/text": "^0.0.6",
     "@opentelemetry/api": "^1.10.0"
   },

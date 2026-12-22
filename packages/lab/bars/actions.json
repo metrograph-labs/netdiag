@@ -133,7 +133,7 @@
     },
     "correctLow": 0.99,
     "harmHigh": 0.01,
-    "brier": 0.0002
+    "brier": 0
   },
   "name.missing": {
     "cases": 400,
@@ -156,35 +156,35 @@
     "cases": 400,
     "counted": 373,
     "correct": 373,
-    "harmful": 0,
+    "harmful": 5,
     "wilson": {
       "correctLow": 0.99,
-      "harmHigh": 0.01
+      "harmHigh": 0.029
     },
     "bootstrap": {
       "correctLow": 1,
-      "harmHigh": 0
+      "harmHigh": 0.044
     },
     "correctLow": 0.99,
-    "harmHigh": 0.01,
-    "brier": 0.0191
+    "harmHigh": 0.044,
+    "brier": 0.0154
   },
   "path.loss": {
     "cases": 400,
     "counted": 400,
-    "correct": 260,
-    "harmful": 3,
+    "correct": 295,
+    "harmful": 6,
     "wilson": {
-      "correctLow": 0.602,
-      "harmHigh": 0.022
+      "correctLow": 0.692,
+      "harmHigh": 0.032
     },
     "bootstrap": {
-      "correctLow": 0.603,
-      "harmHigh": 0.018
+      "correctLow": 0.695,
+      "harmHigh": 0.028
     },
-    "correctLow": 0.602,
-    "harmHigh": 0.022,
-    "brier": 0.0532
+    "correctLow": 0.692,
+    "harmHigh": 0.032,
+    "brier": 0.048
   },
   "path.mtu": {
     "cases": 400,
@@ -303,7 +303,7 @@
     },
     "correctLow": 0.99,
     "harmHigh": 0.01,
-    "brier": 0
+    "brier": 0.0001
   },
   "tls.cert-invalid": {
     "cases": 400,
@@ -342,35 +342,35 @@
   "tls.proxy": {
     "cases": 400,
     "counted": 400,
-    "correct": 305,
+    "correct": 310,
     "harmful": 0,
     "wilson": {
-      "correctLow": 0.718,
+      "correctLow": 0.732,
       "harmHigh": 0.01
     },
     "bootstrap": {
-      "correctLow": 0.277,
+      "correctLow": 0.315,
       "harmHigh": 0
     },
-    "correctLow": 0.277,
+    "correctLow": 0.315,
     "harmHigh": 0.01,
-    "brier": 0.0003
+    "brier": 0.0019
   },
   "wifi.weak": {
     "cases": 400,
     "counted": 400,
-    "correct": 274,
-    "harmful": 2,
+    "correct": 297,
+    "harmful": 4,
     "wilson": {
-      "correctLow": 0.638,
-      "harmHigh": 0.018
+      "correctLow": 0.697,
+      "harmHigh": 0.025
     },
     "bootstrap": {
-      "correctLow": 0.64,
-      "harmHigh": 0.013
+      "correctLow": 0.7,
+      "harmHigh": 0.02
     },
-    "correctLow": 0.638,
-    "harmHigh": 0.018,
-    "brier": 0.0453
+    "correctLow": 0.697,
+    "harmHigh": 0.025,
+    "brier": 0.0435
   }
 }
