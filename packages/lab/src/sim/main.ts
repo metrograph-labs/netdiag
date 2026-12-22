@@ -26,7 +26,11 @@ import {
   gapSizeProblems,
   gapsText,
   gateCalibration,
+  historiesText,
+  historySummary,
   limitProblems,
+  rotationOutcomes,
+  rotationProblems,
   SIM_LIMIT_SETS,
   SIM_SEEDS,
   simRuns,
@@ -48,6 +52,7 @@ const concentrations = repeatConcentrations(fitRuns.outcomes);
 const catalog = concentrationCatalog(concentrations);
 const fit = fitPolicy(withCatalog(fitRuns.outcomes, catalog));
 const runs = await simRuns(SIM_SEEDS, fit.policy, catalog);
+const rotations = await rotationOutcomes(SIM_SEEDS, fit.policy, catalog);
 const limitRuns: string[] = [];
 if (values.limits !== undefined) {
   const rates: Readonly<Record<string, SimActionRate>>[] = [];
@@ -64,7 +69,7 @@ const limits = await readFile(LIMITS_FILE, "utf8").then(
   (text) => JSON.parse(text) as ActionLimits,
   () => undefined,
 );
-const summary = `${simSummary(runs, limits)}\n${policySummary(fit)}\n${falseActionSummary(runs.outcomes, fit.policy)}\n${concentrationSummary(concentrations, runs.outcomes, catalog, concentrationIntervals(repeatUnits(fitRuns.outcomes), concentrations))}`;
+const summary = `${simSummary(runs, limits)}\n${historySummary(runs.outcomes, rotations)}\n${policySummary(fit)}\n${falseActionSummary(runs.outcomes, fit.policy)}\n${concentrationSummary(concentrations, runs.outcomes, catalog, concentrationIntervals(repeatUnits(fitRuns.outcomes), concentrations))}`;
 if (values.out !== undefined) {
   await mkdir(values.out, { recursive: true });
   await writeFile(join(values.out, "summary.md"), summary);
@@ -77,6 +82,7 @@ if (limits === undefined) problems.push("The file bars/action-limits.json has no
 else problems.push(...limitProblems(actionRates(runs.outcomes), gateCalibration(runs.outcomes), limits));
 problems.push(...binProblems(gateCalibration(runs.outcomes)));
 problems.push(...falseActionProblems(runs.outcomes));
+problems.push(...rotationProblems(runs.outcomes, rotations));
 // The counts of the gaps come from the file of the branch, before the command writes it. Thus --write cannot widen a gap.
 const counts = await readFile(new URL("sim-gaps.json", BARS_FOLDER), "utf8").then(
   (text) => JSON.parse(text) as GapCount[],
@@ -92,6 +98,7 @@ for (const [file, text] of [
   [new URL("sim.json", BARS_FOLDER), barsText(runs.bars.value)],
   [new URL("sim-gaps.json", BARS_FOLDER), gapsText(runs)],
   [new URL("actions.json", BARS_FOLDER), actionsText(runs.outcomes)],
+  [new URL("histories.json", BARS_FOLDER), historiesText(runs.outcomes, rotations)],
   [new URL("calibration.json", BARS_FOLDER), calibrationText(runs.outcomes)],
   [new URL("policy.json", BARS_FOLDER), policyText(fit)],
   [STANDARD_POLICY_FILE, policySource(fit.policy)],

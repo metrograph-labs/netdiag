@@ -370,6 +370,10 @@ pnpm --filter @netdiag/lab sim [--out <folder>] [--write]
 - The workflow `sim.yml` starts the command with `--write` on each pull request. Its summary gives the diff of each file of the bars, and its artifact has the files.
 - With `--out`, the command also writes `summary.md` and the outcome of each case into the folder. Each outcome has the number of its visits.
 
+The gate has one more limit:
+
+- **The histories.** An authority moves one host at a time to a new root. Thus a history can have a new root at each host, at the target only, or at the reference only. The file `bars/histories.json` has the rates of each history. The gate visits each healthy case one time for each of these rotations, and it holds the false actions of each rotation.
+
 A class with a bar above 0 is covered on E0. Each class has a bar above 0 today.
 
 A silent visit is a visit where a fault passed each of its draws, for example a proxy that passed each request. The visit has no sign of the fault, so no diagnosis of the visit can name it.

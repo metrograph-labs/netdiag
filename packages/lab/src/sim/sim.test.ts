@@ -1,13 +1,14 @@
 import { readFileSync } from "node:fs";
 import { DEFAULT_TIMEOUT_MS, diagnose, DNS_TRIES, LOSS_STEPS, readEvidence, STANDARD_CATALOG, STANDARD_CONCENTRATIONS, STANDARD_POLICY, tryTimeoutOf, type Fact } from "@mark1russell7/netdiag";
+import { isGoodCheck } from "@mark1russell7/netdiag-cli";
 import { random } from "@mark1russell7/rigor-generators";
 import { reliabilityTest } from "@mark1russell7/rigor-statistics";
 import { describe, expect, it } from "vitest";
 import { fault, faults, faultsOf, faultValues, GRAMMAR_ENGINE, NO_FAULT, OPTION_DEGREES, termClasses, termNeeds, type FaultTerm } from "../grammar.ts";
 import { REFERENCE_NAME, TARGET_NAME } from "../cases.ts";
-import { DNS_TIMEOUT_MS, readVisit, type Visit } from "../run.ts";
+import { DNS_TIMEOUT_MS, evidenceOfLabel, readVisit, type Visit } from "../run.ts";
 import { BARS_FOLDER } from "../worlds.ts";
-import { CASES_PER_CLASS, SIM_BANDS, SIM_CLASSES, SIM_HISTORY_SHARES, SIM_PING_COUNT, simCases, type SimCase, type SimHistory } from "./cases.ts";
+import { CASES_PER_CLASS, SIM_BANDS, SIM_CLASSES, SIM_HISTORY_SHARES, SIM_PING_COUNT, SIM_ROTATIONS, simCases, type SimCase, type SimHistory } from "./cases.ts";
 import { gapOf, SIM_GAPS, twinCase } from "./gaps.ts";
 import { baseRtt, SimNetwork, type Medium } from "./network.ts";
 import { fitPolicy, policyText, SIM_FIT_SEEDS } from "./policy.ts";
@@ -26,9 +27,13 @@ import {
   falseActionProblems,
   gapSizeProblems,
   gapsText,
+  historiesText,
   gateCalibration,
   limitProblems,
   placeHits,
+  rotationCells,
+  rotationOutcomes,
+  rotationProblems,
   SIM_BIN_TEST_COUNT,
   SIM_HARM_LIMIT,
   SIM_LIMIT_SETS,
@@ -287,6 +292,14 @@ describe("the bars of the simulated world", () => {
     // Each bin of the top label with enough cases passes its calibration test, or is a known bin with its cause and its end.
     expect(binProblems(gateCalibration(runs.outcomes))).toEqual([]);
     expect(falseActionProblems(runs.outcomes)).toEqual([]);
+    // The history of the command keeps the root of a good check. Thus no check with an interception, and no case of a gap, is good.
+    const good = runs.outcomes.filter((each) => each.evidence !== undefined && isGoodCheck(diagnose(STANDARD_CATALOG, each.evidence.map(evidenceOfLabel))));
+    expect(good.filter((each) => each.case.truth === "tls.proxy" || gapOf(each.case) !== undefined).map((each) => each.case.id)).toEqual([]);
+    expect(good.filter((each) => each.case.truth === NO_FAULT).length).toBeGreaterThan(300);
+    // The histories with a new root: each one has its rates, and a history alone causes no action on a healthy case.
+    const rotations = await rotationOutcomes();
+    expect(rotationProblems(runs.outcomes, rotations)).toEqual([]);
+    expect(historiesText(runs.outcomes, rotations)).toBe(readFileSync(new URL("histories.json", BARS_FOLDER), "utf8"));
     // The size of a gap can only fall. A wider gap fails here, also after --write.
     expect(gapSizeProblems(runs.outcomes, JSON.parse(readFileSync(new URL("sim-gaps.json", BARS_FOLDER), "utf8")) as { id: string; cases: number }[])).toEqual([]);
   }, 180_000);
@@ -362,9 +375,9 @@ describe("the history of the simulated world", () => {
       expect(new Set(mine.map((each) => each.history)).has("unknown"), label).toBe(true);
       expect(new Set(mine.map((each) => each.history)).has("known"), label).toBe(true);
     }
-    for (const history of ["unknown", "known", "rotated"] as const) {
+    for (const history of Object.keys(SIM_HISTORY_SHARES) as SimHistory[]) {
       const share = cases.filter((each) => each.history === history).length / cases.length;
-      expect(Math.abs(share - SIM_HISTORY_SHARES[history]), history).toBeLessThan(0.05);
+      expect(Math.abs(share - SIM_HISTORY_SHARES[history]), history).toBeLessThan(history === "unknown" || history === "known" ? 0.05 : 0.015);
     }
     const strip = (each: SimCase) => ({ ...each, history: undefined });
     expect(simCases(1, 40).map(strip)).toEqual(cases.map(strip));
@@ -380,6 +393,11 @@ describe("the history of the simulated world", () => {
     expect([...own.values()].map((each) => each.values["tls.root"])).toContainEqual([SIM_HASHER.hash("SIM-ROOT:private:0")]);
     const rotated = await caseHistory(simCase(proxy, "wired", false, "rotated"));
     for (const history of rotated.values()) expect(history.values["tls.root"]).toEqual([SIM_HASHER.hash("SIM-ROOT:public:1")]);
+    // Each host rotates on its own: the other host keeps its root.
+    const target = await caseHistory(simCase(proxy, "wired", false, "rotated-target"));
+    expect([target.get(TARGET_NAME), target.get(REFERENCE_NAME)].map((each) => each?.values["tls.root"])).toEqual([[SIM_HASHER.hash("SIM-ROOT:public:1")], [SIM_HASHER.hash("SIM-ROOT:public:0")]]);
+    const reference = await caseHistory(simCase(proxy, "wired", false, "rotated-reference"));
+    expect([reference.get(TARGET_NAME), reference.get(REFERENCE_NAME)].map((each) => each?.values["tls.root"])).toEqual([[SIM_HASHER.hash("SIM-ROOT:public:0")], [SIM_HASHER.hash("SIM-ROOT:public:1")]]);
   });
 
   it("reads the root as the same in a healthy case with a private root, and as changed under an interception or a short chain", async () => {
@@ -387,6 +405,10 @@ describe("the history of the simulated world", () => {
     expect(own.length).toBeGreaterThan(0);
     expect(new Set(own)).toEqual(new Set(["same"]));
     expect(await featureValues(simCase(privateRoot, "wired", false, "rotated"), "tls.root")).toContain("changed");
+    expect(await featureValues(simCase(HEALTHY, "wired", false, "rotated-target"), "tls.root")).toEqual(expect.arrayContaining(["changed", "same"]));
+    // A new root of the reference tells nothing about the private root of the target, so the case is in no gap.
+    expect(gapOf(simCase(privateRoot, "wired", false, "rotated-target"))?.id).toBe("none/private-root");
+    expect(gapOf(simCase(privateRoot, "wired", false, "rotated-reference"))).toBeUndefined();
     expect(await featureValues(simCase(proxy, "wired", false, "known"), "tls.root")).toContain("changed");
     expect(await featureValues(simCase(fault("tls/wrong", { place: "server", kind: "chain" }), "wired", false, "known"), "tls.root")).toContain("changed");
     expect(await featureValues(simCase(fault("tls/expire", { place: "server" }), "wired", false, "known"), "tls.root")).not.toContain("changed");
@@ -410,6 +432,25 @@ describe("the limits of the actions", () => {
       "The class a has the correct low end 0.59, under its limit 0.6.",
       "The class b has no limit of the correct low end in bars/action-limits.json.",
     ]);
+  });
+
+  it("hold the false actions of the healthy cell of each rotation, and the harm of the rotated cases", () => {
+    const outcome = (history: SimHistory, taken: "none" | "back-off", harmful = false): SimOutcome => ({
+      seed: 1,
+      case: simCase(HEALTHY, "wired", false, history),
+      predicted: undefined,
+      visits: 1,
+      action: { taken, correct: "none", harmful, confidence: 1, probabilities: { [taken]: 1 } },
+    });
+    const many = (history: SimHistory, count: number, wrong = 0, harmful = false) => Array.from({ length: count }, (_, i) => (i < wrong ? outcome(history, "back-off", harmful) : outcome(history, "none")));
+    const good = SIM_ROTATIONS.flatMap((history) => many(history, 200));
+    expect(rotationProblems(good, good)).toEqual([]);
+    expect(rotationCells(good)["rotated-target"]).toMatchObject({ cases: 200, falseActions: 0 });
+    const alarms = [...many("rotated", 200), ...many("rotated-target", 200, 10), ...many("rotated-reference", 200)];
+    expect(rotationProblems(good, alarms)).toEqual([expect.stringMatching(/^The false actions on healthy targets with the history rotated-target have the high end /)]);
+    expect(rotationProblems(good, many("rotated", 200))).toEqual([expect.stringMatching(/rotated-target has no healthy case/), expect.stringMatching(/rotated-reference has no healthy case/)]);
+    expect(rotationProblems(many("rotated-target", 200, 10, true), good)).toEqual([expect.stringMatching(/^The harmful actions of the cases with a rotated history have the high end /)]);
+    expect(rotationProblems(many("known", 10), good)).toEqual(["The plan has no case with a rotated history and an action, thus the gate has no harm to examine."]);
   });
 
   it("count the correct actions outside the known gaps, and the harm and the false actions of each case", () => {

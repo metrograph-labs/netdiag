@@ -24,14 +24,29 @@ export const SIM_PING_COUNT = 20;
  * - `unknown`: the caller keeps no history, as in a first check.
  * - `known`: the history is of a good check of the world of the case without its faults.
  * - `rotated`: the history is as `known`, but each authority moved to a new root after the good check.
+ * - `rotated-target`: only the authority of the target moved to a new root.
+ * - `rotated-reference`: only the authority of the reference moved to a new root.
  */
-export type SimHistory = "unknown" | "known" | "rotated";
+export type SimHistory = "unknown" | "known" | "rotated" | "rotated-target" | "rotated-reference";
+
+/** The histories with a new root after the good check. */
+export const SIM_ROTATIONS: readonly ["rotated", "rotated-target", "rotated-reference"] = ["rotated", "rotated-target", "rotated-reference"];
 
 /**
  * The share of each history in the cases of a class. Half of the cases have a history, so the gate holds the two kinds of
  * check. A small share of the histories is of the roots before a rotation, so the gate holds the actions on a rotation.
+ * Real authorities change one host at a time, thus most rotations are of one host.
  */
-export const SIM_HISTORY_SHARES: Readonly<Record<SimHistory, number>> = { unknown: 0.5, known: 0.45, rotated: 0.05 };
+export const SIM_HISTORY_SHARES: Readonly<Record<SimHistory, number>> = { unknown: 0.5, known: 0.45, rotated: 0.01, "rotated-target": 0.02, "rotated-reference": 0.02 };
+
+/** The share of the cases with a rotated history. */
+const ROTATED_SHARE = SIM_ROTATIONS.reduce((sum, history) => sum + SIM_HISTORY_SHARES[history], 0);
+
+/** This function gives the rotation of a number from 0 to 1: each rotation gets its part of the share of the rotations. */
+function rotationOf(at: number): SimHistory {
+  let left = at * ROTATED_SHARE;
+  return SIM_ROTATIONS.find((history) => (left -= SIM_HISTORY_SHARES[history]) < 0) ?? "rotated-reference";
+}
 
 /** One case of the simulated world: a term of the grammar, the medium of the client, if the world has IPv6, and the history. */
 export interface SimCase extends CaseBase {
@@ -172,18 +187,20 @@ export function classTerms(label: string, seed: number, n: number = CASES_PER_CL
 
 /**
  * This function gives the plan of one seed: the cases of each class, with a medium and IPv6 that each term needs. The
- * history of each case comes from a random source of its own, so the history does not change the other draws.
+ * history of each case comes from a random source of its own, so the history does not change the other draws. The hosts
+ * of a rotation come from one more source, so they do not change which cases have a rotation.
  */
 export function simCases(seed: number, n: number = CASES_PER_CLASS): readonly SimCase[] {
   const cases: SimCase[] = [];
   for (const label of SIM_CLASSES) {
     const draw = random(`sim:${seed}:${label}:world`);
     const histories = random(`sim:${seed}:${label}:history`);
+    const rotations = random(`sim:${seed}:${label}:rotation`);
     classTerms(label, seed, n).forEach((term, index) => {
       const needs = termNeeds(term);
       const medium: Medium = needs.includes("wifi") || draw.chance(0.5) ? "wifi" : "wired";
       const ipv6 = needs.includes("ipv6") || draw.chance(0.5);
-      const history: SimHistory = histories.chance(SIM_HISTORY_SHARES.unknown) ? "unknown" : histories.chance(SIM_HISTORY_SHARES.rotated / (1 - SIM_HISTORY_SHARES.unknown)) ? "rotated" : "known";
+      const history: SimHistory = histories.chance(SIM_HISTORY_SHARES.unknown) ? "unknown" : histories.chance(ROTATED_SHARE / (1 - SIM_HISTORY_SHARES.unknown)) ? rotationOf(rotations.range(0, 1)) : "known";
       const id = `${label}#${index + 1}`;
       cases.push({ id, truth: label, signs: [], term, medium, ipv6, history, seed: `sim:${seed}:${id}` });
     });

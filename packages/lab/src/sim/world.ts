@@ -6,7 +6,7 @@ import { REFERENCE_NAME, TARGET_NAME } from "../cases.ts";
 import type { CoverageWorld } from "../coverage.ts";
 import { faultClass, faultsOf, NO_FAULT, type FaultTerm } from "../grammar.ts";
 import { DNS_TIMEOUT_MS, HTTP_TIMEOUT_MS, type Visit } from "../run.ts";
-import { SIM_PING_COUNT, simCases, type SimCase } from "./cases.ts";
+import { SIM_PING_COUNT, simCases, type SimCase, type SimHistory } from "./cases.ts";
 import { SIM_ADDRESSES, SIM_RANGES, SimNetwork, type PlacedFault, type SimSetup } from "./network.ts";
 import { interfacesOf, simDnsProbe, simHttpProbe } from "./probes.ts";
 import { simTools } from "./tools.ts";
@@ -23,8 +23,14 @@ const SIM_WALL = "2026-11-17T00:00:00.000Z";
 /** The time of the good check of each history of the simulated world: one day before the visit. */
 const SIM_CHECKED = "2026-11-16T00:00:00.000Z";
 
-/** The epoch of the roots in the good check of a case with a rotated history. The visit of each case has the epoch 0. */
-const ROTATED_EPOCH = 1;
+/** The epochs of the roots in the good check of each history. The visit of each case has the epoch 0 at each end. */
+const HISTORY_EPOCHS: Readonly<Record<SimHistory, SimSetup["epochs"]>> = {
+  unknown: undefined,
+  known: undefined,
+  rotated: { target: 1, reference: 1 },
+  "rotated-target": { target: 1 },
+  "rotated-reference": { reference: 1 },
+};
 
 /** The hasher of the histories of the simulated world. Its key is fixed, so two runs give the same hashes. A computer keeps a random key. */
 export const SIM_HASHER: HistoryHasher = machineHasher(createHash("sha256").update("netdiag simulated history").digest());
@@ -84,13 +90,13 @@ const histories = new Map<string, Promise<ReadonlyMap<string, HostHistory>>>();
  * - A case with the history `unknown` has no history.
  * - Else the history is of a good check of the world of the case without its faults. The parts of the term that are no
  *   fault stay, for example a private root that the clients trust.
- * - In a case with the history `rotated`, the good check has the roots of the next epoch.
+ * - In a case with a rotated history, the good check has the root of the next epoch at each end that the history rotates.
  */
 export function caseHistory(labCase: SimCase): Promise<ReadonlyMap<string, HostHistory>> {
   if (labCase.history === "unknown") return Promise.resolve(new Map());
   const [first, second] = faultsOf(labCase.term).filter((choice) => faultClass(choice) === NO_FAULT);
   const term: FaultTerm = { space: labCase.term.space, stages: { ...(first === undefined ? {} : { fault: first }), ...(second === undefined ? {} : { second }) } };
-  const setup: SimSetup = { term, medium: labCase.medium, ipv6: labCase.ipv6, epoch: labCase.history === "rotated" ? ROTATED_EPOCH : 0 };
+  const setup: SimSetup = { term, medium: labCase.medium, ipv6: labCase.ipv6, epochs: HISTORY_EPOCHS[labCase.history] };
   const key = JSON.stringify(setup);
   const known = histories.get(key);
   if (known !== undefined) return known;

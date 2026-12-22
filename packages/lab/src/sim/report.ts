@@ -31,8 +31,8 @@ import { bootstrapClusters, brier, calibrationError, reliabilityTest, wilson, ty
 import { countOf } from "@mark1russell7/text";
 import { faultClass, faultsOf, faultValues, NO_FAULT, termVariant } from "../grammar.ts";
 import { bandLine, labReport } from "../report.ts";
-import { evidenceOfLabel, runRounds, type CaseRun, type LabRound } from "../run.ts";
-import { SIM_BANDS, SIM_HISTORY_SHARES, simCases, type SimCase } from "./cases.ts";
+import { evidenceOfLabel, readVisit, runRounds, type CaseRun, type LabRound } from "../run.ts";
+import { SIM_BANDS, SIM_HISTORY_SHARES, SIM_ROTATIONS, simCases, type SimCase, type SimHistory } from "./cases.ts";
 import { gapOf, SIM_GAPS, type SimGap } from "./gaps.ts";
 import { simReach } from "./network.ts";
 import { simVisit } from "./world.ts";
@@ -647,6 +647,130 @@ export function actionRates(outcomes: readonly SimOutcome[]): Readonly<Record<st
 /** This function gives the text of the file `bars/actions.json`: the action rates of each class. */
 export function actionsText(outcomes: readonly SimOutcome[]): string {
   return `${JSON.stringify(actionRates(outcomes), null, 2)}\n`;
+}
+
+/** The actions of the cases of one history, over each class: the harm, and the needless actions on healthy targets. */
+export interface SimHistoryRate {
+  readonly cases: number;
+  /** The cases outside the known gaps, and those with the correct action. */
+  readonly counted: number;
+  readonly correct: number;
+  readonly harmful: number;
+  /** The high end of the harmful actions: the higher end of the Wilson interval and of the bootstrap over the terms. */
+  readonly harmHigh: number;
+  /** The healthy cases outside the known gaps, and those with an action other than `none`. */
+  readonly healthy: number;
+  readonly falseActions: number;
+}
+
+/** This function gives the action rates of each history with a case, in the order of `SIM_HISTORY_SHARES`. */
+export function historyRates(outcomes: readonly SimOutcome[]): Readonly<Partial<Record<SimHistory, SimHistoryRate>>> {
+  const rate = (history: SimHistory, rows: readonly SimOutcome[]): SimHistoryRate => {
+    const counted = outsideGaps(rows);
+    const healthy = counted.filter((each) => each.case.truth === NO_FAULT);
+    const harm = harmHighOf(`history:${history}`, rows);
+    return {
+      cases: rows.length,
+      counted: counted.length,
+      correct: counted.filter((each) => each.action?.taken === each.action?.correct).length,
+      harmful: rows.filter((each) => each.action?.harmful === true).length,
+      harmHigh: Math.max(third(harm.wilson), third(harm.bootstrap)),
+      healthy: healthy.length,
+      falseActions: healthy.filter((each) => each.action?.taken !== "none").length,
+    };
+  };
+  const acted = outcomes.filter((each) => each.action !== undefined);
+  const histories = Object.keys(SIM_HISTORY_SHARES) as SimHistory[];
+  return Object.fromEntries(histories.map((history) => [history, acted.filter((each) => each.case.history === history)] as const).flatMap(([history, rows]) => (rows.length === 0 ? [] : [[history, rate(history, rows)]])));
+}
+
+/**
+ * This function visits the healthy cases of the seeds one time for each rotation of `SIM_ROTATIONS`. The plan has few
+ * healthy cases with a rotation, and these cells give each rotation the full count. The cases of the known gaps are not
+ * in the cells. An action other than `none` on a healthy host with a new root is a false alarm of the baseline stage.
+ */
+export async function rotationOutcomes(seeds: readonly number[] = SIM_SEEDS, policy: ActionPolicy = STANDARD_POLICY, catalog: Catalog = STANDARD_CATALOG): Promise<readonly SimOutcome[]> {
+  const outcomes: SimOutcome[] = [];
+  for (const seed of seeds) {
+    for (const healthy of simCases(seed).filter((each) => each.truth === NO_FAULT)) {
+      for (const history of SIM_ROTATIONS) {
+        const labCase: SimCase = { ...healthy, history };
+        if (gapOf(labCase) !== undefined) continue;
+        const { visit, visits } = await simVisit(labCase);
+        const run = readVisit(labCase, 0, visit, catalog);
+        if (run.status !== "read") {
+          outcomes.push({ seed, case: labCase, predicted: undefined, reason: run.reason, visits });
+          continue;
+        }
+        const truth = simTruth(labCase, run.evidence, catalog);
+        outcomes.push({ seed, case: labCase, predicted: scoredCause(run.record), visits, evidence: run.evidence, ...(truth !== undefined ? { truth, action: simAction(truth, policy) } : {}) });
+      }
+    }
+  }
+  return outcomes;
+}
+
+/** The healthy cases of one rotation: the cases, the needless actions and the high end of their rate. */
+export interface SimRotationCell {
+  readonly cases: number;
+  readonly falseActions: number;
+  readonly falseHigh: number;
+}
+
+/** This function gives the cell of each rotation from the outcomes of `rotationOutcomes`. */
+export function rotationCells(outcomes: readonly SimOutcome[]): Readonly<Partial<Record<SimHistory, SimRotationCell>>> {
+  return Object.fromEntries(
+    SIM_ROTATIONS.flatMap((history) => {
+      const rows = outcomes.filter((each) => each.case.history === history && each.action !== undefined);
+      if (rows.length === 0) return [];
+      return [[history, { cases: rows.length, falseActions: rows.filter((each) => each.action?.taken !== "none").length, falseHigh: falseHighOf(rows) }]];
+    }),
+  );
+}
+
+/**
+ * This function gives a problem for each rotation with no healthy case, or with false actions above `SIM_HARM_LIMIT` at
+ * the high end. It also gives a problem when the harmful actions of all rotated cases of the plan are above the limit.
+ * One rotation has too few cases of the plan for a limit of its own.
+ */
+export function rotationProblems(outcomes: readonly SimOutcome[], healthy: readonly SimOutcome[]): readonly string[] {
+  const problems: string[] = [];
+  const cells = rotationCells(healthy);
+  for (const history of SIM_ROTATIONS) {
+    const cell = cells[history];
+    if (cell === undefined) problems.push(`The history ${history} has no healthy case with an action, thus the gate has no false actions to examine.`);
+    else if (cell.falseHigh > SIM_HARM_LIMIT) problems.push(`The false actions on healthy targets with the history ${history} have the high end ${cell.falseHigh}, over the limit ${SIM_HARM_LIMIT}.`);
+  }
+  const rotated = outcomes.filter((each) => each.action !== undefined && (SIM_ROTATIONS as readonly SimHistory[]).includes(each.case.history));
+  if (rotated.length === 0) return [...problems, "The plan has no case with a rotated history and an action, thus the gate has no harm to examine."];
+  const harm = harmHighOf("history:rotations", rotated);
+  const high = Math.max(third(harm.wilson), third(harm.bootstrap));
+  if (high > SIM_HARM_LIMIT) problems.push(`The harmful actions of the cases with a rotated history have the high end ${high}, over the limit ${SIM_HARM_LIMIT}.`);
+  return problems;
+}
+
+/** This function gives the text of the file `bars/histories.json`: the rates of each history of the plan, and the cell of each rotation. */
+export function historiesText(outcomes: readonly SimOutcome[], healthy: readonly SimOutcome[]): string {
+  return `${JSON.stringify({ plan: historyRates(outcomes), healthy: rotationCells(healthy) }, null, 2)}\n`;
+}
+
+/** This function gives the section of the histories of the summary. */
+export function historySummary(outcomes: readonly SimOutcome[], healthy: readonly SimOutcome[]): string {
+  const cells = rotationCells(healthy);
+  const lines = [
+    "## The histories",
+    "",
+    "A rotated history has the roots before an authority moved to a new root: at each host, at the target only, or at the reference only. The healthy cells visit each healthy case of the plan one time for each rotation.",
+    `The gate holds the false actions of each healthy cell, and the harmful actions of all rotated cases of the plan, at ${SIM_HARM_LIMIT} or under it at the high end.`,
+    "",
+    "| History | Cases | Correct, outside the gaps | Harmful | Harmful, high end | Healthy cell | False actions | False actions, high end |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- |",
+  ];
+  for (const [history, rate] of Object.entries(historyRates(outcomes))) {
+    const cell = cells[history as SimHistory];
+    lines.push(`| ${history} | ${rate.cases} | ${percent(rate.correct, rate.counted)} | ${rate.harmful} | ${rate.harmHigh} | ${cell?.cases ?? "–"} | ${cell?.falseActions ?? "–"} | ${cell?.falseHigh ?? "–"} |`);
+  }
+  return `${lines.join("\n")}\n`;
 }
 
 /** This function gives the number of silent visits: the visits where a fault passed each of its draws. */
