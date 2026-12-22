@@ -1,5 +1,12 @@
 # @mark1russell7/netdiag-cli
 
+## 0.5.32
+
+### Patch Changes
+
+- Updated dependencies [33d6e98]
+  - @mark1russell7/netdiag@0.13.6
+
 ## 0.5.31
 
 ### Patch Changes
