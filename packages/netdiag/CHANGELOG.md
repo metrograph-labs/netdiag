@@ -1,5 +1,18 @@
 # @mark1russell7/netdiag
 
+## 0.13.5
+
+### Patch Changes
+
+- 667b632: The policy of the recovery actions has a calibration map with a scale for each kind of action. `kindProbabilities` applies the slope and the bias of each kind to the log of its probability, after the two temperatures. The simulated world fits the scales on seeds that its gate does not read. Before, two bins of the stated confidence did not pass their calibration test. Now each bin passes, and the calibration error falls from 0.0075 to 0.0038. A calibration with no `scale` operates as before.
+- 667b632: The probe `transparencyProbe` asks the public logs of Certificate Transparency for a name whose handshake has a private root. The new feature `tls.logged` tells a server with a private root from a proxy that opens the TLS. The option `logs` of `visitTarget` and the flag `--cert-logs` of `netdiag check` turn it on. Without them, no name goes to `crt.sh`.
+  
+  The causes `tls.cert-invalid` and `captive.portal` no longer explain a good TLS handshake. Before, a healthy site with a new private root got the action `stop`.
+- 667b632: The new function `chooseStep` chooses between one more probe and the recovery action, by the least expected cost. A probe has its own price, and it saves the cost of a wrong action. The function gives the action when no probe saves more than its price. `rankProbes` operates as before.
+- 667b632: The estimators are metrics of OpenTelemetry. `estimatesOf` gives the loss, the delay, its variation, the jitter, the retransmission timeout and the bandwidth of a fact in base units. `recordEstimates` records them in gauges, and `visitTarget` calls it for each fact. The command now exports its metrics and its log records with its spans. A log record keeps the interval of each estimate, and the span of the run has the most probable cause. No metric and no record names a host.
+- ea34c80: The build uses tsdown 0.23.10 with rolldown 1.5.1. Thus the names of the shared chunks of the package change. The public API does not change.
+- f7d36d2: Each field of the main records has a doc comment. Examples are `Diagnosis`, `Evidence`, `PathMtu`, `IcmpEcho`, `Target` and `ToolCommand`. The type files carry the comments, so an editor and a tool description show them. No type and no value changes.
+
 ## 0.13.4
 
 ### Patch Changes

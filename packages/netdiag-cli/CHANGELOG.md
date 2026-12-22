@@ -1,5 +1,24 @@
 # @mark1russell7/netdiag-cli
 
+## 0.5.31
+
+### Patch Changes
+
+- 667b632: The policy of the recovery actions has a calibration map with a scale for each kind of action. `kindProbabilities` applies the slope and the bias of each kind to the log of its probability, after the two temperatures. The simulated world fits the scales on seeds that its gate does not read. Before, two bins of the stated confidence did not pass their calibration test. Now each bin passes, and the calibration error falls from 0.0075 to 0.0038. A calibration with no `scale` operates as before.
+- 667b632: The probe `transparencyProbe` asks the public logs of Certificate Transparency for a name whose handshake has a private root. The new feature `tls.logged` tells a server with a private root from a proxy that opens the TLS. The option `logs` of `visitTarget` and the flag `--cert-logs` of `netdiag check` turn it on. Without them, no name goes to `crt.sh`.
+  
+  The causes `tls.cert-invalid` and `captive.portal` no longer explain a good TLS handshake. Before, a healthy site with a new private root got the action `stop`.
+- 667b632: The estimators are metrics of OpenTelemetry. `estimatesOf` gives the loss, the delay, its variation, the jitter, the retransmission timeout and the bandwidth of a fact in base units. `recordEstimates` records them in gauges, and `visitTarget` calls it for each fact. The command now exports its metrics and its log records with its spans. A log record keeps the interval of each estimate, and the span of the run has the most probable cause. No metric and no record names a host.
+- 667b632: `netdiag check` keeps the history of the good checks. After a check with the diagnosis `none`, it writes a keyed hash of the root of each host to the data folder of the user. The next check compares the root with that hash, so a private root that a good check saw is not a sign of an interception. The key is a file of 32 random bytes that only the user can read. The files hold no host name, no address and no root. `--no-history` turns it off.
+- ea34c80: The build uses tsdown 0.23.10 with rolldown 1.5.1. Thus the names of the shared chunks of the package change. The public API does not change.
+- Updated dependencies [667b632]
+- Updated dependencies [667b632]
+- Updated dependencies [667b632]
+- Updated dependencies [667b632]
+- Updated dependencies [ea34c80]
+- Updated dependencies [f7d36d2]
+  - @mark1russell7/netdiag@0.13.5
+
 ## 0.5.30
 
 ### Patch Changes
