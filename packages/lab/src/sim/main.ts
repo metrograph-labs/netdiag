@@ -37,6 +37,7 @@ import {
   type SimActionRate,
   type SimCalibration,
 } from "./report.ts";
+import { pairProblems, pairRuns, pairsText, pairSummary } from "./pairs.ts";
 import { concentrationCatalog, concentrationIntervals, concentrationsSource, concentrationSummary, repeatConcentrations, repeatUnits, STANDARD_CONCENTRATIONS_FILE } from "./repeats.ts";
 
 const { values } = parseArgs({ options: { out: { type: "string" }, write: { type: "boolean", default: false }, limits: { type: "string" } } });
@@ -48,6 +49,7 @@ const concentrations = repeatConcentrations(fitRuns.outcomes);
 const catalog = concentrationCatalog(concentrations);
 const fit = fitPolicy(withCatalog(fitRuns.outcomes, catalog));
 const runs = await simRuns(SIM_SEEDS, fit.policy, catalog);
+const pairs = await pairRuns(undefined, catalog);
 const limitRuns: string[] = [];
 if (values.limits !== undefined) {
   const rates: Readonly<Record<string, SimActionRate>>[] = [];
@@ -64,7 +66,7 @@ const limits = await readFile(LIMITS_FILE, "utf8").then(
   (text) => JSON.parse(text) as ActionLimits,
   () => undefined,
 );
-const summary = `${simSummary(runs, limits)}\n${policySummary(fit)}\n${falseActionSummary(runs.outcomes, fit.policy)}\n${concentrationSummary(concentrations, runs.outcomes, catalog, concentrationIntervals(repeatUnits(fitRuns.outcomes), concentrations))}`;
+const summary = `${simSummary(runs, limits)}\n${policySummary(fit)}\n${falseActionSummary(runs.outcomes, fit.policy)}\n${concentrationSummary(concentrations, runs.outcomes, catalog, concentrationIntervals(repeatUnits(fitRuns.outcomes), concentrations))}\n${pairSummary(pairs)}`;
 if (values.out !== undefined) {
   await mkdir(values.out, { recursive: true });
   await writeFile(join(values.out, "summary.md"), summary);
@@ -72,7 +74,7 @@ if (values.out !== undefined) {
   await writeFile(join(values.out, "outcomes.json"), `${JSON.stringify(outcomes, null, 2)}\n`);
 }
 process.stdout.write(summary);
-const problems = [...fitRuns.problems.map((problem) => `The fit: ${problem}`), ...fit.problems, ...runs.problems, ...limitRuns];
+const problems = [...fitRuns.problems.map((problem) => `The fit: ${problem}`), ...fit.problems, ...runs.problems, ...limitRuns, ...pairProblems(pairs)];
 if (limits === undefined) problems.push("The file bars/action-limits.json has no limits. Start the command with --limits <reason>.");
 else problems.push(...limitProblems(actionRates(runs.outcomes), gateCalibration(runs.outcomes), limits));
 problems.push(...binProblems(gateCalibration(runs.outcomes)));
@@ -91,6 +93,7 @@ let stale = false;
 for (const [file, text] of [
   [new URL("sim.json", BARS_FOLDER), barsText(runs.bars.value)],
   [new URL("sim-gaps.json", BARS_FOLDER), gapsText(runs)],
+  [new URL("pairs.json", BARS_FOLDER), pairsText(pairs)],
   [new URL("actions.json", BARS_FOLDER), actionsText(runs.outcomes)],
   [new URL("calibration.json", BARS_FOLDER), calibrationText(runs.outcomes)],
   [new URL("policy.json", BARS_FOLDER), policyText(fit)],
