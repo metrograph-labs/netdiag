@@ -46,6 +46,8 @@ A network failure is a fact, not an error. For example, a TCP connect that times
 
 `visitTarget` starts the standard probes of one target. Its option `probes` replaces each real probe that it names, with the keys of `VisitProbes`. A simulated world keeps the `parse` of the real probe and gives its own `run`. A probe of `probes` needs no port, but `pingCount`, `mtrCycles`, `mtu` and `wifi` still start or stop it.
 
+The option `admit` of `visitTarget` holds a budget. The visit asks it before each active probe. After the first `false`, the visit starts no more active probe, and each one gives a problem.
+
 ## The scope rule
 
 An active probe sends packets only to a peer that the user owns or names. The runner examines each peer before the probe starts.
@@ -343,6 +345,32 @@ Then `calibration.scale` gives each kind of action a slope and a bias. A kind wi
 - The harm of a class is the higher high end of two intervals. One is a Wilson interval. The other is a bootstrap that draws the terms again.
 - The gate of the sim also holds the correct low end of each class, and the calibration error of the chosen kinds of all cases.
 - Each bin of the chosen kinds with 30 cases or more gets an exact test of its hits. The Holm correction over the bins holds the level 0.05.
+
+### The port of a service
+
+`diagnosisPort(options)` puts netdiag in the diagnosis port of `@mark1russell7/service/diagnosis`. The service asks the port after a failed check or call. Then it takes the action of the verdict. The port has the structure of the interface of the service. Thus netdiag needs no dependency on the service.
+
+```ts
+import { diagnosis } from "@mark1russell7/service/diagnosis";
+import { realClock } from "@mark1russell7/service/clock";
+import { diagnosisPort, namedGrant, target } from "@mark1russell7/netdiag";
+
+const port = diagnosisPort({
+  clock: realClock,
+  visitOf: ({ target: peer }) =>
+    peer === null ? null : { input: { target: { host: peer.host, port: peer.port }, resolver: { address: "192.0.2.53" }, grants: [namedGrant(target(peer.host)), { kind: "range", cidr: "192.0.2.53/32", basis: "configured" }] } },
+});
+const runner = diagnosis(port, options);
+```
+
+- `visitOf` gives the visit of a failure. The caller owns the scope, so the grants tell each host that gets a packet. `null` starts no probe.
+- The failures of one scheme, host and port share one diagnosis.
+- The port takes the bytes of each active probe from the budget of the service, with `probeBytes`. After the first refusal it starts no more probe.
+- A failure with no target, or with a scheme that is not `http`, `https`, `ws` or `wss`, gives the action `none`.
+- A wait on the network has the key `network`, `upstream` or `resolver` with its address. `recovered(key)` repeats the visit that gave the wait.
+- A verdict holds for `holdMs` (one minute). A stop with no time of its own holds for `stopMs` (one hour).
+
+Each question has the span `netdiag recovery` with the cause, the action and the confidence. The spans of its probes are its children. No span and no fact of a verdict names a host.
 
 ## Readers
 

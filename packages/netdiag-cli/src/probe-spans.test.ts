@@ -1,5 +1,5 @@
 import { fakeClock } from "@mark1russell7/algebra/clock";
-import { PROBE_SPAN, createRunner, defineProbe, observe, scopeOf, type FactKind, type Probe, type Target } from "@mark1russell7/netdiag";
+import { HTTP_PROBE, PROBE_SPAN, RECOVERY_SPAN, createRunner, defineProbe, diagnosisPort, observe, scopeOf, type FactKind, type Probe, type Target } from "@mark1russell7/netdiag";
 import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
 import { SpanStatusCode } from "@opentelemetry/api";
 import { SimpleSpanProcessor } from "@opentelemetry/sdk-trace";
@@ -115,5 +115,24 @@ describe("the spans of the probes", () => {
     const [span] = await capture.spans();
     expect(span?.name).toBe("probe test.alone");
     expect(span?.parentSpanContext).toBeUndefined();
+  });
+
+  it("gives the span of a question of a service as the parent of its probes, with the action and no host", async () => {
+    const capture = await startCapture();
+    const input = { target: { host: OWNED.host, port: 443 }, grants: [{ kind: "range", cidr: "192.0.2.0/24", basis: "owned" }] } as const;
+    const http: typeof HTTP_PROBE = {
+      ...HTTP_PROBE,
+      available: () => Promise.resolve({ available: true }),
+      run: ({ address, scheme }) => Promise.resolve({ scheme, tcp: { address, port: 443, family: 4, start: 0, end: 7, outcome: "refused" } }),
+    };
+    const port = diagnosisPort({ clock: fakeClock(), visitOf: () => ({ input, options: { probes: { http }, wifi: false } }) });
+    await port.diagnose({ target: { scheme: "https", host: OWNED.host, port: 443 } }, { signal: new AbortController().signal, spend: () => true });
+
+    const spans = await capture.spans();
+    const recovery = spans.find((span) => span.name === RECOVERY_SPAN);
+    expect(recovery?.attributes).toMatchObject({ "netdiag.recovery.question": "diagnose", "netdiag.recovery.cause": "port.closed", "netdiag.recovery.action": "change-copy", "netdiag.recovery.cut": false });
+    const probe = spans.find((span) => span.name === `${PROBE_SPAN} http.request`);
+    expect(probe?.parentSpanContext?.spanId).toBe(recovery?.spanContext().spanId);
+    expect(JSON.stringify(recovery?.attributes)).not.toContain(OWNED.host);
   });
 });

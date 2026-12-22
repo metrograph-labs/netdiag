@@ -1,5 +1,22 @@
 export * from "./core.ts";
 export { ESTIMATE_METER, estimateAttributes, recordEstimates } from "./estimate-metrics.ts";
+export {
+  DEFAULT_HOLD_MS,
+  DEFAULT_STOP_MS,
+  RECOVERY_SPAN,
+  WEB_SCHEMES,
+  diagnosisPort,
+  probeBytes,
+  waitKey,
+  type DiagnosisPortOptions,
+  type PortAction,
+  type PortAmount,
+  type PortBudget,
+  type PortFailure,
+  type PortVerdict,
+  type PortVisit,
+  type RecoveryPort,
+} from "./port.ts";
 export { HISTORY_KEY_BYTES, machineHasher } from "./history-key.ts";
 export { HISTORY_PROBE, historyProbe, type HistoryInput, type HistoryRaw } from "./probes/history.ts";
 export {
