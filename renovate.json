@@ -2,6 +2,14 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["github>mark1russell7/template//renovate/default"],
   "schedule": ["before 6am on monday"],
+  "packageRules": [
+    {
+      "description": "The job e4 of lab-kernel.yml names one commit of metrograph-labs/systems twice: in its uses line and in its input harness. Renovate moves only the uses line, so a person moves the two together. This rule goes when vm-run.yml reads its own commit and the job drops the input harness.",
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["metrograph-labs/systems"],
+      "enabled": false
+    }
+  ],
   "customManagers": [
     {
       "customType": "regex",
