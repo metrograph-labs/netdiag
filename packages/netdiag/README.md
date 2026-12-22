@@ -277,6 +277,7 @@ The entry `@mark1russell7/netdiag/diagnosis` has the probability model. It impor
 | `alikeMargin(catalog, diagnosis, id, epsilon)` | The largest distance of an alike cause, and the smallest distance of another cause, with its id. |
 | `predictive(catalog, diagnosis, feature, primary)` | The probability of each value of a feature before a probe observes it. |
 | `rankProbes(catalog, diagnosis, candidates, options)` | The candidate probes from the largest expected information gain over the causes, in bits. The first candidate is the next probe. |
+| `chooseStep(catalog, diagnosis, rules, candidates, options)` | A probe or an action, by the least expected cost. A probe comes only when it saves more than its price. |
 
 ### The next probe
 

@@ -259,6 +259,7 @@ type ProbeChoice: build/index.chunk2.d.ts#ProbeChoice
 type ProbeContext: build/counts.chunk.d.ts#ProbeContext
 type ProbeMode: build/counts.chunk.d.ts#ProbeMode
 type ProbeOutcome: build/core.chunk.d.ts#ProbeOutcome
+type ProbeValue: build/index.chunk2.d.ts#ProbeValue
 RDAP_BOOTSTRAP: build/core.chunk.d.ts#RDAP_BOOTSTRAP
 RDAP_DNS_BOOTSTRAP: build/core.chunk.d.ts#RDAP_DNS_BOOTSTRAP
 RDAP_DOMAIN_REGISTRIES: build/core.chunk.d.ts#RDAP_DOMAIN_REGISTRIES
@@ -309,6 +310,8 @@ type Scope: build/core.chunk.d.ts#Scope
 type ScopeDecision: build/core.chunk.d.ts#ScopeDecision
 Skipped: build/core.chunk.d.ts#Skipped
 type SoaRecord: build/index.d.ts#SoaRecord
+type Step: build/index.chunk2.d.ts#Step
+type StepOptions: build/index.chunk2.d.ts#StepOptions
 type Strength: build/index.chunk2.d.ts#Strength
 TCP_CONNECT: build/counts.chunk.d.ts#TCP_CONNECT
 TCP_CONNECT_VALUES: build/core.chunk.d.ts#TCP_CONNECT_VALUES
@@ -429,6 +432,7 @@ checkActions: build/index.chunk2.d.ts#checkActions
 checkPolicy: build/index.chunk2.d.ts#checkPolicy
 chooseAction: build/index.chunk2.d.ts#chooseAction
 chooseByCost: build/index.chunk2.d.ts#chooseByCost
+chooseStep: build/index.chunk2.d.ts#chooseStep
 cidrContains: build/index.chunk.d.ts#cidrContains
 cidrSet: build/index.chunk.d.ts#cidrSet
 compileCatalog: build/index.chunk2.d.ts#compileCatalog
@@ -750,6 +754,7 @@ type ProbeChoice: build/index.chunk2.d.ts#ProbeChoice
 type ProbeContext: build/counts.chunk.d.ts#ProbeContext
 type ProbeMode: build/counts.chunk.d.ts#ProbeMode
 type ProbeOutcome: build/core.chunk.d.ts#ProbeOutcome
+type ProbeValue: build/index.chunk2.d.ts#ProbeValue
 RDAP_BOOTSTRAP: build/core.chunk.d.ts#RDAP_BOOTSTRAP
 RDAP_DNS_BOOTSTRAP: build/core.chunk.d.ts#RDAP_DNS_BOOTSTRAP
 RDAP_DOMAIN_REGISTRIES: build/core.chunk.d.ts#RDAP_DOMAIN_REGISTRIES
@@ -789,6 +794,8 @@ STRENGTHS: build/index.chunk2.d.ts#STRENGTHS
 type Scope: build/core.chunk.d.ts#Scope
 type ScopeDecision: build/core.chunk.d.ts#ScopeDecision
 Skipped: build/core.chunk.d.ts#Skipped
+type Step: build/index.chunk2.d.ts#Step
+type StepOptions: build/index.chunk2.d.ts#StepOptions
 type Strength: build/index.chunk2.d.ts#Strength
 TCP_CONNECT: build/counts.chunk.d.ts#TCP_CONNECT
 TCP_CONNECT_VALUES: build/core.chunk.d.ts#TCP_CONNECT_VALUES
@@ -872,6 +879,7 @@ checkActions: build/index.chunk2.d.ts#checkActions
 checkPolicy: build/index.chunk2.d.ts#checkPolicy
 chooseAction: build/index.chunk2.d.ts#chooseAction
 chooseByCost: build/index.chunk2.d.ts#chooseByCost
+chooseStep: build/index.chunk2.d.ts#chooseStep
 cidrContains: build/index.chunk.d.ts#cidrContains
 cidrSet: build/index.chunk.d.ts#cidrSet
 compileCatalog: build/index.chunk2.d.ts#compileCatalog
@@ -1033,6 +1041,7 @@ PARTS: build/index.chunk2.d.ts#PARTS
 type Part: build/index.chunk2.d.ts#Part
 type Prediction: build/index.chunk2.d.ts#Prediction
 type ProbeChoice: build/index.chunk2.d.ts#ProbeChoice
+type ProbeValue: build/index.chunk2.d.ts#ProbeValue
 REACHES: build/index.chunk2.d.ts#REACHES
 type RankOptions: build/index.chunk2.d.ts#RankOptions
 type Reach: build/index.chunk2.d.ts#Reach
@@ -1046,6 +1055,8 @@ STANDARD_FAULTS: build/index.chunk2.d.ts#STANDARD_FAULTS
 STANDARD_FEATURES: build/index.chunk2.d.ts#STANDARD_FEATURES
 STANDARD_POLICY: build/index.chunk2.d.ts#STANDARD_POLICY
 STRENGTHS: build/index.chunk2.d.ts#STRENGTHS
+type Step: build/index.chunk2.d.ts#Step
+type StepOptions: build/index.chunk2.d.ts#StepOptions
 type Strength: build/index.chunk2.d.ts#Strength
 UNKNOWN: build/index.chunk2.d.ts#UNKNOWN
 type WaitOn: build/index.chunk2.d.ts#WaitOn
@@ -1060,6 +1071,7 @@ checkActions: build/index.chunk2.d.ts#checkActions
 checkPolicy: build/index.chunk2.d.ts#checkPolicy
 chooseAction: build/index.chunk2.d.ts#chooseAction
 chooseByCost: build/index.chunk2.d.ts#chooseByCost
+chooseStep: build/index.chunk2.d.ts#chooseStep
 compileCatalog: build/index.chunk2.d.ts#compileCatalog
 diagnose: build/index.chunk2.d.ts#diagnose
 expand: build/index.chunk2.d.ts#expand
@@ -3123,6 +3135,14 @@ interface ProbeChoice {
   readonly gain: number;
 }
 
+### build/index.chunk2.d.ts#ProbeValue
+interface ProbeValue {
+  readonly candidate: Candidate;
+  readonly after: number;
+  readonly price: number;
+  readonly net: number;
+}
+
 ### build/index.chunk2.d.ts#REACHES
 declare const REACHES: readonly Reach[];
 
@@ -3170,6 +3190,24 @@ declare const STANDARD_POLICY: ActionPolicy;
 ### build/index.chunk2.d.ts#STRENGTHS
 declare const STRENGTHS: Readonly<Record<Strength, number>>;
 
+### build/index.chunk2.d.ts#Step
+type Step = {
+  readonly kind: "probe";
+  readonly probe: ProbeValue;
+  readonly choice: ActionChoice;
+  readonly probes: readonly ProbeValue[];
+} | {
+  readonly kind: "act";
+  readonly choice: ActionChoice;
+  readonly probes: readonly ProbeValue[];
+};
+
+### build/index.chunk2.d.ts#StepOptions
+interface StepOptions {
+  readonly price: number;
+  readonly policy?: ActionPolicy | undefined;
+}
+
 ### build/index.chunk2.d.ts#Strength
 type Strength = "sure" | "strong" | "usual" | "weak";
 
@@ -3211,6 +3249,9 @@ declare function chooseAction(catalog: Catalog, diagnosis: Diagnosis, rules: rea
 
 ### build/index.chunk2.d.ts#chooseByCost
 declare function chooseByCost(catalog: Catalog, variants: readonly RuledVariant[], costs: ActionCosts): ActionChoice;
+
+### build/index.chunk2.d.ts#chooseStep
+declare function chooseStep(catalog: Catalog, diagnosis: Diagnosis, rules: readonly ActionRule[], candidates: readonly Candidate[], options: StepOptions): Step;
 
 ### build/index.chunk2.d.ts#compileCatalog
 declare function compileCatalog(spec: CatalogSpec): Result<Catalog, string[]>;
