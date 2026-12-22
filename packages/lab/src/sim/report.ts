@@ -194,6 +194,18 @@ export function closedGaps(bars: Result<LabBars, string[]>, gaps: readonly SimGa
   return problems;
 }
 
+/**
+ * This function gives a problem for each known gap that has no bars. A small gap can have no case on a seed, and then it
+ * has too few runs for its bars. The gate reads the bars of `SIM_SEEDS` only, thus a small gap is a problem only on them.
+ */
+export function gapBarProblems(seeds: readonly number[], gaps: readonly SimGapRuns[]): readonly string[] {
+  const gate = SIM_SEEDS.every((seed) => seeds.includes(seed));
+  return gaps.flatMap(({ gap, scores, bars }) => {
+    if (bars.tag === "ok" || (!gate && scores.length < seeds.length)) return [];
+    return bars.error.map((problem) => `The gap ${gap.id}: ${problem}`);
+  });
+}
+
 /** This function visits each case of the plans of the seeds, and it gives the bars of the runs and the actions of the policy. */
 export async function simRuns(seeds: readonly number[] = SIM_SEEDS, policy: ActionPolicy = STANDARD_POLICY, catalog: Catalog = STANDARD_CATALOG): Promise<SimRuns> {
   const scores: LabRecalls[] = [];
@@ -248,8 +260,7 @@ export async function simRuns(seeds: readonly number[] = SIM_SEEDS, policy: Acti
   const bars = labBars(scores);
   if (bars.tag === "err") problems.push(...bars.error);
   const gaps = [...gapScores].map(([gap, list]) => ({ gap, scores: list, bars: labBars(list) }));
-  for (const each of gaps) if (each.bars.tag === "err") problems.push(...each.bars.error.map((problem) => `The gap ${each.gap.id}: ${problem}`));
-  problems.push(...closedGaps(bars, gaps));
+  problems.push(...gapBarProblems(seeds, gaps), ...closedGaps(bars, gaps));
   return { seeds, outcomes, scores, bars, gaps, band: alikeBand(records), problems };
 }
 

@@ -418,7 +418,8 @@ export const STANDARD_FAULTS: readonly Fault[] = [
     step: "Open a web page in a browser, and accept the terms of the network.",
     predicts: {
       "dns.address": { expect: "private", strength: "usual" },
-      "tls.handshake": { expect: "cert-error", strength: "strong" },
+      // A portal has no certificate for the name of the target, so its handshake cannot be good (as for tls.cert-invalid).
+      "tls.handshake": { "cert-error": 0.975 - FLOOR, ok: FLOOR, alert: 0.01, timeout: 0.01, reset: 0.005 },
       "tls.trust": { expect: "private", strength: "usual" },
       "tls.root": { expect: "changed", strength: "usual" },
       "tls.logged": { expect: "logged", strength: "usual" },
@@ -635,7 +636,9 @@ export const STANDARD_FAULTS: readonly Fault[] = [
     summary: "The certificate of the server is not valid: it expired, it is for a different name, or its chain ends at no trusted root.",
     step: "Renew the certificate of the server, or correct its names and its chain.",
     predicts: {
-      "tls.handshake": { expect: "cert-error", strength: "strong" },
+      // The probe refuses such a certificate, so a good handshake is almost impossible. With `expect`, the value `ok` got
+      // 0.097. Then a healthy private root that is new to the history, with no certificate in the logs, was read as this fault.
+      "tls.handshake": { "cert-error": 0.975 - FLOOR, ok: FLOOR, alert: 0.01, timeout: 0.01, reset: 0.005 },
     },
     degrees: [
       { id: "kept-root", summary: "A certificate of the chain expired, or the certificate is for a different name. The root of the chain does not change.", share: 2 },

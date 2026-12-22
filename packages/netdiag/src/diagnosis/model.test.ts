@@ -73,8 +73,6 @@ describe("the catalog", () => {
     }
   });
 
-  // A key of the history is one value of a host, for example the root of its chain. Each address of the host gives a read
-  // of the same value, so a repeat is not new evidence. The fitted concentration makes the repeats count as one read.
   it("tells an interception from a private root by design with the certificate logs", () => {
     const facts: Evidence[] = [
       ...(["primary", "reference"] as const).flatMap((role) => [
@@ -90,6 +88,22 @@ describe("the catalog", () => {
     expect(chance("none", NONE)).toBeGreaterThan(2 * chance("none", "tls.proxy"));
   });
 
+  it("gives no fault for a good handshake with a new private root that is not in the logs", () => {
+    const facts: Evidence[] = (["primary", "reference"] as const).flatMap((role) => [
+      ...Object.entries({ "dns.answer": "ok", "dns.address": "public", "icmp.reply": "reply", "path.loss": "none", "tcp.connect": "connected", "tcp.time": "short", "tls.ratio": "low", "http.ttfb": "low" }).map(([feature, value]) => ({ feature, value, primary: role === "primary" })),
+      { feature: "tls.handshake", value: "ok", primary: role === "primary" },
+      { feature: "tls.root", value: "changed", primary: role === "primary" },
+      { feature: "tls.trust", value: role === "primary" ? "private" : "public", primary: role === "primary" },
+      { feature: "http.status", value: "ok", primary: role === "primary" },
+    ]);
+    const { causes } = diagnose(catalog, [...facts, { feature: "tls.logged", value: "none", primary: true }]);
+    expect(causes[0]?.id).toBe(NONE);
+    // A good handshake is almost impossible with an invalid certificate and at a captive portal.
+    for (const id of ["tls.cert-invalid", "captive.portal"]) expect(causes.find((each) => each.id === id)?.probability, id).toBeLessThan(0.05);
+  });
+
+  // A key of the history is one value of a host, for example the root of its chain. Each address of the host gives a read
+  // of the same value, so a repeat is not new evidence. The fitted concentration makes the repeats count as one read.
   it("counts four identical reads of a key of the history at one role as one read, with the standard concentrations", () => {
     for (const key of HISTORY_KEYS) {
       for (const value of ["same", "changed"]) {

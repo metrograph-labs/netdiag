@@ -7,6 +7,7 @@ import type { CoverageWorld } from "../coverage.ts";
 import { faultClass, faultsOf, NO_FAULT, type FaultTerm } from "../grammar.ts";
 import { DNS_TIMEOUT_MS, HTTP_TIMEOUT_MS, type Visit } from "../run.ts";
 import { SIM_PING_COUNT, simCases, type SimCase, type SimHistory } from "./cases.ts";
+import { SIM_LOG_GRANTS, simLogs } from "./logs.ts";
 import { SIM_ADDRESSES, SIM_RANGES, SimNetwork, type PlacedFault, type SimSetup } from "./network.ts";
 import { interfacesOf, simDnsProbe, simHttpProbe } from "./probes.ts";
 import { simTools } from "./tools.ts";
@@ -122,18 +123,18 @@ function withHistory(host: VisitHost, history: ReadonlyMap<string, HostHistory>)
 
 /** This function visits one case once, with its history. The random source of the network comes from the seed. */
 async function visitOnce(labCase: SimCase, seed: string, pings?: number): Promise<{ visit: Visit; silent: readonly PlacedFault[] }> {
-  return visitWorld({ term: labCase.term, medium: labCase.medium, ipv6: labCase.ipv6 }, seed, await caseHistory(labCase), pings);
+  return visitWorld({ term: labCase.term, medium: labCase.medium, ipv6: labCase.ipv6 }, seed, await caseHistory(labCase), { pings, logs: labCase.logs });
 }
 
 /** This function visits one world once, with the history of its hosts. The random source of the network comes from the seed. */
-async function visitWorld(setup: SimSetup, seed: string, history: ReadonlyMap<string, HostHistory>, pings: number = SIM_PING_COUNT): Promise<{ visit: Visit; silent: readonly PlacedFault[] }> {
+async function visitWorld(setup: SimSetup, seed: string, history: ReadonlyMap<string, HostHistory>, options: { readonly pings?: number | undefined; readonly logs?: boolean | undefined } = {}): Promise<{ visit: Visit; silent: readonly PlacedFault[] }> {
   const clock = fakeClock(0);
   const net = new SimNetwork(setup, random(seed));
   const facts: Fact[] = [];
   const primary = new Set<string>();
   const problems: string[] = [];
   const steps: VisitStep[] = [];
-  const input: VisitInput = { ...SIM_INPUT, target: withHistory(SIM_INPUT.target, history), references: SIM_INPUT.references?.map((each) => withHistory(each, history)) };
+  const input: VisitInput = { ...SIM_INPUT, grants: options.logs === true ? [...grants, ...SIM_LOG_GRANTS] : grants, target: withHistory(SIM_INPUT.target, history), references: SIM_INPUT.references?.map((each) => withHistory(each, history)) };
   const visit = visitTarget(input, {
     clock,
     tools: simTools(net, clock),
@@ -141,7 +142,9 @@ async function visitWorld(setup: SimSetup, seed: string, history: ReadonlyMap<st
     interfaces: () => interfacesOf(net),
     // A real visit reads the Wi-Fi tool on each computer. On a wired case, `iw dev` lists no interface.
     wifi: true,
-    pingCount: pings,
+    pingCount: options.pings ?? SIM_PING_COUNT,
+    // The lookup is a choice of the user. The real probe sends its requests to the model of the search service.
+    logs: options.logs === true ? simLogs(net, clock) : undefined,
     mtrCycles: 0,
     mtu: "auto",
     dnsTimeoutMs: DNS_TIMEOUT_MS,

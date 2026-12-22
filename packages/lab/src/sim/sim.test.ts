@@ -8,7 +8,7 @@ import { fault, faults, faultsOf, faultValues, GRAMMAR_ENGINE, NO_FAULT, OPTION_
 import { REFERENCE_NAME, TARGET_NAME } from "../cases.ts";
 import { DNS_TIMEOUT_MS, evidenceOfLabel, readVisit, type Visit } from "../run.ts";
 import { BARS_FOLDER } from "../worlds.ts";
-import { CASES_PER_CLASS, SIM_BANDS, SIM_CLASSES, SIM_HISTORY_SHARES, SIM_PING_COUNT, SIM_ROTATIONS, simCases, type SimCase, type SimHistory } from "./cases.ts";
+import { CASES_PER_CLASS, SIM_BANDS, SIM_CLASSES, SIM_HISTORY_SHARES, SIM_LOGS_SHARE, SIM_PING_COUNT, SIM_ROTATIONS, simCases, type SimCase, type SimHistory } from "./cases.ts";
 import { gapSizeProblems, type GapCount } from "./gap-counts.ts";
 import { gapOf, SIM_GAPS, twinCase } from "./gaps.ts";
 import { baseRtt, SimNetwork, type Medium } from "./network.ts";
@@ -26,6 +26,7 @@ import {
   caseVariant,
   closedGaps,
   falseActionProblems,
+  gapBarProblems,
   gapsText,
   historiesText,
   gateCalibration,
@@ -53,8 +54,8 @@ import { caseHistory, SIM_HASHER, SIM_VISITS, simVisit, visitSim } from "./world
 const HEALTHY: FaultTerm = { space: GRAMMAR_ENGINE, stages: {} };
 
 /** This function gives a case of the simulated world for one term. */
-function simCase(term: FaultTerm, medium: Medium = "wired", ipv6 = false, history: SimHistory = "unknown"): SimCase {
-  return { id: "test", truth: termClasses(term)[0] ?? NO_FAULT, signs: [], term, medium, ipv6, history, seed: "sim-test:1" };
+function simCase(term: FaultTerm, medium: Medium = "wired", ipv6 = false, history: SimHistory = "unknown", logs = false): SimCase {
+  return { id: "test", truth: termClasses(term)[0] ?? NO_FAULT, signs: [], term, medium, ipv6, history, logs, seed: "sim-test:1" };
 }
 
 /** This function gives the values of the facts of one kind, for one address or for each address. */
@@ -309,10 +310,11 @@ describe("the known gaps of the simulated world", () => {
   const privateRoot = fault("tls/wrong", { place: "server", kind: "private" });
   const brokenChain = fault("tls/wrong", { place: "server", kind: "chain" });
 
-  it("hold the healthy cases with a private root and no history or a rotated history, and no case of another class or of another kind", () => {
+  it("hold the healthy cases with a private root, no lookup in the logs, and no history or a rotated history, and no case of another class or of another kind", () => {
     expect(gapOf(simCase(privateRoot))?.id).toBe("none/private-root");
     expect(gapOf(simCase(privateRoot, "wired", false, "rotated"))?.id).toBe("none/private-root");
     expect(gapOf(simCase(privateRoot, "wired", false, "known"))).toBeUndefined();
+    expect(gapOf(simCase(privateRoot, "wired", false, "unknown", true))).toBeUndefined();
     expect(gapOf({ truth: NO_FAULT, term: privateRoot })?.id).toBe("none/private-root");
     expect(gapOf(simCase(brokenChain))).toBeUndefined();
     expect(gapOf(simCase(HEALTHY))).toBeUndefined();
@@ -335,6 +337,40 @@ describe("the known gaps of the simulated world", () => {
       }
     }
   }, 60_000);
+
+  it("end with a lookup in the certificate logs: a case and its twin then differ only in tls.logged, and each one gets its class", async () => {
+    const gap = SIM_GAPS[0];
+    if (gap === undefined) throw new Error("SIM_GAPS has no gap.");
+    for (const history of gap.histories ?? []) {
+      const permitted = simCase(privateRoot, "wired", true, history, true);
+      const [own, twin] = [await visitAndRead(permitted), await visitAndRead(twinCase(permitted, gap))];
+      const labels = (visit: Visit): string[] => (visit.status === "visited" ? readEvidence(visit.facts, visit.read).evidence.map((each) => `${each.feature}=${each.value}@${each.primary ? 1 : 0}`).sort() : []);
+      expect(labels(own.visit).filter((each) => !labels(twin.visit).includes(each)), history).toEqual(["tls.logged=none@1"]);
+      expect(labels(twin.visit).filter((each) => !labels(own.visit).includes(each)), history).toEqual(["tls.logged=logged@1"]);
+      expect([own.predicted, twin.predicted], history).toEqual([NO_FAULT, "tls.proxy"]);
+    }
+  });
+
+  it("look up a name only with the permission of the user and an unknown root", async () => {
+    const lookups = async (labCase: SimCase): Promise<string[]> => {
+      const visit = await visitSim(labCase);
+      return visit.status === "visited" ? visit.facts.filter((fact) => fact.kind === "tls.transparency").map((fact) => String((fact.value as { outcome: string }).outcome)) : [];
+    };
+    expect(await lookups(simCase(privateRoot, "wired", false, "unknown", true))).toEqual(["none"]);
+    expect(await lookups(simCase(privateRoot))).toEqual([]);
+    expect(await lookups(simCase(HEALTHY, "wired", false, "unknown", true))).toEqual([]);
+    // A chain with no intermediate ends at no known root, so the visit asks. The logs have the certificate of its public authority.
+    expect(await lookups(simCase(brokenChain, "wired", false, "unknown", true))).toEqual(["found"]);
+  });
+
+  it("give a problem for a gap with no bars on the gate seeds, and for no small gap on other seeds", () => {
+    const gap = SIM_GAPS[0];
+    if (gap === undefined) throw new Error("SIM_GAPS has no gap.");
+    const runs = (count: number) => [{ gap, scores: Array.from({ length: count }, () => ({ catalog: "", classes: {} })), bars: { tag: "err" as const, error: ["No bars."] } }];
+    expect(gapBarProblems(SIM_SEEDS, runs(4))).toEqual([`The gap ${gap.id}: No bars.`]);
+    expect(gapBarProblems([21, 22, 23, 24, 25], runs(4))).toEqual([]);
+    expect(gapBarProblems([21, 22, 23, 24, 25], runs(5))).toEqual([`The gap ${gap.id}: No bars.`]);
+  });
 
   it("give a problem when the bar of a gap gets to the bar of its class", () => {
     const gap = SIM_GAPS[0];
@@ -368,6 +404,8 @@ describe("the history of the simulated world", () => {
       const share = cases.filter((each) => each.history === history).length / cases.length;
       expect(Math.abs(share - SIM_HISTORY_SHARES[history]), history).toBeLessThan(history === "unknown" || history === "known" ? 0.05 : 0.015);
     }
+    const permitted = cases.filter((each) => each.logs).length / cases.length;
+    expect(Math.abs(permitted - SIM_LOGS_SHARE)).toBeLessThan(0.05);
     const strip = (each: SimCase) => ({ ...each, history: undefined });
     expect(simCases(1, 40).map(strip)).toEqual(cases.map(strip));
   });

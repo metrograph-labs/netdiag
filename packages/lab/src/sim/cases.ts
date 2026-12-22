@@ -48,12 +48,17 @@ function rotationOf(at: number): SimHistory {
   return SIM_ROTATIONS.find((history) => (left -= SIM_HISTORY_SHARES[history]) < 0) ?? "rotated-reference";
 }
 
+/** The share of the cases where the user permits a lookup in the certificate logs. The gate then holds the two kinds of check. */
+export const SIM_LOGS_SHARE = 0.5;
+
 /** One case of the simulated world: a term of the grammar, the medium of the client, if the world has IPv6, and the history. */
 export interface SimCase extends CaseBase {
   readonly term: FaultTerm;
   readonly medium: Medium;
   readonly ipv6: boolean;
   readonly history: SimHistory;
+  /** The user permits a lookup in the certificate logs. The visit looks up a name only after a handshake with a private root. */
+  readonly logs: boolean;
   /** The seed of the random source of the network of the case. */
   readonly seed: string;
 }
@@ -188,7 +193,8 @@ export function classTerms(label: string, seed: number, n: number = CASES_PER_CL
 /**
  * This function gives the plan of one seed: the cases of each class, with a medium and IPv6 that each term needs. The
  * history of each case comes from a random source of its own, so the history does not change the other draws. The hosts
- * of a rotation come from one more source, so they do not change which cases have a rotation.
+ * of a rotation come from one more source, so they do not change which cases have a rotation. The permission of the
+ * lookup in the certificate logs has its own source too.
  */
 export function simCases(seed: number, n: number = CASES_PER_CLASS): readonly SimCase[] {
   const cases: SimCase[] = [];
@@ -196,13 +202,14 @@ export function simCases(seed: number, n: number = CASES_PER_CLASS): readonly Si
     const draw = random(`sim:${seed}:${label}:world`);
     const histories = random(`sim:${seed}:${label}:history`);
     const rotations = random(`sim:${seed}:${label}:rotation`);
+    const permits = random(`sim:${seed}:${label}:logs`);
     classTerms(label, seed, n).forEach((term, index) => {
       const needs = termNeeds(term);
       const medium: Medium = needs.includes("wifi") || draw.chance(0.5) ? "wifi" : "wired";
       const ipv6 = needs.includes("ipv6") || draw.chance(0.5);
       const history: SimHistory = histories.chance(SIM_HISTORY_SHARES.unknown) ? "unknown" : histories.chance(ROTATED_SHARE / (1 - SIM_HISTORY_SHARES.unknown)) ? rotationOf(rotations.range(0, 1)) : "known";
       const id = `${label}#${index + 1}`;
-      cases.push({ id, truth: label, signs: [], term, medium, ipv6, history, seed: `sim:${seed}:${id}` });
+      cases.push({ id, truth: label, signs: [], term, medium, ipv6, history, logs: permits.chance(SIM_LOGS_SHARE), seed: `sim:${seed}:${id}` });
     });
   }
   return cases;

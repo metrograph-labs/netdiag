@@ -5,7 +5,7 @@ import { GRAMMAR_ENGINE, NO_FAULT, type FaultTerm } from "../grammar.ts";
 import { actionLimits, actionRates, type SimCalibration, type SimOutcome } from "./report.ts";
 
 const HEALTHY: FaultTerm = { space: GRAMMAR_ENGINE, stages: {} };
-const PLAIN: SimCase = { id: "test", truth: NO_FAULT, signs: [], term: HEALTHY, medium: "wired", ipv6: false, history: "known", seed: "fresh-test:1" };
+const PLAIN: SimCase = { id: "test", truth: NO_FAULT, signs: [], term: HEALTHY, medium: "wired", ipv6: false, history: "known", logs: false, seed: "fresh-test:1" };
 const COMMIT = "ab0ce447c1f0d2b5a6e8f9900112233445566778";
 
 describe("the fresh seeds of a commit", () => {
