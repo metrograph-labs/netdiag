@@ -55,6 +55,7 @@ export const FEATURE_NAMES: Readonly<Record<string, string>> = {
   "tls.ratio": "The time of the TLS handshake",
   "tls.trust": "The root of the certificate",
   "tls.root": "The root against the last good check",
+  "tls.logged": "The name in the certificate logs",
   "http.status": "The HTTP status",
   "http.ttfb": "The time to the first byte",
 };

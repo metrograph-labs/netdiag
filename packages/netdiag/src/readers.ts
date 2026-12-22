@@ -16,6 +16,7 @@ import {
   TCP_CONNECT,
   BASELINE_KINDS,
   TLS_HANDSHAKE,
+  TLS_TRANSPARENCY,
   WIFI_INTERFACES,
   WIFI_LINK,
   type ConnectOutcome,
@@ -28,12 +29,14 @@ import {
   type LinkState,
   type LinkStateValue,
   type MtuStop,
+  type NameTransparency,
   type PathMtu,
   type PathReport,
   type PathTrace,
   type TcpConnect,
   type Baseline,
   type TlsHandshake,
+  type TransparencyOutcome,
   type Trust,
   type WifiInterfaces,
   type WifiLink,
@@ -123,6 +126,9 @@ export const TLS_HANDSHAKE_VALUES: Readonly<Partial<Record<HandshakeOutcome, str
 /** The value of the feature `tls.trust` for each trust. A chain that ends at no root of the store has no public root. */
 export const TLS_TRUST_VALUES: Readonly<Record<Trust, string>> = { public: "public", private: "private", none: "private" };
 
+/** The value of the feature `tls.logged` for each outcome of a lookup in the certificate logs. A lookup that failed gives no value. */
+export const TLS_LOGGED_VALUES: Readonly<Partial<Record<TransparencyOutcome, string>>> = { found: "logged", none: "none" };
+
 /** The value of the feature `icmp.reply` for each outcome of the ICMP echo requests to an address. */
 export const ICMP_REPLY_VALUES: Readonly<Partial<Record<EchoOutcome, string>>> = { reply: "reply", none: "none", unreachable: "unreachable" };
 
@@ -171,6 +177,7 @@ interface Facts {
   readonly dns: Fact<DnsAnswer>[];
   readonly tcp: Fact<TcpConnect>[];
   readonly tls: Fact<TlsHandshake>[];
+  readonly logs: Fact<NameTransparency>[];
   readonly baseline: Fact<Baseline>[];
   readonly http: Fact<HttpResponse>[];
   readonly icmp: Fact<IcmpEcho>[];
@@ -195,6 +202,7 @@ export const FEATURE_SOURCES: Readonly<Record<string, readonly (readonly string[
   "tls.handshake": [[TLS_HANDSHAKE.kind]],
   "tls.trust": [[TLS_HANDSHAKE.kind]],
   "tls.ratio": [[TLS_HANDSHAKE.kind, TCP_CONNECT.kind]],
+  "tls.logged": [[TLS_TRANSPARENCY.kind, TLS_HANDSHAKE.kind]],
   ...Object.fromEntries(HISTORY_KEYS.map((key) => [key.feature, [[key.kind.kind, BASELINE_KINDS[key.kind.layer].kind]]])),
   "http.status": [[HTTP_RESPONSE.kind]],
   "http.ttfb": [[HTTP_RESPONSE.kind, TCP_CONNECT.kind]],
@@ -239,6 +247,7 @@ const READ_KINDS: readonly [keyof Facts, FactKind<unknown>][] = [
   ["dns", DNS_ANSWER],
   ["tcp", TCP_CONNECT],
   ["tls", TLS_HANDSHAKE],
+  ["logs", TLS_TRANSPARENCY],
   ...Object.values(BASELINE_KINDS).map((kind): [keyof Facts, FactKind<unknown>] => ["baseline", kind]),
   ["http", HTTP_RESPONSE],
   ["icmp", ICMP_ECHO],
@@ -272,13 +281,15 @@ const READ_KINDS: readonly [keyof Facts, FactKind<unknown>][] = [
  * - A fact with the value of a key of `HISTORY_KEYS` and a baseline of that key and host gives the feature of the key.
  *   The feature is `same` when the baseline has the value, and `changed` when it does not. For example, a handshake
  *   gives `tls.root`.
+ * - A fact `tls.transparency` gives `tls.logged` only when a handshake of its name has a private root, and the history
+ *   does not explain that root. A name with a public root is in the logs in each case, so the feature then tells nothing.
  * - A trace of `traceroute` gives no evidence. The catalog has no feature for the hops of a path.
  */
 export function readEvidence(facts: readonly Fact[], options: ReadOptions = {}): Reading {
   const primaryOf = options.primary ?? (() => true);
   const slots = new Map<string, Slot>();
   const skipped: Skipped[] = [];
-  const sorted: Facts = { dns: [], tcp: [], tls: [], baseline: [], http: [], icmp: [], report: [], trace: [], link: [], mtu: [], wifi: [], radios: [] };
+  const sorted: Facts = { dns: [], tcp: [], tls: [], logs: [], baseline: [], http: [], icmp: [], report: [], trace: [], link: [], mtu: [], wifi: [], radios: [] };
 
   for (const fact of facts) {
     const entry = READ_KINDS.find(([, kind]) => kind.kind === fact.kind);
@@ -403,6 +414,25 @@ export function readEvidence(facts: readonly Fact[], options: ReadOptions = {}):
     if (handshake.certificate !== undefined) note("tls.trust", group, fact, TLS_TRUST_VALUES[handshake.certificate.trust]);
     const tcp = handshake.outcome === "ok" || handshake.outcome === "cert-error" ? roundTrip(connectBefore(fact, handshake)) : undefined;
     if (tcp !== undefined) note("tls.ratio", group, fact, binOf(TLS_RATIO_BINS, ratio(handshake.ms, tcp)));
+  }
+
+  for (const fact of sorted.logs) {
+    const value = TLS_LOGGED_VALUES[fact.value.outcome];
+    if (value === undefined) {
+      skip(fact, "tls.logged", fact.value.outcome);
+      continue;
+    }
+    const open = sorted.tls.some(
+      (tls) =>
+        tls.value.servername?.toLowerCase() === fact.value.name &&
+        tls.value.certificate !== undefined &&
+        TLS_TRUST_VALUES[tls.value.certificate.trust] === "private" &&
+        primaryOf(tls) === primaryOf(fact) &&
+        !explained.has(`${tls.id}\u0000tls.trust`) &&
+        !ofBrokenFamily(tls, tls.value.address, true),
+    );
+    if (open) note("tls.logged", fact.value.name, fact, value);
+    else skipped.push({ fact: fact.id, reason: `No handshake of ${fact.value.name} has a private root to explain, so the logs give no evidence.` });
   }
 
   for (const fact of sorted.http) {

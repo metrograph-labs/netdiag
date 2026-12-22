@@ -6,7 +6,7 @@ import { REFERENCE_NAME, TARGET_NAME } from "../cases.ts";
 import type { CoverageWorld } from "../coverage.ts";
 import { faultClass, faultsOf, NO_FAULT, type FaultTerm } from "../grammar.ts";
 import { DNS_TIMEOUT_MS, HTTP_TIMEOUT_MS, type Visit } from "../run.ts";
-import { SIM_PING_COUNT, simCases, type SimCase } from "./cases.ts";
+import { SIM_PING_COUNT, simCases, type SimCase, type SimHistory } from "./cases.ts";
 import { SIM_ADDRESSES, SIM_RANGES, SimNetwork, type PlacedFault, type SimSetup } from "./network.ts";
 import { interfacesOf, simDnsProbe, simHttpProbe } from "./probes.ts";
 import { simTools } from "./tools.ts";
@@ -23,8 +23,14 @@ const SIM_WALL = "2026-11-17T00:00:00.000Z";
 /** The time of the good check of each history of the simulated world: one day before the visit. */
 const SIM_CHECKED = "2026-11-16T00:00:00.000Z";
 
-/** The epoch of the roots in the good check of a case with a rotated history. The visit of each case has the epoch 0. */
-const ROTATED_EPOCH = 1;
+/** The epochs of the roots in the good check of each history. The visit of each case has the epoch 0 at each end. */
+const HISTORY_EPOCHS: Readonly<Record<SimHistory, SimSetup["epochs"]>> = {
+  unknown: undefined,
+  known: undefined,
+  rotated: { target: 1, reference: 1 },
+  "rotated-target": { target: 1 },
+  "rotated-reference": { reference: 1 },
+};
 
 /** The hasher of the histories of the simulated world. Its key is fixed, so two runs give the same hashes. A computer keeps a random key. */
 export const SIM_HASHER: HistoryHasher = machineHasher(createHash("sha256").update("netdiag simulated history").digest());
@@ -46,6 +52,14 @@ export const SIM_INPUT: VisitInput = {
  */
 export const SIM_VISITS = 10;
 
+/** The options of the visits of one case. */
+export interface SimVisitOptions {
+  /** The most visits of the case. The default is `SIM_VISITS`. A user makes one check, so a sweep of a floor gives 1. */
+  readonly most?: number | undefined;
+  /** The number of echo requests to each address. The default is `SIM_PING_COUNT`. */
+  readonly pings?: number | undefined;
+}
+
 /** A visit of a case, the number of visits of the case, and the faults that passed each of their draws in the last visit. */
 export interface SimVisit {
   readonly visit: Visit;
@@ -58,13 +72,14 @@ export interface SimVisit {
  * has no sign of the fault. Thus no diagnosis can name the fault, and the function visits the case again with a new
  * seed, `SIM_VISITS` times or fewer. A fault that is silent in each visit gives a problem, so the case has no read.
  */
-export async function simVisit(labCase: SimCase): Promise<SimVisit> {
+export async function simVisit(labCase: SimCase, options: SimVisitOptions = {}): Promise<SimVisit> {
+  const most = options.most ?? SIM_VISITS;
   for (let visits = 1; ; visits += 1) {
-    const { visit, silent } = await visitOnce(labCase, visits === 1 ? labCase.seed : `${labCase.seed}/visit-${visits}`);
+    const { visit, silent } = await visitOnce(labCase, visits === 1 ? labCase.seed : `${labCase.seed}/visit-${visits}`, options.pings);
     if (silent.length === 0) return { visit, visits, silent };
-    if (visits >= SIM_VISITS) {
+    if (visits >= most) {
       const names = silent.map((fault) => `${fault.option} at ${fault.place}`).join(", ");
-      const problem = `The faults ${names} passed each of their draws in ${SIM_VISITS} visits.`;
+      const problem = `The faults ${names} passed each of their draws in ${most} visits.`;
       return { visit: visit.status === "visited" ? { ...visit, problems: [...visit.problems, problem] } : visit, visits, silent };
     }
   }
@@ -84,13 +99,13 @@ const histories = new Map<string, Promise<ReadonlyMap<string, HostHistory>>>();
  * - A case with the history `unknown` has no history.
  * - Else the history is of a good check of the world of the case without its faults. The parts of the term that are no
  *   fault stay, for example a private root that the clients trust.
- * - In a case with the history `rotated`, the good check has the roots of the next epoch.
+ * - In a case with a rotated history, the good check has the root of the next epoch at each end that the history rotates.
  */
 export function caseHistory(labCase: SimCase): Promise<ReadonlyMap<string, HostHistory>> {
   if (labCase.history === "unknown") return Promise.resolve(new Map());
   const [first, second] = faultsOf(labCase.term).filter((choice) => faultClass(choice) === NO_FAULT);
   const term: FaultTerm = { space: labCase.term.space, stages: { ...(first === undefined ? {} : { fault: first }), ...(second === undefined ? {} : { second }) } };
-  const setup: SimSetup = { term, medium: labCase.medium, ipv6: labCase.ipv6, epoch: labCase.history === "rotated" ? ROTATED_EPOCH : 0 };
+  const setup: SimSetup = { term, medium: labCase.medium, ipv6: labCase.ipv6, epochs: HISTORY_EPOCHS[labCase.history] };
   const key = JSON.stringify(setup);
   const known = histories.get(key);
   if (known !== undefined) return known;
@@ -106,12 +121,12 @@ function withHistory(host: VisitHost, history: ReadonlyMap<string, HostHistory>)
 }
 
 /** This function visits one case once, with its history. The random source of the network comes from the seed. */
-async function visitOnce(labCase: SimCase, seed: string): Promise<{ visit: Visit; silent: readonly PlacedFault[] }> {
-  return visitWorld({ term: labCase.term, medium: labCase.medium, ipv6: labCase.ipv6 }, seed, await caseHistory(labCase));
+async function visitOnce(labCase: SimCase, seed: string, pings?: number): Promise<{ visit: Visit; silent: readonly PlacedFault[] }> {
+  return visitWorld({ term: labCase.term, medium: labCase.medium, ipv6: labCase.ipv6 }, seed, await caseHistory(labCase), pings);
 }
 
 /** This function visits one world once, with the history of its hosts. The random source of the network comes from the seed. */
-async function visitWorld(setup: SimSetup, seed: string, history: ReadonlyMap<string, HostHistory>): Promise<{ visit: Visit; silent: readonly PlacedFault[] }> {
+async function visitWorld(setup: SimSetup, seed: string, history: ReadonlyMap<string, HostHistory>, pings: number = SIM_PING_COUNT): Promise<{ visit: Visit; silent: readonly PlacedFault[] }> {
   const clock = fakeClock(0);
   const net = new SimNetwork(setup, random(seed));
   const facts: Fact[] = [];
@@ -126,7 +141,7 @@ async function visitWorld(setup: SimSetup, seed: string, history: ReadonlyMap<st
     interfaces: () => interfacesOf(net),
     // A real visit reads the Wi-Fi tool on each computer. On a wired case, `iw dev` lists no interface.
     wifi: true,
-    pingCount: SIM_PING_COUNT,
+    pingCount: pings,
     mtrCycles: 0,
     mtu: "auto",
     dnsTimeoutMs: DNS_TIMEOUT_MS,

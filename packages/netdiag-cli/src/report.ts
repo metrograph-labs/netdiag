@@ -1,4 +1,5 @@
 import {
+  BASELINE_KINDS,
   DNS_ANSWER,
   LOOKUP_KINDS,
   NATIVE_KINDS,
@@ -14,11 +15,13 @@ import {
   isFactOf,
   readEvidence,
   readFact,
+  type Baseline,
   type Cause,
   type Diagnosis,
   type Evidence,
   type Fact,
   type Grant,
+  type HistoryHasher,
   type LossHop,
   type LossNetwork,
   type LossOrigin,
@@ -96,15 +99,16 @@ function addressedRoles(plan: CheckPlan, facts: readonly CheckFact[]): Set<Visit
  * - A fact of the role `target` gives primary evidence. A fact of each other role gives reference evidence.
  * - The report finds the facts of the target by their role, not by their position. Thus a first step of the role
  *   `local` is not a problem.
+ * - With the hasher of the history, the facts of a host compare with its last good check. The report has no value of it.
  * - The causes come from `diagnose` with `STANDARD_CATALOG`. The next steps come from `nextSteps`.
  */
-export function reportOf(plan: CheckPlan, steps: readonly VisitStep[]): CheckReport {
+export function reportOf(plan: CheckPlan, steps: readonly VisitStep[], history?: HistoryHasher): CheckReport {
   const facts: CheckFact[] = steps.flatMap((step) => (step.kind === "fact" ? [{ role: step.role, host: step.host, fact: step.fact }] : []));
   const problems: CheckProblem[] = steps.flatMap((step) => (step.kind === "problem" ? [{ role: step.role, host: step.host, problem: step.problem }] : []));
   const primary = new Set(facts.filter((item) => item.role === "target").map((item) => item.fact.id));
   const reading = readEvidence(
     facts.map((item) => item.fact),
-    { primary: (fact) => primary.has(fact.id), gateway: plan.visit.gateway },
+    { primary: (fact) => primary.has(fact.id), gateway: plan.visit.gateway, history },
   );
   const diagnosis = diagnose(STANDARD_CATALOG, reading.evidence);
   const choices = nextSteps(diagnosis, plan, addressedRoles(plan, facts));
@@ -250,6 +254,9 @@ export function originLines(origin: LossOrigin): string[] {
   return [`  ${originText(origin)}`, bound, ...hint, ...networks];
 }
 
+/** The kinds of the baseline facts, one for each layer. */
+const HISTORY_FACTS: ReadonlySet<string> = new Set(Object.values(BASELINE_KINDS).map((kind) => kind.kind));
+
 /** The indent of the lines under a cause. */
 const UNDER = " ".repeat(8);
 
@@ -270,6 +277,11 @@ export function formatReport(report: CheckReport): string[] {
   lines.push("");
   if (report.next === null) lines.push("The next step", "  netdiag has no probe that can tell more about these causes.");
   else lines.push(`The next step (it can give ${report.next.gain.toFixed(2)} bits of information about the causes)`, `  ${report.next.step}`);
+  const checked = new Map(report.facts.flatMap((item) => (HISTORY_FACTS.has(item.fact.kind) ? [[item.host, (item.fact.value as Baseline).checked]] : [])));
+  if (checked.size > 0) {
+    lines.push("", `The history of the good checks (${checked.size})`);
+    for (const [host, time] of checked) lines.push(`  ${host}: the last good check was at ${time}.`);
+  }
   if (report.problems.length > 0) {
     lines.push("", `The problems of the visit (${report.problems.length})`);
     for (const item of report.problems) lines.push(`  ${subjectText(item.role, item.host)}: ${item.problem}`);
@@ -303,7 +315,7 @@ const SUM_TOLERANCE = 1e-6;
 
 const CAUSE_KINDS: ReadonlySet<unknown> = new Set(["none", "fault", "unknown"]);
 const ROLES: ReadonlySet<unknown> = new Set(VISIT_ROLES);
-const FACT_KINDS = [...NATIVE_KINDS, ...TOOL_KINDS, ...LOOKUP_KINDS];
+const FACT_KINDS = [...NATIVE_KINDS, ...TOOL_KINDS, ...LOOKUP_KINDS, ...Object.values(BASELINE_KINDS)];
 
 type Fields = Readonly<Record<string, unknown>>;
 

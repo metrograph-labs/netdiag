@@ -51,10 +51,11 @@ DEFAULT_MAX_BYTES: build/index.d.ts#DEFAULT_MAX_BYTES
 DEFAULT_MAX_PORTS_PER_HOST: build/core.chunk.d.ts#DEFAULT_MAX_PORTS_PER_HOST
 DEFAULT_MTR_CYCLES: build/counts.chunk.d.ts#DEFAULT_MTR_CYCLES
 DEFAULT_ORIGIN_TIMEOUT_MS: build/index.d.ts#DEFAULT_ORIGIN_TIMEOUT_MS
-DEFAULT_OWNER_REDIRECTS: build/index.d.ts#DEFAULT_OWNER_REDIRECTS
+DEFAULT_OWNER_REDIRECTS: build/core.chunk.d.ts#DEFAULT_OWNER_REDIRECTS
 DEFAULT_PING_COUNT: build/counts.chunk.d.ts#DEFAULT_PING_COUNT
-DEFAULT_RDAP_BODY: build/index.d.ts#DEFAULT_RDAP_BODY
+DEFAULT_RDAP_BODY: build/core.chunk.d.ts#DEFAULT_RDAP_BODY
 DEFAULT_TIMEOUT_MS: build/index.d.ts#DEFAULT_TIMEOUT_MS
+DEFAULT_TRANSPARENCY_BODY: build/core.chunk.d.ts#DEFAULT_TRANSPARENCY_BODY
 DEFAULT_WHOIS_REPLY: build/core.chunk.d.ts#DEFAULT_WHOIS_REPLY
 DEFAULT_ZONE_TIMEOUT_MS: build/index.d.ts#DEFAULT_ZONE_TIMEOUT_MS
 DNS_ANSWER: build/counts.chunk.d.ts#DNS_ANSWER
@@ -79,9 +80,13 @@ type DnsService: build/core.chunk.d.ts#DnsService
 type DnsServiceMatch: build/core.chunk.d.ts#DnsServiceMatch
 DomainRegistration: build/counts.chunk.d.ts#DomainRegistration
 ECHO_OUTCOMES: build/counts.chunk.d.ts#ECHO_OUTCOMES
+ESTIMATE_METER: build/index.d.ts#ESTIMATE_METER
+ESTIMATE_METRICS: build/core.chunk.d.ts#ESTIMATE_METRICS
 ETHERNET_MTU: build/counts.chunk.d.ts#ETHERNET_MTU
 type EchoMetrics: build/core.chunk.d.ts#EchoMetrics
 EchoOutcome: build/counts.chunk.d.ts#EchoOutcome
+type Estimate: build/core.chunk.d.ts#Estimate
+type EstimateName: build/core.chunk.d.ts#EstimateName
 type Evidence: build/index.chunk2.d.ts#Evidence
 type Expectation: build/index.chunk2.d.ts#Expectation
 FEATURE_SOURCES: build/core.chunk.d.ts#FEATURE_SOURCES
@@ -131,6 +136,7 @@ type InterfaceAddress: build/index.d.ts#InterfaceAddress
 type InterfaceTable: build/index.d.ts#InterfaceTable
 JITTER_GAIN: build/core.chunk.d.ts#JITTER_GAIN
 KEPT_FIELDS: build/index.d.ts#KEPT_FIELDS
+type KindScale: build/index.chunk2.d.ts#KindScale
 type KindShare: build/index.chunk2.d.ts#KindShare
 LAB_BAR_STEP: build/index.chunk2.d.ts#LAB_BAR_STEP
 LAB_RECORD_FORMAT: build/index.chunk2.d.ts#LAB_RECORD_FORMAT
@@ -162,6 +168,7 @@ LinkInterface: build/counts.chunk.d.ts#LinkInterface
 type LinkRaw: build/index.d.ts#LinkRaw
 LinkState: build/counts.chunk.d.ts#LinkState
 LinkStateValue: build/counts.chunk.d.ts#LinkStateValue
+type LoggedCertificates: build/core.chunk.d.ts#LoggedCertificates
 type LossDegree: build/index.chunk2.d.ts#LossDegree
 type LossEstimate: build/core.chunk.d.ts#LossEstimate
 type LossHop: build/core.chunk.d.ts#LossHop
@@ -171,11 +178,13 @@ type LossStart: build/core.chunk.d.ts#LossStart
 type LossStep: build/index.chunk2.d.ts#LossStep
 MAX_DNS_TRIES: build/index.d.ts#MAX_DNS_TRIES
 MAX_JOINT_VALUES: build/index.chunk2.d.ts#MAX_JOINT_VALUES
+MAX_LOGGED_ISSUERS: build/core.chunk.d.ts#MAX_LOGGED_ISSUERS
 MAX_MTR_CYCLES: build/counts.chunk.d.ts#MAX_MTR_CYCLES
 MAX_OWNER_ADDRESSES: build/index.d.ts#MAX_OWNER_ADDRESSES
 MAX_PING_COUNT: build/counts.chunk.d.ts#MAX_PING_COUNT
 MAX_REGISTRATION_NAMES: build/index.d.ts#MAX_REGISTRATION_NAMES
 MAX_REGISTRY_TEXT: build/core.chunk.d.ts#MAX_REGISTRY_TEXT
+MAX_TRANSPARENCY_NAMES: build/core.chunk.d.ts#MAX_TRANSPARENCY_NAMES
 MAX_WHOIS_NAMES: build/core.chunk.d.ts#MAX_WHOIS_NAMES
 MAX_ZONE_ALIASES: build/index.d.ts#MAX_ZONE_ALIASES
 MAX_ZONE_NAMES: build/index.d.ts#MAX_ZONE_NAMES
@@ -195,6 +204,7 @@ NONE: build/index.chunk2.d.ts#NONE
 NO_CALIBRATION: build/index.chunk2.d.ts#NO_CALIBRATION
 type NameCertificate: build/index.d.ts#NameCertificate
 type NameRecord: build/index.d.ts#NameRecord
+NameTransparency: build/counts.chunk.d.ts#NameTransparency
 NameZone: build/counts.chunk.d.ts#NameZone
 type NameZoneLink: build/index.d.ts#NameZoneLink
 type NamesInput: build/index.d.ts#NamesInput
@@ -249,6 +259,7 @@ type ProbeChoice: build/index.chunk2.d.ts#ProbeChoice
 type ProbeContext: build/counts.chunk.d.ts#ProbeContext
 type ProbeMode: build/counts.chunk.d.ts#ProbeMode
 type ProbeOutcome: build/core.chunk.d.ts#ProbeOutcome
+type ProbeValue: build/index.chunk2.d.ts#ProbeValue
 RDAP_BOOTSTRAP: build/core.chunk.d.ts#RDAP_BOOTSTRAP
 RDAP_DNS_BOOTSTRAP: build/core.chunk.d.ts#RDAP_DNS_BOOTSTRAP
 RDAP_DOMAIN_REGISTRIES: build/core.chunk.d.ts#RDAP_DOMAIN_REGISTRIES
@@ -263,10 +274,10 @@ RTO_K: build/core.chunk.d.ts#RTO_K
 type RangeGrant: build/core.chunk.d.ts#RangeGrant
 type RankOptions: build/index.chunk2.d.ts#RankOptions
 type RdapBootstrap: build/core.chunk.d.ts#RdapBootstrap
-type RdapExchange: build/index.d.ts#RdapExchange
-type RdapGet: build/index.d.ts#RdapGet
-type RdapReply: build/index.d.ts#RdapReply
-type RdapRequest: build/index.d.ts#RdapRequest
+type RdapExchange: build/core.chunk.d.ts#RdapExchange
+type RdapGet: build/core.chunk.d.ts#RdapGet
+type RdapReply: build/core.chunk.d.ts#RdapReply
+type RdapRequest: build/core.chunk.d.ts#RdapRequest
 type RdapService: build/core.chunk.d.ts#RdapService
 type Reach: build/index.chunk2.d.ts#Reach
 type ReachShare: build/index.chunk2.d.ts#ReachShare
@@ -299,6 +310,8 @@ type Scope: build/core.chunk.d.ts#Scope
 type ScopeDecision: build/core.chunk.d.ts#ScopeDecision
 Skipped: build/core.chunk.d.ts#Skipped
 type SoaRecord: build/index.d.ts#SoaRecord
+type Step: build/index.chunk2.d.ts#Step
+type StepOptions: build/index.chunk2.d.ts#StepOptions
 type Strength: build/index.chunk2.d.ts#Strength
 TCP_CONNECT: build/counts.chunk.d.ts#TCP_CONNECT
 TCP_CONNECT_VALUES: build/core.chunk.d.ts#TCP_CONNECT_VALUES
@@ -308,11 +321,16 @@ THROUGHPUT_OUTCOMES: build/counts.chunk.d.ts#THROUGHPUT_OUTCOMES
 THROUGHPUT_PROTOCOLS: build/counts.chunk.d.ts#THROUGHPUT_PROTOCOLS
 TLS_HANDSHAKE: build/counts.chunk.d.ts#TLS_HANDSHAKE
 TLS_HANDSHAKE_VALUES: build/core.chunk.d.ts#TLS_HANDSHAKE_VALUES
+TLS_LOGGED_VALUES: build/core.chunk.d.ts#TLS_LOGGED_VALUES
 TLS_PROBE: build/index.d.ts#TLS_PROBE
 TLS_RATIO_BINS: build/core.chunk.d.ts#TLS_RATIO_BINS
+TLS_TRANSPARENCY: build/counts.chunk.d.ts#TLS_TRANSPARENCY
 TLS_TRUST_VALUES: build/core.chunk.d.ts#TLS_TRUST_VALUES
 TOOL_KINDS: build/counts.chunk.d.ts#TOOL_KINDS
 TRACE_OUTCOMES: build/counts.chunk.d.ts#TRACE_OUTCOMES
+TRANSPARENCY_HOST: build/core.chunk.d.ts#TRANSPARENCY_HOST
+TRANSPARENCY_OUTCOMES: build/counts.chunk.d.ts#TRANSPARENCY_OUTCOMES
+TRANSPARENCY_PROBE_ID: build/core.chunk.d.ts#TRANSPARENCY_PROBE_ID
 TRUSTS: build/counts.chunk.d.ts#TRUSTS
 type Target: build/counts.chunk.d.ts#Target
 TcpConnect: build/counts.chunk.d.ts#TcpConnect
@@ -330,6 +348,11 @@ type TlsProbeOptions: build/index.d.ts#TlsProbeOptions
 type TlsRaw: build/index.d.ts#TlsRaw
 TraceHop: build/counts.chunk.d.ts#TraceHop
 TraceOutcome: build/counts.chunk.d.ts#TraceOutcome
+type TransparencyDecision: build/core.chunk.d.ts#TransparencyDecision
+type TransparencyInput: build/core.chunk.d.ts#TransparencyInput
+TransparencyOutcome: build/counts.chunk.d.ts#TransparencyOutcome
+type TransparencyProbeOptions: build/core.chunk.d.ts#TransparencyProbeOptions
+type TransparencyRaw: build/core.chunk.d.ts#TransparencyRaw
 Trust: build/counts.chunk.d.ts#Trust
 type TxtAnswer: build/index.d.ts#TxtAnswer
 type TxtQuery: build/index.d.ts#TxtQuery
@@ -409,6 +432,7 @@ checkActions: build/index.chunk2.d.ts#checkActions
 checkPolicy: build/index.chunk2.d.ts#checkPolicy
 chooseAction: build/index.chunk2.d.ts#chooseAction
 chooseByCost: build/index.chunk2.d.ts#chooseByCost
+chooseStep: build/index.chunk2.d.ts#chooseStep
 cidrContains: build/index.chunk.d.ts#cidrContains
 cidrSet: build/index.chunk.d.ts#cidrSet
 compileCatalog: build/index.chunk2.d.ts#compileCatalog
@@ -416,6 +440,7 @@ connectOutcome: build/index.d.ts#connectOutcome
 createRunner: build/core.chunk.d.ts#createRunner
 decideRegistration: build/index.d.ts#decideRegistration
 decideScope: build/core.chunk.d.ts#decideScope
+decideTransparency: build/core.chunk.d.ts#decideTransparency
 decideWhois: build/core.chunk.d.ts#decideWhois
 decideZone: build/index.d.ts#decideZone
 defineFactKind: build/counts.chunk.d.ts#defineFactKind
@@ -428,6 +453,8 @@ dnsOutcome: build/index.d.ts#dnsOutcome
 dnsServiceFor: build/core.chunk.d.ts#dnsServiceFor
 domainQuery: build/core.chunk.d.ts#domainQuery
 echoMetrics: build/core.chunk.d.ts#echoMetrics
+estimateAttributes: build/index.d.ts#estimateAttributes
+estimatesOf: build/core.chunk.d.ts#estimatesOf
 expand: build/index.chunk2.d.ts#expand
 explain: build/index.chunk2.d.ts#explain
 factsOf: build/counts.chunk.d.ts#factsOf
@@ -443,6 +470,7 @@ historyOf: build/core.chunk.d.ts#historyOf
 historyProbe: build/index.d.ts#historyProbe
 hostKind: build/counts.chunk.d.ts#hostKind
 httpProbe: build/index.d.ts#httpProbe
+identitiesOf: build/core.chunk.d.ts#identitiesOf
 interfaceOf: build/index.d.ts#interfaceOf
 ipVersion: build/index.chunk.d.ts#ipVersion
 ipdv: build/core.chunk.d.ts#ipdv
@@ -488,7 +516,9 @@ readEvidence: build/core.chunk.d.ts#readEvidence
 readFact: build/counts.chunk.d.ts#readFact
 readNetwork: build/core.chunk.d.ts#readNetwork
 readOrigin: build/core.chunk.d.ts#readOrigin
+readTransparency: build/core.chunk.d.ts#readTransparency
 readWhois: build/core.chunk.d.ts#readWhois
+recordEstimates: build/index.d.ts#recordEstimates
 registrationGrants: build/core.chunk.d.ts#registrationGrants
 registrationProbe: build/index.d.ts#registrationProbe
 resolvedGrant: build/core.chunk.d.ts#resolvedGrant
@@ -506,6 +536,9 @@ target: build/counts.chunk.d.ts#target
 tcpProbe: build/index.d.ts#tcpProbe
 temper: build/index.chunk2.d.ts#temper
 tlsProbe: build/index.d.ts#tlsProbe
+transparencyGrants: build/core.chunk.d.ts#transparencyGrants
+transparencyProbe: build/core.chunk.d.ts#transparencyProbe
+transparencyQuery: build/core.chunk.d.ts#transparencyQuery
 triesOf: build/index.d.ts#triesOf
 tryTimeoutOf: build/index.d.ts#tryTimeoutOf
 upInterfaces: build/index.d.ts#upInterfaces
@@ -583,9 +616,12 @@ type DnsService: build/core.chunk.d.ts#DnsService
 type DnsServiceMatch: build/core.chunk.d.ts#DnsServiceMatch
 DomainRegistration: build/counts.chunk.d.ts#DomainRegistration
 ECHO_OUTCOMES: build/counts.chunk.d.ts#ECHO_OUTCOMES
+ESTIMATE_METRICS: build/core.chunk.d.ts#ESTIMATE_METRICS
 ETHERNET_MTU: build/counts.chunk.d.ts#ETHERNET_MTU
 type EchoMetrics: build/core.chunk.d.ts#EchoMetrics
 EchoOutcome: build/counts.chunk.d.ts#EchoOutcome
+type Estimate: build/core.chunk.d.ts#Estimate
+type EstimateName: build/core.chunk.d.ts#EstimateName
 type Evidence: build/index.chunk2.d.ts#Evidence
 type Expectation: build/index.chunk2.d.ts#Expectation
 FEATURE_SOURCES: build/core.chunk.d.ts#FEATURE_SOURCES
@@ -624,6 +660,7 @@ IPV4_MIN_MTU: build/counts.chunk.d.ts#IPV4_MIN_MTU
 IPV6_MIN_MTU: build/counts.chunk.d.ts#IPV6_MIN_MTU
 IcmpEcho: build/counts.chunk.d.ts#IcmpEcho
 JITTER_GAIN: build/core.chunk.d.ts#JITTER_GAIN
+type KindScale: build/index.chunk2.d.ts#KindScale
 type KindShare: build/index.chunk2.d.ts#KindShare
 LAB_BAR_STEP: build/index.chunk2.d.ts#LAB_BAR_STEP
 LAB_RECORD_FORMAT: build/index.chunk2.d.ts#LAB_RECORD_FORMAT
@@ -651,6 +688,7 @@ type Layer: build/layer.chunk.d.ts#Layer
 LinkInterface: build/counts.chunk.d.ts#LinkInterface
 LinkState: build/counts.chunk.d.ts#LinkState
 LinkStateValue: build/counts.chunk.d.ts#LinkStateValue
+type LoggedCertificates: build/core.chunk.d.ts#LoggedCertificates
 type LossDegree: build/index.chunk2.d.ts#LossDegree
 type LossEstimate: build/core.chunk.d.ts#LossEstimate
 type LossHop: build/core.chunk.d.ts#LossHop
@@ -676,6 +714,7 @@ MtuTryResult: build/counts.chunk.d.ts#MtuTryResult
 NATIVE_KINDS: build/counts.chunk.d.ts#NATIVE_KINDS
 NONE: build/index.chunk2.d.ts#NONE
 NO_CALIBRATION: build/index.chunk2.d.ts#NO_CALIBRATION
+NameTransparency: build/counts.chunk.d.ts#NameTransparency
 NameZone: build/counts.chunk.d.ts#NameZone
 ORIGIN_OUTCOMES: build/counts.chunk.d.ts#ORIGIN_OUTCOMES
 OWNER_OUTCOMES: build/counts.chunk.d.ts#OWNER_OUTCOMES
@@ -715,6 +754,7 @@ type ProbeChoice: build/index.chunk2.d.ts#ProbeChoice
 type ProbeContext: build/counts.chunk.d.ts#ProbeContext
 type ProbeMode: build/counts.chunk.d.ts#ProbeMode
 type ProbeOutcome: build/core.chunk.d.ts#ProbeOutcome
+type ProbeValue: build/index.chunk2.d.ts#ProbeValue
 RDAP_BOOTSTRAP: build/core.chunk.d.ts#RDAP_BOOTSTRAP
 RDAP_DNS_BOOTSTRAP: build/core.chunk.d.ts#RDAP_DNS_BOOTSTRAP
 RDAP_DOMAIN_REGISTRIES: build/core.chunk.d.ts#RDAP_DOMAIN_REGISTRIES
@@ -754,6 +794,8 @@ STRENGTHS: build/index.chunk2.d.ts#STRENGTHS
 type Scope: build/core.chunk.d.ts#Scope
 type ScopeDecision: build/core.chunk.d.ts#ScopeDecision
 Skipped: build/core.chunk.d.ts#Skipped
+type Step: build/index.chunk2.d.ts#Step
+type StepOptions: build/index.chunk2.d.ts#StepOptions
 type Strength: build/index.chunk2.d.ts#Strength
 TCP_CONNECT: build/counts.chunk.d.ts#TCP_CONNECT
 TCP_CONNECT_VALUES: build/core.chunk.d.ts#TCP_CONNECT_VALUES
@@ -762,10 +804,14 @@ THROUGHPUT_OUTCOMES: build/counts.chunk.d.ts#THROUGHPUT_OUTCOMES
 THROUGHPUT_PROTOCOLS: build/counts.chunk.d.ts#THROUGHPUT_PROTOCOLS
 TLS_HANDSHAKE: build/counts.chunk.d.ts#TLS_HANDSHAKE
 TLS_HANDSHAKE_VALUES: build/core.chunk.d.ts#TLS_HANDSHAKE_VALUES
+TLS_LOGGED_VALUES: build/core.chunk.d.ts#TLS_LOGGED_VALUES
 TLS_RATIO_BINS: build/core.chunk.d.ts#TLS_RATIO_BINS
+TLS_TRANSPARENCY: build/counts.chunk.d.ts#TLS_TRANSPARENCY
 TLS_TRUST_VALUES: build/core.chunk.d.ts#TLS_TRUST_VALUES
 TOOL_KINDS: build/counts.chunk.d.ts#TOOL_KINDS
 TRACE_OUTCOMES: build/counts.chunk.d.ts#TRACE_OUTCOMES
+TRANSPARENCY_HOST: build/core.chunk.d.ts#TRANSPARENCY_HOST
+TRANSPARENCY_OUTCOMES: build/counts.chunk.d.ts#TRANSPARENCY_OUTCOMES
 TRUSTS: build/counts.chunk.d.ts#TRUSTS
 type Target: build/counts.chunk.d.ts#Target
 TcpConnect: build/counts.chunk.d.ts#TcpConnect
@@ -776,6 +822,7 @@ TlsCertificate: build/counts.chunk.d.ts#TlsCertificate
 TlsHandshake: build/counts.chunk.d.ts#TlsHandshake
 TraceHop: build/counts.chunk.d.ts#TraceHop
 TraceOutcome: build/counts.chunk.d.ts#TraceOutcome
+TransparencyOutcome: build/counts.chunk.d.ts#TransparencyOutcome
 Trust: build/counts.chunk.d.ts#Trust
 UNKNOWN: build/index.chunk2.d.ts#UNKNOWN
 VISIT_ROLES: build/core.chunk.d.ts#VISIT_ROLES
@@ -832,6 +879,7 @@ checkActions: build/index.chunk2.d.ts#checkActions
 checkPolicy: build/index.chunk2.d.ts#checkPolicy
 chooseAction: build/index.chunk2.d.ts#chooseAction
 chooseByCost: build/index.chunk2.d.ts#chooseByCost
+chooseStep: build/index.chunk2.d.ts#chooseStep
 cidrContains: build/index.chunk.d.ts#cidrContains
 cidrSet: build/index.chunk.d.ts#cidrSet
 compileCatalog: build/index.chunk2.d.ts#compileCatalog
@@ -844,6 +892,7 @@ diagnose: build/index.chunk2.d.ts#diagnose
 dnsServiceFor: build/core.chunk.d.ts#dnsServiceFor
 domainQuery: build/core.chunk.d.ts#domainQuery
 echoMetrics: build/core.chunk.d.ts#echoMetrics
+estimatesOf: build/core.chunk.d.ts#estimatesOf
 expand: build/index.chunk2.d.ts#expand
 explain: build/index.chunk2.d.ts#explain
 factsOf: build/counts.chunk.d.ts#factsOf
@@ -856,6 +905,7 @@ harmfulOf: build/index.chunk2.d.ts#harmfulOf
 historyKey: build/core.chunk.d.ts#historyKey
 historyOf: build/core.chunk.d.ts#historyOf
 hostKind: build/counts.chunk.d.ts#hostKind
+identitiesOf: build/core.chunk.d.ts#identitiesOf
 ipVersion: build/index.chunk.d.ts#ipVersion
 ipdv: build/core.chunk.d.ts#ipdv
 isFactOf: build/counts.chunk.d.ts#isFactOf
@@ -890,6 +940,7 @@ readEvidence: build/core.chunk.d.ts#readEvidence
 readFact: build/counts.chunk.d.ts#readFact
 readNetwork: build/core.chunk.d.ts#readNetwork
 readOrigin: build/core.chunk.d.ts#readOrigin
+readTransparency: build/core.chunk.d.ts#readTransparency
 readWhois: build/core.chunk.d.ts#readWhois
 registrationGrants: build/core.chunk.d.ts#registrationGrants
 resolvedGrant: build/core.chunk.d.ts#resolvedGrant
@@ -905,6 +956,8 @@ secureBase: build/core.chunk.d.ts#secureBase
 serviceFor: build/core.chunk.d.ts#serviceFor
 target: build/counts.chunk.d.ts#target
 temper: build/index.chunk2.d.ts#temper
+transparencyGrants: build/core.chunk.d.ts#transparencyGrants
+transparencyQuery: build/core.chunk.d.ts#transparencyQuery
 whoisGrants: build/core.chunk.d.ts#whoisGrants
 whoisServerOf: build/core.chunk.d.ts#whoisServerOf
 widen: build/core.chunk.d.ts#widen
@@ -960,6 +1013,7 @@ type Fault: build/index.chunk2.d.ts#Fault
 type Feature: build/index.chunk2.d.ts#Feature
 GAIN_RESOLUTION: build/index.chunk2.d.ts#GAIN_RESOLUTION
 type Hypothesis: build/index.chunk2.d.ts#Hypothesis
+type KindScale: build/index.chunk2.d.ts#KindScale
 type KindShare: build/index.chunk2.d.ts#KindShare
 LAB_BAR_STEP: build/index.chunk2.d.ts#LAB_BAR_STEP
 LAB_RECORD_FORMAT: build/index.chunk2.d.ts#LAB_RECORD_FORMAT
@@ -987,6 +1041,7 @@ PARTS: build/index.chunk2.d.ts#PARTS
 type Part: build/index.chunk2.d.ts#Part
 type Prediction: build/index.chunk2.d.ts#Prediction
 type ProbeChoice: build/index.chunk2.d.ts#ProbeChoice
+type ProbeValue: build/index.chunk2.d.ts#ProbeValue
 REACHES: build/index.chunk2.d.ts#REACHES
 type RankOptions: build/index.chunk2.d.ts#RankOptions
 type Reach: build/index.chunk2.d.ts#Reach
@@ -1000,6 +1055,8 @@ STANDARD_FAULTS: build/index.chunk2.d.ts#STANDARD_FAULTS
 STANDARD_FEATURES: build/index.chunk2.d.ts#STANDARD_FEATURES
 STANDARD_POLICY: build/index.chunk2.d.ts#STANDARD_POLICY
 STRENGTHS: build/index.chunk2.d.ts#STRENGTHS
+type Step: build/index.chunk2.d.ts#Step
+type StepOptions: build/index.chunk2.d.ts#StepOptions
 type Strength: build/index.chunk2.d.ts#Strength
 UNKNOWN: build/index.chunk2.d.ts#UNKNOWN
 type WaitOn: build/index.chunk2.d.ts#WaitOn
@@ -1014,6 +1071,7 @@ checkActions: build/index.chunk2.d.ts#checkActions
 checkPolicy: build/index.chunk2.d.ts#checkPolicy
 chooseAction: build/index.chunk2.d.ts#chooseAction
 chooseByCost: build/index.chunk2.d.ts#chooseByCost
+chooseStep: build/index.chunk2.d.ts#chooseStep
 compileCatalog: build/index.chunk2.d.ts#compileCatalog
 diagnose: build/index.chunk2.d.ts#diagnose
 expand: build/index.chunk2.d.ts#expand
@@ -1164,6 +1222,15 @@ interface CymruOrigin {
 ### build/core.chunk.d.ts#DEFAULT_MAX_PORTS_PER_HOST
 declare const DEFAULT_MAX_PORTS_PER_HOST = 8;
 
+### build/core.chunk.d.ts#DEFAULT_OWNER_REDIRECTS
+declare const DEFAULT_OWNER_REDIRECTS = 2;
+
+### build/core.chunk.d.ts#DEFAULT_RDAP_BODY
+declare const DEFAULT_RDAP_BODY = 524288;
+
+### build/core.chunk.d.ts#DEFAULT_TRANSPARENCY_BODY
+declare const DEFAULT_TRANSPARENCY_BODY = 4194304;
+
 ### build/core.chunk.d.ts#DEFAULT_WHOIS_REPLY
 declare const DEFAULT_WHOIS_REPLY = 65536;
 
@@ -1201,12 +1268,32 @@ interface DnsServiceMatch {
   readonly entry: string;
 }
 
+### build/core.chunk.d.ts#ESTIMATE_METRICS
+declare const ESTIMATE_METRICS: Readonly<Record<EstimateName, {
+  readonly unit: string;
+  readonly description: string;
+}>>;
+
 ### build/core.chunk.d.ts#EchoMetrics
 interface EchoMetrics {
   readonly address: string;
   readonly loss?: LossEstimate | undefined;
   readonly delay?: DelayMetrics | undefined;
 }
+
+### build/core.chunk.d.ts#Estimate
+interface Estimate {
+  readonly name: EstimateName;
+  readonly value: number;
+  readonly samples: number;
+  readonly low?: number | undefined;
+  readonly high?: number | undefined;
+  readonly probe: string;
+  readonly family?: AddressFamily | undefined;
+}
+
+### build/core.chunk.d.ts#EstimateName
+type EstimateName = "netdiag.delay" | "netdiag.jitter" | "netdiag.delay.variation" | "netdiag.loss" | "netdiag.rto" | "netdiag.bandwidth";
 
 ### build/core.chunk.d.ts#FEATURE_SOURCES
 declare const FEATURE_SOURCES: Readonly<Record<string, readonly (readonly string[])[]>>;
@@ -1304,6 +1391,13 @@ declare const LOSS_MIN_SENT = 20;
 ### build/core.chunk.d.ts#LOSS_START_LEVEL
 declare const LOSS_START_LEVEL = .05;
 
+### build/core.chunk.d.ts#LoggedCertificates
+interface LoggedCertificates {
+  readonly count: number;
+  readonly issuers: readonly string[];
+  readonly newest?: string | undefined;
+}
+
 ### build/core.chunk.d.ts#LossEstimate
 interface LossEstimate {
   readonly sent: number;
@@ -1342,8 +1436,14 @@ interface LossStart {
   readonly hops: readonly LossHop[];
 }
 
+### build/core.chunk.d.ts#MAX_LOGGED_ISSUERS
+declare const MAX_LOGGED_ISSUERS = 8;
+
 ### build/core.chunk.d.ts#MAX_REGISTRY_TEXT
 declare const MAX_REGISTRY_TEXT = 200;
+
+### build/core.chunk.d.ts#MAX_TRANSPARENCY_NAMES
+declare const MAX_TRANSPARENCY_NAMES = 8;
 
 ### build/core.chunk.d.ts#MAX_WHOIS_NAMES
 declare const MAX_WHOIS_NAMES = 64;
@@ -1435,6 +1535,33 @@ interface RdapBootstrap {
   readonly family: AddressFamily;
   readonly publication?: string | undefined;
   readonly services: readonly RdapService[];
+}
+
+### build/core.chunk.d.ts#RdapExchange
+interface RdapExchange {
+  readonly url: string;
+  readonly status?: number | undefined;
+  readonly location?: string | undefined;
+  readonly body?: string | undefined;
+  readonly error?: string | undefined;
+}
+
+### build/core.chunk.d.ts#RdapGet
+type RdapGet = (request: RdapRequest, signal: AbortSignal) => Promise<RdapReply>;
+
+### build/core.chunk.d.ts#RdapReply
+interface RdapReply {
+  readonly status: number;
+  readonly headers: Readonly<Record<string, string>>;
+  readonly body: string;
+}
+
+### build/core.chunk.d.ts#RdapRequest
+interface RdapRequest {
+  readonly host: string;
+  readonly url: string;
+  readonly headers: Readonly<Record<string, string>>;
+  readonly what: string;
 }
 
 ### build/core.chunk.d.ts#RdapService
@@ -1531,11 +1658,42 @@ declare const TCP_TIME_BINS: readonly Bin[];
 ### build/core.chunk.d.ts#TLS_HANDSHAKE_VALUES
 declare const TLS_HANDSHAKE_VALUES: Readonly<Partial<Record<HandshakeOutcome, string>>>;
 
+### build/core.chunk.d.ts#TLS_LOGGED_VALUES
+declare const TLS_LOGGED_VALUES: Readonly<Partial<Record<TransparencyOutcome, string>>>;
+
 ### build/core.chunk.d.ts#TLS_RATIO_BINS
 declare const TLS_RATIO_BINS: readonly Bin[];
 
 ### build/core.chunk.d.ts#TLS_TRUST_VALUES
 declare const TLS_TRUST_VALUES: Readonly<Record<Trust, string>>;
+
+### build/core.chunk.d.ts#TRANSPARENCY_HOST
+declare const TRANSPARENCY_HOST = "crt.sh";
+
+### build/core.chunk.d.ts#TRANSPARENCY_PROBE_ID
+declare const TRANSPARENCY_PROBE_ID = "ct.search";
+
+### build/core.chunk.d.ts#TransparencyDecision
+type TransparencyDecision = {
+  readonly next: URL;
+} | {
+  readonly transparency: NameTransparency;
+};
+
+### build/core.chunk.d.ts#TransparencyInput
+interface TransparencyInput {
+  readonly names: readonly string[];
+}
+
+### build/core.chunk.d.ts#TransparencyProbeOptions
+interface TransparencyProbeOptions {
+  readonly maxBody?: number | undefined;
+}
+
+### build/core.chunk.d.ts#TransparencyRaw
+interface TransparencyRaw {
+  readonly exchanges: readonly RdapExchange[];
+}
 
 ### build/core.chunk.d.ts#VISIT_ROLES
 declare const VISIT_ROLES: readonly ["target", "reference", "gateway", "local"];
@@ -1705,6 +1863,9 @@ declare function createRunner(options: RunnerOptions): Runner;
 ### build/core.chunk.d.ts#decideScope
 declare function decideScope(scope: Scope, peer: Target, ledger?: PortLedger): ScopeDecision;
 
+### build/core.chunk.d.ts#decideTransparency
+declare function decideTransparency(name: string, find: (url: string) => RdapExchange | undefined): TransparencyDecision;
+
 ### build/core.chunk.d.ts#decideWhois
 declare function decideWhois(name: string, state: WhoisState): WhoisDecision;
 
@@ -1720,6 +1881,9 @@ declare function domainQuery(base: URL, name: string): URL;
 ### build/core.chunk.d.ts#echoMetrics
 declare function echoMetrics(echo: IcmpEcho): EchoMetrics;
 
+### build/core.chunk.d.ts#estimatesOf
+declare function estimatesOf(fact: Fact): readonly Estimate[];
+
 ### build/core.chunk.d.ts#featuresOf
 declare function featuresOf(kinds: readonly string[], options?: FeaturesOptions): string[];
 
@@ -1731,6 +1895,9 @@ declare function historyKey<V>(spec: HistoryKeySpec<V>): HistoryKey;
 
 ### build/core.chunk.d.ts#historyOf
 declare function historyOf(steps: readonly VisitStep[], options: HistoryOptions): ReadonlyMap<string, HostHistory>;
+
+### build/core.chunk.d.ts#identitiesOf
+declare function identitiesOf(name: string): readonly string[];
 
 ### build/core.chunk.d.ts#ipdv
 declare function ipdv(delaysMs: readonly number[]): number[];
@@ -1786,6 +1953,9 @@ declare function readNetwork(text: string): Result<OwnerNetwork, string>;
 ### build/core.chunk.d.ts#readOrigin
 declare function readOrigin(records: readonly (readonly string[])[], address: string): Result<CymruOrigin, string>;
 
+### build/core.chunk.d.ts#readTransparency
+declare function readTransparency(body: string, identity: string): Result<LoggedCertificates, string>;
+
 ### build/core.chunk.d.ts#readWhois
 declare function readWhois(reply: string, server: string): WhoisRead;
 
@@ -1813,6 +1983,15 @@ declare function secureBase(service: {
 
 ### build/core.chunk.d.ts#serviceFor
 declare function serviceFor(bootstrap: RdapBootstrap, address: string): RdapService | undefined;
+
+### build/core.chunk.d.ts#transparencyGrants
+declare function transparencyGrants(reason: string): HostGrant[];
+
+### build/core.chunk.d.ts#transparencyProbe
+declare function transparencyProbe(get: RdapGet, options?: TransparencyProbeOptions): Probe<TransparencyInput, TransparencyRaw>;
+
+### build/core.chunk.d.ts#transparencyQuery
+declare function transparencyQuery(identity: string): URL;
 
 ### build/core.chunk.d.ts#whoisExchange
 declare function whoisExchange(query: WhoisQuery, maxReply: number, request: WhoisRequest, signal: AbortSignal): Promise<WhoisExchange>;
@@ -2113,6 +2292,18 @@ type MtuTryResult = (typeof MTU_TRY_RESULTS)[number];
 ### build/counts.chunk.d.ts#NATIVE_KINDS
 declare const NATIVE_KINDS: readonly FactKind<unknown>[];
 
+### build/counts.chunk.d.ts#NameTransparency
+interface NameTransparency {
+  readonly name: string;
+  readonly service: string;
+  readonly outcome: TransparencyOutcome;
+  readonly identity?: string | undefined;
+  readonly count?: number | undefined;
+  readonly issuers?: readonly string[] | undefined;
+  readonly newest?: string | undefined;
+  readonly detail?: string | undefined;
+}
+
 ### build/counts.chunk.d.ts#NameZone
 interface NameZone {
   readonly name: string;
@@ -2332,11 +2523,17 @@ declare const THROUGHPUT_PROTOCOLS: readonly ["tcp", "udp"];
 ### build/counts.chunk.d.ts#TLS_HANDSHAKE
 declare const TLS_HANDSHAKE: FactKind<TlsHandshake>;
 
+### build/counts.chunk.d.ts#TLS_TRANSPARENCY
+declare const TLS_TRANSPARENCY: FactKind<NameTransparency>;
+
 ### build/counts.chunk.d.ts#TOOL_KINDS
 declare const TOOL_KINDS: readonly FactKind<unknown>[];
 
 ### build/counts.chunk.d.ts#TRACE_OUTCOMES
 declare const TRACE_OUTCOMES: readonly ["reached", "stopped", "unreachable", "error"];
+
+### build/counts.chunk.d.ts#TRANSPARENCY_OUTCOMES
+declare const TRANSPARENCY_OUTCOMES: readonly ["found", "none", "failed"];
 
 ### build/counts.chunk.d.ts#TRUSTS
 declare const TRUSTS: readonly ["public", "private", "none"];
@@ -2419,6 +2616,9 @@ interface TraceHop {
 
 ### build/counts.chunk.d.ts#TraceOutcome
 type TraceOutcome = (typeof TRACE_OUTCOMES)[number];
+
+### build/counts.chunk.d.ts#TransparencyOutcome
+type TransparencyOutcome = (typeof TRANSPARENCY_OUTCOMES)[number];
 
 ### build/counts.chunk.d.ts#Trust
 type Trust = (typeof TRUSTS)[number];
@@ -2661,6 +2861,7 @@ interface AlikeMargin {
 interface Calibration {
   readonly cause: number;
   readonly variant: number;
+  readonly scale?: Readonly<Partial<Record<ActionKind, KindScale>>> | undefined;
 }
 
 ### build/index.chunk2.d.ts#Candidate
@@ -2793,6 +2994,12 @@ interface Hypothesis {
   readonly layer?: Layer | undefined;
   readonly reach?: readonly Reach[] | undefined;
   readonly degree?: readonly string[] | undefined;
+}
+
+### build/index.chunk2.d.ts#KindScale
+interface KindScale {
+  readonly slope: number;
+  readonly bias: number;
 }
 
 ### build/index.chunk2.d.ts#KindShare
@@ -2928,6 +3135,14 @@ interface ProbeChoice {
   readonly gain: number;
 }
 
+### build/index.chunk2.d.ts#ProbeValue
+interface ProbeValue {
+  readonly candidate: Candidate;
+  readonly after: number;
+  readonly price: number;
+  readonly net: number;
+}
+
 ### build/index.chunk2.d.ts#REACHES
 declare const REACHES: readonly Reach[];
 
@@ -2975,6 +3190,24 @@ declare const STANDARD_POLICY: ActionPolicy;
 ### build/index.chunk2.d.ts#STRENGTHS
 declare const STRENGTHS: Readonly<Record<Strength, number>>;
 
+### build/index.chunk2.d.ts#Step
+type Step = {
+  readonly kind: "probe";
+  readonly probe: ProbeValue;
+  readonly choice: ActionChoice;
+  readonly probes: readonly ProbeValue[];
+} | {
+  readonly kind: "act";
+  readonly choice: ActionChoice;
+  readonly probes: readonly ProbeValue[];
+};
+
+### build/index.chunk2.d.ts#StepOptions
+interface StepOptions {
+  readonly price: number;
+  readonly policy?: ActionPolicy | undefined;
+}
+
 ### build/index.chunk2.d.ts#Strength
 type Strength = "sure" | "strong" | "usual" | "weak";
 
@@ -3016,6 +3249,9 @@ declare function chooseAction(catalog: Catalog, diagnosis: Diagnosis, rules: rea
 
 ### build/index.chunk2.d.ts#chooseByCost
 declare function chooseByCost(catalog: Catalog, variants: readonly RuledVariant[], costs: ActionCosts): ActionChoice;
+
+### build/index.chunk2.d.ts#chooseStep
+declare function chooseStep(catalog: Catalog, diagnosis: Diagnosis, rules: readonly ActionRule[], candidates: readonly Candidate[], options: StepOptions): Step;
 
 ### build/index.chunk2.d.ts#compileCatalog
 declare function compileCatalog(spec: CatalogSpec): Result<Catalog, string[]>;
@@ -3079,12 +3315,6 @@ export declare const DEFAULT_MAX_BYTES = 65536;
 ### build/index.d.ts#DEFAULT_ORIGIN_TIMEOUT_MS
 export declare const DEFAULT_ORIGIN_TIMEOUT_MS = 5e3;
 
-### build/index.d.ts#DEFAULT_OWNER_REDIRECTS
-export declare const DEFAULT_OWNER_REDIRECTS = 2;
-
-### build/index.d.ts#DEFAULT_RDAP_BODY
-export declare const DEFAULT_RDAP_BODY = 524288;
-
 ### build/index.d.ts#DEFAULT_TIMEOUT_MS
 export declare const DEFAULT_TIMEOUT_MS = 5e3;
 
@@ -3123,6 +3353,9 @@ interface DnsRaw {
   readonly code?: string | undefined;
   readonly tries?: number | undefined;
 }
+
+### build/index.d.ts#ESTIMATE_METER
+export declare const ESTIMATE_METER = "@mark1russell7/netdiag";
 
 ### build/index.d.ts#HISTORY_KEY_BYTES
 export declare const HISTORY_KEY_BYTES = 32;
@@ -3359,33 +3592,6 @@ interface OwnerRaw {
 ### build/index.d.ts#REGISTRATION_PROBE_ID
 export declare const REGISTRATION_PROBE_ID = "rdap.registration";
 
-### build/index.d.ts#RdapExchange
-interface RdapExchange {
-  readonly url: string;
-  readonly status?: number | undefined;
-  readonly location?: string | undefined;
-  readonly body?: string | undefined;
-  readonly error?: string | undefined;
-}
-
-### build/index.d.ts#RdapGet
-type RdapGet = (request: RdapRequest, signal: AbortSignal) => Promise<RdapReply>;
-
-### build/index.d.ts#RdapReply
-interface RdapReply {
-  readonly status: number;
-  readonly headers: Readonly<Record<string, string>>;
-  readonly body: string;
-}
-
-### build/index.d.ts#RdapRequest
-interface RdapRequest {
-  readonly host: string;
-  readonly url: string;
-  readonly headers: Readonly<Record<string, string>>;
-  readonly what: string;
-}
-
 ### build/index.d.ts#RegistrationDecision
 type RegistrationDecision = {
   readonly next: URL;
@@ -3523,6 +3729,7 @@ interface VisitOptions {
   readonly owners?: RdapGet | undefined;
   readonly ownerOptions?: OwnerProbeOptions | undefined;
   readonly origins?: TxtResolve | undefined;
+  readonly logs?: RdapGet | undefined;
   readonly mtu?: MtuSearch | undefined;
   readonly scheme?: "http" | "https" | undefined;
   readonly path?: string | undefined;
@@ -3545,6 +3752,7 @@ interface VisitProbes {
   readonly http: Probe<HttpInput, HttpRaw>;
   readonly owner: Probe<OwnerInput, OwnerRaw>;
   readonly origin: Probe<OriginInput, OriginRaw>;
+  readonly transparency: Probe<TransparencyInput, TransparencyRaw>;
   readonly history: Probe<HistoryInput, HistoryRaw>;
 }
 
@@ -3635,6 +3843,9 @@ export declare function dnsBootstrapOf(exchange: RdapExchange | undefined): DnsB
 ### build/index.d.ts#dnsOutcome
 export declare function dnsOutcome(code: string | undefined): DnsOutcome;
 
+### build/index.d.ts#estimateAttributes
+export declare function estimateAttributes(estimate: Estimate, role?: VisitRole): Attributes;
+
 ### build/index.d.ts#handshakeOutcome
 export declare function handshakeOutcome(thrown: unknown, expired: boolean): HandshakeOutcome;
 
@@ -3676,6 +3887,9 @@ export declare function originProbe(resolve: TxtResolve): Probe<OriginInput, Ori
 
 ### build/index.d.ts#ownerProbe
 export declare function ownerProbe(get: RdapGet, options?: OwnerProbeOptions): Probe<OwnerInput, OwnerRaw>;
+
+### build/index.d.ts#recordEstimates
+export declare function recordEstimates(fact: Fact, role?: VisitRole): readonly Estimate[];
 
 ### build/index.d.ts#registrationProbe
 export declare function registrationProbe(get: RdapGet, options?: RegistrationProbeOptions): Probe<RegistrationInput, RegistrationRaw>;

@@ -17,18 +17,24 @@ export function userAgentOf(version: string): string {
   return `netdiag/${version} (+https://github.com/metrograph-labs/netdiag)`;
 }
 
-/** This function makes the port of the lookups of the owners from a pace and a transport of `polite-crawler/api`. A test gives a fake transport. */
-export function rdapPort(pace: Pace, transport: Transport): RdapGet {
+/** The name of the search service of the certificate logs in a message of `polite-crawler`. */
+export const CERT_LOGS_SOURCE = "Certificate Transparency";
+
+/**
+ * This function makes the port of the lookups from a pace and a transport of `polite-crawler/api`. The text `source` is
+ * the name of the API in a message. The default is `RDAP_SOURCE`. A test gives a fake transport.
+ */
+export function rdapPort(pace: Pace, transport: Transport, source: string = RDAP_SOURCE): RdapGet {
   return async (request, signal) => {
     const headers = Object.fromEntries(Object.entries(request.headers).map(([name, value]) => [name.toLowerCase(), value]));
     const exchange = { method: "GET", url: request.url, headers, body: null };
-    const answer = await send(pace, transport, { source: RDAP_SOURCE, host: request.host, what: request.what, exchange }, signal);
+    const answer = await send(pace, transport, { source, host: request.host, what: request.what, exchange }, signal);
     return { status: answer.reply.status, headers: answer.reply.headers, body: answer.reply.body };
   };
 }
 
 /** This function gives the port of this computer: the `fetch` of Node.js, with the pace of `polite-crawler` on the real clock. */
-export function systemRdap(version: string): RdapGet {
+export function systemRdap(version: string, source: string = RDAP_SOURCE): RdapGet {
   const scheduler = new HostScheduler(realClock, RDAP_ACTIVE_HOSTS);
-  return rdapPort({ scheduler, now: realClock.now }, fetchTransport({ userAgent: userAgentOf(version) }));
+  return rdapPort({ scheduler, now: realClock.now }, fetchTransport({ userAgent: userAgentOf(version) }), source);
 }

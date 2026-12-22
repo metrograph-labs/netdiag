@@ -199,9 +199,23 @@ The probe `originProbe(resolve)` gives the fact `path.origin` for each address o
 - The queries do not go through `polite-crawler`, because `polite-crawler` has no DNS transport.
 - A visit with the option `origins` (a port), a resolver and `mtrCycles` looks up the hops of each fact `path.report`.
 
-`LOOKUP_KINDS` has the fact kinds `path.owner`, `path.origin`, `dns.zone` and `dns.registration`. The core has the readers of the DNS of Team Cymru: `originQuery` and `readOrigin`.
+`LOOKUP_KINDS` has the fact kinds `path.owner`, `path.origin`, `dns.zone`, `dns.registration` and `tls.transparency`. The core has the readers of the DNS of Team Cymru: `originQuery` and `readOrigin`.
 
 `lookupGrants(reason)` gives the grants by name of each peer of the two probes, except the resolver. A check adds them only when the user asks for the lookups.
+
+## The logs of the certificates
+
+A certificate from a private root has two usual causes: a server with a root of its own, and a proxy that opens the TLS. The two give the same handshake. The public logs of Certificate Transparency (RFC 6962) tell them apart. Each public authority writes its certificates there, thus a name with logged certificates has a public certificate at its server.
+
+The probe `transparencyProbe(get)` gives the fact `tls.transparency` for each name. The outcome is `found`, `none` or `failed`. The fact also has the count and the issuers of the certificates that did not expire.
+
+- The probe asks `crt.sh` for the name. When the logs have no certificate of the name, it asks for the wildcard name of the parent, for example `*.example.com`.
+- **The server gets the name.** `transparencyGrants(reason)` gives the grant of `crt.sh`. The visit has the option `logs` (a port), and does no lookup without it.
+- The visit looks up a name only after a handshake with a private root. It looks up each name one time, and it does not look up a local name.
+- The input has `MAX_TRANSPARENCY_NAMES` (8) names or fewer. The probe reads 4 MiB of an answer or less.
+- `decideTransparency(name, state)` is the decision as a pure function. The probe and the parse of the raw output use it.
+
+The logs do not tell each case apart. A company can have public certificates for a name and a private root in its own network. Thus the feature `tls.logged` changes the probabilities, and it does not decide alone.
 
 ## The zones of the names
 
@@ -263,6 +277,7 @@ The entry `@mark1russell7/netdiag/diagnosis` has the probability model. It impor
 | `alikeMargin(catalog, diagnosis, id, epsilon)` | The largest distance of an alike cause, and the smallest distance of another cause, with its id. |
 | `predictive(catalog, diagnosis, feature, primary)` | The probability of each value of a feature before a probe observes it. |
 | `rankProbes(catalog, diagnosis, candidates, options)` | The candidate probes from the largest expected information gain over the causes, in bits. The first candidate is the next probe. |
+| `chooseStep(catalog, diagnosis, rules, candidates, options)` | A probe or an action, by the least expected cost. A probe comes only when it saves more than its price. |
 
 ### The next probe
 
@@ -318,12 +333,16 @@ const result = diagnose(STANDARD_CATALOG, [
 
 The probabilities go through a calibration map first. `calibration.cause` tempers the probability of each cause, and `calibration.variant` tempers the share of each variant in its cause. A temperature t raises each probability to the power 1 / t, and then the map divides each by their sum.
 
+Then `calibration.scale` gives each kind of action a slope and a bias. A kind with the probability p gets the weight `p ** slope * e ** bias`, and the map divides each weight by their sum. This map is the vector scaling of Guo and others (2017). Each variant keeps its share in its kind. A slope changes the certainty of one kind, and a bias moves probability between the kinds.
+
 `STANDARD_POLICY` is data. The simulated world of the lab fits it on five sets of seeds that its gate does not use.
 
-- The two temperatures give the least Brier score of the probabilities of the kinds, on the cases of all five sets.
+- At each pair of temperatures, `vectorScaling` of `@mark1russell7/rigor-statistics` fits the scales of the kinds by maximum likelihood.
+- The pair of temperatures with its scales gives the least log loss of the probabilities of the kinds, on the cases of all five sets.
 - The harmful cost is the least cost that keeps the harm of each class at 0.05 or under it, on each set.
 - The harm of a class is the higher high end of two intervals. One is a Wilson interval. The other is a bootstrap that draws the terms again.
 - The gate of the sim also holds the correct low end of each class, and the calibration error of the chosen kinds of all cases.
+- Each bin of the chosen kinds with 30 cases or more gets an exact test of its hits. The Holm correction over the bins holds the level 0.05.
 
 ## Readers
 
@@ -336,6 +355,7 @@ The probabilities go through a calibration map first. `calibration.cause` temper
 | `ip.family` | The TCP connects to the IPv4 and the IPv6 addresses of one name. When one family is broken, the other facts of its addresses give no second feature. |
 | `tcp.connect`, `tcp.time` | The outcome and the time of each TCP connect. A time of 900 ms or more tells that the SYN went again. |
 | `tls.handshake`, `tls.trust` | The outcome of the handshake and the root of the certificate chain. A chain with no root of the store gives `private`. |
+| `tls.logged` | The logs of Certificate Transparency for a name with a private root: `logged` or `none`. A root that the history knows gives no value. |
 | `tls.ratio` | The time of the handshake divided by the time of the last TCP connect to the same address and port. A connect that sent its SYN again gives no ratio, because its time is not a round trip (Karn's rule). |
 | `http.status`, `http.ttfb` | The class of the status, and the time to the first byte divided by the time of the TCP connect. A connect that sent its SYN again gives no ratio (Karn's rule). |
 | `link.state` | The link fact of each gateway. An interface that is up on the network of the gateway gives `up`. With no gateway, an interface that is up and not loopback gives `up`. |
@@ -346,6 +366,17 @@ The probabilities go through a calibration map first. `calibration.cause` temper
 | `path.loss` | The share of the echo requests with a reply, for 20 requests or more: `none`, `some` (up to 5 % loss), `high` or `most` (more than half lost). A report of `mtr` that reached the address gives it from its last hop. The gateway gives `gateway.loss` in its place. |
 | `wifi.signal` | The signal level of each connected Wi-Fi interface: `strong` at -60 dBm or more, `weak` below -75 dBm. The quality of Windows changes to dBm. |
 | `wifi.state` | `connected` when a Wi-Fi fact tells of a connected interface. A fact `wifi.interfaces` with no connected interface gives `none`. Then `wifi.weak` is not the cause. |
+
+**The detection floor of a loss.** A check with 20 echo requests to each address cannot find a small loss. The lab swept the share of lost packets on the simulated network. The floor is the smallest share that 9 of 10 checks or more name as `path.loss`.
+
+| The loss | IPv4 and IPv6 addresses | IPv4 addresses only |
+| --- | --- | --- |
+| In the two directions | 10 % | 10 % |
+| In one direction | 10 % | 15 % |
+
+- Wi-Fi and a wired link have the same floor. The count of the echo requests makes the difference: a host with the two families gets two times as many.
+- With 40 requests to each address, a check of an IPv4 host finds 92 % of the losses of 10 % in one direction. With 20 requests, it finds 81 %. The option `pingCount` sets the count.
+- Under the floor, a check usually gives the cause `none`. Thus `none` does not tell that the path loses no packet.
 
 - The reader gives one evidence for each feature, subject and role. When a subject has more facts, the last fact decides.
 - A fact that gives no evidence goes in `skipped`, with the reason. For example, the catalog has no value for the TLS outcome `not-tls` yet.
@@ -392,6 +423,21 @@ const { loss, delay } = echoMetrics(echo);
 // The RTO from the ACKs of a capture of one flow.
 const rto = rtoOf(ackSamples(capture), { minMs: 200 });
 ```
+
+### The estimates as metrics
+
+`estimatesOf(fact)` gives the values of the estimators as one list, in base units. `recordEstimates(fact, role)` records each one in a gauge of the OpenTelemetry API. `visitTarget` uses it for each fact, and with no SDK in the program it records nothing.
+
+| Metric | Unit | The source |
+| --- | --- | --- |
+| `netdiag.loss` | `1` | The share of the requests of an `icmp.echo` fact with no reply. |
+| `netdiag.delay` | `s` | The median round-trip time of an `icmp.echo` fact. |
+| `netdiag.delay.variation` | `s` | The quantile 0.99 of the PDV of an `icmp.echo` fact. |
+| `netdiag.jitter` | `s` | The interarrival jitter of an `icmp.echo` fact with 2 or more replies. |
+| `netdiag.rto` | `s` | The retransmission timeout from the ACKs of a `path.capture` fact. |
+| `netdiag.bandwidth` | `bit/s` | The narrowest link from the packet pairs of a `path.capture` fact. |
+
+The attributes are `netdiag.probe.id`, `netdiag.role` and `network.type`. No attribute names a host.
 
 ### The start of a loss
 

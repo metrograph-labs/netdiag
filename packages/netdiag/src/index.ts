@@ -1,4 +1,5 @@
 export * from "./core.ts";
+export { ESTIMATE_METER, estimateAttributes, recordEstimates } from "./estimate-metrics.ts";
 export { HISTORY_KEY_BYTES, machineHasher } from "./history-key.ts";
 export { HISTORY_PROBE, historyProbe, type HistoryInput, type HistoryRaw } from "./probes/history.ts";
 export {
@@ -105,6 +106,18 @@ export {
   type RegistrationRaw,
   type RegistrationState,
 } from "./lookups/registration.ts";
+export {
+  DEFAULT_TRANSPARENCY_BODY,
+  MAX_LOGGED_ISSUERS,
+  MAX_TRANSPARENCY_NAMES,
+  TRANSPARENCY_PROBE_ID,
+  decideTransparency,
+  transparencyProbe,
+  type TransparencyDecision,
+  type TransparencyInput,
+  type TransparencyProbeOptions,
+  type TransparencyRaw,
+} from "./lookups/transparency.ts";
 export type { RdapExchange } from "./lookups/exchange.ts";
 export {
   MAX_WHOIS_NAMES,

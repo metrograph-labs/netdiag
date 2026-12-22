@@ -418,7 +418,32 @@ export const OPTION_DEGREES: readonly { readonly option: string; readonly when?:
   { option: "tls/wrong", when: { kind: ["name"] }, degree: "kept-root" },
   // A chain with no intermediate certificate ends at the certificate of the server, not at the root of the history.
   { option: "tls/wrong", when: { kind: ["chain"] }, degree: "chain" },
+  // A stopped driver takes the routes away. A cable that is out, or a switch port that is down, keeps them.
+  { option: "link/down", when: { place: ["host"] }, degree: "no-route" },
+  { option: "link/down", when: { place: ["link", "lan"] }, degree: "no-carrier" },
+  // A gateway that does not forward packets sends no message for them.
+  { option: "route/down", degree: "silent" },
+  // The forwarder of the gateway or the resolver of the provider stops, and its host drops the queries.
+  { option: "dns/down", when: { place: ["gateway", "resolver"] }, degree: "silent" },
+  // The forwarder of the gateway refuses the client. A resolver that reaches no authoritative server answers SERVFAIL.
+  { option: "dns/refuse", when: { place: ["gateway"] }, degree: "refused" },
+  { option: "dns/refuse", when: { place: ["resolver"] }, degree: "servfail" },
+  // The target host is off, so the last router gets no answer to its ARP search and sends an ICMP message.
+  { option: "ip/down", when: { place: ["server"] }, degree: "unreachable" },
+  // The filter drops the packets to the port, and the ping passes.
+  { option: "tcp/filter", when: { kind: ["port"] }, degree: "port" },
 ];
+
+/**
+ * The degrees of the catalog that no fault of the grammar gives, with the reason. The key is `<hypothesis>/<degree>`. A
+ * test holds that each degree of the catalog has a fault of `OPTION_DEGREES` or a reason here, and not the two.
+ */
+export const DEGREE_REASONS: Readonly<Record<string, string>> = {
+  "gateway.down/unreachable": "The fault route/down is a gateway that drops each packet. The grammar has no gateway that lost its uplink and answers for it.",
+  "resolver.down/absent": "The fault dns/down is a server whose host drops the queries. The grammar has no host that runs with no DNS service.",
+  "host.down/silent": "The last router of each world of the grammar answers for a host that is off. The grammar has no router that keeps silent.",
+  "filter.drop/all": "The fault tcp/filter drops the packets to the port. A filter that also drops the ping needs the two faults tcp/filter and ip/filter.",
+};
 
 /** The variant of one fault: the reach of its place, and its degree. */
 export interface FaultVariant {

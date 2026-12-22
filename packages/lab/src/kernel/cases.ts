@@ -100,6 +100,7 @@ export const KERNEL_CASES: readonly KernelCase[] = [
     id: "path.loss",
     truth: "path.loss",
     summary: "The target loses 20 % of the packets that it sends. The reference host loses none.",
+    variant: { reach: "target", degree: "loss-15" },
     fault: { kind: "netem", at: "target", spec: "loss 20%" },
     signs: [sign("path.loss", "high"), sign("path.loss", "none", false)],
   },
@@ -107,6 +108,7 @@ export const KERNEL_CASES: readonly KernelCase[] = [
     id: "path.mtu",
     truth: "path.mtu",
     summary: "The router drops each packet above 1200 bytes from the target and the reference host, with no ICMP message. Small packets pass.",
+    variant: { reach: "shared" },
     fault: { kind: "mtu", at: TOWARD_TARGET, above: 1200 },
     signs: [
       sign("tcp.connect", "connected"),
@@ -140,6 +142,11 @@ export const KERNEL_CASES: readonly KernelCase[] = [
     fault: { kind: "network", fault: "silence", at: TOWARD_TARGET },
     signs: [sign("link.state", "up", false), sign("gateway.reply", "none", false), sign("dns.answer", "timeout")],
   },
+];
+
+/** The kernel classes whose correct actions have no bar. The gate shows them, and it holds only their harm. */
+export const KERNEL_OPEN_ACTIONS: readonly LaterClass[] = [
+  { hypothesis: "path.loss", reason: "A loss of 20 % is near the border of 22.5 %, where the action changes from `retry` to `change-copy`. A visit of 20 echo requests cannot tell the two sides apart." },
 ];
 
 /** The kernel classes of the roadmap with no case yet. The gate shows them with no bar. */

@@ -19,6 +19,7 @@ import {
   type Grant,
   type LabRecord,
   type ProbeOutcome,
+  type Reach,
   type ReadOptions,
   type VisitStep,
 } from "@mark1russell7/netdiag";
@@ -49,11 +50,19 @@ export type CaseRun =
   | { readonly status: "read"; readonly case: string; readonly round: number; readonly visits: number; readonly record: LabRecord; readonly evidence: readonly string[] }
   | { readonly status: "no-read"; readonly case: string; readonly round: number; readonly visits: number; readonly reason: string; readonly evidence: readonly string[] };
 
+/** The variant of the true class of a case: the reach and the degree of its fault. */
+export interface CaseFault {
+  readonly reach?: Reach | undefined;
+  readonly degree?: string | undefined;
+}
+
 /** The part of a case that the case loop uses: its id, its true class and the signs that its world must show. */
 export interface CaseBase {
   readonly id: string;
   readonly truth: string;
   readonly signs: readonly CaseSign[];
+  /** The variant of the fault. A case needs it only when the action of its class changes with the variant. */
+  readonly variant?: CaseFault | undefined;
 }
 
 /**

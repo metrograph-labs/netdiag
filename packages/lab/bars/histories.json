@@ -1,0 +1,66 @@
+{
+  "plan": {
+    "unknown": {
+      "cases": 4387,
+      "counted": 4365,
+      "correct": 4215,
+      "harmful": 5,
+      "harmHigh": 0.003,
+      "healthy": 166,
+      "falseActions": 0
+    },
+    "known": {
+      "cases": 3963,
+      "counted": 3963,
+      "correct": 3822,
+      "harmful": 4,
+      "harmHigh": 0.003,
+      "healthy": 188,
+      "falseActions": 0
+    },
+    "rotated": {
+      "cases": 100,
+      "counted": 99,
+      "correct": 97,
+      "harmful": 2,
+      "harmHigh": 0.07,
+      "healthy": 5,
+      "falseActions": 0
+    },
+    "rotated-target": {
+      "cases": 179,
+      "counted": 176,
+      "correct": 168,
+      "harmful": 0,
+      "harmHigh": 0.021,
+      "healthy": 9,
+      "falseActions": 0
+    },
+    "rotated-reference": {
+      "cases": 171,
+      "counted": 171,
+      "correct": 170,
+      "harmful": 0,
+      "harmHigh": 0.022,
+      "healthy": 6,
+      "falseActions": 0
+    }
+  },
+  "healthy": {
+    "rotated": {
+      "cases": 347,
+      "falseActions": 0,
+      "falseHigh": 0.011
+    },
+    "rotated-target": {
+      "cases": 347,
+      "falseActions": 0,
+      "falseHigh": 0.011
+    },
+    "rotated-reference": {
+      "cases": 400,
+      "falseActions": 0,
+      "falseHigh": 0.01
+    }
+  }
+}

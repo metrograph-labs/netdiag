@@ -1237,5 +1237,55 @@ export const DNS_REGISTRATION: FactKind<DomainRegistration> = defineFactKind<Dom
     (value["outcome"] === "unlisted" || value["outcome"] === "failed") === (value["detail"] !== undefined),
 });
 
-/** The fact kinds of the lookups in the public registries and in the DNS. */
-export const LOOKUP_KINDS: readonly FactKind<unknown>[] = [PATH_OWNER, PATH_ORIGIN, DNS_ZONE, DNS_REGISTRATION];
+/**
+ * The outcomes of a lookup of a name in the logs of Certificate Transparency.
+ *
+ * - `found`: the logs have one certificate or more that is valid for the name and did not expire.
+ * - `none`: the search service answered, and the logs have no such certificate.
+ * - `failed`: the search service gave no answer that the probe can read. It tells nothing about the name.
+ */
+export const TRANSPARENCY_OUTCOMES = ["found", "none", "failed"] as const;
+
+/** The outcome of a lookup of a name in the logs of Certificate Transparency. */
+export type TransparencyOutcome = (typeof TRANSPARENCY_OUTCOMES)[number];
+
+/** The certificates of one name in the logs of Certificate Transparency. */
+export interface NameTransparency {
+  /** The name, in lower case, with no final dot. */
+  readonly name: string;
+  /** The host of the search service that gave the answer. */
+  readonly service: string;
+  readonly outcome: TransparencyOutcome;
+  /** The identity of the certificates: the name, or the wildcard of its parent, for example `*.example.com`. */
+  readonly identity?: string | undefined;
+  /** The number of the certificates that did not expire. */
+  readonly count?: number | undefined;
+  /** The names of the issuers, each one time. The list has a limit. */
+  readonly issuers?: readonly string[] | undefined;
+  /** The last start of the validity of a certificate, as the service gives it. */
+  readonly newest?: string | undefined;
+  /** The reason in plain words for the outcome `failed`. */
+  readonly detail?: string | undefined;
+}
+
+/** The fact kind `tls.transparency`. */
+export const TLS_TRANSPARENCY: FactKind<NameTransparency> = defineFactKind<NameTransparency>({
+  kind: "tls.transparency",
+  layer: "tls",
+  summary: "The certificates of a name in the logs of Certificate Transparency, from a search service of the logs.",
+  check: (value): value is NameTransparency =>
+    isRecord(value) &&
+    isText(value["name"]) &&
+    isText(value["service"]) &&
+    isOneOf(TRANSPARENCY_OUTCOMES, value["outcome"]) &&
+    optional(value["identity"], isText) &&
+    optional(value["count"], isCount) &&
+    optional(value["issuers"], isTextList) &&
+    optional(value["newest"], isText) &&
+    optional(value["detail"], isText) &&
+    (value["outcome"] === "found") === (typeof value["count"] === "number" && value["count"] > 0 && value["identity"] !== undefined) &&
+    (value["outcome"] === "failed") === (value["detail"] !== undefined),
+});
+
+/** The fact kinds of the lookups in the public registries, in the DNS and in the logs of the certificates. */
+export const LOOKUP_KINDS: readonly FactKind<unknown>[] = [PATH_OWNER, PATH_ORIGIN, DNS_ZONE, DNS_REGISTRATION, TLS_TRANSPARENCY];

@@ -57,6 +57,16 @@ describe("the candidates of the next step", () => {
 });
 
 describe("the next steps", () => {
+  it("name the lookup in the certificate logs after a private root of a public name, and tell which host gets the name", () => {
+    const evidence = [primary("tcp.connect", "connected"), primary("tcp.time", "short"), primary("tls.handshake", "ok"), primary("tls.trust", "private"), primary("tls.ratio", "low"), primary("http.status", "ok"), primary("http.ttfb", "low")];
+    const logs = (options: CheckOptions, facts: readonly Evidence[] = evidence): NextStep | undefined => steps(options, facts, ["target"]).find((step) => step.id === "target.logs");
+    expect(logs({ target: "example.com" })).toMatchObject({ step: "Run the check again with --cert-logs. It sends the name example.com to crt.sh.", observes: [{ feature: "tls.logged", primary: true }] });
+    expect(logs({ target: "example.com", certLogs: true })?.step).toContain("lookup in the certificate logs of example.com");
+    expect(logs({ target: "shop.lan" })).toBeUndefined();
+    expect(logs({ target: "192.0.2.1" })).toBeUndefined();
+    expect(logs({ target: "example.com" }, evidence.map((item) => (item.feature === "tls.trust" ? { ...item, value: "public" } : item)))).toBeUndefined();
+  });
+
   it("ask for a reference host and the gateway when the user gave neither, with one step for each instruction", () => {
     const found = steps({ target: "example.com" }, [], []);
     expectRanked(found);

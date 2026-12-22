@@ -17,7 +17,8 @@
     "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
     "roadmap": "node src/coverage-main.ts",
-    "sim": "node src/sim/main.ts"
+    "sim": "node src/sim/main.ts",
+    "floor": "node src/sim/floor-main.ts"
   },
   "devDependencies": {
     "@mark1russell7/cue": "^2.0.0",
@@ -36,7 +37,7 @@
     "@mark1russell7/rigor-chaos": "^0.2.2",
     "@mark1russell7/rigor-generators": "^0.1.16",
     "@mark1russell7/rigor-proxy": "^0.2.1",
-    "@mark1russell7/rigor-statistics": "^0.2.15",
+    "@mark1russell7/rigor-statistics": "^0.2.16",
     "@mark1russell7/rigor-testkit": "^0.2.17",
     "@mark1russell7/strategy-space": "^0.1.0",
     "@mark1russell7/text": "^0.0.6",
