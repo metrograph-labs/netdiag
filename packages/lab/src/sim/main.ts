@@ -1,17 +1,21 @@
 // The command of the simulated world (ND-17, the layer E0). It fits the policy of the actions on held-out seeds, it
 // visits the cases of the seeds of the gate with that policy, and it examines the bars.
 //
-//   pnpm --filter @netdiag/lab sim [--out <folder>] [--write] [--limits <reason>]
+//   pnpm --filter @netdiag/lab sim [--out <folder>] [--write] [--limits <reason>] [--base <commit>]
 //
 // Without --write, the command writes no bars. The exit code is 1 when a file of the bars or the file of
 // `STANDARD_POLICY` does not have the values of the runs.
 // With --out, the command also writes the summary and the outcome of each case into the folder.
 // With --limits, the command writes the limits of the correct low end from five seed sets into
 // `bars/action-limits.json`, with the reason. Change the limits only with a reason in the PR.
+// With --base, the command reads the counts of the known gaps from that commit, and not from the branch. A branch that
+// raises a count then gives a problem, unless it changes only the file of the counts.
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
+import { fileURLToPath } from "node:url";
+import { runCommand } from "@procedures/shell/command";
 import { BARS_FOLDER } from "../worlds.ts";
 import { falseActionSummary, fitPolicy, policySource, policySummary, policyText, SIM_FIT_SEEDS, STANDARD_POLICY_FILE } from "./policy.ts";
 import {
@@ -23,7 +27,6 @@ import {
   barsText,
   binProblems,
   calibrationText,
-  gapSizeProblems,
   gapsText,
   gateCalibration,
   historiesText,
@@ -37,13 +40,13 @@ import {
   simSummary,
   withCatalog,
   type ActionLimits,
-  type GapCount,
   type SimActionRate,
   type SimCalibration,
 } from "./report.ts";
+import { gapCountsText, gapCountSummary, gapRaiseProblems, gapSizeProblems, loweredCounts, readGapBase, type GapCount } from "./gap-counts.ts";
 import { concentrationCatalog, concentrationIntervals, concentrationsSource, concentrationSummary, repeatConcentrations, repeatUnits, STANDARD_CONCENTRATIONS_FILE } from "./repeats.ts";
 
-const { values } = parseArgs({ options: { out: { type: "string" }, write: { type: "boolean", default: false }, limits: { type: "string" } } });
+const { values } = parseArgs({ options: { out: { type: "string" }, write: { type: "boolean", default: false }, limits: { type: "string" }, base: { type: "string" } } });
 const LIMITS_FILE = new URL("action-limits.json", BARS_FOLDER);
 // The evidence of a run does not depend on the concentrations. Thus the fit of the concentrations comes first, and the
 // fit of the policy and the gate use the catalog with them.
@@ -69,7 +72,14 @@ const limits = await readFile(LIMITS_FILE, "utf8").then(
   (text) => JSON.parse(text) as ActionLimits,
   () => undefined,
 );
-const summary = `${simSummary(runs, limits)}\n${historySummary(runs.outcomes, rotations)}\n${policySummary(fit)}\n${falseActionSummary(runs.outcomes, fit.policy)}\n${concentrationSummary(concentrations, runs.outcomes, catalog, concentrationIntervals(repeatUnits(fitRuns.outcomes), concentrations))}`;
+// The command reads the counts of the gaps before it writes a file. Thus --write cannot widen a gap.
+const COUNTS_FILE = new URL("gap-counts.json", BARS_FOLDER);
+const counts = await readFile(COUNTS_FILE, "utf8").then(
+  (text) => JSON.parse(text) as GapCount[],
+  () => undefined,
+);
+const base = values.base === undefined ? undefined : await readGapBase(values.base, fileURLToPath(new URL("../../../", BARS_FOLDER)), runCommand);
+const summary = `${simSummary(runs, limits)}\n${historySummary(runs.outcomes, rotations)}\n${gapCountSummary(runs.outcomes, counts, base)}\n${policySummary(fit)}\n${falseActionSummary(runs.outcomes, fit.policy)}\n${concentrationSummary(concentrations, runs.outcomes, catalog, concentrationIntervals(repeatUnits(fitRuns.outcomes), concentrations))}`;
 if (values.out !== undefined) {
   await mkdir(values.out, { recursive: true });
   await writeFile(join(values.out, "summary.md"), summary);
@@ -83,12 +93,8 @@ else problems.push(...limitProblems(actionRates(runs.outcomes), gateCalibration(
 problems.push(...binProblems(gateCalibration(runs.outcomes)));
 problems.push(...falseActionProblems(runs.outcomes));
 problems.push(...rotationProblems(runs.outcomes, rotations));
-// The counts of the gaps come from the file of the branch, before the command writes it. Thus --write cannot widen a gap.
-const counts = await readFile(new URL("sim-gaps.json", BARS_FOLDER), "utf8").then(
-  (text) => JSON.parse(text) as GapCount[],
-  () => undefined,
-);
-problems.push(...gapSizeProblems(runs.outcomes, counts));
+problems.push(...gapSizeProblems(runs.outcomes, base?.counts ?? counts));
+if (base?.counts !== undefined) problems.push(...gapRaiseProblems(base.counts, counts ?? [], base.changed));
 if (problems.length > 0 || runs.bars.tag === "err") {
   process.stderr.write(`${problems.join("\n")}\n`);
   process.exit(2);
@@ -110,4 +116,6 @@ for (const [file, text] of [
     stale = true;
   }
 }
+// A run can only lower a count. A raise is a change by hand, in a pull request of its own.
+if (values.write && counts !== undefined) await writeFile(COUNTS_FILE, gapCountsText(loweredCounts(runs.outcomes, counts)));
 if (stale) process.exit(1);

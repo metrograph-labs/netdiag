@@ -576,33 +576,6 @@ export function falseActionProblems(outcomes: readonly SimOutcome[]): readonly s
   return high > SIM_HARM_LIMIT ? [`The false actions on healthy targets have the high end ${high}, over the limit ${SIM_HARM_LIMIT}.`] : [];
 }
 
-/** The count of the cases of one known gap in the file `bars/sim-gaps.json`. */
-export interface GapCount {
-  readonly id: string;
-  readonly cases: number;
-}
-
-/**
- * This function gives a problem for each known gap with more cases than its count in the file `bars/sim-gaps.json` of
- * the branch. The size of a gap can only fall, thus a wider rule or a new gap is a visible change of the gate. With no
- * file, the gate cannot read the counts, and each gap with a case gives a problem.
- */
-export function gapSizeProblems(outcomes: readonly SimOutcome[], counts: readonly GapCount[] | undefined, gaps: readonly SimGap[] = SIM_GAPS): readonly string[] {
-  const problems: string[] = [];
-  for (const gap of gaps) {
-    const cases = outcomes.filter((each) => gapOf(each.case, gaps) === gap).length;
-    const count = counts?.find((each) => each.id === gap.id)?.cases;
-    if (counts === undefined) {
-      if (cases > 0) problems.push(`The file bars/sim-gaps.json has no counts, thus the gate cannot read the size of the gap ${gap.id} (${cases} cases).`);
-    } else if (count === undefined) {
-      if (cases > 0) problems.push(`The gap ${gap.id} is new, with ${cases} cases. Write its count in bars/sim-gaps.json by hand, and tell the reason in the PR.`);
-    } else if (cases > count) {
-      problems.push(`The gap ${gap.id} has ${cases} cases of the gate seeds, over its count ${count} in bars/sim-gaps.json. The size of a gap can only fall.`);
-    }
-  }
-  return problems;
-}
-
 /** This function gives the outcomes with an action of each class, in the order of the classes. */
 export function actionClasses(outcomes: readonly SimOutcome[]): readonly (readonly [string, readonly SimOutcome[]])[] {
   const groups = new Map<string, SimOutcome[]>();

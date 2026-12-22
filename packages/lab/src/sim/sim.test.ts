@@ -9,6 +9,7 @@ import { REFERENCE_NAME, TARGET_NAME } from "../cases.ts";
 import { DNS_TIMEOUT_MS, evidenceOfLabel, readVisit, type Visit } from "../run.ts";
 import { BARS_FOLDER } from "../worlds.ts";
 import { CASES_PER_CLASS, SIM_BANDS, SIM_CLASSES, SIM_HISTORY_SHARES, SIM_PING_COUNT, SIM_ROTATIONS, simCases, type SimCase, type SimHistory } from "./cases.ts";
+import { gapSizeProblems, type GapCount } from "./gap-counts.ts";
 import { gapOf, SIM_GAPS, twinCase } from "./gaps.ts";
 import { baseRtt, SimNetwork, type Medium } from "./network.ts";
 import { fitPolicy, policyText, SIM_FIT_SEEDS } from "./policy.ts";
@@ -25,7 +26,6 @@ import {
   caseVariant,
   closedGaps,
   falseActionProblems,
-  gapSizeProblems,
   gapsText,
   historiesText,
   gateCalibration,
@@ -301,7 +301,7 @@ describe("the bars of the simulated world", () => {
     expect(rotationProblems(runs.outcomes, rotations)).toEqual([]);
     expect(historiesText(runs.outcomes, rotations)).toBe(readFileSync(new URL("histories.json", BARS_FOLDER), "utf8"));
     // The size of a gap can only fall. A wider gap fails here, also after --write.
-    expect(gapSizeProblems(runs.outcomes, JSON.parse(readFileSync(new URL("sim-gaps.json", BARS_FOLDER), "utf8")) as { id: string; cases: number }[])).toEqual([]);
+    expect(gapSizeProblems(runs.outcomes, JSON.parse(readFileSync(new URL("gap-counts.json", BARS_FOLDER), "utf8")) as GapCount[])).toEqual([]);
   }, 180_000);
 });
 
@@ -335,17 +335,6 @@ describe("the known gaps of the simulated world", () => {
       }
     }
   }, 60_000);
-
-  it("give a problem when a gap has more cases than its count, or no count", () => {
-    const gap = SIM_GAPS[0];
-    if (gap === undefined) throw new Error("SIM_GAPS has no gap.");
-    const outcomes = [simCase(privateRoot), simCase(privateRoot, "wired", false, "rotated"), simCase(HEALTHY)].map((each) => ({ case: each }) as SimOutcome);
-    expect(gapSizeProblems(outcomes, [{ id: gap.id, cases: 2 }])).toEqual([]);
-    expect(gapSizeProblems(outcomes, [{ id: gap.id, cases: 1 }])).toEqual([`The gap ${gap.id} has 2 cases of the gate seeds, over its count 1 in bars/sim-gaps.json. The size of a gap can only fall.`]);
-    expect(gapSizeProblems(outcomes, [])).toEqual([`The gap ${gap.id} is new, with 2 cases. Write its count in bars/sim-gaps.json by hand, and tell the reason in the PR.`]);
-    expect(gapSizeProblems(outcomes, undefined)).toEqual([`The file bars/sim-gaps.json has no counts, thus the gate cannot read the size of the gap ${gap.id} (2 cases).`]);
-    expect(gapSizeProblems([], undefined)).toEqual([]);
-  });
 
   it("give a problem when the bar of a gap gets to the bar of its class", () => {
     const gap = SIM_GAPS[0];
