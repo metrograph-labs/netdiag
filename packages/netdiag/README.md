@@ -199,9 +199,23 @@ The probe `originProbe(resolve)` gives the fact `path.origin` for each address o
 - The queries do not go through `polite-crawler`, because `polite-crawler` has no DNS transport.
 - A visit with the option `origins` (a port), a resolver and `mtrCycles` looks up the hops of each fact `path.report`.
 
-`LOOKUP_KINDS` has the fact kinds `path.owner`, `path.origin`, `dns.zone` and `dns.registration`. The core has the readers of the DNS of Team Cymru: `originQuery` and `readOrigin`.
+`LOOKUP_KINDS` has the fact kinds `path.owner`, `path.origin`, `dns.zone`, `dns.registration` and `tls.transparency`. The core has the readers of the DNS of Team Cymru: `originQuery` and `readOrigin`.
 
 `lookupGrants(reason)` gives the grants by name of each peer of the two probes, except the resolver. A check adds them only when the user asks for the lookups.
+
+## The logs of the certificates
+
+A certificate from a private root has two usual causes: a server with a root of its own, and a proxy that opens the TLS. The two give the same handshake. The public logs of Certificate Transparency (RFC 6962) tell them apart. Each public authority writes its certificates there, thus a name with logged certificates has a public certificate at its server.
+
+The probe `transparencyProbe(get)` gives the fact `tls.transparency` for each name. The outcome is `found`, `none` or `failed`. The fact also has the count and the issuers of the certificates that did not expire.
+
+- The probe asks `crt.sh` for the name. When the logs have no certificate of the name, it asks for the wildcard name of the parent, for example `*.example.com`.
+- **The server gets the name.** `transparencyGrants(reason)` gives the grant of `crt.sh`. The visit has the option `logs` (a port), and does no lookup without it.
+- The visit looks up a name only after a handshake with a private root. It looks up each name one time, and it does not look up a local name.
+- The input has `MAX_TRANSPARENCY_NAMES` (8) names or fewer. The probe reads 4 MiB of an answer or less.
+- `decideTransparency(name, state)` is the decision as a pure function. The probe and the parse of the raw output use it.
+
+The logs do not tell each case apart. A company can have public certificates for a name and a private root in its own network. Thus the feature `tls.logged` changes the probabilities, and it does not decide alone.
 
 ## The zones of the names
 
@@ -340,6 +354,7 @@ Then `calibration.scale` gives each kind of action a slope and a bias. A kind wi
 | `ip.family` | The TCP connects to the IPv4 and the IPv6 addresses of one name. When one family is broken, the other facts of its addresses give no second feature. |
 | `tcp.connect`, `tcp.time` | The outcome and the time of each TCP connect. A time of 900 ms or more tells that the SYN went again. |
 | `tls.handshake`, `tls.trust` | The outcome of the handshake and the root of the certificate chain. A chain with no root of the store gives `private`. |
+| `tls.logged` | The logs of Certificate Transparency for a name with a private root: `logged` or `none`. A root that the history knows gives no value. |
 | `tls.ratio` | The time of the handshake divided by the time of the last TCP connect to the same address and port. A connect that sent its SYN again gives no ratio, because its time is not a round trip (Karn's rule). |
 | `http.status`, `http.ttfb` | The class of the status, and the time to the first byte divided by the time of the TCP connect. A connect that sent its SYN again gives no ratio (Karn's rule). |
 | `link.state` | The link fact of each gateway. An interface that is up on the network of the gateway gives `up`. With no gateway, an interface that is up and not loopback gives `up`. |

@@ -57,6 +57,7 @@ The command gives the parts of each name. They are the DNS zone of the name and 
 | `--mtu`, `--no-mtu` | A search after a time-out | `--mtu` searches the MTU of the path to each address. `--no-mtu` starts no search. |
 | `--mtr-cycles <count>` | 0, or 20 with `--owners` | It sets the number of cycles of `mtr` to each address, from 0 to 100. 0 starts no `mtr`. |
 | `--owners` | Off | It looks up the owner network of each hop of `mtr` in the registries of RDAP, and its origin AS in the DNS of Team Cymru. |
+| `--cert-logs` | Off | It looks up a name with a private root in the logs of Certificate Transparency. |
 | `--history`, `--no-history` | On | It compares the check with the last good check of each host. `--no-history` reads and keeps nothing. |
 | `--json` | Off | It writes the whole report as JSON. |
 | `--help` | Off | It shows the options. |
@@ -77,12 +78,23 @@ netdiag sends packets only to the hosts that you name or own. The check grants o
 - each address that the resolver gives for a granted name
 - with `--owners`, the bootstrap host of IANA (`data.iana.org`) and the RDAP host of each regional registry
 - with `--owners`, the DNS zones of Team Cymru (`origin.asn.cymru.com` and `origin6.asn.cymru.com`)
+- with `--cert-logs`, the search service of the certificate logs (`crt.sh`)
 
 The check sends no packet to another host. A grant with a problem stops the check before the first probe. Thus a typing error cannot make the scope wider.
 
 The lookups of `--owners` send the address of each public hop to its registry, over HTTPS. They go through `polite-crawler`, so each registry gets one request at a time, with a rest between two requests. A registry that refuses netdiag stops for the rest of the check.
 
 The lookups of `--owners` also send a TXT query for each public hop to the DNS resolver. The name of the query has the address of the hop, so the resolver sends it to Team Cymru. The answer gives the BGP prefix and the origin AS of the hop. The check sends 4 queries at a time or fewer.
+
+## The logs of the certificates
+
+An authority that browsers trust puts each certificate in the public logs of Certificate Transparency. A site with a private authority usually has no certificate there. A device that intercepts a public site gives a certificate from a private root, and the name of the site is in the logs.
+
+With `--cert-logs`, the check looks up the name of a host after a handshake with a private root. A name in the logs is a sign of an interception. A name that is not in the logs is a sign of a private root by design. Without the option, the next step of the report can tell you to use it.
+
+- The lookup sends the name of the host to `crt.sh`, over HTTPS. Do not use the option when the name is a secret.
+- The check sends no name with a public root, and no local name, for example a name below `.lan`.
+- A lookup that fails gives no evidence. The report has the reason.
 
 ## The history of the good checks
 

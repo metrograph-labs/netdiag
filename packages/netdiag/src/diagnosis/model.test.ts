@@ -68,12 +68,28 @@ describe("the catalog", () => {
     for (const fault of STANDARD_FAULTS) {
       for (const predicts of [fault.predicts, ...(fault.degrees ?? []).map((degree) => degree.predicts)]) {
         if (predicts?.["tls.trust"]?.expect === "private") expect(predicts["tls.root"]?.expect, fault.id).toBe("changed");
+        if (predicts?.["tls.trust"] !== undefined) expect(predicts["tls.logged"], fault.id).toBeDefined();
       }
     }
   });
 
   // A key of the history is one value of a host, for example the root of its chain. Each address of the host gives a read
   // of the same value, so a repeat is not new evidence. The fitted concentration makes the repeats count as one read.
+  it("tells an interception from a private root by design with the certificate logs", () => {
+    const facts: Evidence[] = [
+      ...(["primary", "reference"] as const).flatMap((role) => [
+        { feature: "tcp.connect", value: "connected", primary: role === "primary" },
+        { feature: "tls.handshake", value: "ok", primary: role === "primary" },
+        { feature: "http.status", value: "ok", primary: role === "primary" },
+      ]),
+      { feature: "tls.trust", value: "private", primary: true },
+      { feature: "tls.trust", value: "public", primary: false },
+    ];
+    const chance = (value: string, cause: string): number => diagnose(catalog, [...facts, { feature: "tls.logged", value, primary: true }]).causes.find((each) => each.id === cause)?.probability ?? 0;
+    expect(chance("logged", "tls.proxy")).toBeGreaterThan(100 * chance("logged", NONE));
+    expect(chance("none", NONE)).toBeGreaterThan(2 * chance("none", "tls.proxy"));
+  });
+
   it("counts four identical reads of a key of the history at one role as one read, with the standard concentrations", () => {
     for (const key of HISTORY_KEYS) {
       for (const value of ["same", "changed"]) {

@@ -21,6 +21,7 @@ import {
   isFactOf,
   largePacketsLost,
   target,
+  transparencyGrants,
   visitTarget,
   type Fact,
   type Grant,
@@ -40,6 +41,8 @@ import { pingProbe } from "./tools/ping.ts";
 // 127.0.0.2 and a fake host of ping. No assertion examines a time.
 
 const NAME = "www.shop.test";
+/** A name with no local suffix, for the lookup in the certificate logs. The test resolver gives it a loopback address. */
+const PUBLIC_NAME = "www.example.com";
 const RESOLVER = "127.0.0.1";
 const SERVER = "127.0.0.2";
 /** The interfaces of the link probe: loopback, and one interface on the network of the gateway `192.0.2.1`. */
@@ -58,7 +61,7 @@ let leaf: Pems;
 
 beforeAll(async () => {
   ca = await authority("netdiag visit root");
-  leaf = await ca.issue([NAME, SERVER]);
+  leaf = await ca.issue([NAME, PUBLIC_NAME, SERVER]);
 }, 60_000);
 
 async function httpsServer(): Promise<number> {
@@ -195,6 +198,32 @@ describe("the visit of a target", () => {
     expect(tools.calls).toEqual([]);
     const plain = await visit({ target: { host: NAME }, gateway: "192.0.2.1", grants: [] }, { tools, pingCount: 0 });
     expect(plain.some((step) => step.kind === "fact" && step.fact.kind === BASELINE_KINDS.tls.kind)).toBe(false);
+  });
+
+  it("looks up a name with a private root in the certificate logs, one time for all its addresses", async () => {
+    const port = await httpsServer();
+    const dns = await resolver({ [PUBLIC_NAME]: { rcode: 0, a: [SERVER, SERVER] }, [NAME]: { rcode: 0, a: [SERVER] } });
+    const asked: (string | null)[] = [];
+    const logs: RdapGet = (request) => {
+      asked.push(new URL(request.url).searchParams.get("q"));
+      return Promise.resolve({ status: 200, headers: {}, body: "[]" });
+    };
+    const grants = [range(`${RESOLVER}/32`), range(`${SERVER}/32`), ...transparencyGrants("a test")];
+    const input = { target: { host: PUBLIC_NAME, port }, resolver: dns, grants };
+    const steps = await visit(input, { logs });
+    expect(problems(steps)).toEqual([]);
+    expect(shape(steps).at(-1)).toBe(`target tls.transparency ${PUBLIC_NAME}`);
+    expect(asked).toEqual([PUBLIC_NAME, "*.example.com"]);
+    asked.length = 0;
+    // The visit sends no name with a public root, no local name, and no name with no port of the logs.
+    await visit(input, { logs, tls: { publicRoots: [ca.cert] } });
+    await visit({ ...input, target: { host: NAME, port } }, { logs });
+    expect(shape(await visit(input)).some((fact) => fact.includes("tls.transparency"))).toBe(false);
+    expect(asked).toEqual([]);
+    // Without a grant of the search service, the lookup is a problem, and the visit sends no name.
+    const refused = await visit({ ...input, grants: grants.slice(0, 2) }, { logs });
+    expect(problems(refused)).toEqual([expect.stringContaining("not in the scope")]);
+    expect(asked).toEqual([]);
   });
 
   it("reads the Wi-Fi link after the link, with the tool of the system, and sends no packet for it", async () => {

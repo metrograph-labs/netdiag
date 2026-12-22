@@ -8,9 +8,11 @@ import { HISTORY_PROBE, type HistoryInput, type HistoryRaw } from "./probes/hist
 import { LINK_SUBJECT, linkProbe, type InterfaceTable, type LinkInput, type LinkRaw } from "./probes/link.ts";
 import { DNS_PROBE, httpProbe, type DnsInput, type DnsRaw, type HttpInput, type HttpRaw, type TlsProbeOptions } from "./probes/native.ts";
 import type { Probe } from "./probe.ts";
+import { TLS_TRUST_VALUES, isLocalName } from "./readers.ts";
 import { createRunner, type ProbeOutcome } from "./run.ts";
 import { decideScope, resolvedGrant, scopeOf } from "./scope.ts";
 import { hostKind, target } from "./target.ts";
+import { transparencyProbe, type TransparencyInput, type TransparencyRaw } from "./lookups/transparency.ts";
 import type { ToolHost, ToolRaw } from "./tools/host.ts";
 import { mtrProbe, type MtrInput } from "./tools/mtr.ts";
 import { mtuProbe, type MtuInput, type MtuRaw } from "./tools/mtu.ts";
@@ -45,6 +47,7 @@ export interface VisitProbes {
   readonly http: Probe<HttpInput, HttpRaw>;
   readonly owner: Probe<OwnerInput, OwnerRaw>;
   readonly origin: Probe<OriginInput, OriginRaw>;
+  readonly transparency: Probe<TransparencyInput, TransparencyRaw>;
   readonly history: Probe<HistoryInput, HistoryRaw>;
 }
 
@@ -81,6 +84,12 @@ export interface VisitOptions {
    * origin. The lookups need `mtr` and the resolver of the input. The scope must have a host grant of each zone of `CYMRU_ZONES`.
    */
   readonly origins?: TxtResolve | undefined;
+  /**
+   * The port of the lookups in the logs of Certificate Transparency. Without it, the visit looks up no name there. The
+   * visit sends the name of a host only when a handshake with that host gave a private root. The scope must have a host
+   * grant of `TRANSPARENCY_HOST`.
+   */
+  readonly logs?: RdapGet | undefined;
   /** When the visit searches the MTU of the path to an address. The default is `auto`. The search needs `tools`. */
   readonly mtu?: MtuSearch | undefined;
   /** The default is `https`. */
@@ -126,6 +135,11 @@ export function largePacketsLost(facts: readonly Fact[]): boolean {
   return connected && (handshake || response);
 }
 
+/** This function tells if a TLS handshake of the facts gave a certificate with a private root. */
+export function privateRoot(facts: readonly Fact[]): boolean {
+  return factsOf(TLS_HANDSHAKE, facts).some(({ value }) => value.certificate !== undefined && TLS_TRUST_VALUES[value.certificate.trust] === "private");
+}
+
 /** This function gives the addresses of the hops of the facts `path.report`, each one time, in the order of the hops. */
 function hopAddresses(facts: readonly Fact[]): string[] {
   const addresses = factsOf(PATH_REPORT, facts).flatMap((fact) => fact.value.hops.flatMap((hop) => (hop.address === undefined ? [] : [hop.address])));
@@ -151,6 +165,8 @@ function stepsOf(role: VisitRole, host: string, what: string, outcome: ProbeOutc
  * - After `mtr`, it looks up the owner of each new hop in RDAP, when the options have `owners`. It looks up each hop one time.
  * - Then it looks up the origin AS of these hops in the DNS of Team Cymru, when the options have `origins`.
  * - After the HTTP request, it searches the MTU of the path to the address when the option `mtu` tells it to.
+ * - After the HTTP requests of a name with a private root, it searches the logs of Certificate Transparency for the name.
+ *   It does this only when the options have `logs`. It sends no local name, for example a name below `.lan`.
  * - For the gateway, it starts `ping` only.
  *
  * The function marks no fact as a fact of the target. The roles of the steps let the caller decide. It throws a
@@ -169,6 +185,7 @@ export async function* visitTarget(input: VisitInput, options: VisitOptions): As
   const mtr = mtrCycles === 0 ? undefined : (given.mtr ?? (tools === undefined ? undefined : mtrProbe(tools)));
   const owner = mtr === undefined ? undefined : (given.owner ?? (options.owners === undefined ? undefined : ownerProbe(options.owners, options.ownerOptions)));
   const origin = mtr === undefined ? undefined : (given.origin ?? (options.origins === undefined ? undefined : originProbe(options.origins)));
+  const transparency = given.transparency ?? (options.logs === undefined ? undefined : transparencyProbe(options.logs));
   const looked = new Set<string>();
   const mtuSearch = options.mtu ?? "auto";
   const mtu = mtuSearch === "never" ? undefined : (given.mtu ?? (tools === undefined ? undefined : mtuProbe(tools)));
@@ -208,6 +225,7 @@ export async function* visitTarget(input: VisitInput, options: VisitOptions): As
         }
       }
     }
+    let unknownRoot = false;
     for (const address of addresses) {
       if (ping !== undefined) yield* stepsOf(role, host.host, `ping of ${address}`, await run(ping, { address, count: pingCount }));
       if (mtr !== undefined) {
@@ -228,10 +246,14 @@ export async function* visitTarget(input: VisitInput, options: VisitOptions): As
       const request = { address, scheme, port: host.port, host: name, path: options.path, timeoutMs: options.httpTimeoutMs };
       const answer = await run(http, request);
       yield* stepsOf(role, host.host, `HTTP request to ${address}`, answer);
+      unknownRoot ||= answer.status === "done" && privateRoot(answer.facts);
       const lost = answer.status === "done" && largePacketsLost(answer.facts);
       if (mtu !== undefined && (mtuSearch === "always" || lost)) {
         yield* stepsOf(role, host.host, `MTU search of ${address}`, await run(mtu, { address }));
       }
+    }
+    if (transparency !== undefined && unknownRoot && name !== undefined && !isLocalName(name)) {
+      yield* stepsOf(role, host.host, `lookup of ${name} in the certificate logs`, await run(transparency, { names: [name] }));
     }
   }
   if (input.gateway !== undefined && ping !== undefined) {

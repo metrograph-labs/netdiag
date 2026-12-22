@@ -106,6 +106,18 @@ export {
   type RegistrationRaw,
   type RegistrationState,
 } from "./lookups/registration.ts";
+export {
+  DEFAULT_TRANSPARENCY_BODY,
+  MAX_LOGGED_ISSUERS,
+  MAX_TRANSPARENCY_NAMES,
+  TRANSPARENCY_PROBE_ID,
+  decideTransparency,
+  transparencyProbe,
+  type TransparencyDecision,
+  type TransparencyInput,
+  type TransparencyProbeOptions,
+  type TransparencyRaw,
+} from "./lookups/transparency.ts";
 export type { RdapExchange } from "./lookups/exchange.ts";
 export {
   MAX_WHOIS_NAMES,

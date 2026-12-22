@@ -8,7 +8,7 @@ import { trace } from "@opentelemetry/api";
 import { runCommand } from "@procedures/shell/command";
 import { dataFolder, openHistory, withHistory, type HistoryStore } from "./history-store.ts";
 import { planCheck, type CheckOptions, type CheckPlan } from "./plan.ts";
-import { systemRdap } from "./rdap.ts";
+import { CERT_LOGS_SOURCE, systemRdap } from "./rdap.ts";
 import { reportOf, type CheckReport } from "./report.ts";
 import { packageVersion } from "./version.ts";
 
@@ -28,6 +28,8 @@ export interface CheckDeps {
   readonly rdap?: RdapGet | undefined;
   /** The port of the TXT queries of the origin AS of the hops. Without it, the option `owners` looks up no origin AS. */
   readonly origins?: TxtResolve | undefined;
+  /** The port of the lookups in the certificate logs. Without it, the option `certLogs` looks up no name. */
+  readonly logs?: RdapGet | undefined;
   /** This function opens the history of the good checks. Without it, the check compares with no history and keeps nothing. */
   readonly history?: (() => Promise<HistoryStore>) | undefined;
   readonly signal?: AbortSignal | undefined;
@@ -45,6 +47,7 @@ export function systemDeps(): CheckDeps {
     resolvers: getServers(),
     rdap: systemRdap(packageVersion()),
     origins: nodeResolveTxt,
+    logs: systemRdap(packageVersion(), CERT_LOGS_SOURCE),
     history: () => openHistory({ folder: dataFolder(), system: { platform: process.platform, run: runCommand, systemRoot: process.env["SystemRoot"] } }),
   };
 }
@@ -95,6 +98,7 @@ export async function check(options: CheckOptions, deps: CheckDeps): Promise<Che
       mtrCycles: plan.mtrCycles,
       owners: plan.owners ? deps.rdap : undefined,
       origins: plan.owners ? deps.origins : undefined,
+      logs: plan.certLogs === true ? deps.logs : undefined,
       mtu: plan.mtu,
       scheme: plan.scheme,
       path: plan.path,

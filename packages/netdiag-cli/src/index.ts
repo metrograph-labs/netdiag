@@ -31,6 +31,6 @@ export { check, isGoodCheck, systemDeps, type CheckDeps } from "./check.ts";
 export { HISTORY_FORMAT, HISTORY_KEY_FILE, dataFolder, openHistory, type HistoryStore, type HistoryStoreOptions } from "./history-store.ts";
 export type { PrivateFileSystem, RunProgram } from "./private-file.ts";
 export { formatNames, names, systemNamesDeps, type NamesCommandOptions, type NamesDeps } from "./names.ts";
-export { RDAP_ACTIVE_HOSTS, RDAP_SOURCE, rdapPort, systemRdap, userAgentOf } from "./rdap.ts";
+export { CERT_LOGS_SOURCE, RDAP_ACTIVE_HOSTS, RDAP_SOURCE, rdapPort, systemRdap, userAgentOf } from "./rdap.ts";
 export { WHOIS_ACTIVE_HOSTS, WHOIS_MAX_BYTES, WHOIS_REST_MS, WHOIS_TIMEOUT_MS, nodeWhoisSocket, systemWhois, whoisPort, type WhoisPace, type WhoisSocket, type WhoisSocketLimits } from "./whois.ts";
 export { PROGRAM, createNetdiagCli, main, packageVersion, type NetdiagCliOptions } from "./cli.ts";

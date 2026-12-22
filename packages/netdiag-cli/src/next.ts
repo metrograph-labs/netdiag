@@ -8,9 +8,12 @@ import {
   STANDARD_CATALOG,
   TCP_CONNECT,
   TLS_HANDSHAKE,
+  TLS_TRANSPARENCY,
+  TRANSPARENCY_HOST,
   featuresOf,
   formatTarget,
   hostKind,
+  isLocalName,
   rankProbes,
   type Candidate,
   type Diagnosis,
@@ -25,10 +28,10 @@ import type { CheckPlan } from "./plan.ts";
 // information that they can give about the most probable causes.
 
 /**
- * A probe of a visit: the DNS query, the ICMP echo requests, the TLS handshake, the HTTP request, the HTTPS request or
- * the MTU search.
+ * A probe of a visit: the DNS query, the ICMP echo requests, the TLS handshake or a request (HTTP or HTTPS). The last
+ * two are the MTU search and the lookup in the certificate logs.
  */
-export type NextProbeKind = "dns" | "ping" | "tls" | "http" | "https" | "mtu";
+export type NextProbeKind = "dns" | "ping" | "tls" | "http" | "https" | "mtu" | "logs";
 
 /** A probe that the next step can start, for one role of the visit. */
 export interface NextProbe {
@@ -64,9 +67,10 @@ const PROBE_KINDS: Readonly<Record<NextProbeKind, readonly string[]>> = {
   http: [TCP_CONNECT.kind, HTTP_RESPONSE.kind],
   https: [TCP_CONNECT.kind, TLS_HANDSHAKE.kind, HTTP_RESPONSE.kind],
   mtu: [PATH_MTU.kind],
+  logs: [TLS_TRANSPARENCY.kind, TLS_HANDSHAKE.kind],
 };
 
-const PROBE_COSTS: Readonly<Record<NextProbeKind, number>> = { dns: 1, tls: 2, http: 3, https: 3, ping: 5, mtu: 10 };
+const PROBE_COSTS: Readonly<Record<NextProbeKind, number>> = { dns: 1, tls: 2, http: 3, https: 3, ping: 5, mtu: 10, logs: 5 };
 
 const PROBE_NAMES: Readonly<Record<NextProbeKind, string>> = {
   dns: "DNS query",
@@ -75,6 +79,7 @@ const PROBE_NAMES: Readonly<Record<NextProbeKind, string>> = {
   http: "HTTP request",
   https: "HTTPS request",
   mtu: "MTU search",
+  logs: "lookup in the certificate logs",
 };
 
 function nextProbe(role: VisitRole, probe: NextProbeKind): NextProbe {
@@ -88,10 +93,12 @@ function nextProbe(role: VisitRole, probe: NextProbeKind): NextProbe {
  * - The HTTPS request is one candidate. It observes the features of the TCP connect, the TLS handshake and the HTTP
  *   answer together, 7 in all. Thus its gain counts what the three stages tell together.
  * - The TLS handshake is a second candidate. It costs less, so it comes first when the HTTP answer adds no gain.
+ * - The lookup in the certificate logs is a candidate of the target only, after a handshake with a private root.
  * - The HTTP request is the candidate of the scheme `http`, and the HTTPS request is the candidate of the scheme `https`.
  */
 export const NEXT_PROBES: readonly NextProbe[] = [
   ...(["target", "reference"] as const).flatMap((role) => (["dns", "ping", "tls", "http", "https", "mtu"] as const).map((probe) => nextProbe(role, probe))),
+  nextProbe("target", "logs"),
   nextProbe("gateway", "ping"),
 ];
 
@@ -157,6 +164,8 @@ function ready(probe: NextProbe, plan: CheckPlan, addressed: ReadonlySet<VisitRo
       return addressed.has(probe.role) && openOrIs(evidence, primary, "tcp.connect", "connected") && openOrIs(evidence, primary, "tls.handshake", "ok");
     case "mtu":
       return addressed.has(probe.role);
+    case "logs":
+      return plan.target.kind === "name" && !isLocalName(plan.target.host) && evidence.some((item) => item.primary && item.feature === "tls.trust" && item.value === "private");
   }
 }
 
@@ -178,6 +187,9 @@ export function stepText(probe: NextProbe, observes: readonly Observable[], plan
       break;
     case "mtu":
       if ((plan.mtu ?? "auto") !== "always") return "Run the check again with --mtu.";
+      break;
+    case "logs":
+      if (plan.certLogs !== true) return `Run the check again with --cert-logs. It sends the name ${plan.target.host} to ${TRANSPARENCY_HOST}.`;
       break;
     case "http":
     case "https":

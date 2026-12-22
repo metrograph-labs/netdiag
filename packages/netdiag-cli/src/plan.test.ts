@@ -1,4 +1,4 @@
-import { CYMRU_ZONES, RDAP_REGISTRIES, decideScope, scopeOf, target, type Grant } from "@mark1russell7/netdiag";
+import { CYMRU_ZONES, RDAP_REGISTRIES, TRANSPARENCY_HOST, decideScope, scopeOf, target, type Grant } from "@mark1russell7/netdiag";
 import { DEFAULT_MTR_CYCLES, DEFAULT_PING_COUNT, MAX_MTR_CYCLES, MAX_PING_COUNT } from "@mark1russell7/netdiag/tools";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -44,6 +44,13 @@ describe("the plan of a check", () => {
     ]);
     expect(zones.map((grant) => (grant.kind === "host" ? grant.host : ""))).toEqual(Object.values(CYMRU_ZONES));
     expect(plain.visit.grants.some((grant) => grant.note === zone)).toBe(false);
+  });
+
+  it("grants the search service of the certificate logs only with certLogs", () => {
+    const host = (options: CheckOptions): unknown[] => planned(options).visit.grants.filter((grant) => grant.kind === "host" && grant.host === TRANSPARENCY_HOST);
+    expect(host({ target: "example.com" })).toEqual([]);
+    expect(planned({ target: "example.com" }).certLogs).toBe(false);
+    expect(host({ target: "example.com", certLogs: true })).toEqual([{ kind: "host", host: "crt.sh", basis: "named", note: "a search service of the certificate logs for --cert-logs" }]);
   });
 
   it("refuses a number of cycles of mtr out of the range, and owners with no mtr", () => {

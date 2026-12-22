@@ -9,6 +9,7 @@ import {
   lookupGrants,
   namedGrant,
   parseTarget,
+  transparencyGrants,
   type Grant,
   type MtuSearch,
   type Target,
@@ -55,6 +56,11 @@ export interface CheckOptions {
    */
   readonly owners?: boolean | undefined;
   /**
+   * `true` looks up the name of a host in the logs of Certificate Transparency when its certificate has a private root.
+   * The lookup sends the name to the search service `TRANSPARENCY_HOST`, and the check then grants that host.
+   */
+  readonly certLogs?: boolean | undefined;
+  /**
    * `false` does not read the history of the good checks, and keeps nothing after the check. The default is `true`. A check
    * uses the history only when its caller gives a store.
    */
@@ -78,6 +84,8 @@ export interface CheckPlan {
   readonly mtrCycles: number;
   /** `true` looks up the owner of each hop in RDAP and its origin AS in the DNS of Team Cymru. */
   readonly owners: boolean;
+  /** `true` looks up each name with a private root in the logs of Certificate Transparency. The default is `false`. */
+  readonly certLogs?: boolean | undefined;
   /** `true` compares the check with the history of the good checks, and keeps the values of a good check. The default is `true`. */
   readonly history?: boolean | undefined;
   /** When the visit searches the MTU of the path to an address. The default is `auto`. */
@@ -129,6 +137,7 @@ function whole(value: number, low: number, high: number): boolean {
  * - the gateway, when the user gives it, with the basis `named`
  * - each range of `--grant`, with the basis `owned`
  * - with `--owners`, the bootstrap host of IANA, each registry of RDAP and each zone of Team Cymru, with the basis `named`
+ * - with `--cert-logs`, the search service of the logs of Certificate Transparency, with the basis `named`
  *
  * The visit also puts in the scope the addresses that the resolver gives for a named host.
  */
@@ -188,6 +197,7 @@ export function planCheck(options: CheckOptions, system: PlanSystem): Result<Che
   }
 
   if (owners) grants.push(...lookupGrants("--owners"));
+  if (options.certLogs === true) grants.push(...transparencyGrants("--cert-logs"));
 
   for (const cidr of options.grant ?? []) grants.push({ kind: "range", cidr: cidr.trim(), basis: "owned", note: "a range of --grant" });
 
@@ -205,5 +215,5 @@ export function planCheck(options: CheckOptions, system: PlanSystem): Result<Che
     grants,
   };
   const mtu: MtuSearch = options.mtu === undefined ? "auto" : options.mtu ? "always" : "never";
-  return ok({ target, scheme, path, pingCount, mtrCycles, owners, history: options.history !== false, mtu, visit });
+  return ok({ target, scheme, path, pingCount, mtrCycles, owners, certLogs: options.certLogs === true, history: options.history !== false, mtu, visit });
 }

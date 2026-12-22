@@ -8,6 +8,7 @@
 
 ADD_GATEWAY: build/report.chunk.d.ts#ADD_GATEWAY
 ADD_REFERENCE: build/report.chunk.d.ts#ADD_REFERENCE
+CERT_LOGS_SOURCE: build/index.d.ts#CERT_LOGS_SOURCE
 CHECK_FORMAT: build/report.chunk.d.ts#CHECK_FORMAT
 type CheckDeps: build/index.d.ts#CheckDeps
 type CheckFact: build/report.chunk.d.ts#CheckFact
@@ -105,6 +106,9 @@ netdiag: ./build/bin.js
 
 ## Declarations
 
+### build/index.d.ts#CERT_LOGS_SOURCE
+export declare const CERT_LOGS_SOURCE = "Certificate Transparency";
+
 ### build/index.d.ts#CheckDeps
 interface CheckDeps {
   readonly clock: Clock;
@@ -113,6 +117,7 @@ interface CheckDeps {
   readonly tls?: TlsProbeOptions | undefined;
   readonly rdap?: RdapGet | undefined;
   readonly origins?: TxtResolve | undefined;
+  readonly logs?: RdapGet | undefined;
   readonly history?: (() => Promise<HistoryStore>) | undefined;
   readonly signal?: AbortSignal | undefined;
 }
@@ -251,7 +256,7 @@ export declare function openHistory(options: HistoryStoreOptions): Promise<Histo
 export declare function packageVersion(): string;
 
 ### build/index.d.ts#rdapPort
-export declare function rdapPort(pace: Pace, transport: Transport): RdapGet;
+export declare function rdapPort(pace: Pace, transport: Transport, source?: string): RdapGet;
 
 ### build/index.d.ts#systemDeps
 export declare function systemDeps(): CheckDeps;
@@ -260,7 +265,7 @@ export declare function systemDeps(): CheckDeps;
 export declare function systemNamesDeps(): NamesDeps;
 
 ### build/index.d.ts#systemRdap
-export declare function systemRdap(version: string): RdapGet;
+export declare function systemRdap(version: string, source?: string): RdapGet;
 
 ### build/index.d.ts#systemWhois
 export declare function systemWhois(): WhoisQuery;
@@ -301,6 +306,7 @@ interface CheckOptions {
   readonly mtu?: boolean | undefined;
   readonly mtrCycles?: number | undefined;
   readonly owners?: boolean | undefined;
+  readonly certLogs?: boolean | undefined;
   readonly history?: boolean | undefined;
 }
 
@@ -312,6 +318,7 @@ interface CheckPlan {
   readonly pingCount: number;
   readonly mtrCycles: number;
   readonly owners: boolean;
+  readonly certLogs?: boolean | undefined;
   readonly history?: boolean | undefined;
   readonly mtu?: MtuSearch | undefined;
   readonly visit: VisitInput;
@@ -357,7 +364,7 @@ interface NextProbe {
 }
 
 ### build/report.chunk.d.ts#NextProbeKind
-type NextProbeKind = "dns" | "ping" | "tls" | "http" | "https" | "mtu";
+type NextProbeKind = "dns" | "ping" | "tls" | "http" | "https" | "mtu" | "logs";
 
 ### build/report.chunk.d.ts#NextStep
 interface NextStep {

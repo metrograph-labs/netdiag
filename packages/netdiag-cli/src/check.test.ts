@@ -20,6 +20,8 @@ import { inRunSpan, RUN_SPAN, startTelemetry } from "./telemetry.ts";
 
 const NAME = "www.shop.test";
 const REFERENCE = "ref.shop.test";
+/** A name with no local suffix, for the lookup in the certificate logs. The zone of the test gives it a loopback address. */
+const PUBLIC_NAME = "www.example.com";
 /** A name that the zone has, and that the user does not name. The check never asks for it or probes its address. */
 const OUTSIDE = "outside.shop.test";
 const RESOLVER = "127.0.0.1";
@@ -38,7 +40,7 @@ let leaf: Pems;
 
 beforeAll(async () => {
   ca = await authority("netdiag check root");
-  leaf = await ca.issue([NAME, REFERENCE, SERVER]);
+  leaf = await ca.issue([NAME, REFERENCE, PUBLIC_NAME, SERVER]);
 }, 60_000);
 
 async function httpsServer(): Promise<number> {
@@ -51,7 +53,7 @@ async function httpsServer(): Promise<number> {
 async function dnsServer(): Promise<DnsServer> {
   const server = await startDnsServer({
     host: RESOLVER,
-    zone: { [NAME]: { rcode: 0, a: [SERVER] }, [REFERENCE]: { rcode: 0, a: [SERVER] }, [OUTSIDE]: { rcode: 0, a: [OUTSIDE_ADDRESS] } },
+    zone: { [NAME]: { rcode: 0, a: [SERVER] }, [REFERENCE]: { rcode: 0, a: [SERVER] }, [PUBLIC_NAME]: { rcode: 0, a: [SERVER] }, [OUTSIDE]: { rcode: 0, a: [OUTSIDE_ADDRESS] } },
   });
   closers.push(() => server.close());
   return server;
@@ -139,6 +141,38 @@ describe("a check from end to end", () => {
     const plain = await check(options, deps);
     expect(plain.facts.some(({ fact }) => isFactOf(PATH_ORIGIN, fact))).toBe(false);
     expect(queries).toHaveLength(1);
+  });
+
+  it("looks up a name with a private root in the certificate logs with certLogs, with a span that does not name the host", async () => {
+    const port = await httpsServer();
+    const dns = await dnsServer();
+    const asked: string[] = [];
+    const logs: RdapGet = (request) => {
+      asked.push(request.url);
+      const body = JSON.stringify([{ issuer_name: "C=US, O=Example Trust, CN=E1", common_name: PUBLIC_NAME, name_value: PUBLIC_NAME, not_before: "2026-11-01T00:00:00" }]);
+      return Promise.resolve({ status: 200, headers: {}, body });
+    };
+    const deps: CheckDeps = { clock: countingClock(), resolvers: [], tls: { roots: [ca.cert] }, logs };
+    const options = { target: `${PUBLIC_NAME}:${port}`, resolver: `${RESOLVER}:${dns.port}`, pingCount: 0 };
+    const capture = captureTelemetry({ sdk: "external" });
+    const telemetry = await startTelemetry({ version: "0.0.0-test", spanProcessors: [new SimpleSpanProcessor({ exporter: capture.spanExporter })], env: {} });
+    onTestFinished(() => telemetry.shutdown());
+    let report: CheckReport | undefined;
+    await inRunSpan(async () => {
+      report = await check({ ...options, certLogs: true }, deps);
+      return 0;
+    });
+    expect(report?.evidence).toContainEqual(expect.objectContaining({ feature: "tls.logged", value: "logged", primary: true }));
+    expect(asked).toHaveLength(1);
+    const span = (await capture.spans()).find((each) => each.attributes["netdiag.probe.id"] === "ct.search");
+    expect(span?.attributes).toMatchObject({ "netdiag.probe.status": "done", "netdiag.fact.kinds": ["tls.transparency"] });
+    expect(JSON.stringify([span?.name, span?.attributes, span?.events])).not.toContain(PUBLIC_NAME);
+    // Without the option, the check sends no name to the search service, also with a port.
+    const plain = await check(options, deps);
+    expect(plain.evidence.some((item) => item.feature === "tls.logged")).toBe(false);
+    const healthy = (each: CheckReport | undefined): number => each?.causes.find((cause) => cause.kind === "none")?.probability ?? 0;
+    expect(healthy(report)).toBeLessThan(healthy(plain));
+    expect(asked).toHaveLength(1);
   });
 
   it("probes only the named hosts, the resolver, the gateway and the addresses of the named hosts", async () => {

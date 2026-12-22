@@ -64,6 +64,10 @@ const CHECK_INPUT = z.object({
     .boolean()
     .optional()
     .describe("Look up the owner network of each hop of mtr in RDAP, and its origin AS in the DNS of Team Cymru. It grants these hosts"),
+  certLogs: z
+    .boolean()
+    .optional()
+    .describe("Look up a name with a private root in the logs of Certificate Transparency. It sends the name to crt.sh, and grants that host"),
   history: z
     .boolean()
     .optional()

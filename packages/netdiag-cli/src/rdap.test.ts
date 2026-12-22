@@ -2,7 +2,7 @@ import type { RdapRequest } from "@mark1russell7/netdiag";
 import type { Exchange, Pace, Reply, Transport } from "polite-crawler/api";
 import { HostScheduler } from "polite-crawler/politeness";
 import { describe, expect, it } from "vitest";
-import { RDAP_SOURCE, rdapPort, userAgentOf } from "./rdap.ts";
+import { CERT_LOGS_SOURCE, RDAP_SOURCE, rdapPort, userAgentOf } from "./rdap.ts";
 
 // The port over `polite-crawler/api` with a fake transport and a clock that does not wait. No test sends a packet.
 
@@ -54,7 +54,8 @@ describe("the port of RDAP over polite-crawler", () => {
 
   it("throws when the registry gives no answer", async () => {
     const down = fakeTransport(new Error("connect ECONNREFUSED"));
-    await expect(rdapPort(fakePace(), down.transport)(REQUEST, signal)).rejects.toThrow();
+    await expect(rdapPort(fakePace(), down.transport)(REQUEST, signal)).rejects.toThrow(RDAP_SOURCE);
+    await expect(rdapPort(fakePace(), down.transport, CERT_LOGS_SOURCE)(REQUEST, signal)).rejects.toThrow(CERT_LOGS_SOURCE);
     expect(RDAP_SOURCE).toBe("RDAP");
   });
 

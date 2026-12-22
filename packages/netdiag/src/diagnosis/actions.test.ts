@@ -339,7 +339,8 @@ describe("the repeats of a private certificate by design", () => {
   const healthy: Evidence[] = [...STANDARD_CATALOG.features.values()].flatMap((feature) => {
     const value = Object.entries(feature.healthy).sort((a, b) => b[1] - a[1])[0]?.[0];
     // A first check has no history, so it reads no feature of a key of the history.
-    if (value === undefined || feature.id === "tls.trust" || HISTORY_KEYS.some((key) => key.feature === feature.id)) return [];
+    // The reader gives `tls.logged` only with a lookup in the certificate logs, and this check has none.
+    if (value === undefined || feature.id === "tls.trust" || feature.id === "tls.logged" || HISTORY_KEYS.some((key) => key.feature === feature.id)) return [];
     return [true, false].map((primary) => ({ feature: feature.id, value, primary }));
   });
   const evidence = (privates: number): Evidence[] => [
