@@ -84,6 +84,7 @@ type Closer = () => Promise<void>;
 /** This function gives a TCP port of the address with no program on it. */
 async function freePort(address: string): Promise<number> {
   const probe = await listen(createNetServer(), address, 0);
+  // test-ports: the case needs a port with no program on it
   await probe.close();
   return probe.port;
 }
@@ -91,6 +92,7 @@ async function freePort(address: string): Promise<number> {
 /** This function gives a UDP port of the address with no program on it. */
 async function freeUdpPort(address: string): Promise<number> {
   const probe = await startDnsServer({ host: address, zone: () => "silent" });
+  // test-ports: the case needs a port with no program on it
   await probe.close();
   return probe.port;
 }
