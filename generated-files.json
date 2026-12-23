@@ -1,0 +1,39 @@
+{
+  "files": [
+    {
+      "kind": "record",
+      "path": "packages/site/src/coverage.json",
+      "writer": "pnpm --filter @netdiag/lab roadmap",
+      "scope": "package",
+      "reason": "The site shows the coverage of the lab. A test fails when the file is not current."
+    },
+    {
+      "kind": "record",
+      "path": "packages/lab/bars/loss-floor.json",
+      "writer": "pnpm --filter @netdiag/lab floor --write",
+      "scope": "package",
+      "reason": "A gate reads the bars, and a person reviews each new value in the diff."
+    },
+    {
+      "kind": "record",
+      "path": "packages/lab/bars/steps.json",
+      "writer": "pnpm --filter @netdiag/lab steps --write",
+      "scope": "package",
+      "reason": "A gate reads the bars, and a person reviews each new value in the diff."
+    },
+    {
+      "kind": "record",
+      "path": "packages/lab/bars/action-limits.json",
+      "writer": "pnpm --filter @netdiag/lab sim --limits <reason>",
+      "scope": "package",
+      "reason": "The gate of the actions reads the limits. A person reviews each new limit and its reason in the diff."
+    },
+    {
+      "kind": "record",
+      "path": "packages/lab/bars/gap-counts.json",
+      "writer": "pnpm --filter @netdiag/lab sim --write",
+      "scope": "package",
+      "reason": "The gate reads the counts of the base branch. A person reviews each new count in the diff."
+    }
+  ]
+}
