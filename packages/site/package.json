@@ -13,7 +13,7 @@
     "build": "vite build"
   },
   "devDependencies": {
-    "@mark1russell7/cue": "^2.0.0",
+    "@mark1russell7/cue": "^5.0.0",
     "@mark1russell7/netdiag": "workspace:*",
     "@mark1russell7/netdiag-cli": "workspace:*",
     "@mark1russell7/otel-ts": "^0.16.9",
