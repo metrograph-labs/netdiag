@@ -194,14 +194,17 @@ Each run of `netdiag` is one span of a trace, with the service name `netdiag` an
 - With a value, the program sends its spans, metrics and log records to that OpenTelemetry collector over OTLP before it ends.
 - The protocol comes from `OTEL_EXPORTER_OTLP_PROTOCOL`: `http/protobuf` (the default) or `http/json`. The package installs the exporters of the two protocols.
 - The span has the exit code in the attribute `process.exit.code`. An exit code that is not 0 gives the status `error`.
-- The span has no argument of the command. A target can be the name of a private host.
+- The span and the resource have no argument of the command. A target can be the name of a private host.
 - Each run of a probe is a child span of the run, with the name `probe <id>`, for example `probe tcp.connect`. Thus a trace shows which probe was slow or failed.
 - The span of a probe has its id, version, layer, mode and tool (`netdiag.probe.*`). It also has its status and the count and the kinds of its facts (`netdiag.fact.*`). The status is `done`, `refused`, `unavailable`, `failed` or `aborted`.
 - A probe that fails gives its span the status `error`, with the stage of the failure. The span has no value of a fact, no subject and no error text, because each one can name a private host.
 - The span of the run has the most probable cause: `netdiag.cause.id`, `netdiag.cause.kind` and `netdiag.cause.probability`.
+- Each check sends one event `netdiag.diagnosis` in the span of the run. It has the id, the kind, the layer and the probability of the most probable cause (`netdiag.cause.*`).
+- The event also has the id of the next probe and its gain in bits (`netdiag.next.id` and `netdiag.next.gain`). It does not have them when no probe can tell more.
+- The entry `@mark1russell7/netdiag/names` has these names for a program that reads the telemetry.
 - The estimates of the visit are gauges, with the probe, the role of the host and the address family as attributes. The gauges are `netdiag.loss`, `netdiag.delay`, `netdiag.delay.variation` and `netdiag.jitter`.
 - Each estimate is also a log record in the trace of the run, with its value, its count of samples and its interval. A gauge keeps only the last value, and the interval shows how sure the value is.
-- No metric and no record names a host.
+- No metric, no record and no event names a host.
 
 ```text
 $ OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 netdiag check shop.example.com

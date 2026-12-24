@@ -4,6 +4,7 @@ import type { Fact, FactTime, Observation } from "./fact.ts";
 import type { Probe, ProbeContext } from "./probe.ts";
 import { decideScope, widen, type Grant, type PortLedger, type Scope } from "./scope.ts";
 import { canonicalHost, formatTarget, type Target } from "./target.ts";
+import { PROBE_ATTRIBUTES, PROBE_SPAN } from "./telemetry-names.ts";
 
 /**
  * The outcome of one run of a probe.
@@ -54,21 +55,18 @@ export interface Runner {
 /** The name of the tracer of the runner. */
 export const PROBE_TRACER = "@mark1russell7/netdiag";
 
-/** The prefix of the name of the span of each run of a probe. The id of the probe comes after it, for example `probe tcp.connect`. */
-export const PROBE_SPAN = "probe";
-
 /**
  * This function gives the attributes of a probe: its id, its version, its layer, its mode and its tool.
  * They name no target, because a target can be the name of a private host.
  */
 function probeAttributes(probe: Probe<unknown, unknown>): Attributes {
   const attributes: Attributes = {
-    "netdiag.probe.id": probe.id,
-    "netdiag.probe.version": probe.version,
-    "netdiag.probe.layer": probe.layer,
-    "netdiag.probe.mode": probe.mode,
+    [PROBE_ATTRIBUTES.id]: probe.id,
+    [PROBE_ATTRIBUTES.version]: probe.version,
+    [PROBE_ATTRIBUTES.layer]: probe.layer,
+    [PROBE_ATTRIBUTES.mode]: probe.mode,
   };
-  if (probe.tool !== undefined) attributes["netdiag.probe.tool"] = probe.tool;
+  if (probe.tool !== undefined) attributes[PROBE_ATTRIBUTES.tool] = probe.tool;
   return attributes;
 }
 
@@ -77,11 +75,11 @@ function probeAttributes(probe: Probe<unknown, unknown>): Attributes {
  * They have no value, no subject, no reason and no error text of a probe, because each one can name a private host.
  */
 function outcomeAttributes(outcome: ProbeOutcome<unknown>): Attributes {
-  const attributes: Attributes = { "netdiag.probe.status": outcome.status };
-  if (outcome.status === "failed") attributes["netdiag.probe.stage"] = outcome.stage;
+  const attributes: Attributes = { [PROBE_ATTRIBUTES.status]: outcome.status };
+  if (outcome.status === "failed") attributes[PROBE_ATTRIBUTES.stage] = outcome.stage;
   if (outcome.status === "done") {
-    attributes["netdiag.fact.count"] = outcome.facts.length;
-    attributes["netdiag.fact.kinds"] = [...new Set(outcome.facts.map((fact) => fact.kind))].sort();
+    attributes[PROBE_ATTRIBUTES.factCount] = outcome.facts.length;
+    attributes[PROBE_ATTRIBUTES.factKinds] = [...new Set(outcome.facts.map((fact) => fact.kind))].sort();
   }
   return attributes;
 }

@@ -39,7 +39,8 @@ export {
   type Scope,
   type ScopeDecision,
 } from "./scope.ts";
-export { PROBE_SPAN, PROBE_TRACER, createRunner, type ClockOrigin, type ProbeOutcome, type Runner, type RunnerOptions } from "./run.ts";
+export { PROBE_TRACER, createRunner, type ClockOrigin, type ProbeOutcome, type Runner, type RunnerOptions } from "./run.ts";
+export { DIAGNOSIS_ATTRIBUTES, DIAGNOSIS_EVENT, PROBE_ATTRIBUTES, PROBE_SPAN } from "./telemetry-names.ts";
 export * from "./address/index.ts";
 export * from "./diagnosis/index.ts";
 export * from "./history.ts";

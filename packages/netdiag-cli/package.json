@@ -70,7 +70,9 @@
   },
   "devDependencies": {
     "@mark1russell7/cue": "^2.0.0",
+    "@mark1russell7/otel-sink": "^0.5.0",
     "@mark1russell7/rigor-testkit": "^0.2.1",
+    "@mark1russell7/service": "^0.13.9",
     "@netdiag/fixtures": "workspace:*",
     "@opentelemetry/api-logs": "^0.223.0",
     "@types/node": "^26.6.5",
