@@ -11,8 +11,8 @@ import { context, SpanStatusCode, trace } from "@opentelemetry/api";
 //   installs the exporters of the two protocols.
 // - With no endpoint, the program loads no exporter, and no telemetry leaves the computer.
 // - The metrics are the estimates of the visit: the delay, the jitter and the loss of each probe. The log records are the
-//   estimates with their intervals, and the use of the history.
-// - No span, metric or record has an argument of the command line. A target can be the name of a private host.
+//   estimates with their intervals, the use of the history, and one event with the diagnosis of each check.
+// - No span, metric, record or resource has an argument of the command line. A target can be the name of a private host.
 
 /** The name of the service in the resource of each span, and the name of the tracer of the command line. */
 export const SERVICE_NAME = "netdiag";
@@ -34,7 +34,10 @@ export interface TelemetryOptions {
 export async function startTelemetry(options: TelemetryOptions): Promise<NodeContext> {
   const env = options.env ?? process.env;
   const providers = options.spanProcessors === undefined ? await exportProviders(env) : { spanProcessors: options.spanProcessors };
-  return startNodeContext({ serviceName: SERVICE_NAME, resourceAttributes: { "service.version": options.version }, ...providers, env });
+  // The process detector puts each argument of the command line into the resource, and the target is one of them. This
+  // value replaces it: the runtime and the script only.
+  const resourceAttributes = { "service.version": options.version, "process.command_args": process.argv.slice(0, 2) };
+  return startNodeContext({ serviceName: SERVICE_NAME, resourceAttributes, ...providers, env });
 }
 
 /** This function gives the processors and the providers that export to the endpoint of `env`. With no endpoint, it gives none. */

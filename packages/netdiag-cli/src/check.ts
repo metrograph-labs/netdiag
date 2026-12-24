@@ -1,10 +1,10 @@
 import { getServers } from "node:dns";
 import { realClock, type Clock } from "@mark1russell7/algebra/clock";
-import { estimateAttributes, estimatesOf, LINK_SUBJECT, nodeResolveTxt, visitTarget, type Cause, type RdapGet, type TlsProbeOptions, type TxtResolve, type VisitHost, type VisitRole, type VisitStep } from "@mark1russell7/netdiag";
+import { DIAGNOSIS_ATTRIBUTES, DIAGNOSIS_EVENT, estimateAttributes, estimatesOf, LINK_SUBJECT, nodeResolveTxt, visitTarget, type Cause, type RdapGet, type TlsProbeOptions, type TxtResolve, type VisitHost, type VisitRole, type VisitStep } from "@mark1russell7/netdiag";
 import { commandHost, type ToolHost } from "@mark1russell7/netdiag/tools";
 import { diagnostics, type Diagnostics } from "@mark1russell7/otel-ts/log";
 import { errorMessage } from "@mark1russell7/text";
-import { trace } from "@opentelemetry/api";
+import { context, logs, SeverityNumber, trace, type Attributes } from "@opentelemetry/api";
 import { runCommand } from "@procedures/shell/command";
 import { dataFolder, openHistory, withHistory, type HistoryStore } from "./history-store.ts";
 import { planCheck, type CheckOptions, type CheckPlan } from "./plan.ts";
@@ -14,6 +14,9 @@ import { packageVersion } from "./version.ts";
 
 // The edge of a check: the visit sends the packets, starts the outside tools, and sends the lookups of the owners and
 // the origins. A test gives a fake tool host, fake ports of RDAP and TXT, and servers on the loopback addresses.
+
+/** The name of the scope of the log records of the command line. */
+const CLI_SCOPE = "@mark1russell7/netdiag-cli";
 
 /** The parts of the computer that a check uses. A test gives its own parts. */
 export interface CheckDeps {
@@ -80,7 +83,7 @@ export async function check(options: CheckOptions, deps: CheckDeps): Promise<Che
   const planned = planCheck(options, { resolvers: deps.resolvers });
   if (planned.tag === "err") throw new RangeError(planned.error.join("\n"));
   const plan = planned.value;
-  const log = diagnostics("@mark1russell7/netdiag-cli");
+  const log = diagnostics(CLI_SCOPE);
   const steps: VisitStep[] = [];
   const failed = (work: string, error: unknown): void => {
     steps.push({ kind: "problem", role: "local", host: LINK_SUBJECT, problem: `The ${work} of the history of the good checks failed. ${errorMessage(error)}` });
@@ -110,6 +113,7 @@ export async function check(options: CheckOptions, deps: CheckDeps): Promise<Che
   const report = reportOf(plan, steps, history?.store.hasher);
   logEstimates(log, steps);
   markSpan(report);
+  sendDiagnosis(report);
   if (history === undefined) return report;
   let kept = 0;
   if (isGoodCheck(report)) {
@@ -152,7 +156,42 @@ function logEstimates(log: Diagnostics, steps: readonly VisitStep[]): void {
 function markSpan(report: CheckReport): void {
   const cause = report.causes[0];
   if (cause === undefined) return;
-  trace.getActiveSpan()?.setAttributes({ "netdiag.cause.id": cause.id, "netdiag.cause.kind": cause.kind, "netdiag.cause.probability": cause.probability });
+  trace.getActiveSpan()?.setAttributes({
+    [DIAGNOSIS_ATTRIBUTES.cause]: cause.id,
+    [DIAGNOSIS_ATTRIBUTES.kind]: cause.kind,
+    [DIAGNOSIS_ATTRIBUTES.probability]: cause.probability,
+  });
+}
+
+/**
+ * This function gives the attributes of the event of a diagnosis: the most probable cause and the next step. A report
+ * with no cause gives `undefined`. The attributes have ids, a layer and numbers only, because a summary or an
+ * instruction can name a private host.
+ */
+export function diagnosisAttributes(report: Pick<CheckReport, "causes" | "next">): Attributes | undefined {
+  const [cause] = report.causes;
+  if (cause === undefined) return undefined;
+  return {
+    [DIAGNOSIS_ATTRIBUTES.cause]: cause.id,
+    [DIAGNOSIS_ATTRIBUTES.kind]: cause.kind,
+    ...(cause.layer === undefined ? {} : { [DIAGNOSIS_ATTRIBUTES.layer]: cause.layer }),
+    [DIAGNOSIS_ATTRIBUTES.probability]: cause.probability,
+    ...(report.next === null ? {} : { [DIAGNOSIS_ATTRIBUTES.next]: report.next.id, [DIAGNOSIS_ATTRIBUTES.gain]: report.next.gain }),
+  };
+}
+
+/** This function sends the event of the diagnosis of a check in the active span. With no SDK in the program, it sends nothing. */
+function sendDiagnosis(report: CheckReport): void {
+  const attributes = diagnosisAttributes(report);
+  if (attributes === undefined) return;
+  logs.getLogger(CLI_SCOPE).emit({
+    eventName: DIAGNOSIS_EVENT,
+    severityNumber: SeverityNumber.INFO,
+    severityText: "INFO",
+    body: "The diagnosis of a check.",
+    attributes,
+    context: context.active(),
+  });
 }
 
 /** This function writes one log record of the use of the history: counts only, with no host and no value. */
