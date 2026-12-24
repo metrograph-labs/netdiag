@@ -60,6 +60,8 @@ DEFAULT_TIMEOUT_MS: build/index.d.ts#DEFAULT_TIMEOUT_MS
 DEFAULT_TRANSPARENCY_BODY: build/core.chunk.d.ts#DEFAULT_TRANSPARENCY_BODY
 DEFAULT_WHOIS_REPLY: build/core.chunk.d.ts#DEFAULT_WHOIS_REPLY
 DEFAULT_ZONE_TIMEOUT_MS: build/index.d.ts#DEFAULT_ZONE_TIMEOUT_MS
+DIAGNOSIS_ATTRIBUTES: build/telemetry-names.chunk.d.ts#DIAGNOSIS_ATTRIBUTES
+DIAGNOSIS_EVENT: build/telemetry-names.chunk.d.ts#DIAGNOSIS_EVENT
 DNS_ANSWER: build/counts.chunk.d.ts#DNS_ANSWER
 DNS_ANSWER_VALUES: build/core.chunk.d.ts#DNS_ANSWER_VALUES
 DNS_OUTCOMES: build/counts.chunk.d.ts#DNS_OUTCOMES
@@ -244,7 +246,8 @@ PATH_REPORT: build/counts.chunk.d.ts#PATH_REPORT
 PATH_THROUGHPUT: build/counts.chunk.d.ts#PATH_THROUGHPUT
 PATH_TRACE: build/counts.chunk.d.ts#PATH_TRACE
 PDV_QUANTILE: build/core.chunk.d.ts#PDV_QUANTILE
-PROBE_SPAN: build/core.chunk.d.ts#PROBE_SPAN
+PROBE_ATTRIBUTES: build/telemetry-names.chunk.d.ts#PROBE_ATTRIBUTES
+PROBE_SPAN: build/telemetry-names.chunk.d.ts#PROBE_SPAN
 PROBE_TRACER: build/core.chunk.d.ts#PROBE_TRACER
 PacketProtocol: build/counts.chunk.d.ts#PacketProtocol
 type Part: build/index.chunk2.d.ts#Part
@@ -614,6 +617,8 @@ DEFAULT_MAX_PORTS_PER_HOST: build/core.chunk.d.ts#DEFAULT_MAX_PORTS_PER_HOST
 DEFAULT_MTR_CYCLES: build/counts.chunk.d.ts#DEFAULT_MTR_CYCLES
 DEFAULT_PING_COUNT: build/counts.chunk.d.ts#DEFAULT_PING_COUNT
 DEFAULT_WHOIS_REPLY: build/core.chunk.d.ts#DEFAULT_WHOIS_REPLY
+DIAGNOSIS_ATTRIBUTES: build/telemetry-names.chunk.d.ts#DIAGNOSIS_ATTRIBUTES
+DIAGNOSIS_EVENT: build/telemetry-names.chunk.d.ts#DIAGNOSIS_EVENT
 DNS_ANSWER: build/counts.chunk.d.ts#DNS_ANSWER
 DNS_ANSWER_VALUES: build/core.chunk.d.ts#DNS_ANSWER_VALUES
 DNS_OUTCOMES: build/counts.chunk.d.ts#DNS_OUTCOMES
@@ -751,7 +756,8 @@ PATH_REPORT: build/counts.chunk.d.ts#PATH_REPORT
 PATH_THROUGHPUT: build/counts.chunk.d.ts#PATH_THROUGHPUT
 PATH_TRACE: build/counts.chunk.d.ts#PATH_TRACE
 PDV_QUANTILE: build/core.chunk.d.ts#PDV_QUANTILE
-PROBE_SPAN: build/core.chunk.d.ts#PROBE_SPAN
+PROBE_ATTRIBUTES: build/telemetry-names.chunk.d.ts#PROBE_ATTRIBUTES
+PROBE_SPAN: build/telemetry-names.chunk.d.ts#PROBE_SPAN
 PROBE_TRACER: build/core.chunk.d.ts#PROBE_TRACER
 PacketProtocol: build/counts.chunk.d.ts#PacketProtocol
 type Part: build/index.chunk2.d.ts#Part
@@ -1106,6 +1112,17 @@ ruledVariants: build/index.chunk2.d.ts#ruledVariants
 scoreLab: build/index.chunk2.d.ts#scoreLab
 scoredCause: build/index.chunk2.d.ts#scoredCause
 temper: build/index.chunk2.d.ts#temper
+
+## ./names (build/names.d.ts): names
+
+DIAGNOSIS_ATTRIBUTES: build/telemetry-names.chunk.d.ts#DIAGNOSIS_ATTRIBUTES
+DIAGNOSIS_EVENT: build/telemetry-names.chunk.d.ts#DIAGNOSIS_EVENT
+LAYERS: build/layer.chunk.d.ts#LAYERS
+type Layer: build/layer.chunk.d.ts#Layer
+PROBE_ATTRIBUTES: build/telemetry-names.chunk.d.ts#PROBE_ATTRIBUTES
+PROBE_SPAN: build/telemetry-names.chunk.d.ts#PROBE_SPAN
+isLayer: build/layer.chunk.d.ts#isLayer
+layerRank: build/layer.chunk.d.ts#layerRank
 
 ## ./tools (build/tools.d.ts): names
 
@@ -1483,9 +1500,6 @@ declare const PATH_MTU_VALUES: Readonly<Record<MtuStop | "full", string>>;
 
 ### build/core.chunk.d.ts#PDV_QUANTILE
 declare const PDV_QUANTILE = .99;
-
-### build/core.chunk.d.ts#PROBE_SPAN
-declare const PROBE_SPAN = "probe";
 
 ### build/core.chunk.d.ts#PROBE_TRACER
 declare const PROBE_TRACER = "@mark1russell7/netdiag";
@@ -4040,6 +4054,35 @@ declare function isLayer(value: unknown): value is Layer;
 
 ### build/layer.chunk.d.ts#layerRank
 declare function layerRank(layer: Layer): number;
+
+### build/telemetry-names.chunk.d.ts#DIAGNOSIS_ATTRIBUTES
+declare const DIAGNOSIS_ATTRIBUTES: {
+  readonly cause: "netdiag.cause.id";
+  readonly kind: "netdiag.cause.kind";
+  readonly layer: "netdiag.cause.layer";
+  readonly probability: "netdiag.cause.probability";
+  readonly next: "netdiag.next.id";
+  readonly gain: "netdiag.next.gain";
+};
+
+### build/telemetry-names.chunk.d.ts#DIAGNOSIS_EVENT
+declare const DIAGNOSIS_EVENT = "netdiag.diagnosis";
+
+### build/telemetry-names.chunk.d.ts#PROBE_ATTRIBUTES
+declare const PROBE_ATTRIBUTES: {
+  readonly id: "netdiag.probe.id";
+  readonly version: "netdiag.probe.version";
+  readonly layer: "netdiag.probe.layer";
+  readonly mode: "netdiag.probe.mode";
+  readonly tool: "netdiag.probe.tool";
+  readonly status: "netdiag.probe.status";
+  readonly stage: "netdiag.probe.stage";
+  readonly factCount: "netdiag.fact.count";
+  readonly factKinds: "netdiag.fact.kinds";
+};
+
+### build/telemetry-names.chunk.d.ts#PROBE_SPAN
+declare const PROBE_SPAN = "probe";
 
 ### build/tools.d.ts#CAPTURE_FIELDS
 export declare const CAPTURE_FIELDS: readonly string[];

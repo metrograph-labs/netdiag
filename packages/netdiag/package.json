@@ -33,6 +33,7 @@
     "./core": "./src/core.ts",
     "./address": "./src/address/index.ts",
     "./diagnosis": "./src/diagnosis/index.ts",
+    "./names": "./src/telemetry-names.ts",
     "./tools": "./src/tools/index.ts",
     "./package.json": "./package.json"
   },
@@ -64,6 +65,10 @@
       "./diagnosis": {
         "types": "./build/diagnosis.d.ts",
         "default": "./build/diagnosis.js"
+      },
+      "./names": {
+        "types": "./build/names.d.ts",
+        "default": "./build/names.js"
       },
       "./tools": {
         "types": "./build/tools.d.ts",

@@ -7,8 +7,8 @@ const config: Config = boundaries(import.meta.dirname, {
     {
       name: "pure-modules-import-no-node-module",
       severity: "error",
-      comment: "The entry ./diagnosis and the fact kinds of netdiag import no node: module, so a browser can use them.",
-      from: { path: "^packages/netdiag/src/(diagnosis/|kinds\\.ts$|fact\\.ts$|layer\\.ts$)" },
+      comment: "The entries ./diagnosis and ./names and the fact kinds of netdiag import no node: module, so a browser can use them.",
+      from: { path: "^packages/netdiag/src/(diagnosis/|kinds\\.ts$|fact\\.ts$|layer\\.ts$|telemetry-names\\.ts$)" },
       to: { dependencyTypes: ["core"] },
     },
     {
