@@ -69,7 +69,7 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
   },
   "devDependencies": {
-    "@mark1russell7/cue": "^5.0.0",
+    "@mark1russell7/cue": "^6.0.0",
     "@mark1russell7/otel-sink": "^0.5.0",
     "@mark1russell7/rigor-testkit": "^0.2.1",
     "@mark1russell7/service": "^0.13.9",
