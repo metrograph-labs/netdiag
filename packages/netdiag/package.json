@@ -91,7 +91,7 @@
     "@opentelemetry/api": "^1.10.0"
   },
   "devDependencies": {
-    "@mark1russell7/cue": "^6.0.0",
+    "@mark1russell7/cue": "^7.0.0",
     "@mark1russell7/rigor-chaos": "^0.2.2",
     "@mark1russell7/rigor-proxy": "^0.2.1",
     "@mark1russell7/rigor-testkit": "^0.1.8",
