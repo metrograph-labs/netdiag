@@ -1219,7 +1219,7 @@ wifiProbe: build/wifi.chunk.d.ts#wifiProbe
 ## Declarations
 
 ### build/core.chunk.d.ts#BandwidthEstimate
-interface BandwidthEstimate {
+export interface BandwidthEstimate {
   readonly pairs: number;
   readonly bitsPerSecond: number;
   readonly low: number;
@@ -1228,22 +1228,22 @@ interface BandwidthEstimate {
 }
 
 ### build/core.chunk.d.ts#Bin
-interface Bin {
+export interface Bin {
   readonly below?: number | undefined;
   readonly value: string;
 }
 
 ### build/core.chunk.d.ts#CYMRU_ZONES
-declare const CYMRU_ZONES: Readonly<Record<AddressFamily, string>>;
+export declare const CYMRU_ZONES: Readonly<Record<AddressFamily, string>>;
 
 ### build/core.chunk.d.ts#ClockOrigin
-interface ClockOrigin {
+export interface ClockOrigin {
   readonly wall: string;
   readonly monotonic: number;
 }
 
 ### build/core.chunk.d.ts#CymruOrigin
-interface CymruOrigin {
+export interface CymruOrigin {
   readonly originAs: readonly number[];
   readonly prefix: string;
   readonly registry?: string | undefined;
@@ -1252,25 +1252,25 @@ interface CymruOrigin {
 }
 
 ### build/core.chunk.d.ts#DEFAULT_MAX_PORTS_PER_HOST
-declare const DEFAULT_MAX_PORTS_PER_HOST = 8;
+export declare const DEFAULT_MAX_PORTS_PER_HOST = 8;
 
 ### build/core.chunk.d.ts#DEFAULT_OWNER_REDIRECTS
-declare const DEFAULT_OWNER_REDIRECTS = 2;
+export declare const DEFAULT_OWNER_REDIRECTS = 2;
 
 ### build/core.chunk.d.ts#DEFAULT_RDAP_BODY
-declare const DEFAULT_RDAP_BODY = 524288;
+export declare const DEFAULT_RDAP_BODY = 524288;
 
 ### build/core.chunk.d.ts#DEFAULT_TRANSPARENCY_BODY
-declare const DEFAULT_TRANSPARENCY_BODY = 4194304;
+export declare const DEFAULT_TRANSPARENCY_BODY = 4194304;
 
 ### build/core.chunk.d.ts#DEFAULT_WHOIS_REPLY
-declare const DEFAULT_WHOIS_REPLY = 65536;
+export declare const DEFAULT_WHOIS_REPLY = 65536;
 
 ### build/core.chunk.d.ts#DNS_ANSWER_VALUES
-declare const DNS_ANSWER_VALUES: Readonly<Partial<Record<DnsOutcome, string>>>;
+export declare const DNS_ANSWER_VALUES: Readonly<Partial<Record<DnsOutcome, string>>>;
 
 ### build/core.chunk.d.ts#DelayMetrics
-interface DelayMetrics {
+export interface DelayMetrics {
   readonly samples: number;
   readonly minMs: number;
   readonly medianMs: number;
@@ -1283,38 +1283,38 @@ interface DelayMetrics {
 }
 
 ### build/core.chunk.d.ts#DnsBootstrap
-interface DnsBootstrap {
+export interface DnsBootstrap {
   readonly publication?: string | undefined;
   readonly services: readonly DnsService[];
 }
 
 ### build/core.chunk.d.ts#DnsService
-interface DnsService {
+export interface DnsService {
   readonly entries: readonly string[];
   readonly urls: readonly string[];
 }
 
 ### build/core.chunk.d.ts#DnsServiceMatch
-interface DnsServiceMatch {
+export interface DnsServiceMatch {
   readonly service: DnsService;
   readonly entry: string;
 }
 
 ### build/core.chunk.d.ts#ESTIMATE_METRICS
-declare const ESTIMATE_METRICS: Readonly<Record<EstimateName, {
+export declare const ESTIMATE_METRICS: Readonly<Record<EstimateName, {
   readonly unit: string;
   readonly description: string;
 }>>;
 
 ### build/core.chunk.d.ts#EchoMetrics
-interface EchoMetrics {
+export interface EchoMetrics {
   readonly address: string;
   readonly loss?: LossEstimate | undefined;
   readonly delay?: DelayMetrics | undefined;
 }
 
 ### build/core.chunk.d.ts#Estimate
-interface Estimate {
+export interface Estimate {
   readonly name: EstimateName;
   readonly value: number;
   readonly samples: number;
@@ -1325,39 +1325,39 @@ interface Estimate {
 }
 
 ### build/core.chunk.d.ts#EstimateName
-type EstimateName = "netdiag.delay" | "netdiag.jitter" | "netdiag.delay.variation" | "netdiag.loss" | "netdiag.rto" | "netdiag.bandwidth";
+export type EstimateName = "netdiag.delay" | "netdiag.jitter" | "netdiag.delay.variation" | "netdiag.loss" | "netdiag.rto" | "netdiag.bandwidth";
 
 ### build/core.chunk.d.ts#FEATURE_SOURCES
-declare const FEATURE_SOURCES: Readonly<Record<string, readonly (readonly string[])[]>>;
+export declare const FEATURE_SOURCES: Readonly<Record<string, readonly (readonly string[])[]>>;
 
 ### build/core.chunk.d.ts#FeaturesOptions
-interface FeaturesOptions {
+export interface FeaturesOptions {
   readonly gateway?: boolean | undefined;
 }
 
 ### build/core.chunk.d.ts#GATEWAY_REPLY_VALUES
-declare const GATEWAY_REPLY_VALUES: Readonly<Partial<Record<EchoOutcome, string>>>;
+export declare const GATEWAY_REPLY_VALUES: Readonly<Partial<Record<EchoOutcome, string>>>;
 
 ### build/core.chunk.d.ts#Grant
-type Grant = HostGrant | RangeGrant;
+export type Grant = HostGrant | RangeGrant;
 
 ### build/core.chunk.d.ts#GrantBasis
-type GrantBasis = "named" | "owned" | "configured" | "resolved";
+export type GrantBasis = "named" | "owned" | "configured" | "resolved";
 
 ### build/core.chunk.d.ts#HISTORY_KEYS
-declare const HISTORY_KEYS: readonly HistoryKey[];
+export declare const HISTORY_KEYS: readonly HistoryKey[];
 
 ### build/core.chunk.d.ts#HTTP_TTFB_BINS
-declare const HTTP_TTFB_BINS: readonly Bin[];
+export declare const HTTP_TTFB_BINS: readonly Bin[];
 
 ### build/core.chunk.d.ts#HistoryHasher
-interface HistoryHasher {
+export interface HistoryHasher {
   readonly id: string;
   readonly hash: (value: string) => string;
 }
 
 ### build/core.chunk.d.ts#HistoryKey
-interface HistoryKey {
+export interface HistoryKey {
   readonly feature: string;
   readonly kind: FactKind<unknown>;
   readonly read: (fact: Fact) => HistoryRead | undefined;
@@ -1366,7 +1366,7 @@ interface HistoryKey {
 }
 
 ### build/core.chunk.d.ts#HistoryKeySpec
-interface HistoryKeySpec<V> {
+export interface HistoryKeySpec<V> {
   readonly feature: string;
   readonly kind: FactKind<V>;
   readonly read: (fact: Fact<V>) => HistoryRead | undefined;
@@ -1375,14 +1375,14 @@ interface HistoryKeySpec<V> {
 }
 
 ### build/core.chunk.d.ts#HistoryOptions
-interface HistoryOptions {
+export interface HistoryOptions {
   readonly checked: string;
   readonly hasher: HistoryHasher;
   readonly keys?: readonly HistoryKey[] | undefined;
 }
 
 ### build/core.chunk.d.ts#HistoryRead
-interface HistoryRead {
+export interface HistoryRead {
   readonly value: string;
   readonly host: string;
   readonly port?: number | undefined;
@@ -1390,7 +1390,7 @@ interface HistoryRead {
 }
 
 ### build/core.chunk.d.ts#HostGrant
-interface HostGrant {
+export interface HostGrant {
   readonly kind: "host";
   readonly host: string;
   readonly subdomains?: boolean | undefined;
@@ -1399,39 +1399,39 @@ interface HostGrant {
 }
 
 ### build/core.chunk.d.ts#HostHistory
-interface HostHistory {
+export interface HostHistory {
   readonly checked: string;
   readonly key: string;
   readonly values: Readonly<Record<string, readonly string[]>>;
 }
 
 ### build/core.chunk.d.ts#ICMP_REPLY_VALUES
-declare const ICMP_REPLY_VALUES: Readonly<Partial<Record<EchoOutcome, string>>>;
+export declare const ICMP_REPLY_VALUES: Readonly<Partial<Record<EchoOutcome, string>>>;
 
 ### build/core.chunk.d.ts#JITTER_GAIN
-declare const JITTER_GAIN: number;
+export declare const JITTER_GAIN: number;
 
 ### build/core.chunk.d.ts#LINK_STATE_VALUES
-declare const LINK_STATE_VALUES: Readonly<Record<LinkStateValue, string>>;
+export declare const LINK_STATE_VALUES: Readonly<Record<LinkStateValue, string>>;
 
 ### build/core.chunk.d.ts#LOCAL_SUFFIXES
-declare const LOCAL_SUFFIXES: readonly string[];
+export declare const LOCAL_SUFFIXES: readonly string[];
 
 ### build/core.chunk.d.ts#LOSS_MIN_SENT
-declare const LOSS_MIN_SENT = 20;
+export declare const LOSS_MIN_SENT = 20;
 
 ### build/core.chunk.d.ts#LOSS_START_LEVEL
-declare const LOSS_START_LEVEL = .05;
+export declare const LOSS_START_LEVEL = .05;
 
 ### build/core.chunk.d.ts#LoggedCertificates
-interface LoggedCertificates {
+export interface LoggedCertificates {
   readonly count: number;
   readonly issuers: readonly string[];
   readonly newest?: string | undefined;
 }
 
 ### build/core.chunk.d.ts#LossEstimate
-interface LossEstimate {
+export interface LossEstimate {
   readonly sent: number;
   readonly lost: number;
   readonly ratio: number;
@@ -1440,28 +1440,28 @@ interface LossEstimate {
 }
 
 ### build/core.chunk.d.ts#LossHop
-interface LossHop {
+export interface LossHop {
   readonly ttl: number;
   readonly address: string;
   readonly loss: LossEstimate;
 }
 
 ### build/core.chunk.d.ts#LossNetwork
-interface LossNetwork {
+export interface LossNetwork {
   readonly owner?: PathOwner | undefined;
   readonly origin?: PathOrigin | undefined;
   readonly hops: readonly LossHop[];
 }
 
 ### build/core.chunk.d.ts#LossOrigin
-interface LossOrigin {
+export interface LossOrigin {
   readonly fact: string;
   readonly start: LossStart;
   readonly networks: readonly LossNetwork[];
 }
 
 ### build/core.chunk.d.ts#LossStart
-interface LossStart {
+export interface LossStart {
   readonly address: string;
   readonly loss: LossEstimate;
   readonly after?: LossHop | undefined;
@@ -1469,46 +1469,46 @@ interface LossStart {
 }
 
 ### build/core.chunk.d.ts#MAX_LOGGED_ISSUERS
-declare const MAX_LOGGED_ISSUERS = 8;
+export declare const MAX_LOGGED_ISSUERS = 8;
 
 ### build/core.chunk.d.ts#MAX_REGISTRY_TEXT
-declare const MAX_REGISTRY_TEXT = 200;
+export declare const MAX_REGISTRY_TEXT = 200;
 
 ### build/core.chunk.d.ts#MAX_TRANSPARENCY_NAMES
-declare const MAX_TRANSPARENCY_NAMES = 8;
+export declare const MAX_TRANSPARENCY_NAMES = 8;
 
 ### build/core.chunk.d.ts#MAX_WHOIS_NAMES
-declare const MAX_WHOIS_NAMES = 64;
+export declare const MAX_WHOIS_NAMES = 64;
 
 ### build/core.chunk.d.ts#MIN_CONNECT_MS
-declare const MIN_CONNECT_MS = 1;
+export declare const MIN_CONNECT_MS = 1;
 
 ### build/core.chunk.d.ts#MTU_SEARCHES
-declare const MTU_SEARCHES: readonly MtuSearch[];
+export declare const MTU_SEARCHES: readonly MtuSearch[];
 
 ### build/core.chunk.d.ts#MtuSearch
-type MtuSearch = "auto" | "always" | "never";
+export type MtuSearch = "auto" | "always" | "never";
 
 ### build/core.chunk.d.ts#PAIR_LEVEL
-declare const PAIR_LEVEL = .95;
+export declare const PAIR_LEVEL = .95;
 
 ### build/core.chunk.d.ts#PATH_LOSS_BINS
-declare const PATH_LOSS_BINS: readonly Bin[];
+export declare const PATH_LOSS_BINS: readonly Bin[];
 
 ### build/core.chunk.d.ts#PATH_MTU_VALUES
-declare const PATH_MTU_VALUES: Readonly<Record<MtuStop | "full", string>>;
+export declare const PATH_MTU_VALUES: Readonly<Record<MtuStop | "full", string>>;
 
 ### build/core.chunk.d.ts#PDV_QUANTILE
-declare const PDV_QUANTILE = .99;
+export declare const PDV_QUANTILE = .99;
 
 ### build/core.chunk.d.ts#PROBE_TRACER
-declare const PROBE_TRACER = "@mark1russell7/netdiag";
+export declare const PROBE_TRACER = "@mark1russell7/netdiag";
 
 ### build/core.chunk.d.ts#PortLedger
-type PortLedger = ReadonlyMap<string, ReadonlySet<number>>;
+export type PortLedger = ReadonlyMap<string, ReadonlySet<number>>;
 
 ### build/core.chunk.d.ts#ProbeOutcome
-type ProbeOutcome<R> = {
+export type ProbeOutcome<R> = {
   readonly status: "done";
   readonly time: FactTime;
   readonly raw: R;
@@ -1531,28 +1531,28 @@ type ProbeOutcome<R> = {
 };
 
 ### build/core.chunk.d.ts#RDAP_BOOTSTRAP
-declare const RDAP_BOOTSTRAP: Readonly<Record<AddressFamily, string>>;
+export declare const RDAP_BOOTSTRAP: Readonly<Record<AddressFamily, string>>;
 
 ### build/core.chunk.d.ts#RDAP_DNS_BOOTSTRAP
-declare const RDAP_DNS_BOOTSTRAP = "https://data.iana.org/rdap/dns.json";
+export declare const RDAP_DNS_BOOTSTRAP = "https://data.iana.org/rdap/dns.json";
 
 ### build/core.chunk.d.ts#RDAP_DOMAIN_REGISTRIES
-declare const RDAP_DOMAIN_REGISTRIES: readonly string[];
+export declare const RDAP_DOMAIN_REGISTRIES: readonly string[];
 
 ### build/core.chunk.d.ts#RDAP_REGISTRIES
-declare const RDAP_REGISTRIES: readonly string[];
+export declare const RDAP_REGISTRIES: readonly string[];
 
 ### build/core.chunk.d.ts#RTO_ALPHA
-declare const RTO_ALPHA: number;
+export declare const RTO_ALPHA: number;
 
 ### build/core.chunk.d.ts#RTO_BETA
-declare const RTO_BETA: number;
+export declare const RTO_BETA: number;
 
 ### build/core.chunk.d.ts#RTO_K
-declare const RTO_K = 4;
+export declare const RTO_K = 4;
 
 ### build/core.chunk.d.ts#RangeGrant
-interface RangeGrant {
+export interface RangeGrant {
   readonly kind: "range";
   readonly cidr: string;
   readonly basis: GrantBasis;
@@ -1560,14 +1560,14 @@ interface RangeGrant {
 }
 
 ### build/core.chunk.d.ts#RdapBootstrap
-interface RdapBootstrap {
+export interface RdapBootstrap {
   readonly family: AddressFamily;
   readonly publication?: string | undefined;
   readonly services: readonly RdapService[];
 }
 
 ### build/core.chunk.d.ts#RdapExchange
-interface RdapExchange {
+export interface RdapExchange {
   readonly url: string;
   readonly status?: number | undefined;
   readonly location?: string | undefined;
@@ -1576,17 +1576,17 @@ interface RdapExchange {
 }
 
 ### build/core.chunk.d.ts#RdapGet
-type RdapGet = (request: RdapRequest, signal: AbortSignal) => Promise<RdapReply>;
+export type RdapGet = (request: RdapRequest, signal: AbortSignal) => Promise<RdapReply>;
 
 ### build/core.chunk.d.ts#RdapReply
-interface RdapReply {
+export interface RdapReply {
   readonly status: number;
   readonly headers: Readonly<Record<string, string>>;
   readonly body: string;
 }
 
 ### build/core.chunk.d.ts#RdapRequest
-interface RdapRequest {
+export interface RdapRequest {
   readonly host: string;
   readonly url: string;
   readonly headers: Readonly<Record<string, string>>;
@@ -1594,26 +1594,26 @@ interface RdapRequest {
 }
 
 ### build/core.chunk.d.ts#RdapService
-interface RdapService {
+export interface RdapService {
   readonly ranges: readonly Cidr[];
   readonly urls: readonly string[];
 }
 
 ### build/core.chunk.d.ts#ReadOptions
-interface ReadOptions {
+export interface ReadOptions {
   readonly primary?: ((fact: Fact) => boolean) | undefined;
   readonly gateway?: string | undefined;
   readonly history?: HistoryHasher | undefined;
 }
 
 ### build/core.chunk.d.ts#Reading
-interface Reading {
+export interface Reading {
   readonly evidence: readonly Evidence[];
   readonly skipped: readonly Skipped[];
 }
 
 ### build/core.chunk.d.ts#RegisteredDomain
-interface RegisteredDomain {
+export interface RegisteredDomain {
   readonly domain: string;
   readonly registrar?: string | undefined;
   readonly registrarId?: string | undefined;
@@ -1624,7 +1624,7 @@ interface RegisteredDomain {
 }
 
 ### build/core.chunk.d.ts#RtoEstimate
-interface RtoEstimate {
+export interface RtoEstimate {
   readonly samples: number;
   readonly srttMs: number;
   readonly rttvarMs: number;
@@ -1632,14 +1632,14 @@ interface RtoEstimate {
 }
 
 ### build/core.chunk.d.ts#RtoOptions
-interface RtoOptions {
+export interface RtoOptions {
   readonly granularityMs?: number | undefined;
   readonly minMs?: number | undefined;
   readonly maxMs?: number | undefined;
 }
 
 ### build/core.chunk.d.ts#Runner
-interface Runner {
+export interface Runner {
   readonly origin: ClockOrigin;
   scope(): Scope;
   facts(): readonly Fact[];
@@ -1648,23 +1648,23 @@ interface Runner {
 }
 
 ### build/core.chunk.d.ts#RunnerOptions
-interface RunnerOptions {
+export interface RunnerOptions {
   readonly scope: Scope;
   readonly clock: Clock;
   readonly wall?: string | undefined;
 }
 
 ### build/core.chunk.d.ts#SOLE_REGISTRARS
-declare const SOLE_REGISTRARS: Readonly<Record<string, string>>;
+export declare const SOLE_REGISTRARS: Readonly<Record<string, string>>;
 
 ### build/core.chunk.d.ts#Scope
-interface Scope {
+export interface Scope {
   readonly grants: readonly Grant[];
   readonly maxPortsPerHost: number;
 }
 
 ### build/core.chunk.d.ts#ScopeDecision
-type ScopeDecision = {
+export type ScopeDecision = {
   readonly allowed: true;
   readonly grant: Grant;
 } | {
@@ -1673,69 +1673,69 @@ type ScopeDecision = {
 };
 
 ### build/core.chunk.d.ts#Skipped
-interface Skipped {
+export interface Skipped {
   readonly fact: string;
   readonly reason: string;
 }
 
 ### build/core.chunk.d.ts#TCP_CONNECT_VALUES
-declare const TCP_CONNECT_VALUES: Readonly<Partial<Record<ConnectOutcome, string>>>;
+export declare const TCP_CONNECT_VALUES: Readonly<Partial<Record<ConnectOutcome, string>>>;
 
 ### build/core.chunk.d.ts#TCP_TIME_BINS
-declare const TCP_TIME_BINS: readonly Bin[];
+export declare const TCP_TIME_BINS: readonly Bin[];
 
 ### build/core.chunk.d.ts#TLS_HANDSHAKE_VALUES
-declare const TLS_HANDSHAKE_VALUES: Readonly<Partial<Record<HandshakeOutcome, string>>>;
+export declare const TLS_HANDSHAKE_VALUES: Readonly<Partial<Record<HandshakeOutcome, string>>>;
 
 ### build/core.chunk.d.ts#TLS_LOGGED_VALUES
-declare const TLS_LOGGED_VALUES: Readonly<Partial<Record<TransparencyOutcome, string>>>;
+export declare const TLS_LOGGED_VALUES: Readonly<Partial<Record<TransparencyOutcome, string>>>;
 
 ### build/core.chunk.d.ts#TLS_RATIO_BINS
-declare const TLS_RATIO_BINS: readonly Bin[];
+export declare const TLS_RATIO_BINS: readonly Bin[];
 
 ### build/core.chunk.d.ts#TLS_TRUST_VALUES
-declare const TLS_TRUST_VALUES: Readonly<Record<Trust, string>>;
+export declare const TLS_TRUST_VALUES: Readonly<Record<Trust, string>>;
 
 ### build/core.chunk.d.ts#TRANSPARENCY_HOST
-declare const TRANSPARENCY_HOST = "crt.sh";
+export declare const TRANSPARENCY_HOST = "crt.sh";
 
 ### build/core.chunk.d.ts#TRANSPARENCY_PROBE_ID
-declare const TRANSPARENCY_PROBE_ID = "ct.search";
+export declare const TRANSPARENCY_PROBE_ID = "ct.search";
 
 ### build/core.chunk.d.ts#TransparencyDecision
-type TransparencyDecision = {
+export type TransparencyDecision = {
   readonly next: URL;
 } | {
   readonly transparency: NameTransparency;
 };
 
 ### build/core.chunk.d.ts#TransparencyInput
-interface TransparencyInput {
+export interface TransparencyInput {
   readonly names: readonly string[];
 }
 
 ### build/core.chunk.d.ts#TransparencyProbeOptions
-interface TransparencyProbeOptions {
+export interface TransparencyProbeOptions {
   readonly maxBody?: number | undefined;
 }
 
 ### build/core.chunk.d.ts#TransparencyRaw
-interface TransparencyRaw {
+export interface TransparencyRaw {
   readonly exchanges: readonly RdapExchange[];
 }
 
 ### build/core.chunk.d.ts#VISIT_ROLES
-declare const VISIT_ROLES: readonly ["target", "reference", "gateway", "local"];
+export declare const VISIT_ROLES: readonly ["target", "reference", "gateway", "local"];
 
 ### build/core.chunk.d.ts#VisitHost
-interface VisitHost {
+export interface VisitHost {
   readonly host: string;
   readonly port?: number | undefined;
   readonly history?: HostHistory | undefined;
 }
 
 ### build/core.chunk.d.ts#VisitInput
-interface VisitInput {
+export interface VisitInput {
   readonly target: VisitHost;
   readonly references?: readonly VisitHost[] | undefined;
   readonly gateway?: string | undefined;
@@ -1744,16 +1744,16 @@ interface VisitInput {
 }
 
 ### build/core.chunk.d.ts#VisitResolver
-interface VisitResolver {
+export interface VisitResolver {
   readonly address: string;
   readonly port?: number | undefined;
 }
 
 ### build/core.chunk.d.ts#VisitRole
-type VisitRole = (typeof VISIT_ROLES)[number];
+export type VisitRole = (typeof VISIT_ROLES)[number];
 
 ### build/core.chunk.d.ts#VisitStep
-type VisitStep = {
+export type VisitStep = {
   readonly kind: "fact";
   readonly role: VisitRole;
   readonly host: string;
@@ -1766,32 +1766,32 @@ type VisitStep = {
 };
 
 ### build/core.chunk.d.ts#WHOIS_IANA
-declare const WHOIS_IANA = "whois.iana.org";
+export declare const WHOIS_IANA = "whois.iana.org";
 
 ### build/core.chunk.d.ts#WHOIS_PORT
-declare const WHOIS_PORT = 43;
+export declare const WHOIS_PORT = 43;
 
 ### build/core.chunk.d.ts#WHOIS_PROBE_ID
-declare const WHOIS_PROBE_ID = "whois.registration";
+export declare const WHOIS_PROBE_ID = "whois.registration";
 
 ### build/core.chunk.d.ts#WHOIS_SERVERS
-declare const WHOIS_SERVERS: readonly string[];
+export declare const WHOIS_SERVERS: readonly string[];
 
 ### build/core.chunk.d.ts#WIFI_CHANGE_KINDS
-declare const WIFI_CHANGE_KINDS: readonly ["roam", "network", "channel", "drop", "join"];
+export declare const WIFI_CHANGE_KINDS: readonly ["roam", "network", "channel", "drop", "join"];
 
 ### build/core.chunk.d.ts#WIFI_SIGNAL_BINS
-declare const WIFI_SIGNAL_BINS: readonly Bin[];
+export declare const WIFI_SIGNAL_BINS: readonly Bin[];
 
 ### build/core.chunk.d.ts#WhoisDecision
-type WhoisDecision = {
+export type WhoisDecision = {
   readonly next: WhoisRequest;
 } | {
   readonly registration: DomainRegistration;
 };
 
 ### build/core.chunk.d.ts#WhoisExchange
-interface WhoisExchange {
+export interface WhoisExchange {
   readonly host: string;
   readonly query: string;
   readonly reply?: string | undefined;
@@ -1799,26 +1799,26 @@ interface WhoisExchange {
 }
 
 ### build/core.chunk.d.ts#WhoisInput
-interface WhoisInput {
+export interface WhoisInput {
   readonly names: readonly string[];
   readonly servers?: readonly string[] | undefined;
 }
 
 ### build/core.chunk.d.ts#WhoisProbeOptions
-interface WhoisProbeOptions {
+export interface WhoisProbeOptions {
   readonly maxReply?: number | undefined;
 }
 
 ### build/core.chunk.d.ts#WhoisQuery
-type WhoisQuery = (request: WhoisRequest, signal: AbortSignal) => Promise<string>;
+export type WhoisQuery = (request: WhoisRequest, signal: AbortSignal) => Promise<string>;
 
 ### build/core.chunk.d.ts#WhoisRaw
-interface WhoisRaw {
+export interface WhoisRaw {
   readonly exchanges: readonly WhoisExchange[];
 }
 
 ### build/core.chunk.d.ts#WhoisRead
-type WhoisRead = {
+export type WhoisRead = {
   readonly kind: "absent";
 } | {
   readonly kind: "record";
@@ -1828,7 +1828,7 @@ type WhoisRead = {
 };
 
 ### build/core.chunk.d.ts#WhoisRecord
-interface WhoisRecord {
+export interface WhoisRecord {
   readonly domain?: string | undefined;
   readonly registrar?: string | undefined;
   readonly registered?: string | undefined;
@@ -1837,30 +1837,30 @@ interface WhoisRecord {
 }
 
 ### build/core.chunk.d.ts#WhoisRequest
-interface WhoisRequest {
+export interface WhoisRequest {
   readonly host: string;
   readonly query: string;
   readonly what: string;
 }
 
 ### build/core.chunk.d.ts#WhoisState
-interface WhoisState {
+export interface WhoisState {
   readonly find: (host: string, query: string) => WhoisExchange | undefined;
   readonly servers: ReadonlySet<string>;
 }
 
 ### build/core.chunk.d.ts#WifiChange
-interface WifiChange {
+export interface WifiChange {
   readonly kind: WifiChangeKind;
   readonly at: number;
   readonly fact: string;
 }
 
 ### build/core.chunk.d.ts#WifiChangeKind
-type WifiChangeKind = (typeof WIFI_CHANGE_KINDS)[number];
+export type WifiChangeKind = (typeof WIFI_CHANGE_KINDS)[number];
 
 ### build/core.chunk.d.ts#WifiChanges
-interface WifiChanges {
+export interface WifiChanges {
   readonly interface: string;
   readonly samples: number;
   readonly changes: readonly WifiChange[];
@@ -1869,7 +1869,7 @@ interface WifiChanges {
 }
 
 ### build/core.chunk.d.ts#WifiSignalSummary
-interface WifiSignalSummary {
+export interface WifiSignalSummary {
   readonly samples: number;
   readonly minDbm: number;
   readonly medianDbm: number;
@@ -1878,173 +1878,173 @@ interface WifiSignalSummary {
 }
 
 ### build/core.chunk.d.ts#ackSamples
-declare function ackSamples(capture: PathCapture): number[];
+export declare function ackSamples(capture: PathCapture): number[];
 
 ### build/core.chunk.d.ts#bandwidthOf
-declare function bandwidthOf(capture: PathCapture): BandwidthEstimate | undefined;
+export declare function bandwidthOf(capture: PathCapture): BandwidthEstimate | undefined;
 
 ### build/core.chunk.d.ts#binOf
-declare function binOf(bins: readonly Bin[], x: number): string;
+export declare function binOf(bins: readonly Bin[], x: number): string;
 
 ### build/core.chunk.d.ts#createRunner
-declare function createRunner(options: RunnerOptions): Runner;
+export declare function createRunner(options: RunnerOptions): Runner;
 
 ### build/core.chunk.d.ts#decideScope
-declare function decideScope(scope: Scope, peer: Target, ledger?: PortLedger): ScopeDecision;
+export declare function decideScope(scope: Scope, peer: Target, ledger?: PortLedger): ScopeDecision;
 
 ### build/core.chunk.d.ts#decideTransparency
-declare function decideTransparency(name: string, find: (url: string) => RdapExchange | undefined): TransparencyDecision;
+export declare function decideTransparency(name: string, find: (url: string) => RdapExchange | undefined): TransparencyDecision;
 
 ### build/core.chunk.d.ts#decideWhois
-declare function decideWhois(name: string, state: WhoisState): WhoisDecision;
+export declare function decideWhois(name: string, state: WhoisState): WhoisDecision;
 
 ### build/core.chunk.d.ts#delayMetrics
-declare function delayMetrics(delaysMs: readonly number[]): DelayMetrics | undefined;
+export declare function delayMetrics(delaysMs: readonly number[]): DelayMetrics | undefined;
 
 ### build/core.chunk.d.ts#dnsServiceFor
-declare function dnsServiceFor(bootstrap: DnsBootstrap, name: string): DnsServiceMatch | undefined;
+export declare function dnsServiceFor(bootstrap: DnsBootstrap, name: string): DnsServiceMatch | undefined;
 
 ### build/core.chunk.d.ts#domainQuery
-declare function domainQuery(base: URL, name: string): URL;
+export declare function domainQuery(base: URL, name: string): URL;
 
 ### build/core.chunk.d.ts#echoMetrics
-declare function echoMetrics(echo: IcmpEcho): EchoMetrics;
+export declare function echoMetrics(echo: IcmpEcho): EchoMetrics;
 
 ### build/core.chunk.d.ts#estimatesOf
-declare function estimatesOf(fact: Fact): readonly Estimate[];
+export declare function estimatesOf(fact: Fact): readonly Estimate[];
 
 ### build/core.chunk.d.ts#featuresOf
-declare function featuresOf(kinds: readonly string[], options?: FeaturesOptions): string[];
+export declare function featuresOf(kinds: readonly string[], options?: FeaturesOptions): string[];
 
 ### build/core.chunk.d.ts#grantProblems
-declare function grantProblems(grant: Grant): string[];
+export declare function grantProblems(grant: Grant): string[];
 
 ### build/core.chunk.d.ts#historyKey
-declare function historyKey<V>(spec: HistoryKeySpec<V>): HistoryKey;
+export declare function historyKey<V>(spec: HistoryKeySpec<V>): HistoryKey;
 
 ### build/core.chunk.d.ts#historyOf
-declare function historyOf(steps: readonly VisitStep[], options: HistoryOptions): ReadonlyMap<string, HostHistory>;
+export declare function historyOf(steps: readonly VisitStep[], options: HistoryOptions): ReadonlyMap<string, HostHistory>;
 
 ### build/core.chunk.d.ts#identitiesOf
-declare function identitiesOf(name: string): readonly string[];
+export declare function identitiesOf(name: string): readonly string[];
 
 ### build/core.chunk.d.ts#ipdv
-declare function ipdv(delaysMs: readonly number[]): number[];
+export declare function ipdv(delaysMs: readonly number[]): number[];
 
 ### build/core.chunk.d.ts#isLocalName
-declare function isLocalName(name: string): boolean;
+export declare function isLocalName(name: string): boolean;
 
 ### build/core.chunk.d.ts#lookupGrants
-declare function lookupGrants(reason: string): HostGrant[];
+export declare function lookupGrants(reason: string): HostGrant[];
 
 ### build/core.chunk.d.ts#lossNetworks
-declare function lossNetworks(start: LossStart, owners: readonly PathOwner[], origins?: readonly PathOrigin[]): LossNetwork[];
+export declare function lossNetworks(start: LossStart, owners: readonly PathOwner[], origins?: readonly PathOrigin[]): LossNetwork[];
 
 ### build/core.chunk.d.ts#lossOf
-declare function lossOf(sent: number, received: number): LossEstimate | undefined;
+export declare function lossOf(sent: number, received: number): LossEstimate | undefined;
 
 ### build/core.chunk.d.ts#lossOrigins
-declare function lossOrigins(facts: readonly Fact[], level?: number): LossOrigin[];
+export declare function lossOrigins(facts: readonly Fact[], level?: number): LossOrigin[];
 
 ### build/core.chunk.d.ts#lossStart
-declare function lossStart(report: PathReport, level?: number): LossStart | undefined;
+export declare function lossStart(report: PathReport, level?: number): LossStart | undefined;
 
 ### build/core.chunk.d.ts#namedGrant
-declare function namedGrant(t: Target, note?: string): Grant;
+export declare function namedGrant(t: Target, note?: string): Grant;
 
 ### build/core.chunk.d.ts#networkQuery
-declare function networkQuery(base: URL, address: string): URL;
+export declare function networkQuery(base: URL, address: string): URL;
 
 ### build/core.chunk.d.ts#originQuery
-declare function originQuery(address: string): string;
+export declare function originQuery(address: string): string;
 
 ### build/core.chunk.d.ts#packetPairs
-declare function packetPairs(capture: PathCapture): number[];
+export declare function packetPairs(capture: PathCapture): number[];
 
 ### build/core.chunk.d.ts#pdv
-declare function pdv(delaysMs: readonly number[]): number[];
+export declare function pdv(delaysMs: readonly number[]): number[];
 
 ### build/core.chunk.d.ts#readBootstrap
-declare function readBootstrap(text: string, family: AddressFamily): Result<RdapBootstrap, string>;
+export declare function readBootstrap(text: string, family: AddressFamily): Result<RdapBootstrap, string>;
 
 ### build/core.chunk.d.ts#readDnsBootstrap
-declare function readDnsBootstrap(text: string): Result<DnsBootstrap, string>;
+export declare function readDnsBootstrap(text: string): Result<DnsBootstrap, string>;
 
 ### build/core.chunk.d.ts#readDomain
-declare function readDomain(text: string): Result<RegisteredDomain, string>;
+export declare function readDomain(text: string): Result<RegisteredDomain, string>;
 
 ### build/core.chunk.d.ts#readEvidence
-declare function readEvidence(facts: readonly Fact[], options?: ReadOptions): Reading;
+export declare function readEvidence(facts: readonly Fact[], options?: ReadOptions): Reading;
 
 ### build/core.chunk.d.ts#readNetwork
-declare function readNetwork(text: string): Result<OwnerNetwork, string>;
+export declare function readNetwork(text: string): Result<OwnerNetwork, string>;
 
 ### build/core.chunk.d.ts#readOrigin
-declare function readOrigin(records: readonly (readonly string[])[], address: string): Result<CymruOrigin, string>;
+export declare function readOrigin(records: readonly (readonly string[])[], address: string): Result<CymruOrigin, string>;
 
 ### build/core.chunk.d.ts#readTransparency
-declare function readTransparency(body: string, identity: string): Result<LoggedCertificates, string>;
+export declare function readTransparency(body: string, identity: string): Result<LoggedCertificates, string>;
 
 ### build/core.chunk.d.ts#readWhois
-declare function readWhois(reply: string, server: string): WhoisRead;
+export declare function readWhois(reply: string, server: string): WhoisRead;
 
 ### build/core.chunk.d.ts#registrationGrants
-declare function registrationGrants(reason: string, registries?: readonly string[]): HostGrant[];
+export declare function registrationGrants(reason: string, registries?: readonly string[]): HostGrant[];
 
 ### build/core.chunk.d.ts#resolvedGrant
-declare function resolvedGrant(name: string, address: string, factId?: string): RangeGrant;
+export declare function resolvedGrant(name: string, address: string, factId?: string): RangeGrant;
 
 ### build/core.chunk.d.ts#rfc3550Jitter
-declare function rfc3550Jitter(delaysMs: readonly number[]): number | undefined;
+export declare function rfc3550Jitter(delaysMs: readonly number[]): number | undefined;
 
 ### build/core.chunk.d.ts#rtoOf
-declare function rtoOf(samplesMs: readonly number[], options?: RtoOptions): RtoEstimate | undefined;
+export declare function rtoOf(samplesMs: readonly number[], options?: RtoOptions): RtoEstimate | undefined;
 
 ### build/core.chunk.d.ts#scopeOf
-declare function scopeOf(grants: readonly Grant[], options?: {
+export declare function scopeOf(grants: readonly Grant[], options?: {
   readonly maxPortsPerHost?: number;
 }): Result<Scope, string[]>;
 
 ### build/core.chunk.d.ts#secureBase
-declare function secureBase(service: {
+export declare function secureBase(service: {
   readonly urls: readonly string[];
 }): URL | undefined;
 
 ### build/core.chunk.d.ts#serviceFor
-declare function serviceFor(bootstrap: RdapBootstrap, address: string): RdapService | undefined;
+export declare function serviceFor(bootstrap: RdapBootstrap, address: string): RdapService | undefined;
 
 ### build/core.chunk.d.ts#transparencyGrants
-declare function transparencyGrants(reason: string): HostGrant[];
+export declare function transparencyGrants(reason: string): HostGrant[];
 
 ### build/core.chunk.d.ts#transparencyProbe
-declare function transparencyProbe(get: RdapGet, options?: TransparencyProbeOptions): Probe<TransparencyInput, TransparencyRaw>;
+export declare function transparencyProbe(get: RdapGet, options?: TransparencyProbeOptions): Probe<TransparencyInput, TransparencyRaw>;
 
 ### build/core.chunk.d.ts#transparencyQuery
-declare function transparencyQuery(identity: string): URL;
+export declare function transparencyQuery(identity: string): URL;
 
 ### build/core.chunk.d.ts#whoisExchange
-declare function whoisExchange(query: WhoisQuery, maxReply: number, request: WhoisRequest, signal: AbortSignal): Promise<WhoisExchange>;
+export declare function whoisExchange(query: WhoisQuery, maxReply: number, request: WhoisRequest, signal: AbortSignal): Promise<WhoisExchange>;
 
 ### build/core.chunk.d.ts#whoisGrants
-declare function whoisGrants(reason: string, servers?: readonly string[]): HostGrant[];
+export declare function whoisGrants(reason: string, servers?: readonly string[]): HostGrant[];
 
 ### build/core.chunk.d.ts#whoisProbe
-declare function whoisProbe(query: WhoisQuery, options?: WhoisProbeOptions): Probe<WhoisInput, WhoisRaw>;
+export declare function whoisProbe(query: WhoisQuery, options?: WhoisProbeOptions): Probe<WhoisInput, WhoisRaw>;
 
 ### build/core.chunk.d.ts#whoisServerOf
-declare function whoisServerOf(reply: string): string | undefined;
+export declare function whoisServerOf(reply: string): string | undefined;
 
 ### build/core.chunk.d.ts#widen
-declare function widen(scope: Scope, grants: readonly Grant[]): Result<Scope, string[]>;
+export declare function widen(scope: Scope, grants: readonly Grant[]): Result<Scope, string[]>;
 
 ### build/core.chunk.d.ts#wifiChanges
-declare function wifiChanges(facts: readonly Fact<WifiLink>[]): WifiChanges[];
+export declare function wifiChanges(facts: readonly Fact<WifiLink>[]): WifiChanges[];
 
 ### build/core.chunk.d.ts#wifiSignalOf
-declare function wifiSignalOf(link: WifiLink): number | undefined;
+export declare function wifiSignalOf(link: WifiLink): number | undefined;
 
 ### build/counts.chunk.d.ts#Availability
-type Availability = {
+export type Availability = {
   readonly available: true;
   readonly version?: string | undefined;
 } | {
@@ -2053,10 +2053,10 @@ type Availability = {
 };
 
 ### build/counts.chunk.d.ts#BASELINE_KINDS
-declare const BASELINE_KINDS: Readonly<Record<Layer, FactKind<Baseline>>>;
+export declare const BASELINE_KINDS: Readonly<Record<Layer, FactKind<Baseline>>>;
 
 ### build/counts.chunk.d.ts#Baseline
-interface Baseline {
+export interface Baseline {
   readonly feature: string;
   readonly values: readonly string[];
   readonly checked: string;
@@ -2064,25 +2064,25 @@ interface Baseline {
 }
 
 ### build/counts.chunk.d.ts#CAPTURE_OUTCOMES
-declare const CAPTURE_OUTCOMES: readonly ["captured", "none", "error"];
+export declare const CAPTURE_OUTCOMES: readonly ["captured", "none", "error"];
 
 ### build/counts.chunk.d.ts#CAPTURE_PROTOCOLS
-declare const CAPTURE_PROTOCOLS: readonly ["tcp", "udp", "icmp"];
+export declare const CAPTURE_PROTOCOLS: readonly ["tcp", "udp", "icmp"];
 
 ### build/counts.chunk.d.ts#CERT_PROBLEMS
-declare const CERT_PROBLEMS: readonly ["expired", "not-yet-valid", "name", "untrusted", "revoked", "other"];
+export declare const CERT_PROBLEMS: readonly ["expired", "not-yet-valid", "name", "untrusted", "revoked", "other"];
 
 ### build/counts.chunk.d.ts#CONNECT_OUTCOMES
-declare const CONNECT_OUTCOMES: readonly ["connected", "refused", "timeout", "unreachable", "reset", "error"];
+export declare const CONNECT_OUTCOMES: readonly ["connected", "refused", "timeout", "unreachable", "reset", "error"];
 
 ### build/counts.chunk.d.ts#CaptureOutcome
-type CaptureOutcome = (typeof CAPTURE_OUTCOMES)[number];
+export type CaptureOutcome = (typeof CAPTURE_OUTCOMES)[number];
 
 ### build/counts.chunk.d.ts#CaptureProtocol
-type CaptureProtocol = (typeof CAPTURE_PROTOCOLS)[number];
+export type CaptureProtocol = (typeof CAPTURE_PROTOCOLS)[number];
 
 ### build/counts.chunk.d.ts#CapturedPacket
-interface CapturedPacket {
+export interface CapturedPacket {
   readonly atMs: number;
   readonly src: string;
   readonly dst: string;
@@ -2099,31 +2099,31 @@ interface CapturedPacket {
 }
 
 ### build/counts.chunk.d.ts#CertProblem
-type CertProblem = (typeof CERT_PROBLEMS)[number];
+export type CertProblem = (typeof CERT_PROBLEMS)[number];
 
 ### build/counts.chunk.d.ts#ConnectOutcome
-type ConnectOutcome = (typeof CONNECT_OUTCOMES)[number];
+export type ConnectOutcome = (typeof CONNECT_OUTCOMES)[number];
 
 ### build/counts.chunk.d.ts#DEFAULT_MTR_CYCLES
-declare const DEFAULT_MTR_CYCLES = 20;
+export declare const DEFAULT_MTR_CYCLES = 20;
 
 ### build/counts.chunk.d.ts#DEFAULT_PING_COUNT
-declare const DEFAULT_PING_COUNT = 4;
+export declare const DEFAULT_PING_COUNT = 4;
 
 ### build/counts.chunk.d.ts#DNS_ANSWER
-declare const DNS_ANSWER: FactKind<DnsAnswer>;
+export declare const DNS_ANSWER: FactKind<DnsAnswer>;
 
 ### build/counts.chunk.d.ts#DNS_OUTCOMES
-declare const DNS_OUTCOMES: readonly ["ok", "nodata", "nxdomain", "servfail", "refused", "timeout", "unreachable", "error"];
+export declare const DNS_OUTCOMES: readonly ["ok", "nodata", "nxdomain", "servfail", "refused", "timeout", "unreachable", "error"];
 
 ### build/counts.chunk.d.ts#DNS_REGISTRATION
-declare const DNS_REGISTRATION: FactKind<DomainRegistration>;
+export declare const DNS_REGISTRATION: FactKind<DomainRegistration>;
 
 ### build/counts.chunk.d.ts#DNS_ZONE
-declare const DNS_ZONE: FactKind<NameZone>;
+export declare const DNS_ZONE: FactKind<NameZone>;
 
 ### build/counts.chunk.d.ts#DnsAnswer
-interface DnsAnswer {
+export interface DnsAnswer {
   readonly name: string;
   readonly record: RecordType;
   readonly resolver: string;
@@ -2136,10 +2136,10 @@ interface DnsAnswer {
 }
 
 ### build/counts.chunk.d.ts#DnsOutcome
-type DnsOutcome = (typeof DNS_OUTCOMES)[number];
+export type DnsOutcome = (typeof DNS_OUTCOMES)[number];
 
 ### build/counts.chunk.d.ts#DomainRegistration
-interface DomainRegistration {
+export interface DomainRegistration {
   readonly name: string;
   readonly outcome: RegistrationOutcome;
   readonly domain?: string | undefined;
@@ -2154,16 +2154,16 @@ interface DomainRegistration {
 }
 
 ### build/counts.chunk.d.ts#ECHO_OUTCOMES
-declare const ECHO_OUTCOMES: readonly ["reply", "none", "unreachable", "error"];
+export declare const ECHO_OUTCOMES: readonly ["reply", "none", "unreachable", "error"];
 
 ### build/counts.chunk.d.ts#ETHERNET_MTU
-declare const ETHERNET_MTU = 1500;
+export declare const ETHERNET_MTU = 1500;
 
 ### build/counts.chunk.d.ts#EchoOutcome
-type EchoOutcome = (typeof ECHO_OUTCOMES)[number];
+export type EchoOutcome = (typeof ECHO_OUTCOMES)[number];
 
 ### build/counts.chunk.d.ts#Fact
-interface Fact<V = unknown> {
+export interface Fact<V = unknown> {
   readonly id: string;
   readonly kind: string;
   readonly layer: Layer;
@@ -2174,7 +2174,7 @@ interface Fact<V = unknown> {
 }
 
 ### build/counts.chunk.d.ts#FactKind
-interface FactKind<V> {
+export interface FactKind<V> {
   readonly kind: string;
   readonly layer: Layer;
   readonly summary: string;
@@ -2182,38 +2182,38 @@ interface FactKind<V> {
 }
 
 ### build/counts.chunk.d.ts#FactSource
-interface FactSource {
+export interface FactSource {
   readonly probe: string;
   readonly version: string;
   readonly tool?: string | undefined;
 }
 
 ### build/counts.chunk.d.ts#FactTime
-interface FactTime {
+export interface FactTime {
   readonly start: number;
   readonly end: number;
 }
 
 ### build/counts.chunk.d.ts#HANDSHAKE_OUTCOMES
-declare const HANDSHAKE_OUTCOMES: readonly ["ok", "cert-error", "alert", "not-tls", "timeout", "reset", "closed", "error"];
+export declare const HANDSHAKE_OUTCOMES: readonly ["ok", "cert-error", "alert", "not-tls", "timeout", "reset", "closed", "error"];
 
 ### build/counts.chunk.d.ts#HTTP_OUTCOMES
-declare const HTTP_OUTCOMES: readonly ["response", "protocol", "timeout", "reset", "closed", "error"];
+export declare const HTTP_OUTCOMES: readonly ["response", "protocol", "timeout", "reset", "closed", "error"];
 
 ### build/counts.chunk.d.ts#HTTP_RESPONSE
-declare const HTTP_RESPONSE: FactKind<HttpResponse>;
+export declare const HTTP_RESPONSE: FactKind<HttpResponse>;
 
 ### build/counts.chunk.d.ts#HandshakeOutcome
-type HandshakeOutcome = (typeof HANDSHAKE_OUTCOMES)[number];
+export type HandshakeOutcome = (typeof HANDSHAKE_OUTCOMES)[number];
 
 ### build/counts.chunk.d.ts#HostKind
-type HostKind = "name" | "ipv4" | "ipv6";
+export type HostKind = "name" | "ipv4" | "ipv6";
 
 ### build/counts.chunk.d.ts#HttpOutcome
-type HttpOutcome = (typeof HTTP_OUTCOMES)[number];
+export type HttpOutcome = (typeof HTTP_OUTCOMES)[number];
 
 ### build/counts.chunk.d.ts#HttpResponse
-interface HttpResponse {
+export interface HttpResponse {
   readonly address: string;
   readonly port: number;
   readonly scheme: "http" | "https";
@@ -2232,16 +2232,16 @@ interface HttpResponse {
 }
 
 ### build/counts.chunk.d.ts#ICMP_ECHO
-declare const ICMP_ECHO: FactKind<IcmpEcho>;
+export declare const ICMP_ECHO: FactKind<IcmpEcho>;
 
 ### build/counts.chunk.d.ts#IPV4_MIN_MTU
-declare const IPV4_MIN_MTU = 68;
+export declare const IPV4_MIN_MTU = 68;
 
 ### build/counts.chunk.d.ts#IPV6_MIN_MTU
-declare const IPV6_MIN_MTU = 1280;
+export declare const IPV6_MIN_MTU = 1280;
 
 ### build/counts.chunk.d.ts#IcmpEcho
-interface IcmpEcho {
+export interface IcmpEcho {
   readonly address: string;
   readonly outcome: EchoOutcome;
   readonly sent: number;
@@ -2253,22 +2253,22 @@ interface IcmpEcho {
 }
 
 ### build/counts.chunk.d.ts#LINK_STATE
-declare const LINK_STATE: FactKind<LinkState>;
+export declare const LINK_STATE: FactKind<LinkState>;
 
 ### build/counts.chunk.d.ts#LINK_STATES
-declare const LINK_STATES: readonly ["up", "down"];
+export declare const LINK_STATES: readonly ["up", "down"];
 
 ### build/counts.chunk.d.ts#LOOKUP_KINDS
-declare const LOOKUP_KINDS: readonly FactKind<unknown>[];
+export declare const LOOKUP_KINDS: readonly FactKind<unknown>[];
 
 ### build/counts.chunk.d.ts#LinkInterface
-interface LinkInterface {
+export interface LinkInterface {
   readonly name: string;
   readonly addresses: readonly string[];
 }
 
 ### build/counts.chunk.d.ts#LinkState
-interface LinkState {
+export interface LinkState {
   readonly state: LinkStateValue;
   readonly interfaces: readonly LinkInterface[];
   readonly gateway?: string | undefined;
@@ -2276,38 +2276,38 @@ interface LinkState {
 }
 
 ### build/counts.chunk.d.ts#LinkStateValue
-type LinkStateValue = (typeof LINK_STATES)[number];
+export type LinkStateValue = (typeof LINK_STATES)[number];
 
 ### build/counts.chunk.d.ts#MAX_MTR_CYCLES
-declare const MAX_MTR_CYCLES = 100;
+export declare const MAX_MTR_CYCLES = 100;
 
 ### build/counts.chunk.d.ts#MAX_PING_COUNT
-declare const MAX_PING_COUNT = 100;
+export declare const MAX_PING_COUNT = 100;
 
 ### build/counts.chunk.d.ts#MTU_OUTCOMES
-declare const MTU_OUTCOMES: readonly ["measured", "none", "error"];
+export declare const MTU_OUTCOMES: readonly ["measured", "none", "error"];
 
 ### build/counts.chunk.d.ts#MTU_STOPS
-declare const MTU_STOPS: readonly ["message", "silent"];
+export declare const MTU_STOPS: readonly ["message", "silent"];
 
 ### build/counts.chunk.d.ts#MTU_TRY_RESULTS
-declare const MTU_TRY_RESULTS: readonly ["reply", "too-big", "none", "error"];
+export declare const MTU_TRY_RESULTS: readonly ["reply", "too-big", "none", "error"];
 
 ### build/counts.chunk.d.ts#MtuBounds
-interface MtuBounds {
+export interface MtuBounds {
   readonly floor: number;
   readonly least?: number | undefined;
   readonly ceiling: number;
 }
 
 ### build/counts.chunk.d.ts#MtuOutcome
-type MtuOutcome = (typeof MTU_OUTCOMES)[number];
+export type MtuOutcome = (typeof MTU_OUTCOMES)[number];
 
 ### build/counts.chunk.d.ts#MtuStop
-type MtuStop = (typeof MTU_STOPS)[number];
+export type MtuStop = (typeof MTU_STOPS)[number];
 
 ### build/counts.chunk.d.ts#MtuTry
-interface MtuTry {
+export interface MtuTry {
   readonly size: number;
   readonly result: MtuTryResult;
   readonly mtu?: number | undefined;
@@ -2316,13 +2316,13 @@ interface MtuTry {
 }
 
 ### build/counts.chunk.d.ts#MtuTryResult
-type MtuTryResult = (typeof MTU_TRY_RESULTS)[number];
+export type MtuTryResult = (typeof MTU_TRY_RESULTS)[number];
 
 ### build/counts.chunk.d.ts#NATIVE_KINDS
-declare const NATIVE_KINDS: readonly FactKind<unknown>[];
+export declare const NATIVE_KINDS: readonly FactKind<unknown>[];
 
 ### build/counts.chunk.d.ts#NameTransparency
-interface NameTransparency {
+export interface NameTransparency {
   readonly name: string;
   readonly service: string;
   readonly outcome: TransparencyOutcome;
@@ -2334,7 +2334,7 @@ interface NameTransparency {
 }
 
 ### build/counts.chunk.d.ts#NameZone
-interface NameZone {
+export interface NameZone {
   readonly name: string;
   readonly outcome: ZoneOutcome;
   readonly zone?: string | undefined;
@@ -2347,13 +2347,13 @@ interface NameZone {
 }
 
 ### build/counts.chunk.d.ts#ORIGIN_OUTCOMES
-declare const ORIGIN_OUTCOMES: readonly ["found", "unrouted", "special", "failed"];
+export declare const ORIGIN_OUTCOMES: readonly ["found", "unrouted", "special", "failed"];
 
 ### build/counts.chunk.d.ts#OWNER_OUTCOMES
-declare const OWNER_OUTCOMES: readonly ["found", "unregistered", "special", "unlisted", "failed"];
+export declare const OWNER_OUTCOMES: readonly ["found", "unregistered", "special", "unlisted", "failed"];
 
 ### build/counts.chunk.d.ts#Observation
-interface Observation<V = unknown> {
+export interface Observation<V = unknown> {
   readonly kind: FactKind<V>;
   readonly subject: Target;
   readonly value: V;
@@ -2361,10 +2361,10 @@ interface Observation<V = unknown> {
 }
 
 ### build/counts.chunk.d.ts#OriginOutcome
-type OriginOutcome = (typeof ORIGIN_OUTCOMES)[number];
+export type OriginOutcome = (typeof ORIGIN_OUTCOMES)[number];
 
 ### build/counts.chunk.d.ts#OwnerNetwork
-interface OwnerNetwork {
+export interface OwnerNetwork {
   readonly handle: string;
   readonly name?: string | undefined;
   readonly start: string;
@@ -2377,37 +2377,37 @@ interface OwnerNetwork {
 }
 
 ### build/counts.chunk.d.ts#OwnerOutcome
-type OwnerOutcome = (typeof OWNER_OUTCOMES)[number];
+export type OwnerOutcome = (typeof OWNER_OUTCOMES)[number];
 
 ### build/counts.chunk.d.ts#PACKET_PROTOCOLS
-declare const PACKET_PROTOCOLS: readonly ["tcp", "udp", "other"];
+export declare const PACKET_PROTOCOLS: readonly ["tcp", "udp", "other"];
 
 ### build/counts.chunk.d.ts#PATH_CAPTURE
-declare const PATH_CAPTURE: FactKind<PathCapture>;
+export declare const PATH_CAPTURE: FactKind<PathCapture>;
 
 ### build/counts.chunk.d.ts#PATH_MTU
-declare const PATH_MTU: FactKind<PathMtu>;
+export declare const PATH_MTU: FactKind<PathMtu>;
 
 ### build/counts.chunk.d.ts#PATH_ORIGIN
-declare const PATH_ORIGIN: FactKind<PathOrigin>;
+export declare const PATH_ORIGIN: FactKind<PathOrigin>;
 
 ### build/counts.chunk.d.ts#PATH_OWNER
-declare const PATH_OWNER: FactKind<PathOwner>;
+export declare const PATH_OWNER: FactKind<PathOwner>;
 
 ### build/counts.chunk.d.ts#PATH_REPORT
-declare const PATH_REPORT: FactKind<PathReport>;
+export declare const PATH_REPORT: FactKind<PathReport>;
 
 ### build/counts.chunk.d.ts#PATH_THROUGHPUT
-declare const PATH_THROUGHPUT: FactKind<PathThroughput>;
+export declare const PATH_THROUGHPUT: FactKind<PathThroughput>;
 
 ### build/counts.chunk.d.ts#PATH_TRACE
-declare const PATH_TRACE: FactKind<PathTrace>;
+export declare const PATH_TRACE: FactKind<PathTrace>;
 
 ### build/counts.chunk.d.ts#PacketProtocol
-type PacketProtocol = (typeof PACKET_PROTOCOLS)[number];
+export type PacketProtocol = (typeof PACKET_PROTOCOLS)[number];
 
 ### build/counts.chunk.d.ts#PathCapture
-interface PathCapture {
+export interface PathCapture {
   readonly address: string;
   readonly port?: number | undefined;
   readonly protocol?: CaptureProtocol | undefined;
@@ -2421,7 +2421,7 @@ interface PathCapture {
 }
 
 ### build/counts.chunk.d.ts#PathMtu
-interface PathMtu {
+export interface PathMtu {
   readonly address: string;
   readonly outcome: MtuOutcome;
   readonly ceiling: number;
@@ -2432,7 +2432,7 @@ interface PathMtu {
 }
 
 ### build/counts.chunk.d.ts#PathOrigin
-interface PathOrigin {
+export interface PathOrigin {
   readonly address: string;
   readonly outcome: OriginOutcome;
   readonly class?: string | undefined;
@@ -2445,7 +2445,7 @@ interface PathOrigin {
 }
 
 ### build/counts.chunk.d.ts#PathOwner
-interface PathOwner {
+export interface PathOwner {
   readonly address: string;
   readonly outcome: OwnerOutcome;
   readonly class?: string | undefined;
@@ -2455,7 +2455,7 @@ interface PathOwner {
 }
 
 ### build/counts.chunk.d.ts#PathReport
-interface PathReport {
+export interface PathReport {
   readonly address: string;
   readonly outcome: TraceOutcome;
   readonly cycles: number;
@@ -2464,7 +2464,7 @@ interface PathReport {
 }
 
 ### build/counts.chunk.d.ts#PathThroughput
-interface PathThroughput {
+export interface PathThroughput {
   readonly address: string;
   readonly port: number;
   readonly protocol: ThroughputProtocol;
@@ -2485,7 +2485,7 @@ interface PathThroughput {
 }
 
 ### build/counts.chunk.d.ts#PathTrace
-interface PathTrace {
+export interface PathTrace {
   readonly address: string;
   readonly outcome: TraceOutcome;
   readonly maxHops: number;
@@ -2494,7 +2494,7 @@ interface PathTrace {
 }
 
 ### build/counts.chunk.d.ts#Probe
-interface Probe<I, R> {
+export interface Probe<I, R> {
   readonly id: string;
   readonly version: string;
   readonly summary: string;
@@ -2509,28 +2509,28 @@ interface Probe<I, R> {
 }
 
 ### build/counts.chunk.d.ts#ProbeContext
-interface ProbeContext {
+export interface ProbeContext {
   readonly clock: Clock;
   readonly signal: AbortSignal;
 }
 
 ### build/counts.chunk.d.ts#ProbeMode
-type ProbeMode = "active" | "passive";
+export type ProbeMode = "active" | "passive";
 
 ### build/counts.chunk.d.ts#RECORD_TYPES
-declare const RECORD_TYPES: readonly ["A", "AAAA"];
+export declare const RECORD_TYPES: readonly ["A", "AAAA"];
 
 ### build/counts.chunk.d.ts#REGISTRATION_OUTCOMES
-declare const REGISTRATION_OUTCOMES: readonly ["found", "unregistered", "unlisted", "failed"];
+export declare const REGISTRATION_OUTCOMES: readonly ["found", "unregistered", "unlisted", "failed"];
 
 ### build/counts.chunk.d.ts#RecordType
-type RecordType = (typeof RECORD_TYPES)[number];
+export type RecordType = (typeof RECORD_TYPES)[number];
 
 ### build/counts.chunk.d.ts#RegistrationOutcome
-type RegistrationOutcome = (typeof REGISTRATION_OUTCOMES)[number];
+export type RegistrationOutcome = (typeof REGISTRATION_OUTCOMES)[number];
 
 ### build/counts.chunk.d.ts#ReportHop
-interface ReportHop {
+export interface ReportHop {
   readonly ttl: number;
   readonly address?: string | undefined;
   readonly sent: number;
@@ -2541,41 +2541,41 @@ interface ReportHop {
 }
 
 ### build/counts.chunk.d.ts#TCP_CONNECT
-declare const TCP_CONNECT: FactKind<TcpConnect>;
+export declare const TCP_CONNECT: FactKind<TcpConnect>;
 
 ### build/counts.chunk.d.ts#THROUGHPUT_OUTCOMES
-declare const THROUGHPUT_OUTCOMES: readonly ["measured", "refused", "busy", "error"];
+export declare const THROUGHPUT_OUTCOMES: readonly ["measured", "refused", "busy", "error"];
 
 ### build/counts.chunk.d.ts#THROUGHPUT_PROTOCOLS
-declare const THROUGHPUT_PROTOCOLS: readonly ["tcp", "udp"];
+export declare const THROUGHPUT_PROTOCOLS: readonly ["tcp", "udp"];
 
 ### build/counts.chunk.d.ts#TLS_HANDSHAKE
-declare const TLS_HANDSHAKE: FactKind<TlsHandshake>;
+export declare const TLS_HANDSHAKE: FactKind<TlsHandshake>;
 
 ### build/counts.chunk.d.ts#TLS_TRANSPARENCY
-declare const TLS_TRANSPARENCY: FactKind<NameTransparency>;
+export declare const TLS_TRANSPARENCY: FactKind<NameTransparency>;
 
 ### build/counts.chunk.d.ts#TOOL_KINDS
-declare const TOOL_KINDS: readonly FactKind<unknown>[];
+export declare const TOOL_KINDS: readonly FactKind<unknown>[];
 
 ### build/counts.chunk.d.ts#TRACE_OUTCOMES
-declare const TRACE_OUTCOMES: readonly ["reached", "stopped", "unreachable", "error"];
+export declare const TRACE_OUTCOMES: readonly ["reached", "stopped", "unreachable", "error"];
 
 ### build/counts.chunk.d.ts#TRANSPARENCY_OUTCOMES
-declare const TRANSPARENCY_OUTCOMES: readonly ["found", "none", "failed"];
+export declare const TRANSPARENCY_OUTCOMES: readonly ["found", "none", "failed"];
 
 ### build/counts.chunk.d.ts#TRUSTS
-declare const TRUSTS: readonly ["public", "private", "none"];
+export declare const TRUSTS: readonly ["public", "private", "none"];
 
 ### build/counts.chunk.d.ts#Target
-interface Target {
+export interface Target {
   readonly host: string;
   readonly kind: HostKind;
   readonly port?: number | undefined;
 }
 
 ### build/counts.chunk.d.ts#TcpConnect
-interface TcpConnect {
+export interface TcpConnect {
   readonly address: string;
   readonly port: number;
   readonly family: 4 | 6;
@@ -2585,7 +2585,7 @@ interface TcpConnect {
 }
 
 ### build/counts.chunk.d.ts#ThroughputInterval
-interface ThroughputInterval {
+export interface ThroughputInterval {
   readonly startMs: number;
   readonly endMs: number;
   readonly bytes: number;
@@ -2597,13 +2597,13 @@ interface ThroughputInterval {
 }
 
 ### build/counts.chunk.d.ts#ThroughputOutcome
-type ThroughputOutcome = (typeof THROUGHPUT_OUTCOMES)[number];
+export type ThroughputOutcome = (typeof THROUGHPUT_OUTCOMES)[number];
 
 ### build/counts.chunk.d.ts#ThroughputProtocol
-type ThroughputProtocol = (typeof THROUGHPUT_PROTOCOLS)[number];
+export type ThroughputProtocol = (typeof THROUGHPUT_PROTOCOLS)[number];
 
 ### build/counts.chunk.d.ts#TlsCertificate
-interface TlsCertificate {
+export interface TlsCertificate {
   readonly subject: string;
   readonly issuer: string;
   readonly issuerOrganization?: string | undefined;
@@ -2620,7 +2620,7 @@ interface TlsCertificate {
 }
 
 ### build/counts.chunk.d.ts#TlsHandshake
-interface TlsHandshake {
+export interface TlsHandshake {
   readonly address: string;
   readonly port: number;
   readonly servername?: string | undefined;
@@ -2634,7 +2634,7 @@ interface TlsHandshake {
 }
 
 ### build/counts.chunk.d.ts#TraceHop
-interface TraceHop {
+export interface TraceHop {
   readonly ttl: number;
   readonly addresses: readonly string[];
   readonly sent: number;
@@ -2644,45 +2644,45 @@ interface TraceHop {
 }
 
 ### build/counts.chunk.d.ts#TraceOutcome
-type TraceOutcome = (typeof TRACE_OUTCOMES)[number];
+export type TraceOutcome = (typeof TRACE_OUTCOMES)[number];
 
 ### build/counts.chunk.d.ts#TransparencyOutcome
-type TransparencyOutcome = (typeof TRANSPARENCY_OUTCOMES)[number];
+export type TransparencyOutcome = (typeof TRANSPARENCY_OUTCOMES)[number];
 
 ### build/counts.chunk.d.ts#Trust
-type Trust = (typeof TRUSTS)[number];
+export type Trust = (typeof TRUSTS)[number];
 
 ### build/counts.chunk.d.ts#ValueOf
-type ValueOf<K> = K extends FactKind<infer V> ? V : never;
+export type ValueOf<K> = K extends FactKind<infer V> ? V : never;
 
 ### build/counts.chunk.d.ts#WIFI_BANDS
-declare const WIFI_BANDS: readonly ["2.4", "5", "6"];
+export declare const WIFI_BANDS: readonly ["2.4", "5", "6"];
 
 ### build/counts.chunk.d.ts#WIFI_FLOOR_DBM
-declare const WIFI_FLOOR_DBM = -120;
+export declare const WIFI_FLOOR_DBM = -120;
 
 ### build/counts.chunk.d.ts#WIFI_INTERFACES
-declare const WIFI_INTERFACES: FactKind<WifiInterfaces>;
+export declare const WIFI_INTERFACES: FactKind<WifiInterfaces>;
 
 ### build/counts.chunk.d.ts#WIFI_LINK
-declare const WIFI_LINK: FactKind<WifiLink>;
+export declare const WIFI_LINK: FactKind<WifiLink>;
 
 ### build/counts.chunk.d.ts#WIFI_STATES
-declare const WIFI_STATES: readonly ["connected", "disconnected", "off"];
+export declare const WIFI_STATES: readonly ["connected", "disconnected", "off"];
 
 ### build/counts.chunk.d.ts#WIFI_WIDTHS
-declare const WIFI_WIDTHS: readonly [20, 40, 80, 160, 320];
+export declare const WIFI_WIDTHS: readonly [20, 40, 80, 160, 320];
 
 ### build/counts.chunk.d.ts#WifiBand
-type WifiBand = (typeof WIFI_BANDS)[number];
+export type WifiBand = (typeof WIFI_BANDS)[number];
 
 ### build/counts.chunk.d.ts#WifiInterfaces
-interface WifiInterfaces {
+export interface WifiInterfaces {
   readonly interfaces: readonly string[];
 }
 
 ### build/counts.chunk.d.ts#WifiLink
-interface WifiLink {
+export interface WifiLink {
   readonly interface: string;
   readonly state: WifiState;
   readonly ssid?: string | undefined;
@@ -2699,122 +2699,122 @@ interface WifiLink {
 }
 
 ### build/counts.chunk.d.ts#WifiState
-type WifiState = (typeof WIFI_STATES)[number];
+export type WifiState = (typeof WIFI_STATES)[number];
 
 ### build/counts.chunk.d.ts#ZONE_OUTCOMES
-declare const ZONE_OUTCOMES: readonly ["found", "failed"];
+export declare const ZONE_OUTCOMES: readonly ["found", "failed"];
 
 ### build/counts.chunk.d.ts#ZoneOutcome
-type ZoneOutcome = (typeof ZONE_OUTCOMES)[number];
+export type ZoneOutcome = (typeof ZONE_OUTCOMES)[number];
 
 ### build/counts.chunk.d.ts#canonicalHost
-declare function canonicalHost(host: string): string;
+export declare function canonicalHost(host: string): string;
 
 ### build/counts.chunk.d.ts#defineFactKind
-declare function defineFactKind<V>(spec: FactKind<V>): FactKind<V>;
+export declare function defineFactKind<V>(spec: FactKind<V>): FactKind<V>;
 
 ### build/counts.chunk.d.ts#defineProbe
-declare function defineProbe<I, R>(probe: Probe<I, R>): Probe<I, R>;
+export declare function defineProbe<I, R>(probe: Probe<I, R>): Probe<I, R>;
 
 ### build/counts.chunk.d.ts#factsOf
-declare function factsOf<V>(kind: FactKind<V>, facts: readonly Fact[]): Fact<V>[];
+export declare function factsOf<V>(kind: FactKind<V>, facts: readonly Fact[]): Fact<V>[];
 
 ### build/counts.chunk.d.ts#formatTarget
-declare function formatTarget(t: Target): string;
+export declare function formatTarget(t: Target): string;
 
 ### build/counts.chunk.d.ts#hostKind
-declare function hostKind(host: string): HostKind;
+export declare function hostKind(host: string): HostKind;
 
 ### build/counts.chunk.d.ts#isFactOf
-declare function isFactOf<V>(kind: FactKind<V>, fact: Fact): fact is Fact<V>;
+export declare function isFactOf<V>(kind: FactKind<V>, fact: Fact): fact is Fact<V>;
 
 ### build/counts.chunk.d.ts#mtuOf
-declare function mtuOf(address: string, tries: readonly MtuTry[], bounds: MtuBounds): PathMtu;
+export declare function mtuOf(address: string, tries: readonly MtuTry[], bounds: MtuBounds): PathMtu;
 
 ### build/counts.chunk.d.ts#nextMtuSize
-declare function nextMtuSize(tries: readonly MtuTry[], bounds: MtuBounds): number | undefined;
+export declare function nextMtuSize(tries: readonly MtuTry[], bounds: MtuBounds): number | undefined;
 
 ### build/counts.chunk.d.ts#observe
-declare function observe<V>(kind: FactKind<V>, subject: Target, value: V, time?: FactTime): Observation<V>;
+export declare function observe<V>(kind: FactKind<V>, subject: Target, value: V, time?: FactTime): Observation<V>;
 
 ### build/counts.chunk.d.ts#parseTarget
-declare function parseTarget(text: string): Result<Target, string>;
+export declare function parseTarget(text: string): Result<Target, string>;
 
 ### build/counts.chunk.d.ts#readFact
-declare function readFact(value: unknown, kinds: readonly FactKind<unknown>[]): Result<Fact, string[]>;
+export declare function readFact(value: unknown, kinds: readonly FactKind<unknown>[]): Result<Fact, string[]>;
 
 ### build/counts.chunk.d.ts#sameTarget
-declare function sameTarget(a: Target, b: Target): boolean;
+export declare function sameTarget(a: Target, b: Target): boolean;
 
 ### build/counts.chunk.d.ts#target
-declare function target(host: string, port?: number): Target;
+export declare function target(host: string, port?: number): Target;
 
 ### build/index.chunk.d.ts#ADDRESS_CLASSES
-declare const ADDRESS_CLASSES: readonly {
+export declare const ADDRESS_CLASSES: readonly {
   readonly cidr: string;
   readonly class: Exclude<AddressClass, "public">;
 }[];
 
 ### build/index.chunk.d.ts#AddressClass
-type AddressClass = "unspecified" | "loopback" | "private" | "shared" | "link-local" | "unique-local" | "documentation" | "benchmarking" | "multicast" | "reserved" | "public";
+export type AddressClass = "unspecified" | "loopback" | "private" | "shared" | "link-local" | "unique-local" | "documentation" | "benchmarking" | "multicast" | "reserved" | "public";
 
 ### build/index.chunk.d.ts#AddressFamily
-type AddressFamily = "ipv4" | "ipv6";
+export type AddressFamily = "ipv4" | "ipv6";
 
 ### build/index.chunk.d.ts#Cidr
-interface Cidr {
+export interface Cidr {
   readonly address: string;
   readonly prefix: number;
   readonly family: AddressFamily;
 }
 
 ### build/index.chunk.d.ts#CidrSet
-interface CidrSet {
+export interface CidrSet {
   readonly ranges: readonly Cidr[];
   has(address: string): boolean;
 }
 
 ### build/index.chunk.d.ts#addressBytes
-declare function addressBytes(address: string): number[] | undefined;
+export declare function addressBytes(address: string): number[] | undefined;
 
 ### build/index.chunk.d.ts#addressClass
-declare function addressClass(address: string): AddressClass | undefined;
+export declare function addressClass(address: string): AddressClass | undefined;
 
 ### build/index.chunk.d.ts#addressFamily
-declare function addressFamily(address: string): AddressFamily | undefined;
+export declare function addressFamily(address: string): AddressFamily | undefined;
 
 ### build/index.chunk.d.ts#addressKind
-declare function addressKind(address: string): "public" | "private" | undefined;
+export declare function addressKind(address: string): "public" | "private" | undefined;
 
 ### build/index.chunk.d.ts#canonicalAddress
-declare function canonicalAddress(address: string): string;
+export declare function canonicalAddress(address: string): string;
 
 ### build/index.chunk.d.ts#cidrContains
-declare function cidrContains(cidr: Cidr, address: string): boolean;
+export declare function cidrContains(cidr: Cidr, address: string): boolean;
 
 ### build/index.chunk.d.ts#cidrSet
-declare function cidrSet(ranges: readonly Cidr[]): CidrSet;
+export declare function cidrSet(ranges: readonly Cidr[]): CidrSet;
 
 ### build/index.chunk.d.ts#formatCidr
-declare function formatCidr(cidr: Cidr): string;
+export declare function formatCidr(cidr: Cidr): string;
 
 ### build/index.chunk.d.ts#ipVersion
-declare function ipVersion(text: string): 0 | 4 | 6;
+export declare function ipVersion(text: string): 0 | 4 | 6;
 
 ### build/index.chunk.d.ts#parseCidr
-declare function parseCidr(text: string): Result<Cidr, string>;
+export declare function parseCidr(text: string): Result<Cidr, string>;
 
 ### build/index.chunk2.d.ts#ACTION_KINDS
-declare const ACTION_KINDS: readonly ActionKind[];
+export declare const ACTION_KINDS: readonly ActionKind[];
 
 ### build/index.chunk2.d.ts#ALIKE_EPSILON
-declare const ALIKE_EPSILON = 1e-6;
+export declare const ALIKE_EPSILON = 1e-6;
 
 ### build/index.chunk2.d.ts#ALIKE_MARGIN
-declare const ALIKE_MARGIN = 100;
+export declare const ALIKE_MARGIN = 100;
 
 ### build/index.chunk2.d.ts#Action
-type Action = {
+export type Action = {
   readonly kind: "none";
 } | {
   readonly kind: "retry";
@@ -2835,7 +2835,7 @@ type Action = {
 };
 
 ### build/index.chunk2.d.ts#ActionChoice
-interface ActionChoice {
+export interface ActionChoice {
   readonly action: Action;
   readonly confidence: number;
   readonly cost: number;
@@ -2843,7 +2843,7 @@ interface ActionChoice {
 }
 
 ### build/index.chunk2.d.ts#ActionCosts
-interface ActionCosts {
+export interface ActionCosts {
   readonly none: number;
   readonly useless: number;
   readonly needless: number;
@@ -2851,16 +2851,16 @@ interface ActionCosts {
 }
 
 ### build/index.chunk2.d.ts#ActionKind
-type ActionKind = "none" | "retry" | "back-off" | "change-path" | "change-copy" | "wait-network" | "stop";
+export type ActionKind = "none" | "retry" | "back-off" | "change-path" | "change-copy" | "wait-network" | "stop";
 
 ### build/index.chunk2.d.ts#ActionPolicy
-interface ActionPolicy {
+export interface ActionPolicy {
   readonly calibration: Calibration;
   readonly costs: ActionCosts;
 }
 
 ### build/index.chunk2.d.ts#ActionRule
-interface ActionRule {
+export interface ActionRule {
   readonly cause: string;
   readonly reaches?: readonly Reach[] | undefined;
   readonly degrees?: readonly string[] | undefined;
@@ -2870,7 +2870,7 @@ interface ActionRule {
 }
 
 ### build/index.chunk2.d.ts#AlikeBand
-interface AlikeBand {
+export interface AlikeBand {
   readonly alike: number;
   readonly inner: number;
   readonly innerCase?: string | undefined;
@@ -2880,28 +2880,28 @@ interface AlikeBand {
 }
 
 ### build/index.chunk2.d.ts#AlikeMargin
-interface AlikeMargin {
+export interface AlikeMargin {
   readonly inner: number;
   readonly outer?: number | undefined;
   readonly nearest?: string | undefined;
 }
 
 ### build/index.chunk2.d.ts#Calibration
-interface Calibration {
+export interface Calibration {
   readonly cause: number;
   readonly variant: number;
   readonly scale?: Readonly<Partial<Record<ActionKind, KindScale>>> | undefined;
 }
 
 ### build/index.chunk2.d.ts#Candidate
-interface Candidate {
+export interface Candidate {
   readonly id: string;
   readonly observes: readonly Observable[];
   readonly cost?: number | undefined;
 }
 
 ### build/index.chunk2.d.ts#Catalog
-interface Catalog {
+export interface Catalog {
   readonly version: string;
   readonly features: ReadonlyMap<string, Feature>;
   readonly hypotheses: readonly Hypothesis[];
@@ -2910,7 +2910,7 @@ interface Catalog {
 }
 
 ### build/index.chunk2.d.ts#CatalogSpec
-interface CatalogSpec {
+export interface CatalogSpec {
   readonly version: string;
   readonly features: readonly Feature[];
   readonly faults: readonly Fault[];
@@ -2921,7 +2921,7 @@ interface CatalogSpec {
 }
 
 ### build/index.chunk2.d.ts#Cause
-interface Cause extends Hypothesis {
+export interface Cause extends Hypothesis {
   readonly probability: number;
   readonly reaches?: readonly ReachShare[] | undefined;
   readonly degrees?: readonly DegreeShare[] | undefined;
@@ -2929,20 +2929,20 @@ interface Cause extends Hypothesis {
 }
 
 ### build/index.chunk2.d.ts#CauseVariant
-interface CauseVariant {
+export interface CauseVariant {
   readonly reach: Reach | undefined;
   readonly degree?: string | undefined;
   readonly probability: number;
 }
 
 ### build/index.chunk2.d.ts#Contribution
-interface Contribution {
+export interface Contribution {
   readonly evidence: Evidence;
   readonly weight: number;
 }
 
 ### build/index.chunk2.d.ts#Degree
-interface Degree {
+export interface Degree {
   readonly id: string;
   readonly summary: string;
   readonly share: number;
@@ -2950,13 +2950,13 @@ interface Degree {
 }
 
 ### build/index.chunk2.d.ts#DegreeShare
-interface DegreeShare {
+export interface DegreeShare {
   readonly degree: string;
   readonly probability: number;
 }
 
 ### build/index.chunk2.d.ts#Diagnosis
-interface Diagnosis {
+export interface Diagnosis {
   readonly causes: readonly Cause[];
   readonly used: readonly Evidence[];
   readonly ignored: readonly {
@@ -2966,10 +2966,10 @@ interface Diagnosis {
 }
 
 ### build/index.chunk2.d.ts#Distribution
-type Distribution = Readonly<Record<string, number>>;
+export type Distribution = Readonly<Record<string, number>>;
 
 ### build/index.chunk2.d.ts#Evidence
-interface Evidence {
+export interface Evidence {
   readonly feature: string;
   readonly value: string;
   readonly primary: boolean;
@@ -2977,16 +2977,16 @@ interface Evidence {
 }
 
 ### build/index.chunk2.d.ts#Expectation
-interface Expectation {
+export interface Expectation {
   readonly expect: string | readonly string[];
   readonly strength: Strength;
 }
 
 ### build/index.chunk2.d.ts#FLOOR
-declare const FLOOR = .001;
+export declare const FLOOR = .001;
 
 ### build/index.chunk2.d.ts#Fault
-interface Fault {
+export interface Fault {
   readonly id: string;
   readonly part: Part;
   readonly layer: Layer;
@@ -3000,7 +3000,7 @@ interface Fault {
 }
 
 ### build/index.chunk2.d.ts#Feature
-interface Feature {
+export interface Feature {
   readonly id: string;
   readonly layer: Layer;
   readonly summary: string;
@@ -3011,10 +3011,10 @@ interface Feature {
 }
 
 ### build/index.chunk2.d.ts#GAIN_RESOLUTION
-declare const GAIN_RESOLUTION = 1e-9;
+export declare const GAIN_RESOLUTION = 1e-9;
 
 ### build/index.chunk2.d.ts#Hypothesis
-interface Hypothesis {
+export interface Hypothesis {
   readonly id: string;
   readonly kind: "none" | "fault" | "unknown";
   readonly summary: string;
@@ -3026,63 +3026,63 @@ interface Hypothesis {
 }
 
 ### build/index.chunk2.d.ts#KindScale
-interface KindScale {
+export interface KindScale {
   readonly slope: number;
   readonly bias: number;
 }
 
 ### build/index.chunk2.d.ts#KindShare
-interface KindShare {
+export interface KindShare {
   readonly kind: ActionKind;
   readonly probability: number;
   readonly cost: number;
 }
 
 ### build/index.chunk2.d.ts#LAB_BAR_STEP
-declare const LAB_BAR_STEP = .001;
+export declare const LAB_BAR_STEP = .001;
 
 ### build/index.chunk2.d.ts#LAB_RECORD_FORMAT
-declare const LAB_RECORD_FORMAT = "netdiag.lab-record/1";
+export declare const LAB_RECORD_FORMAT = "netdiag.lab-record/1";
 
 ### build/index.chunk2.d.ts#LOSS_DEGREES
-declare const LOSS_DEGREES: readonly LossDegree[];
+export declare const LOSS_DEGREES: readonly LossDegree[];
 
 ### build/index.chunk2.d.ts#LOSS_STEPS
-declare const LOSS_STEPS: readonly LossStep[];
+export declare const LOSS_STEPS: readonly LossStep[];
 
 ### build/index.chunk2.d.ts#LabBars
-type LabBars = Readonly<Record<string, number>>;
+export type LabBars = Readonly<Record<string, number>>;
 
 ### build/index.chunk2.d.ts#LabBarsOptions
-interface LabBarsOptions {
+export interface LabBarsOptions {
   readonly k?: number | undefined;
   readonly minimum?: number | undefined;
 }
 
 ### build/index.chunk2.d.ts#LabCause
-interface LabCause {
+export interface LabCause {
   readonly id: string;
   readonly probability: number;
 }
 
 ### build/index.chunk2.d.ts#LabClassRecall
-type LabClassRecall = Pick<ClassScore<string>, "label" | "support" | "recallInterval">;
+export type LabClassRecall = Pick<ClassScore<string>, "label" | "support" | "recallInterval">;
 
 ### build/index.chunk2.d.ts#LabGate
-interface LabGate {
+export interface LabGate {
   readonly pass: boolean;
   readonly verdicts: readonly LabVerdict[];
   readonly unbarred: readonly string[];
 }
 
 ### build/index.chunk2.d.ts#LabRecalls
-interface LabRecalls {
+export interface LabRecalls {
   readonly catalog: string;
   readonly classes: readonly LabClassRecall[];
 }
 
 ### build/index.chunk2.d.ts#LabRecord
-interface LabRecord {
+export interface LabRecord {
   readonly format: typeof LAB_RECORD_FORMAT;
   readonly case: string;
   readonly catalog: string;
@@ -3095,7 +3095,7 @@ interface LabRecord {
 }
 
 ### build/index.chunk2.d.ts#LabScore
-interface LabScore {
+export interface LabScore {
   readonly catalog: string;
   readonly n: number;
   readonly correct: number;
@@ -3107,10 +3107,10 @@ interface LabScore {
 }
 
 ### build/index.chunk2.d.ts#LabStatus
-type LabStatus = "pass" | "fail" | "no-read";
+export type LabStatus = "pass" | "fail" | "no-read";
 
 ### build/index.chunk2.d.ts#LabVerdict
-interface LabVerdict {
+export interface LabVerdict {
   readonly hypothesis: string;
   readonly status: LabStatus;
   readonly bar: number;
@@ -3119,14 +3119,14 @@ interface LabVerdict {
 }
 
 ### build/index.chunk2.d.ts#LossDegree
-interface LossDegree {
+export interface LossDegree {
   readonly id: string;
   readonly loss: number;
   readonly share: number;
 }
 
 ### build/index.chunk2.d.ts#LossStep
-interface LossStep {
+export interface LossStep {
   readonly feature: string;
   readonly timeout: string;
   readonly tries: number;
@@ -3135,37 +3135,37 @@ interface LossStep {
 }
 
 ### build/index.chunk2.d.ts#MAX_JOINT_VALUES
-declare const MAX_JOINT_VALUES = 65536;
+export declare const MAX_JOINT_VALUES = 65536;
 
 ### build/index.chunk2.d.ts#NONE
-declare const NONE = "none";
+export declare const NONE = "none";
 
 ### build/index.chunk2.d.ts#NO_CALIBRATION
-declare const NO_CALIBRATION: Calibration;
+export declare const NO_CALIBRATION: Calibration;
 
 ### build/index.chunk2.d.ts#Observable
-interface Observable {
+export interface Observable {
   readonly feature: string;
   readonly primary: boolean;
 }
 
 ### build/index.chunk2.d.ts#PARTS
-declare const PARTS: readonly ["interface", "wifi", "gateway", "resolver", "path", "service"];
+export declare const PARTS: readonly ["interface", "wifi", "gateway", "resolver", "path", "service"];
 
 ### build/index.chunk2.d.ts#Part
-type Part = (typeof PARTS)[number];
+export type Part = (typeof PARTS)[number];
 
 ### build/index.chunk2.d.ts#Prediction
-type Prediction = Distribution | Expectation;
+export type Prediction = Distribution | Expectation;
 
 ### build/index.chunk2.d.ts#ProbeChoice
-interface ProbeChoice {
+export interface ProbeChoice {
   readonly candidate: Candidate;
   readonly gain: number;
 }
 
 ### build/index.chunk2.d.ts#ProbeValue
-interface ProbeValue {
+export interface ProbeValue {
   readonly candidate: Candidate;
   readonly after: number;
   readonly price: number;
@@ -3173,54 +3173,54 @@ interface ProbeValue {
 }
 
 ### build/index.chunk2.d.ts#REACHES
-declare const REACHES: readonly Reach[];
+export declare const REACHES: readonly Reach[];
 
 ### build/index.chunk2.d.ts#RankOptions
-interface RankOptions {
+export interface RankOptions {
   readonly top?: number | undefined;
 }
 
 ### build/index.chunk2.d.ts#Reach
-type Reach = "shared" | "upstream" | "target";
+export type Reach = "shared" | "upstream" | "target";
 
 ### build/index.chunk2.d.ts#ReachShare
-interface ReachShare {
+export interface ReachShare {
   readonly reach: Reach;
   readonly probability: number;
 }
 
 ### build/index.chunk2.d.ts#RuledVariant
-interface RuledVariant {
+export interface RuledVariant {
   readonly rule: ActionRule;
   readonly probability: number;
 }
 
 ### build/index.chunk2.d.ts#STANDARD_ACTIONS
-declare const STANDARD_ACTIONS: readonly ActionRule[];
+export declare const STANDARD_ACTIONS: readonly ActionRule[];
 
 ### build/index.chunk2.d.ts#STANDARD_CATALOG
-declare const STANDARD_CATALOG: Catalog;
+export declare const STANDARD_CATALOG: Catalog;
 
 ### build/index.chunk2.d.ts#STANDARD_CATALOG_SPEC
-declare const STANDARD_CATALOG_SPEC: CatalogSpec;
+export declare const STANDARD_CATALOG_SPEC: CatalogSpec;
 
 ### build/index.chunk2.d.ts#STANDARD_CONCENTRATIONS
-declare const STANDARD_CONCENTRATIONS: Readonly<Record<string, number>>;
+export declare const STANDARD_CONCENTRATIONS: Readonly<Record<string, number>>;
 
 ### build/index.chunk2.d.ts#STANDARD_FAULTS
-declare const STANDARD_FAULTS: readonly Fault[];
+export declare const STANDARD_FAULTS: readonly Fault[];
 
 ### build/index.chunk2.d.ts#STANDARD_FEATURES
-declare const STANDARD_FEATURES: readonly Feature[];
+export declare const STANDARD_FEATURES: readonly Feature[];
 
 ### build/index.chunk2.d.ts#STANDARD_POLICY
-declare const STANDARD_POLICY: ActionPolicy;
+export declare const STANDARD_POLICY: ActionPolicy;
 
 ### build/index.chunk2.d.ts#STRENGTHS
-declare const STRENGTHS: Readonly<Record<Strength, number>>;
+export declare const STRENGTHS: Readonly<Record<Strength, number>>;
 
 ### build/index.chunk2.d.ts#Step
-type Step = {
+export type Step = {
   readonly kind: "probe";
   readonly probe: ProbeValue;
   readonly choice: ActionChoice;
@@ -3232,106 +3232,106 @@ type Step = {
 };
 
 ### build/index.chunk2.d.ts#StepOptions
-interface StepOptions {
+export interface StepOptions {
   readonly price: number;
   readonly policy?: ActionPolicy | undefined;
 }
 
 ### build/index.chunk2.d.ts#Strength
-type Strength = "sure" | "strong" | "usual" | "weak";
+export type Strength = "sure" | "strong" | "usual" | "weak";
 
 ### build/index.chunk2.d.ts#UNKNOWN
-declare const UNKNOWN = "unknown";
+export declare const UNKNOWN = "unknown";
 
 ### build/index.chunk2.d.ts#WaitOn
-type WaitOn = "network" | "resolver" | "upstream";
+export type WaitOn = "network" | "resolver" | "upstream";
 
 ### build/index.chunk2.d.ts#actionCost
-declare function actionCost(catalog: Catalog, rule: ActionRule, kind: ActionKind, costs: ActionCosts): number;
+export declare function actionCost(catalog: Catalog, rule: ActionRule, kind: ActionKind, costs: ActionCosts): number;
 
 ### build/index.chunk2.d.ts#alikeBand
-declare function alikeBand(records: readonly LabRecord[]): AlikeBand;
+export declare function alikeBand(records: readonly LabRecord[]): AlikeBand;
 
 ### build/index.chunk2.d.ts#alikeCauses
-declare function alikeCauses(catalog: Catalog, diagnosis: Diagnosis, cause: string, epsilon?: number): readonly string[];
+export declare function alikeCauses(catalog: Catalog, diagnosis: Diagnosis, cause: string, epsilon?: number): readonly string[];
 
 ### build/index.chunk2.d.ts#alikeDistance
-declare function alikeDistance(catalog: Catalog, diagnosis: Diagnosis, first: string, second: string): number;
+export declare function alikeDistance(catalog: Catalog, diagnosis: Diagnosis, first: string, second: string): number;
 
 ### build/index.chunk2.d.ts#alikeMargin
-declare function alikeMargin(catalog: Catalog, diagnosis: Diagnosis, cause: string, epsilon?: number): AlikeMargin | undefined;
+export declare function alikeMargin(catalog: Catalog, diagnosis: Diagnosis, cause: string, epsilon?: number): AlikeMargin | undefined;
 
 ### build/index.chunk2.d.ts#bandProblems
-declare function bandProblems(band: AlikeBand, epsilon?: number, margin?: number): string[];
+export declare function bandProblems(band: AlikeBand, epsilon?: number, margin?: number): string[];
 
 ### build/index.chunk2.d.ts#causeVariants
-declare function causeVariants(cause: Cause): readonly CauseVariant[];
+export declare function causeVariants(cause: Cause): readonly CauseVariant[];
 
 ### build/index.chunk2.d.ts#checkActions
-declare function checkActions(catalog: Catalog, rules: readonly ActionRule[]): string[];
+export declare function checkActions(catalog: Catalog, rules: readonly ActionRule[]): string[];
 
 ### build/index.chunk2.d.ts#checkPolicy
-declare function checkPolicy(policy: ActionPolicy): string[];
+export declare function checkPolicy(policy: ActionPolicy): string[];
 
 ### build/index.chunk2.d.ts#chooseAction
-declare function chooseAction(catalog: Catalog, diagnosis: Diagnosis, rules: readonly ActionRule[], policy?: ActionPolicy): ActionChoice;
+export declare function chooseAction(catalog: Catalog, diagnosis: Diagnosis, rules: readonly ActionRule[], policy?: ActionPolicy): ActionChoice;
 
 ### build/index.chunk2.d.ts#chooseByCost
-declare function chooseByCost(catalog: Catalog, variants: readonly RuledVariant[], costs: ActionCosts): ActionChoice;
+export declare function chooseByCost(catalog: Catalog, variants: readonly RuledVariant[], costs: ActionCosts): ActionChoice;
 
 ### build/index.chunk2.d.ts#chooseStep
-declare function chooseStep(catalog: Catalog, diagnosis: Diagnosis, rules: readonly ActionRule[], candidates: readonly Candidate[], options: StepOptions): Step;
+export declare function chooseStep(catalog: Catalog, diagnosis: Diagnosis, rules: readonly ActionRule[], candidates: readonly Candidate[], options: StepOptions): Step;
 
 ### build/index.chunk2.d.ts#compileCatalog
-declare function compileCatalog(spec: CatalogSpec): Result<Catalog, string[]>;
+export declare function compileCatalog(spec: CatalogSpec): Result<Catalog, string[]>;
 
 ### build/index.chunk2.d.ts#diagnose
-declare function diagnose(catalog: Catalog, evidence: readonly Evidence[]): Diagnosis;
+export declare function diagnose(catalog: Catalog, evidence: readonly Evidence[]): Diagnosis;
 
 ### build/index.chunk2.d.ts#expand
-declare function expand(feature: Feature, prediction: Prediction): Result<Distribution, string[]>;
+export declare function expand(feature: Feature, prediction: Prediction): Result<Distribution, string[]>;
 
 ### build/index.chunk2.d.ts#explain
-declare function explain(catalog: Catalog, evidence: readonly Evidence[], hypothesis: string, versus?: string): Contribution[];
+export declare function explain(catalog: Catalog, evidence: readonly Evidence[], hypothesis: string, versus?: string): Contribution[];
 
 ### build/index.chunk2.d.ts#harmOf
-declare function harmOf(catalog: Catalog, rule: ActionRule): readonly ActionKind[];
+export declare function harmOf(catalog: Catalog, rule: ActionRule): readonly ActionKind[];
 
 ### build/index.chunk2.d.ts#harmfulOf
-declare function harmfulOf(catalog: Catalog, rule: ActionRule): readonly ActionKind[];
+export declare function harmfulOf(catalog: Catalog, rule: ActionRule): readonly ActionKind[];
 
 ### build/index.chunk2.d.ts#kindProbabilities
-declare function kindProbabilities(variants: readonly RuledVariant[]): Partial<Record<ActionKind, number>>;
+export declare function kindProbabilities(variants: readonly RuledVariant[]): Partial<Record<ActionKind, number>>;
 
 ### build/index.chunk2.d.ts#labBars
-declare function labBars(scores: readonly LabRecalls[], options?: LabBarsOptions): Result<LabBars, string[]>;
+export declare function labBars(scores: readonly LabRecalls[], options?: LabBarsOptions): Result<LabBars, string[]>;
 
 ### build/index.chunk2.d.ts#labGate
-declare function labGate(score: LabRecalls, bars: LabBars): Result<LabGate, string[]>;
+export declare function labGate(score: LabRecalls, bars: LabBars): Result<LabGate, string[]>;
 
 ### build/index.chunk2.d.ts#labRecordOf
-declare function labRecordOf(catalog: Catalog, caseId: string, truth: string, diagnosis: Diagnosis, epsilon?: number): Result<LabRecord, string>;
+export declare function labRecordOf(catalog: Catalog, caseId: string, truth: string, diagnosis: Diagnosis, epsilon?: number): Result<LabRecord, string>;
 
 ### build/index.chunk2.d.ts#predictive
-declare function predictive(catalog: Catalog, diagnosis: Diagnosis, feature: string, primary: boolean): Distribution;
+export declare function predictive(catalog: Catalog, diagnosis: Diagnosis, feature: string, primary: boolean): Distribution;
 
 ### build/index.chunk2.d.ts#rankProbes
-declare function rankProbes(catalog: Catalog, diagnosis: Diagnosis, candidates: readonly Candidate[], options?: RankOptions): ProbeChoice[];
+export declare function rankProbes(catalog: Catalog, diagnosis: Diagnosis, candidates: readonly Candidate[], options?: RankOptions): ProbeChoice[];
 
 ### build/index.chunk2.d.ts#ruleOf
-declare function ruleOf(rules: readonly ActionRule[], cause: string, reach?: Reach, degree?: string): ActionRule;
+export declare function ruleOf(rules: readonly ActionRule[], cause: string, reach?: Reach, degree?: string): ActionRule;
 
 ### build/index.chunk2.d.ts#ruledVariants
-declare function ruledVariants(diagnosis: Diagnosis, rules: readonly ActionRule[], calibration?: Calibration): RuledVariant[];
+export declare function ruledVariants(diagnosis: Diagnosis, rules: readonly ActionRule[], calibration?: Calibration): RuledVariant[];
 
 ### build/index.chunk2.d.ts#scoreLab
-declare function scoreLab(catalog: Catalog, records: readonly LabRecord[]): Result<LabScore, string[]>;
+export declare function scoreLab(catalog: Catalog, records: readonly LabRecord[]): Result<LabScore, string[]>;
 
 ### build/index.chunk2.d.ts#scoredCause
-declare function scoredCause(record: LabRecord): string;
+export declare function scoredCause(record: LabRecord): string;
 
 ### build/index.chunk2.d.ts#temper
-declare function temper(variants: readonly RuledVariant[], calibration: Calibration): RuledVariant[];
+export declare function temper(variants: readonly RuledVariant[], calibration: Calibration): RuledVariant[];
 
 ### build/index.d.ts#ConnectOptions
 interface ConnectOptions {
@@ -4044,19 +4044,19 @@ export declare function zoneName(text: string): string | undefined;
 export declare function zoneProbe(resolve: ZoneResolve): Probe<ZoneInput, ZoneRaw>;
 
 ### build/layer.chunk.d.ts#LAYERS
-declare const LAYERS: readonly ["link", "wifi", "ip", "route", "path", "dns", "tcp", "tls", "http"];
+export declare const LAYERS: readonly ["link", "wifi", "ip", "route", "path", "dns", "tcp", "tls", "http"];
 
 ### build/layer.chunk.d.ts#Layer
-type Layer = (typeof LAYERS)[number];
+export type Layer = (typeof LAYERS)[number];
 
 ### build/layer.chunk.d.ts#isLayer
-declare function isLayer(value: unknown): value is Layer;
+export declare function isLayer(value: unknown): value is Layer;
 
 ### build/layer.chunk.d.ts#layerRank
-declare function layerRank(layer: Layer): number;
+export declare function layerRank(layer: Layer): number;
 
 ### build/telemetry-names.chunk.d.ts#DIAGNOSIS_ATTRIBUTES
-declare const DIAGNOSIS_ATTRIBUTES: {
+export declare const DIAGNOSIS_ATTRIBUTES: {
   readonly cause: "netdiag.cause.id";
   readonly kind: "netdiag.cause.kind";
   readonly layer: "netdiag.cause.layer";
@@ -4066,10 +4066,10 @@ declare const DIAGNOSIS_ATTRIBUTES: {
 };
 
 ### build/telemetry-names.chunk.d.ts#DIAGNOSIS_EVENT
-declare const DIAGNOSIS_EVENT = "netdiag.diagnosis";
+export declare const DIAGNOSIS_EVENT = "netdiag.diagnosis";
 
 ### build/telemetry-names.chunk.d.ts#PROBE_ATTRIBUTES
-declare const PROBE_ATTRIBUTES: {
+export declare const PROBE_ATTRIBUTES: {
   readonly id: "netdiag.probe.id";
   readonly version: "netdiag.probe.version";
   readonly layer: "netdiag.probe.layer";
@@ -4082,7 +4082,7 @@ declare const PROBE_ATTRIBUTES: {
 };
 
 ### build/telemetry-names.chunk.d.ts#PROBE_SPAN
-declare const PROBE_SPAN = "probe";
+export declare const PROBE_SPAN = "probe";
 
 ### build/tools.d.ts#CAPTURE_FIELDS
 export declare const CAPTURE_FIELDS: readonly string[];
@@ -4226,10 +4226,10 @@ export declare function tracerouteCommand(platform: string, input: TraceInput): 
 export declare function tracerouteProbe(host: ToolHost): Probe<TraceInput, ToolRaw>;
 
 ### build/wifi.chunk.d.ts#AVAILABILITY_TIMEOUT_MS
-declare const AVAILABILITY_TIMEOUT_MS = 5e3;
+export declare const AVAILABILITY_TIMEOUT_MS = 5e3;
 
 ### build/wifi.chunk.d.ts#CommandRunOptions
-interface CommandRunOptions {
+export interface CommandRunOptions {
   readonly args: readonly string[];
   readonly timeout: number;
   readonly signal: AbortSignal;
@@ -4237,41 +4237,41 @@ interface CommandRunOptions {
 }
 
 ### build/wifi.chunk.d.ts#CommandRunner
-type CommandRunner = (command: string, options: CommandRunOptions) => Promise<ToolOutput>;
+export type CommandRunner = (command: string, options: CommandRunOptions) => Promise<ToolOutput>;
 
 ### build/wifi.chunk.d.ts#DEFAULT_MTU_COUNT
-declare const DEFAULT_MTU_COUNT = 3;
+export declare const DEFAULT_MTU_COUNT = 3;
 
 ### build/wifi.chunk.d.ts#DEFAULT_MTU_WAIT_MS
-declare const DEFAULT_MTU_WAIT_MS = 1e3;
+export declare const DEFAULT_MTU_WAIT_MS = 1e3;
 
 ### build/wifi.chunk.d.ts#DEFAULT_PING_WAIT_MS
-declare const DEFAULT_PING_WAIT_MS = 1e3;
+export declare const DEFAULT_PING_WAIT_MS = 1e3;
 
 ### build/wifi.chunk.d.ts#ECHO_HEADER_BYTES
-declare const ECHO_HEADER_BYTES: Readonly<Record<AddressFamily, number>>;
+export declare const ECHO_HEADER_BYTES: Readonly<Record<AddressFamily, number>>;
 
 ### build/wifi.chunk.d.ts#IW_TIMEOUT_MS
-declare const IW_TIMEOUT_MS = 5e3;
+export declare const IW_TIMEOUT_MS = 5e3;
 
 ### build/wifi.chunk.d.ts#MAX_MTU_CEILING
-declare const MAX_MTU_CEILING = 9216;
+export declare const MAX_MTU_CEILING = 9216;
 
 ### build/wifi.chunk.d.ts#MAX_MTU_COUNT
-declare const MAX_MTU_COUNT = 10;
+export declare const MAX_MTU_COUNT = 10;
 
 ### build/wifi.chunk.d.ts#MTR_GRACE_MS
-declare const MTR_GRACE_MS = 5e3;
+export declare const MTR_GRACE_MS = 5e3;
 
 ### build/wifi.chunk.d.ts#MtrInput
-interface MtrInput {
+export interface MtrInput {
   readonly address: string;
   readonly cycles?: number | undefined;
   readonly maxHops?: number | undefined;
 }
 
 ### build/wifi.chunk.d.ts#MtuInput
-interface MtuInput {
+export interface MtuInput {
   readonly address: string;
   readonly ceiling?: number | undefined;
   readonly count?: number | undefined;
@@ -4279,7 +4279,7 @@ interface MtuInput {
 }
 
 ### build/wifi.chunk.d.ts#MtuRaw
-interface MtuRaw {
+export interface MtuRaw {
   readonly platform: string;
   readonly bounds: MtuBounds;
   readonly steps: readonly {
@@ -4291,29 +4291,29 @@ interface MtuRaw {
 }
 
 ### build/wifi.chunk.d.ts#NETSH_TIMEOUT_MS
-declare const NETSH_TIMEOUT_MS = 1e4;
+export declare const NETSH_TIMEOUT_MS = 1e4;
 
 ### build/wifi.chunk.d.ts#PING6_LAST_WAIT_MS
-declare const PING6_LAST_WAIT_MS = 1e4;
+export declare const PING6_LAST_WAIT_MS = 1e4;
 
 ### build/wifi.chunk.d.ts#PING_INTERVAL_MS
-declare const PING_INTERVAL_MS = 200;
+export declare const PING_INTERVAL_MS = 200;
 
 ### build/wifi.chunk.d.ts#PingInput
-interface PingInput {
+export interface PingInput {
   readonly address: string;
   readonly count?: number | undefined;
   readonly waitMs?: number | undefined;
 }
 
 ### build/wifi.chunk.d.ts#SYSTEM_PROFILER_TIMEOUT_MS
-declare const SYSTEM_PROFILER_TIMEOUT_MS = 3e4;
+export declare const SYSTEM_PROFILER_TIMEOUT_MS = 3e4;
 
 ### build/wifi.chunk.d.ts#TOOL_MARGIN_MS
-declare const TOOL_MARGIN_MS = 3e3;
+export declare const TOOL_MARGIN_MS = 3e3;
 
 ### build/wifi.chunk.d.ts#ToolCommand
-interface ToolCommand {
+export interface ToolCommand {
   readonly command: string;
   readonly args: readonly string[];
   readonly timeoutMs: number;
@@ -4321,13 +4321,13 @@ interface ToolCommand {
 }
 
 ### build/wifi.chunk.d.ts#ToolHost
-interface ToolHost {
+export interface ToolHost {
   readonly platform: string;
   run(command: string, args: readonly string[], options: ToolRunOptions): Promise<ToolOutput>;
 }
 
 ### build/wifi.chunk.d.ts#ToolOutput
-interface ToolOutput {
+export interface ToolOutput {
   readonly exitCode: number;
   readonly stdout: string;
   readonly stderr: string;
@@ -4336,7 +4336,7 @@ interface ToolOutput {
 }
 
 ### build/wifi.chunk.d.ts#ToolRaw
-interface ToolRaw extends ToolOutput {
+export interface ToolRaw extends ToolOutput {
   readonly platform: string;
   readonly command: string;
   readonly args: readonly string[];
@@ -4345,85 +4345,85 @@ interface ToolRaw extends ToolOutput {
 }
 
 ### build/wifi.chunk.d.ts#ToolRunOptions
-interface ToolRunOptions {
+export interface ToolRunOptions {
   readonly timeoutMs: number;
   readonly signal: AbortSignal;
   readonly env?: Readonly<Record<string, string>> | undefined;
 }
 
 ### build/wifi.chunk.d.ts#WIFI_TOOLS
-declare const WIFI_TOOLS: Readonly<Record<string, string>>;
+export declare const WIFI_TOOLS: Readonly<Record<string, string>>;
 
 ### build/wifi.chunk.d.ts#WifiChannel
-interface WifiChannel {
+export interface WifiChannel {
   readonly channel: number;
   readonly band: WifiBand;
 }
 
 ### build/wifi.chunk.d.ts#WifiInput
-interface WifiInput {
+export interface WifiInput {
   readonly interface?: string | undefined;
 }
 
 ### build/wifi.chunk.d.ts#WifiRaw
-interface WifiRaw {
+export interface WifiRaw {
   readonly platform: string;
   readonly runs: readonly ToolRaw[];
 }
 
 ### build/wifi.chunk.d.ts#availabilityOf
-declare function availabilityOf(tool: string, output: ToolOutput, version?: RegExp): Availability;
+export declare function availabilityOf(tool: string, output: ToolOutput, version?: RegExp): Availability;
 
 ### build/wifi.chunk.d.ts#commandHost
-declare function commandHost(runner: CommandRunner, platform: string): ToolHost;
+export declare function commandHost(runner: CommandRunner, platform: string): ToolHost;
 
 ### build/wifi.chunk.d.ts#mtrAvailability
-declare function mtrAvailability(host: ToolHost, context: ProbeContext): Promise<Availability>;
+export declare function mtrAvailability(host: ToolHost, context: ProbeContext): Promise<Availability>;
 
 ### build/wifi.chunk.d.ts#mtrCommand
-declare function mtrCommand(platform: string, input: MtrInput): ToolCommand | undefined;
+export declare function mtrCommand(platform: string, input: MtrInput): ToolCommand | undefined;
 
 ### build/wifi.chunk.d.ts#mtrProbe
-declare function mtrProbe(host: ToolHost): Probe<MtrInput, ToolRaw>;
+export declare function mtrProbe(host: ToolHost): Probe<MtrInput, ToolRaw>;
 
 ### build/wifi.chunk.d.ts#mtuCommand
-declare function mtuCommand(platform: string, input: MtuInput, size: number): ToolCommand | undefined;
+export declare function mtuCommand(platform: string, input: MtuInput, size: number): ToolCommand | undefined;
 
 ### build/wifi.chunk.d.ts#mtuProbe
-declare function mtuProbe(host: ToolHost): Probe<MtuInput, MtuRaw>;
+export declare function mtuProbe(host: ToolHost): Probe<MtuInput, MtuRaw>;
 
 ### build/wifi.chunk.d.ts#pingAvailability
-declare function pingAvailability(host: ToolHost, context: ProbeContext): Promise<Availability>;
+export declare function pingAvailability(host: ToolHost, context: ProbeContext): Promise<Availability>;
 
 ### build/wifi.chunk.d.ts#pingCommand
-declare function pingCommand(platform: string, input: PingInput): ToolCommand | undefined;
+export declare function pingCommand(platform: string, input: PingInput): ToolCommand | undefined;
 
 ### build/wifi.chunk.d.ts#pingProbe
-declare function pingProbe(host: ToolHost): Probe<PingInput, ToolRaw>;
+export declare function pingProbe(host: ToolHost): Probe<PingInput, ToolRaw>;
 
 ### build/wifi.chunk.d.ts#readMtr
-declare function readMtr(raw: ToolRaw, input: {
+export declare function readMtr(raw: ToolRaw, input: {
   readonly address: string;
   readonly cycles?: number | undefined;
 }): PathReport;
 
 ### build/wifi.chunk.d.ts#readMtuTry
-declare function readMtuTry(raw: ToolRaw, size: number): MtuTry;
+export declare function readMtuTry(raw: ToolRaw, size: number): MtuTry;
 
 ### build/wifi.chunk.d.ts#readPing
-declare function readPing(raw: ToolRaw, address: string): IcmpEcho;
+export declare function readPing(raw: ToolRaw, address: string): IcmpEcho;
 
 ### build/wifi.chunk.d.ts#readWifi
-declare function readWifi(raw: WifiRaw, input?: WifiInput): WifiLink[];
+export declare function readWifi(raw: WifiRaw, input?: WifiInput): WifiLink[];
 
 ### build/wifi.chunk.d.ts#runTool
-declare function runTool(host: ToolHost, tool: ToolCommand, context: ProbeContext): Promise<ToolRaw>;
+export declare function runTool(host: ToolHost, tool: ToolCommand, context: ProbeContext): Promise<ToolRaw>;
 
 ### build/wifi.chunk.d.ts#wifiAvailability
-declare function wifiAvailability(host: ToolHost, context: ProbeContext): Promise<Availability>;
+export declare function wifiAvailability(host: ToolHost, context: ProbeContext): Promise<Availability>;
 
 ### build/wifi.chunk.d.ts#wifiChannelOf
-declare function wifiChannelOf(mhz: number): WifiChannel | undefined;
+export declare function wifiChannelOf(mhz: number): WifiChannel | undefined;
 
 ### build/wifi.chunk.d.ts#wifiProbe
-declare function wifiProbe(host: ToolHost): Probe<WifiInput, WifiRaw>;
+export declare function wifiProbe(host: ToolHost): Probe<WifiInput, WifiRaw>;
