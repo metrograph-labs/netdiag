@@ -32,11 +32,7 @@ trustPolicyExclude:
   - "@mark1russell7/*"
   - "@procedures/*"
 
-# The harness of the kernel lab uses Testcontainers 12.2.1. Its archiver 7 brings archiver-utils 5.0.2 with glob 10.5.0
-# and minimatch 9.0.9: CVE-2026-118773 and CVE-2026-118764. archiver-utils uses only glob.sync, and glob 14 keeps it in
-# its CommonJS entry. Remove this override when Testcontainers uses archiver 8, or archiver-utils accepts glob 14.
 overrides:
-  "archiver-utils>glob": "^14.0.2"
   # linkedom 0.18.15 is the last linkedom. It asks for htmlparser2 ^10, which asks for domutils ^3. That domutils has
   # GHSA-67qx-9g9r-35qr, GHSA-42h4-gpjh-8xhf, GHSA-qx47-vpjg-465w, GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj and
   # GHSA-pvqx-4ghw-x6gp. linkedom uses only the class Parser, which does not call domutils.
