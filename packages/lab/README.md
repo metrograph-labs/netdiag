@@ -184,12 +184,25 @@ node packages/lab/src/bars-main.ts --out bars-out/kernel.json runs/*
 
 ### The bars in the repository
 
-The files `bars/loopback.json` and `bars/kernel.json` keep the bars of the two labs. Each file comes from 5 runs in CI: the runs [43773608651](https://github.com/metrograph-labs/netdiag/actions/runs/43773608651) (loopback) and [43773578029](https://github.com/metrograph-labs/netdiag/actions/runs/43773578029) (kernel).
+The files `bars/loopback.json` and `bars/kernel.json` keep the bars of the two labs. Each file comes from 5 runs in CI. The bars of the kernel lab come from the dispatch [43773578029](https://github.com/metrograph-labs/netdiag/actions/runs/43773578029).
+
+The bars of the loopback lab come from 5 runs on `main`. The file `bars/loopback.runs.json` keeps the run, the commit and the counts of each class:
+
+- [52438751687](https://github.com/metrograph-labs/netdiag/actions/runs/52438751687)
+- [52445946771](https://github.com/metrograph-labs/netdiag/actions/runs/52445946771)
+- [52466986294](https://github.com/metrograph-labs/netdiag/actions/runs/52466986294)
+- [52557440768](https://github.com/metrograph-labs/netdiag/actions/runs/52557440768)
+- [52568493959](https://github.com/metrograph-labs/netdiag/actions/runs/52568493959)
+
+A test computes the bars again from these counts. It fails when `bars/loopback.json` has a different value. The bars stay valid when the version of the catalog goes up, because each lab job then compares the new catalog with them.
+
+The field `alike` counts the hits where the first cause is a different cause with the same facts. For `resolver.down` it is 5 of 10 in each run. The loopback lab has no gateway, so a silent resolver and a silent gateway give the same facts there. The score then accepts the two causes, and the bar of 0.722 holds that rule. The kernel lab has a gateway, but it has no case of a silent resolver yet.
 
 - Each lab job passes its file with `--bars`. A recall below its bar fails the job, and thus the pull request.
 - The bars hold for 5 rounds. A job with a different number of rounds gets no file, and thus no gate.
 - The where gate gives a case below its bar more rounds. The gates of the two labs have one look only.
 - To change the bars, start a new dispatch with `bars` set to `true`. Then commit its files in a pull request.
+- The bars of the loopback lab can also come from 5 runs on `main` with one catalog. `src/record-main.ts` reads their job logs and writes `bars/loopback.runs.json`. New bars of this lab always need this file.
 
 ### The gate of the actions
 
@@ -209,6 +222,8 @@ The coverage query tells which fault classes of the catalog have a case in which
 - `labWorlds` of `src/worlds.ts` gives the worlds of today: the simulated world, the loopback lab, the kernel lab and the where cases. It reads the bars of each world from `bars/`.
 - A world is data: its layer, its cases, the bars of its gate, its traits, and the thing that its gate holds. A new world is one more entry.
 - The catalog of netdiag gives the layer of each fault class. `STANDARD_CLASS_NEEDS` gives the traits that a world needs for a case of a class. The fault grammar gives them.
+
+`HOME_ORDER` of `src/home.ts` gives the order of the classes with no bar on E1, by the chance that a person meets them. Each of them has the step that it waits for: a dispatch, the harness, or a fact of netdiag. `homeProblems` tells a class of the catalog with no bar and no reason. The requests to the harness are in `notes/harness-requests-e1.md`.
 
 The query gives a row for each class. The row has the layer of the class, and a cell for each world. A cell has the ids of the cases of the class, and tells if the world has a bar for it. The query also gives the gaps as data:
 

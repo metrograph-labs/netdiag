@@ -3,21 +3,21 @@
   "counts": {
     "total": {
       "cells": 658,
-      "covered": 38,
-      "noBar": 1,
+      "covered": 39,
+      "noBar": 0,
       "gap": 108,
       "noClass": 510,
       "impossible": 1,
-      "gaps": 619
+      "gaps": 618
     },
     "classes": {
       "cells": 147,
-      "covered": 38,
-      "noBar": 1,
+      "covered": 39,
+      "noBar": 0,
       "gap": 108,
       "noClass": 0,
       "impossible": 0,
-      "gaps": 109
+      "gaps": 108
     },
     "proposals": {
       "cells": 511,
@@ -3350,14 +3350,14 @@
         },
         {
           "layer": "E1",
-          "state": "no-bar",
+          "state": "covered",
           "worlds": [
             {
               "world": "loopback",
               "cases": [
                 "proxy.error"
               ],
-              "bar": false
+              "bar": true
             }
           ],
           "limits": []

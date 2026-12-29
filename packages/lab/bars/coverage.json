@@ -1,9 +1,9 @@
 {
-  "gaps": 619,
-  "classGaps": 109,
+  "gaps": 618,
+  "classGaps": 108,
   "proposalGaps": 510,
   "cells": 658,
-  "covered": 38,
+  "covered": 39,
   "impossible": 1,
-  "note": "The new class proxy.error (a failing proxy of the network) adds 7 cells. The simulated world covers it on E0. The loopback lab has its case on E1, with no bar until a dispatch of 5 runs gives one. So the gaps rise from 613 to 619. The class link.duplex needs a physical NIC, so E4 cannot have it."
+  "note": "The class proxy.error has a bar on E1 from 5 recorded runs of the loopback lab. So the gaps fall from 619 to 618. The class link.duplex needs a physical NIC, so E4 cannot have it."
 }

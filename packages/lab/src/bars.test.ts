@@ -1,6 +1,9 @@
+import { readFileSync } from "node:fs";
 import { STANDARD_CATALOG, diagnose, labBars, labRecordOf, scoreLab, type LabRecord, type LabScore } from "@mark1russell7/netdiag";
 import { describe, expect, it } from "vitest";
-import { barsMarkdown, runScore } from "./bars.ts";
+import { barsMarkdown, recordedRecalls, recordedRun, runScore, type RecordedRuns } from "./bars.ts";
+import { LOOPBACK_CASES } from "./cases.ts";
+import { BARS_FOLDER, readBars } from "./worlds.ts";
 
 /** The record of a case that the evidence of a refused connect diagnoses. */
 function record(caseId: string, truth: string): LabRecord {
@@ -45,5 +48,72 @@ describe("barsMarkdown", () => {
     expect(rows).toContain(`| \`${predicted}\` | ${(bars.value[predicted] ?? Number.NaN).toFixed(3)} | ${Array(5).fill(low.toFixed(3)).join(" | ")} |`);
     expect(markdown).toContain("| Hypothesis | Bar | 1 | 2 | 3 | 4 | 5 |");
     expect(markdown).toContain("\n1. `run-1`\n2. `run-2`\n");
+  });
+});
+
+describe("the bars of the loopback lab", () => {
+  const file = JSON.parse(readFileSync(new URL("loopback.runs.json", BARS_FOLDER), "utf8")) as RecordedRuns;
+
+  it("are the result of labBars on the recorded runs", () => {
+    expect(labBars(recordedRecalls(file))).toEqual({ tag: "ok", value: readBars("loopback") });
+  });
+
+  it("count 5 of the 10 hits of resolver.down with an alike cause, and no other alike cause", () => {
+    for (const run of file.runs) {
+      const alike = Object.entries(run.classes).flatMap(([label, reads]) => (reads.alike === undefined ? [] : [[label, reads.alike, reads.hits]]));
+      expect(alike, run.run).toEqual([["resolver.down", 5, 10]]);
+    }
+  });
+
+  it("give no bars from runs of two catalogs", () => {
+    const [first, ...rest] = file.runs;
+    expect(labBars(recordedRecalls({ runs: [{ ...first!, catalog: "another" }, ...rest] })).tag).toBe("err");
+  });
+
+  // A class with a new case has no recorded reads. The coverage then shows the case with no bar, until a dispatch gives its runs.
+  it("come from different runs, with 5 reads of each case of a class", () => {
+    const cases: Record<string, number> = {};
+    for (const each of LOOPBACK_CASES) cases[each.truth] = (cases[each.truth] ?? 0) + 5;
+    for (const run of file.runs) {
+      expect(cases, run.run).toMatchObject(Object.fromEntries(Object.entries(run.classes).map(([label, reads]) => [label, reads.cases])));
+      expect(run.commit).toMatch(/^[0-9a-f]{40}$/);
+    }
+    expect(new Set(file.runs.map((run) => run.run)).size).toBe(file.runs.length);
+  });
+
+  it("fall when one run loses a read of a class", () => {
+    const [first, ...rest] = file.runs;
+    const worse = { runs: [{ ...first!, classes: { ...first!.classes, "proxy.error": { cases: 5, hits: 4 } } }, ...rest] };
+    const bars = labBars(recordedRecalls(worse));
+    expect(bars.tag === "ok" ? bars.value["proxy.error"] : undefined).toBeLessThan(readBars("loopback")["proxy.error"]!);
+  });
+});
+
+describe("recordedRun", () => {
+  const COMMIT = "0859f07381eb4c728eaf0909fc9d913ab7be3ef5";
+  const log = (reads: readonly string[], hits = 2): string =>
+    [
+      ...reads.map((read, at) => `Loopback lab (1)\tRun the lab\t2026-12-29T16:53:31.90Z round ${String(at)} ${read}`),
+      "Catalog 16. Accuracy 100% (2 of 2), 95% interval 34% to 100%. Brier score 0.130.",
+      "| Hypothesis | Cases | Hits | Recall | 95% interval | Precision |",
+      "| --- | ---: | ---: | ---: | --- | ---: |",
+      `| \`resolver.down\` | 2 | ${String(hits)} | 100% | 34% to 100% | 100% |`,
+      "### Hits of causes with the same facts",
+      "- `resolver.down/silent#0`: `resolver.down` got `gateway.down`. The causes have the same facts.",
+      "### The gate: pass",
+      "| `resolver.down` | 24% | 34% | 2 | pass |",
+      `  COMMIT: ${COMMIT}`,
+    ].join("\n");
+  const SILENT = "resolver.down/silent: resolver.down -> gateway.down";
+  const ABSENT = "resolver.down/absent: resolver.down -> resolver.down";
+
+  it("reads the commit, the catalog and the counts of each class", () => {
+    expect(recordedRun("7", log([SILENT, ABSENT]))).toEqual({ tag: "ok", value: { run: "7", commit: COMMIT, catalog: "16", classes: { "resolver.down": { cases: 2, hits: 2, alike: 1 } } } });
+  });
+
+  it("refuses a log with a lost read, with a miss, or with no table", () => {
+    expect(recordedRun("7", log([SILENT])).tag).toBe("err");
+    expect(recordedRun("7", log([SILENT, "resolver.down/absent: resolver.down -> filter.drop"], 1)).tag).toBe("err");
+    expect(recordedRun("7", "round 0 none: none -> none")).toEqual({ tag: "err", error: "The log of the run 7 has no commit, no catalog or no table of the classes." });
   });
 });

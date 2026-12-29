@@ -33,8 +33,10 @@ describe("the actions of the labs", () => {
     const bars = readBars("loopback");
     expect(labActionGate(actionsOf("tls.mismatch", 5, 0), bars).pass).toBe(true);
     expect(labActionGate(actionsOf("tls.mismatch", 5, 1), bars).pass).toBe(false);
+    expect(labActionGate(actionsOf("proxy.error", 5, 1), bars).pass).toBe(false);
     // A class with no bar has no limit of its correct actions.
-    expect(labActionGate(actionsOf("proxy.error", 5, 5), bars).pass).toBe(true);
+    const { "proxy.error": _, ...others } = bars;
+    expect(labActionGate(actionsOf("proxy.error", 5, 5), others).pass).toBe(true);
     const open = [{ hypothesis: "tls.mismatch", reason: "The reason." }];
     const gate = labActionGate(actionsOf("tls.mismatch", 5, 1), bars, open);
     expect(gate.pass).toBe(true);
