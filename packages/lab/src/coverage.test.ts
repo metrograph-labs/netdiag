@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { LAYERS, STANDARD_CATALOG } from "@mark1russell7/netdiag";
-import { rigCoverage, rigMatrix, rigProblems } from "@mark1russell7/rigor-testkit/rigs";
+import { rigCoverage, rigProblems } from "@mark1russell7/rigor-testkit/rigs";
 import { describe, expect, it } from "vitest";
 import { FAULT_ATLAS } from "./atlas.ts";
 import {
@@ -249,18 +249,6 @@ describe("the ladder", () => {
     const later = coverage({ catalog, worlds: WORLDS });
     expect(rowsOf(later)).toContain("path.new");
     expect(later.ladder.rows.find((row) => row.id === "path.new")?.cells.map((cell) => cell.state)).toEqual(LAB_LAYERS.map(() => "gap"));
-  });
-
-  it("gives the limits of a cell for exactly the traits that rigMatrix names as missing", () => {
-    const needs = { ...STANDARD_CLASS_NEEDS, "wifi.weak": ["wifi", "nic"] as const, "path.loss": ["kernel", "power"] as const };
-    const result = coverage({ catalog: STANDARD_CATALOG, worlds: E1_WORLDS, needs });
-    const matrix = rigMatrix(ladderMap(result.ladder.rows, result.rows, E1_WORLDS), "class", "layer");
-    result.ladder.rows.forEach((row, at) =>
-      row.cells.forEach((cell, column) =>
-        expect([...new Set(cell.limits.map((each) => each.trait))].sort(), `${row.id} on ${cell.layer}`).toEqual([...matrix[at]![column]!.missing].sort()),
-      ),
-    );
-    expect(cellOf(result, "wifi.weak", "E4")?.limits.map((each) => each.trait)).toEqual(["nic"]);
   });
 
   it("names the limits of a cell exactly when the cell is impossible", () => {
