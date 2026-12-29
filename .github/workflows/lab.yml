@@ -126,7 +126,7 @@ jobs:
   # The summary check of this lab for the ruleset of main (CI.md of the template, "The check of the ruleset"). It
   # passes only when each lab job passed. The job bars starts only on a dispatch, so ALLOW_SKIP names it.
   lab-ok:
-    name: Lab OK
+    name: ${{ github.event_name == 'workflow_dispatch' && inputs.rounds != '5' && 'Lab part' || 'Lab OK' }}
     if: ${{ !cancelled() }}
     needs: [lab, bars]
     runs-on: ubuntu-latest
