@@ -2,12 +2,14 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { LAYERS, STANDARD_CATALOG } from "@mark1russell7/netdiag";
-import { rigCoverage, rigProblems } from "@mark1russell7/rigor-testkit/rigs";
+import { rigCoverage, rigMatrix, rigProblems } from "@mark1russell7/rigor-testkit/rigs";
 import { describe, expect, it } from "vitest";
 import { FAULT_ATLAS } from "./atlas.ts";
 import {
   ATLAS_END,
   ATLAS_START,
+  LIMITS_END,
+  LIMITS_START,
   STANDARD_CLASS_NEEDS,
   STATE_KEYS,
   atlasPart,
@@ -15,6 +17,7 @@ import {
   coverageMarkdown,
   gateCounts,
   ladderMap,
+  limitsPart,
   markedPart,
   roadmapPart,
   siteLadderText,
@@ -29,7 +32,7 @@ import { GRAMMAR_CLASSES, GRAMMAR_END, GRAMMAR_START, grammarPart } from "./gram
 import { KERNEL_LATER } from "./kernel/cases.ts";
 import { LAB_LAYERS, LAYER_FACTS, LAYER_LIMITS, LAYER_STATE_TEXT, type LabLayer } from "./ladder.ts";
 import { CASES_PER_CLASS } from "./sim/cases.ts";
-import { GATE_FILE, ROADMAP_FILE, SITE_FILE, labWorlds, readBars } from "./worlds.ts";
+import { GATE_FILE, README_FILE, ROADMAP_FILE, SITE_FILE, labWorlds, readBars } from "./worlds.ts";
 
 const WORLDS = labWorlds();
 const TODAY = coverage({ catalog: STANDARD_CATALOG, worlds: WORLDS, atlas: FAULT_ATLAS });
@@ -238,6 +241,28 @@ describe("the ladder", () => {
     expect({ ...counts, infeasible }).toEqual({ gated: total.covered, ungated: total.noBar, planned: 0, gap: total.gap + total.noClass, infeasible: total.impossible });
   });
 
+  it("has a row in the map for each fault class of the catalog, and a new class gets a gap on each layer", () => {
+    const rowsOf = (result: Coverage): readonly string[] => ladderMap(result.ladder.rows, result.rows, WORLDS).dimensions["class"] ?? [];
+    expect(FAULTS.filter((id) => !rowsOf(TODAY).includes(id)), "the fault classes with no row in the map").toEqual([]);
+    const [first] = STANDARD_CATALOG.hypotheses.filter((each) => each.kind === "fault");
+    const catalog = { ...STANDARD_CATALOG, hypotheses: [...STANDARD_CATALOG.hypotheses, { ...first!, id: "path.new" }] };
+    const later = coverage({ catalog, worlds: WORLDS });
+    expect(rowsOf(later)).toContain("path.new");
+    expect(later.ladder.rows.find((row) => row.id === "path.new")?.cells.map((cell) => cell.state)).toEqual(LAB_LAYERS.map(() => "gap"));
+  });
+
+  it("gives the limits of a cell for exactly the traits that rigMatrix names as missing", () => {
+    const needs = { ...STANDARD_CLASS_NEEDS, "wifi.weak": ["wifi", "nic"] as const, "path.loss": ["kernel", "power"] as const };
+    const result = coverage({ catalog: STANDARD_CATALOG, worlds: E1_WORLDS, needs });
+    const matrix = rigMatrix(ladderMap(result.ladder.rows, result.rows, E1_WORLDS), "class", "layer");
+    result.ladder.rows.forEach((row, at) =>
+      row.cells.forEach((cell, column) =>
+        expect([...new Set(cell.limits.map((each) => each.trait))].sort(), `${row.id} on ${cell.layer}`).toEqual([...matrix[at]![column]!.missing].sort()),
+      ),
+    );
+    expect(cellOf(result, "wifi.weak", "E4")?.limits.map((each) => each.trait)).toEqual(["nic"]);
+  });
+
   it("names the limits of a cell exactly when the cell is impossible", () => {
     const needs = { ...STANDARD_CLASS_NEEDS, "wifi.weak": ["wifi", "nic"] as const, "path.loss": ["kernel", "power"] as const };
     const result = coverage({ catalog: STANDARD_CATALOG, worlds: E1_WORLDS, needs });
@@ -320,6 +345,7 @@ describe("the files of the roadmap and of the site", () => {
     expect(markedPart(text, GRAMMAR_START, GRAMMAR_END)).toBe(grammarPart());
     expect(withRoadmapParts(text, TODAY)).toBe(text);
     expect(readFileSync(SITE_FILE, "utf8")).toBe(siteLadderText(TODAY));
+    expect(markedPart(readFileSync(README_FILE, "utf8"), LIMITS_START, LIMITS_END)).toBe(limitsPart());
   });
 
   it("are current for the command with --check", () => {

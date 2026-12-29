@@ -16,6 +16,9 @@ export const BARS_FOLDER: URL = new URL("../bars/", import.meta.url);
 /** The file of the roadmap, with the table of the coverage. */
 export const ROADMAP_FILE: URL = new URL("../../../docs/ROADMAP.md", import.meta.url);
 
+/** The README file of the lab, with the table of the traits that each layer cannot have. */
+export const README_FILE: URL = new URL("../README.md", import.meta.url);
+
 /** The file of the gate of the coverage: the counts of the cells of the ladder. */
 export const GATE_FILE: URL = new URL("../bars/coverage.json", import.meta.url);
 

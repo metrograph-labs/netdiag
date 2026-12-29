@@ -283,7 +283,7 @@ importers:
         specifier: ^0.2.16
         version: 0.2.51
       '@mark1russell7/rigor-testkit':
-        specifier: ^0.2.17
+        specifier: ^0.2.18
         version: 0.2.23(@mark1russell7/rigor-chaos@0.2.2)(@mark1russell7/rigor-proxy@0.2.1(zod@4.6.7))(@opentelemetry/api-logs@0.223.0)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(fast-check@4.11.1)(vitest@5.1.2)
       '@mark1russell7/strategy-space':
         specifier: ^0.1.0

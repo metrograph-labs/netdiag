@@ -357,11 +357,6 @@ function ladderProblems(worlds: readonly CoverageWorld[], limits: Readonly<Recor
   }
 }
 
-/** This function gives the limits of a layer that meet the needs of a class. A class with such a limit is impossible on the layer. */
-function limitsOf(layer: LabLayer, needs: readonly WorldTrait[], limits: Readonly<Record<LabLayer, readonly LayerLimit[]>>): readonly LayerLimit[] {
-  return limits[layer].filter((each) => needs.includes(each.trait));
-}
-
 /** This function counts the cells of some rows of the ladder by state. */
 function ladderCounts(rows: readonly LadderRow[]): LadderCounts {
   const cells = rows.flatMap((row) => row.cells);
@@ -452,6 +447,7 @@ const SQUARE_STATES: Readonly<Record<MatrixSquare["state"], LadderState>> = {
  * This function gives the ladder: a cell for each class on each layer of `LAB_LAYERS`. The states are the squares of
  * `rigMatrix` over `ladderMap`. A cell is impossible when the class needs a trait that the layer cannot have. Else the
  * worlds of the layer give its state. A proposed class has no case, so its gap is a gap of the catalog.
+ * The limits of a cell are the limits of its layer for the traits that `missing` of its square names.
  * The function adds the problems of the map to `problems`.
  */
 function ladderOf(
@@ -487,7 +483,7 @@ function ladderOf(
           layer,
           state: head.kind === "proposal" && state === "gap" ? "no-class" : state,
           worlds: cells,
-          limits: state === "impossible" ? limitsOf(layer, head.needs, limits) : [],
+          limits: limits[layer].filter((each) => square.missing.includes(each.trait)),
         };
       }),
     }),
@@ -735,6 +731,22 @@ export function coverageMarkdown(result: Coverage): string {
 /** This function gives the part of the roadmap between the marker lines: the Markdown of the coverage, with a blank line before and after it. */
 export function roadmapPart(result: Coverage): string {
   return `\n${coverageMarkdown(result)}\n`;
+}
+
+/** This function gives the Markdown table of the traits that each layer cannot have. A layer with no limit has no row. */
+export function limitsMarkdown(limits: Readonly<Record<LabLayer, readonly LayerLimit[]>> = LAYER_LIMITS): string {
+  const rows = LAB_LAYERS.filter((layer) => limits[layer].length > 0).map((layer) => `| ${layer} | ${codes([...new Set(limits[layer].map((each) => each.trait))])} |`);
+  return `${["| Layer | The traits that it cannot have |", "| --- | --- |", ...rows].join("\n")}\n`;
+}
+
+/** The line before the table of the limits in the README file of the lab. */
+export const LIMITS_START = "<!-- limits:start. The command `pnpm --filter @netdiag/lab roadmap` writes this part. Do not edit it. -->";
+/** The line after the table of the limits in the README file of the lab. */
+export const LIMITS_END = "<!-- limits:end -->";
+
+/** This function gives the table of the limits as a part between the marker lines, with a blank line before and after it. */
+export function limitsPart(): string {
+  return `\n${limitsMarkdown()}\n`;
 }
 
 /** The line before the part of a file that `coverage-main.ts` writes. */

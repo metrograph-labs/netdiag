@@ -251,16 +251,21 @@ A cell is impossible only by a query. Nobody marks a cell by hand.
 - `LAYER_STATE_TEXT` gives the text of each state for the site. The text of `waiting` names no person.
 - `LAYER_LIMITS` gives the traits that each layer cannot have. Each limit is an item of the column "What it cannot prove" of S7, with its row as the source.
 - A cell is impossible when its class needs a trait of a limit of its layer. `rigMatrix` gives such a square the state `infeasible`.
+- The field `missing` of the square names these traits. The cell gives the limits of its layer for them.
 - When nobody verified a limit, the cell stays a gap. For example, Wi-Fi is not impossible on E1 to E3, because `mac80211_hwsim` can possibly make a Wi-Fi link.
 - E0 and E6 have no limit. Today one cell is impossible: `link.duplex` on E4, because a VM has no physical NIC.
 
+<!-- limits:start. The command `pnpm --filter @netdiag/lab roadmap` writes this part. Do not edit it. -->
+
 | Layer | The traits that it cannot have |
 | --- | --- |
-| E1 | `kernel`, `clock` and `power` |
-| E2 | `kernel` and `power` |
-| E3 | `kernel` and `forwarding` |
-| E4 | `nic` and `zones` |
+| E1 | `kernel`, `clock`, `power` |
+| E2 | `kernel`, `power` |
+| E3 | `kernel`, `forwarding` |
+| E4 | `nic`, `zones` |
 | E5 | `forwarding` |
+
+<!-- limits:end -->
 
 ### The gate of the coverage
 
@@ -278,7 +283,7 @@ pnpm --filter @netdiag/lab roadmap
 pnpm --filter @netdiag/lab roadmap --check
 ```
 
-- The command writes the ladder, the tables of the fault atlas and the table of the fault grammar, each between its marker lines. It also writes `coverage.json` of the site.
+- The command writes the ladder, the tables of the fault atlas and the table of the fault grammar, each between its marker lines. It also writes `coverage.json` of the site, and the table of the limits of each layer in this file.
 - The site reads the JSON file and does not import the query, because the harness imports `node:` modules.
 - With `--check`, it writes nothing. The exit code is then 1 when a file is not current.
 - A unit test of `src/coverage.test.ts` fails when a file is not current. Thus the job `ci / checks` holds the files.
