@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { build } from "tsdown";
 import { describe, expect, it } from "vitest";
 import * as core from "./core.ts";
 import { LAYERS } from "./layer.ts";
@@ -26,6 +27,57 @@ function outsideImports(file: string, seen = new Set<string>()): Set<string> {
   }
   return outside;
 }
+
+/** The code that a page loads for an entry: one minified module, with each package that the entry imports. */
+interface PageCode {
+  readonly code: string;
+  /** The modules that the code still imports. A browser has none of the `node:` modules. */
+  readonly imports: readonly string[];
+}
+
+async function pageCode(entry: string): Promise<PageCode> {
+  const { bundles } = await build({
+    config: false,
+    entry: { page: entryFile(entry) },
+    format: "esm",
+    platform: "browser",
+    write: false,
+    minify: true,
+    dts: false,
+    sourcemap: false,
+    logLevel: "error",
+    deps: { alwaysBundle: [/^[^.]/u] },
+  });
+  const chunks = bundles.flatMap((bundle) => bundle.chunks).filter((chunk) => chunk.type === "chunk");
+  return { code: chunks.map((chunk) => chunk.code).join("\n"), imports: chunks.flatMap((chunk) => chunk.imports) };
+}
+
+/** The limit of the size of the entry `./names` in a page, in bytes of minified code. The entry had 852 bytes on 2026-12-29. */
+const NAMES_LIMIT_BYTES = 1024;
+
+/** The guard against a build that never ends, in milliseconds. It is not a limit of the speed. */
+const BUILD_GUARD_MS = 60_000;
+
+describe("the code that a page loads", { timeout: BUILD_GUARD_MS }, () => {
+  it.each(["./names", "./core"])("has no import for the entry %s, so a browser can load it", async (entry) => {
+    expect((await pageCode(entry)).imports).toEqual([]);
+  });
+
+  it("has the imports of the node: modules for the root entry, which shows that the check sees them", async () => {
+    expect((await pageCode(".")).imports).toContain("node:net");
+  });
+
+  it("loads the entry ./names from its text alone, in the limit of its size", async () => {
+    const { code } = await pageCode("./names");
+    // A module of a data: address has no folder and no package. Thus the names come only from this text.
+    const loaded = (await import(/* @vite-ignore */ `data:text/javascript,${encodeURIComponent(code)}`)) as typeof names;
+    expect(loaded.LAYERS).toEqual(LAYERS);
+    expect(loaded.PROBE_ATTRIBUTES).toEqual(names.PROBE_ATTRIBUTES);
+    expect(loaded.DIAGNOSIS_ATTRIBUTES).toEqual(names.DIAGNOSIS_ATTRIBUTES);
+    expect([loaded.PROBE_SPAN, loaded.DIAGNOSIS_EVENT]).toEqual([names.PROBE_SPAN, names.DIAGNOSIS_EVENT]);
+    expect(Buffer.byteLength(code)).toBeLessThanOrEqual(NAMES_LIMIT_BYTES);
+  });
+});
 
 describe("the entry ./names", () => {
   it("imports no node: module and no other package, so a browser can load it", () => {
