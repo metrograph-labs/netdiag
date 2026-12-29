@@ -1,5 +1,13 @@
 # @mark1russell7/netdiag-cli
 
+## 0.5.34
+
+### Patch Changes
+
+- Release the files that the current dependencies build. The shipped files differed from npm at the same version, and no code of the package changed (a dependency or tool update).
+- Updated dependencies
+  - @mark1russell7/netdiag@0.13.8
+
 ## 0.5.33
 
 ### Patch Changes
