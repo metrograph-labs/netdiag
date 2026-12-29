@@ -287,10 +287,20 @@ The entry `@mark1russell7/netdiag/diagnosis` has the probability model. It impor
 The layers of netdiag have the same ids as `NETWORK_LAYERS` of `@mark1russell7/system-stack`. A test holds the two lists equal. Thus the function `layerParts` of that package gives the parts of a stack that a diagnosed fault can be in.
 
 ```ts
-import { layerParts } from "@mark1russell7/system-stack";
+import { STACK_SCHEMA, layerParts, type Stack } from "@mark1russell7/system-stack";
 import { NETWORK_LAYERS } from "@mark1russell7/system-stack/catalog";
 import { STANDARD_CATALOG, STANDARD_FAULTS, diagnose } from "@mark1russell7/netdiag/diagnosis";
 
+const stack: Stack = {
+  schema: STACK_SCHEMA,
+  parts: [
+    { id: "router", kind: "network" },
+    { id: "resolver", kind: "resolver", needs: ["router"] },
+    { id: "zone", kind: "dns-zone" },
+    { id: "api", kind: "endpoint", needs: ["zone"] },
+    { id: "shop", kind: "service", needs: ["resolver", "api"] },
+  ],
+};
 const { causes } = diagnose(STANDARD_CATALOG, [
   { feature: "gateway.reply", value: "reply", primary: true },
   { feature: "dns.answer", value: "timeout", primary: true },
@@ -298,7 +308,7 @@ const { causes } = diagnose(STANDARD_CATALOG, [
 const fault = STANDARD_FAULTS.find((each) => each.id === causes[0]?.id);
 const layer = NETWORK_LAYERS.find((each) => each.id === fault?.layer);
 const parts = layer === undefined ? [] : layerParts(stack, "shop", layer);
-// The fault is "resolver.down". Its layer is "dns", so the parts are the resolver and the DNS zone that the shop needs.
+// The fault is "resolver.down", and its layer is "dns". Thus the parts are "resolver" and "zone".
 ```
 
 The package `@mark1russell7/system-stack` is not a dependency of netdiag. A host that has a stack installs it.

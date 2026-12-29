@@ -55,7 +55,10 @@ async function pageCode(entry: string): Promise<PageCode> {
 /** The limit of the size of the entry `./names` in a page, in bytes of minified code. The entry had 852 bytes on 2026-12-29. */
 const NAMES_LIMIT_BYTES = 1024;
 
-describe("the code that a page loads", () => {
+/** The guard against a build that never ends, in milliseconds. It is not a limit of the speed. */
+const BUILD_GUARD_MS = 60_000;
+
+describe("the code that a page loads", { timeout: BUILD_GUARD_MS }, () => {
   it.each(["./names", "./core"])("has no import for the entry %s, so a browser can load it", async (entry) => {
     expect((await pageCode(entry)).imports).toEqual([]);
   });
