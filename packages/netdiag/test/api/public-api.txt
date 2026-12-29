@@ -1219,22 +1219,22 @@ wifiProbe: ./tools#wifiProbe
 ## Declarations
 
 ### .#ACTION_KINDS
-declare const ACTION_KINDS: readonly ActionKind[];
+export declare const ACTION_KINDS: readonly ActionKind[];
 
 ### .#ADDRESS_CLASSES
-declare const ADDRESS_CLASSES: readonly {
+export declare const ADDRESS_CLASSES: readonly {
   readonly cidr: string;
   readonly class: Exclude<AddressClass, "public">;
 }[];
 
 ### .#ALIKE_EPSILON
-declare const ALIKE_EPSILON = 1e-6;
+export declare const ALIKE_EPSILON = 1e-6;
 
 ### .#ALIKE_MARGIN
-declare const ALIKE_MARGIN = 100;
+export declare const ALIKE_MARGIN = 100;
 
 ### .#Action
-type Action = {
+export type Action = {
   readonly kind: "none";
 } | {
   readonly kind: "retry";
@@ -1255,7 +1255,7 @@ type Action = {
 };
 
 ### .#ActionChoice
-interface ActionChoice {
+export interface ActionChoice {
   readonly action: Action;
   readonly confidence: number;
   readonly cost: number;
@@ -1263,7 +1263,7 @@ interface ActionChoice {
 }
 
 ### .#ActionCosts
-interface ActionCosts {
+export interface ActionCosts {
   readonly none: number;
   readonly useless: number;
   readonly needless: number;
@@ -1271,16 +1271,16 @@ interface ActionCosts {
 }
 
 ### .#ActionKind
-type ActionKind = "none" | "retry" | "back-off" | "change-path" | "change-copy" | "wait-network" | "stop";
+export type ActionKind = "none" | "retry" | "back-off" | "change-path" | "change-copy" | "wait-network" | "stop";
 
 ### .#ActionPolicy
-interface ActionPolicy {
+export interface ActionPolicy {
   readonly calibration: Calibration;
   readonly costs: ActionCosts;
 }
 
 ### .#ActionRule
-interface ActionRule {
+export interface ActionRule {
   readonly cause: string;
   readonly reaches?: readonly Reach[] | undefined;
   readonly degrees?: readonly string[] | undefined;
@@ -1290,13 +1290,13 @@ interface ActionRule {
 }
 
 ### .#AddressClass
-type AddressClass = "unspecified" | "loopback" | "private" | "shared" | "link-local" | "unique-local" | "documentation" | "benchmarking" | "multicast" | "reserved" | "public";
+export type AddressClass = "unspecified" | "loopback" | "private" | "shared" | "link-local" | "unique-local" | "documentation" | "benchmarking" | "multicast" | "reserved" | "public";
 
 ### .#AddressFamily
-type AddressFamily = "ipv4" | "ipv6";
+export type AddressFamily = "ipv4" | "ipv6";
 
 ### .#AlikeBand
-interface AlikeBand {
+export interface AlikeBand {
   readonly alike: number;
   readonly inner: number;
   readonly innerCase?: string | undefined;
@@ -1306,14 +1306,14 @@ interface AlikeBand {
 }
 
 ### .#AlikeMargin
-interface AlikeMargin {
+export interface AlikeMargin {
   readonly inner: number;
   readonly outer?: number | undefined;
   readonly nearest?: string | undefined;
 }
 
 ### .#Availability
-type Availability = {
+export type Availability = {
   readonly available: true;
   readonly version?: string | undefined;
 } | {
@@ -1322,10 +1322,10 @@ type Availability = {
 };
 
 ### .#BASELINE_KINDS
-declare const BASELINE_KINDS: Readonly<Record<Layer, FactKind<Baseline>>>;
+export declare const BASELINE_KINDS: Readonly<Record<Layer, FactKind<Baseline>>>;
 
 ### .#BandwidthEstimate
-interface BandwidthEstimate {
+export interface BandwidthEstimate {
   readonly pairs: number;
   readonly bitsPerSecond: number;
   readonly low: number;
@@ -1334,7 +1334,7 @@ interface BandwidthEstimate {
 }
 
 ### .#Baseline
-interface Baseline {
+export interface Baseline {
   readonly feature: string;
   readonly values: readonly string[];
   readonly checked: string;
@@ -1342,48 +1342,48 @@ interface Baseline {
 }
 
 ### .#Bin
-interface Bin {
+export interface Bin {
   readonly below?: number | undefined;
   readonly value: string;
 }
 
 ### .#CAPTURE_OUTCOMES
-declare const CAPTURE_OUTCOMES: readonly ["captured", "none", "error"];
+export declare const CAPTURE_OUTCOMES: readonly ["captured", "none", "error"];
 
 ### .#CAPTURE_PROTOCOLS
-declare const CAPTURE_PROTOCOLS: readonly ["tcp", "udp", "icmp"];
+export declare const CAPTURE_PROTOCOLS: readonly ["tcp", "udp", "icmp"];
 
 ### .#CERT_PROBLEMS
-declare const CERT_PROBLEMS: readonly ["expired", "not-yet-valid", "name", "untrusted", "revoked", "other"];
+export declare const CERT_PROBLEMS: readonly ["expired", "not-yet-valid", "name", "untrusted", "revoked", "other"];
 
 ### .#CONNECT_OUTCOMES
-declare const CONNECT_OUTCOMES: readonly ["connected", "refused", "timeout", "unreachable", "reset", "error"];
+export declare const CONNECT_OUTCOMES: readonly ["connected", "refused", "timeout", "unreachable", "reset", "error"];
 
 ### .#CYMRU_ZONES
-declare const CYMRU_ZONES: Readonly<Record<AddressFamily, string>>;
+export declare const CYMRU_ZONES: Readonly<Record<AddressFamily, string>>;
 
 ### .#Calibration
-interface Calibration {
+export interface Calibration {
   readonly cause: number;
   readonly variant: number;
   readonly scale?: Readonly<Partial<Record<ActionKind, KindScale>>> | undefined;
 }
 
 ### .#Candidate
-interface Candidate {
+export interface Candidate {
   readonly id: string;
   readonly observes: readonly Observable[];
   readonly cost?: number | undefined;
 }
 
 ### .#CaptureOutcome
-type CaptureOutcome = (typeof CAPTURE_OUTCOMES)[number];
+export type CaptureOutcome = (typeof CAPTURE_OUTCOMES)[number];
 
 ### .#CaptureProtocol
-type CaptureProtocol = (typeof CAPTURE_PROTOCOLS)[number];
+export type CaptureProtocol = (typeof CAPTURE_PROTOCOLS)[number];
 
 ### .#CapturedPacket
-interface CapturedPacket {
+export interface CapturedPacket {
   readonly atMs: number;
   readonly src: string;
   readonly dst: string;
@@ -1400,7 +1400,7 @@ interface CapturedPacket {
 }
 
 ### .#Catalog
-interface Catalog {
+export interface Catalog {
   readonly version: string;
   readonly features: ReadonlyMap<string, Feature>;
   readonly hypotheses: readonly Hypothesis[];
@@ -1409,7 +1409,7 @@ interface Catalog {
 }
 
 ### .#CatalogSpec
-interface CatalogSpec {
+export interface CatalogSpec {
   readonly version: string;
   readonly features: readonly Feature[];
   readonly faults: readonly Fault[];
@@ -1420,7 +1420,7 @@ interface CatalogSpec {
 }
 
 ### .#Cause
-interface Cause extends Hypothesis {
+export interface Cause extends Hypothesis {
   readonly probability: number;
   readonly reaches?: readonly ReachShare[] | undefined;
   readonly degrees?: readonly DegreeShare[] | undefined;
@@ -1428,30 +1428,30 @@ interface Cause extends Hypothesis {
 }
 
 ### .#CauseVariant
-interface CauseVariant {
+export interface CauseVariant {
   readonly reach: Reach | undefined;
   readonly degree?: string | undefined;
   readonly probability: number;
 }
 
 ### .#CertProblem
-type CertProblem = (typeof CERT_PROBLEMS)[number];
+export type CertProblem = (typeof CERT_PROBLEMS)[number];
 
 ### .#Cidr
-interface Cidr {
+export interface Cidr {
   readonly address: string;
   readonly prefix: number;
   readonly family: AddressFamily;
 }
 
 ### .#CidrSet
-interface CidrSet {
+export interface CidrSet {
   readonly ranges: readonly Cidr[];
   has(address: string): boolean;
 }
 
 ### .#ClockOrigin
-interface ClockOrigin {
+export interface ClockOrigin {
   readonly wall: string;
   readonly monotonic: number;
 }
@@ -1462,16 +1462,16 @@ interface ConnectOptions {
 }
 
 ### .#ConnectOutcome
-type ConnectOutcome = (typeof CONNECT_OUTCOMES)[number];
+export type ConnectOutcome = (typeof CONNECT_OUTCOMES)[number];
 
 ### .#Contribution
-interface Contribution {
+export interface Contribution {
   readonly evidence: Evidence;
   readonly weight: number;
 }
 
 ### .#CymruOrigin
-interface CymruOrigin {
+export interface CymruOrigin {
   readonly originAs: readonly number[];
   readonly prefix: string;
   readonly registry?: string | undefined;
@@ -1486,22 +1486,22 @@ export declare const DEFAULT_HOLD_MS = 6e4;
 export declare const DEFAULT_MAX_BYTES = 65536;
 
 ### .#DEFAULT_MAX_PORTS_PER_HOST
-declare const DEFAULT_MAX_PORTS_PER_HOST = 8;
+export declare const DEFAULT_MAX_PORTS_PER_HOST = 8;
 
 ### .#DEFAULT_MTR_CYCLES
-declare const DEFAULT_MTR_CYCLES = 20;
+export declare const DEFAULT_MTR_CYCLES = 20;
 
 ### .#DEFAULT_ORIGIN_TIMEOUT_MS
 export declare const DEFAULT_ORIGIN_TIMEOUT_MS = 5e3;
 
 ### .#DEFAULT_OWNER_REDIRECTS
-declare const DEFAULT_OWNER_REDIRECTS = 2;
+export declare const DEFAULT_OWNER_REDIRECTS = 2;
 
 ### .#DEFAULT_PING_COUNT
-declare const DEFAULT_PING_COUNT = 4;
+export declare const DEFAULT_PING_COUNT = 4;
 
 ### .#DEFAULT_RDAP_BODY
-declare const DEFAULT_RDAP_BODY = 524288;
+export declare const DEFAULT_RDAP_BODY = 524288;
 
 ### .#DEFAULT_STOP_MS
 export declare const DEFAULT_STOP_MS = 36e5;
@@ -1510,16 +1510,16 @@ export declare const DEFAULT_STOP_MS = 36e5;
 export declare const DEFAULT_TIMEOUT_MS = 5e3;
 
 ### .#DEFAULT_TRANSPARENCY_BODY
-declare const DEFAULT_TRANSPARENCY_BODY = 4194304;
+export declare const DEFAULT_TRANSPARENCY_BODY = 4194304;
 
 ### .#DEFAULT_WHOIS_REPLY
-declare const DEFAULT_WHOIS_REPLY = 65536;
+export declare const DEFAULT_WHOIS_REPLY = 65536;
 
 ### .#DEFAULT_ZONE_TIMEOUT_MS
 export declare const DEFAULT_ZONE_TIMEOUT_MS = 5e3;
 
 ### .#DIAGNOSIS_ATTRIBUTES
-declare const DIAGNOSIS_ATTRIBUTES: {
+export declare const DIAGNOSIS_ATTRIBUTES: {
   readonly cause: "netdiag.cause.id";
   readonly kind: "netdiag.cause.kind";
   readonly layer: "netdiag.cause.layer";
@@ -1529,31 +1529,31 @@ declare const DIAGNOSIS_ATTRIBUTES: {
 };
 
 ### .#DIAGNOSIS_EVENT
-declare const DIAGNOSIS_EVENT = "netdiag.diagnosis";
+export declare const DIAGNOSIS_EVENT = "netdiag.diagnosis";
 
 ### .#DNS_ANSWER
-declare const DNS_ANSWER: FactKind<DnsAnswer>;
+export declare const DNS_ANSWER: FactKind<DnsAnswer>;
 
 ### .#DNS_ANSWER_VALUES
-declare const DNS_ANSWER_VALUES: Readonly<Partial<Record<DnsOutcome, string>>>;
+export declare const DNS_ANSWER_VALUES: Readonly<Partial<Record<DnsOutcome, string>>>;
 
 ### .#DNS_OUTCOMES
-declare const DNS_OUTCOMES: readonly ["ok", "nodata", "nxdomain", "servfail", "refused", "timeout", "unreachable", "error"];
+export declare const DNS_OUTCOMES: readonly ["ok", "nodata", "nxdomain", "servfail", "refused", "timeout", "unreachable", "error"];
 
 ### .#DNS_PROBE
 export declare const DNS_PROBE: Probe<DnsInput, DnsRaw>;
 
 ### .#DNS_REGISTRATION
-declare const DNS_REGISTRATION: FactKind<DomainRegistration>;
+export declare const DNS_REGISTRATION: FactKind<DomainRegistration>;
 
 ### .#DNS_TRIES
 export declare const DNS_TRIES = 3;
 
 ### .#DNS_ZONE
-declare const DNS_ZONE: FactKind<NameZone>;
+export declare const DNS_ZONE: FactKind<NameZone>;
 
 ### .#Degree
-interface Degree {
+export interface Degree {
   readonly id: string;
   readonly summary: string;
   readonly share: number;
@@ -1561,13 +1561,13 @@ interface Degree {
 }
 
 ### .#DegreeShare
-interface DegreeShare {
+export interface DegreeShare {
   readonly degree: string;
   readonly probability: number;
 }
 
 ### .#DelayMetrics
-interface DelayMetrics {
+export interface DelayMetrics {
   readonly samples: number;
   readonly minMs: number;
   readonly medianMs: number;
@@ -1580,7 +1580,7 @@ interface DelayMetrics {
 }
 
 ### .#Diagnosis
-interface Diagnosis {
+export interface Diagnosis {
   readonly causes: readonly Cause[];
   readonly used: readonly Evidence[];
   readonly ignored: readonly {
@@ -1603,10 +1603,10 @@ interface DiagnosisPortOptions {
 type Dial = (options: TcpNetConnectOpts) => Socket;
 
 ### .#Distribution
-type Distribution = Readonly<Record<string, number>>;
+export type Distribution = Readonly<Record<string, number>>;
 
 ### .#DnsAnswer
-interface DnsAnswer {
+export interface DnsAnswer {
   readonly name: string;
   readonly record: RecordType;
   readonly resolver: string;
@@ -1619,7 +1619,7 @@ interface DnsAnswer {
 }
 
 ### .#DnsBootstrap
-interface DnsBootstrap {
+export interface DnsBootstrap {
   readonly publication?: string | undefined;
   readonly services: readonly DnsService[];
 }
@@ -1635,7 +1635,7 @@ interface DnsInput {
 }
 
 ### .#DnsOutcome
-type DnsOutcome = (typeof DNS_OUTCOMES)[number];
+export type DnsOutcome = (typeof DNS_OUTCOMES)[number];
 
 ### .#DnsRaw
 interface DnsRaw {
@@ -1652,19 +1652,19 @@ interface DnsRaw {
 }
 
 ### .#DnsService
-interface DnsService {
+export interface DnsService {
   readonly entries: readonly string[];
   readonly urls: readonly string[];
 }
 
 ### .#DnsServiceMatch
-interface DnsServiceMatch {
+export interface DnsServiceMatch {
   readonly service: DnsService;
   readonly entry: string;
 }
 
 ### .#DomainRegistration
-interface DomainRegistration {
+export interface DomainRegistration {
   readonly name: string;
   readonly outcome: RegistrationOutcome;
   readonly domain?: string | undefined;
@@ -1679,32 +1679,32 @@ interface DomainRegistration {
 }
 
 ### .#ECHO_OUTCOMES
-declare const ECHO_OUTCOMES: readonly ["reply", "none", "unreachable", "error"];
+export declare const ECHO_OUTCOMES: readonly ["reply", "none", "unreachable", "error"];
 
 ### .#ESTIMATE_METER
 export declare const ESTIMATE_METER = "@mark1russell7/netdiag";
 
 ### .#ESTIMATE_METRICS
-declare const ESTIMATE_METRICS: Readonly<Record<EstimateName, {
+export declare const ESTIMATE_METRICS: Readonly<Record<EstimateName, {
   readonly unit: string;
   readonly description: string;
 }>>;
 
 ### .#ETHERNET_MTU
-declare const ETHERNET_MTU = 1500;
+export declare const ETHERNET_MTU = 1500;
 
 ### .#EchoMetrics
-interface EchoMetrics {
+export interface EchoMetrics {
   readonly address: string;
   readonly loss?: LossEstimate | undefined;
   readonly delay?: DelayMetrics | undefined;
 }
 
 ### .#EchoOutcome
-type EchoOutcome = (typeof ECHO_OUTCOMES)[number];
+export type EchoOutcome = (typeof ECHO_OUTCOMES)[number];
 
 ### .#Estimate
-interface Estimate {
+export interface Estimate {
   readonly name: EstimateName;
   readonly value: number;
   readonly samples: number;
@@ -1715,10 +1715,10 @@ interface Estimate {
 }
 
 ### .#EstimateName
-type EstimateName = "netdiag.delay" | "netdiag.jitter" | "netdiag.delay.variation" | "netdiag.loss" | "netdiag.rto" | "netdiag.bandwidth";
+export type EstimateName = "netdiag.delay" | "netdiag.jitter" | "netdiag.delay.variation" | "netdiag.loss" | "netdiag.rto" | "netdiag.bandwidth";
 
 ### .#Evidence
-interface Evidence {
+export interface Evidence {
   readonly feature: string;
   readonly value: string;
   readonly primary: boolean;
@@ -1726,19 +1726,19 @@ interface Evidence {
 }
 
 ### .#Expectation
-interface Expectation {
+export interface Expectation {
   readonly expect: string | readonly string[];
   readonly strength: Strength;
 }
 
 ### .#FEATURE_SOURCES
-declare const FEATURE_SOURCES: Readonly<Record<string, readonly (readonly string[])[]>>;
+export declare const FEATURE_SOURCES: Readonly<Record<string, readonly (readonly string[])[]>>;
 
 ### .#FLOOR
-declare const FLOOR = .001;
+export declare const FLOOR = .001;
 
 ### .#Fact
-interface Fact<V = unknown> {
+export interface Fact<V = unknown> {
   readonly id: string;
   readonly kind: string;
   readonly layer: Layer;
@@ -1749,7 +1749,7 @@ interface Fact<V = unknown> {
 }
 
 ### .#FactKind
-interface FactKind<V> {
+export interface FactKind<V> {
   readonly kind: string;
   readonly layer: Layer;
   readonly summary: string;
@@ -1757,20 +1757,20 @@ interface FactKind<V> {
 }
 
 ### .#FactSource
-interface FactSource {
+export interface FactSource {
   readonly probe: string;
   readonly version: string;
   readonly tool?: string | undefined;
 }
 
 ### .#FactTime
-interface FactTime {
+export interface FactTime {
   readonly start: number;
   readonly end: number;
 }
 
 ### .#Fault
-interface Fault {
+export interface Fault {
   readonly id: string;
   readonly part: Part;
   readonly layer: Layer;
@@ -1784,7 +1784,7 @@ interface Fault {
 }
 
 ### .#Feature
-interface Feature {
+export interface Feature {
   readonly id: string;
   readonly layer: Layer;
   readonly summary: string;
@@ -1795,27 +1795,27 @@ interface Feature {
 }
 
 ### .#FeaturesOptions
-interface FeaturesOptions {
+export interface FeaturesOptions {
   readonly gateway?: boolean | undefined;
 }
 
 ### .#GAIN_RESOLUTION
-declare const GAIN_RESOLUTION = 1e-9;
+export declare const GAIN_RESOLUTION = 1e-9;
 
 ### .#GATEWAY_REPLY_VALUES
-declare const GATEWAY_REPLY_VALUES: Readonly<Partial<Record<EchoOutcome, string>>>;
+export declare const GATEWAY_REPLY_VALUES: Readonly<Partial<Record<EchoOutcome, string>>>;
 
 ### .#Grant
-type Grant = HostGrant | RangeGrant;
+export type Grant = HostGrant | RangeGrant;
 
 ### .#GrantBasis
-type GrantBasis = "named" | "owned" | "configured" | "resolved";
+export type GrantBasis = "named" | "owned" | "configured" | "resolved";
 
 ### .#HANDSHAKE_OUTCOMES
-declare const HANDSHAKE_OUTCOMES: readonly ["ok", "cert-error", "alert", "not-tls", "timeout", "reset", "closed", "error"];
+export declare const HANDSHAKE_OUTCOMES: readonly ["ok", "cert-error", "alert", "not-tls", "timeout", "reset", "closed", "error"];
 
 ### .#HISTORY_KEYS
-declare const HISTORY_KEYS: readonly HistoryKey[];
+export declare const HISTORY_KEYS: readonly HistoryKey[];
 
 ### .#HISTORY_KEY_BYTES
 export declare const HISTORY_KEY_BYTES = 32;
@@ -1824,22 +1824,22 @@ export declare const HISTORY_KEY_BYTES = 32;
 export declare const HISTORY_PROBE: Probe<HistoryInput, HistoryRaw>;
 
 ### .#HTTP_OUTCOMES
-declare const HTTP_OUTCOMES: readonly ["response", "protocol", "timeout", "reset", "closed", "error"];
+export declare const HTTP_OUTCOMES: readonly ["response", "protocol", "timeout", "reset", "closed", "error"];
 
 ### .#HTTP_PROBE
 export declare const HTTP_PROBE: Probe<HttpInput, HttpRaw>;
 
 ### .#HTTP_RESPONSE
-declare const HTTP_RESPONSE: FactKind<HttpResponse>;
+export declare const HTTP_RESPONSE: FactKind<HttpResponse>;
 
 ### .#HTTP_TTFB_BINS
-declare const HTTP_TTFB_BINS: readonly Bin[];
+export declare const HTTP_TTFB_BINS: readonly Bin[];
 
 ### .#HandshakeOutcome
-type HandshakeOutcome = (typeof HANDSHAKE_OUTCOMES)[number];
+export type HandshakeOutcome = (typeof HANDSHAKE_OUTCOMES)[number];
 
 ### .#HistoryHasher
-interface HistoryHasher {
+export interface HistoryHasher {
   readonly id: string;
   readonly hash: (value: string) => string;
 }
@@ -1852,7 +1852,7 @@ interface HistoryInput {
 }
 
 ### .#HistoryKey
-interface HistoryKey {
+export interface HistoryKey {
   readonly feature: string;
   readonly kind: FactKind<unknown>;
   readonly read: (fact: Fact) => HistoryRead | undefined;
@@ -1861,7 +1861,7 @@ interface HistoryKey {
 }
 
 ### .#HistoryKeySpec
-interface HistoryKeySpec<V> {
+export interface HistoryKeySpec<V> {
   readonly feature: string;
   readonly kind: FactKind<V>;
   readonly read: (fact: Fact<V>) => HistoryRead | undefined;
@@ -1870,7 +1870,7 @@ interface HistoryKeySpec<V> {
 }
 
 ### .#HistoryOptions
-interface HistoryOptions {
+export interface HistoryOptions {
   readonly checked: string;
   readonly hasher: HistoryHasher;
   readonly keys?: readonly HistoryKey[] | undefined;
@@ -1883,7 +1883,7 @@ interface HistoryRaw extends HistoryInput {
 }
 
 ### .#HistoryRead
-interface HistoryRead {
+export interface HistoryRead {
   readonly value: string;
   readonly host: string;
   readonly port?: number | undefined;
@@ -1891,7 +1891,7 @@ interface HistoryRead {
 }
 
 ### .#HostGrant
-interface HostGrant {
+export interface HostGrant {
   readonly kind: "host";
   readonly host: string;
   readonly subdomains?: boolean | undefined;
@@ -1900,14 +1900,14 @@ interface HostGrant {
 }
 
 ### .#HostHistory
-interface HostHistory {
+export interface HostHistory {
   readonly checked: string;
   readonly key: string;
   readonly values: Readonly<Record<string, readonly string[]>>;
 }
 
 ### .#HostKind
-type HostKind = "name" | "ipv4" | "ipv6";
+export type HostKind = "name" | "ipv4" | "ipv6";
 
 ### .#HttpInput
 interface HttpInput {
@@ -1922,7 +1922,7 @@ interface HttpInput {
 }
 
 ### .#HttpOutcome
-type HttpOutcome = (typeof HTTP_OUTCOMES)[number];
+export type HttpOutcome = (typeof HTTP_OUTCOMES)[number];
 
 ### .#HttpPhase
 interface HttpPhase {
@@ -1950,7 +1950,7 @@ interface HttpRaw {
 }
 
 ### .#HttpResponse
-interface HttpResponse {
+export interface HttpResponse {
   readonly address: string;
   readonly port: number;
   readonly scheme: "http" | "https";
@@ -1969,7 +1969,7 @@ interface HttpResponse {
 }
 
 ### .#Hypothesis
-interface Hypothesis {
+export interface Hypothesis {
   readonly id: string;
   readonly kind: "none" | "fault" | "unknown";
   readonly summary: string;
@@ -1981,19 +1981,19 @@ interface Hypothesis {
 }
 
 ### .#ICMP_ECHO
-declare const ICMP_ECHO: FactKind<IcmpEcho>;
+export declare const ICMP_ECHO: FactKind<IcmpEcho>;
 
 ### .#ICMP_REPLY_VALUES
-declare const ICMP_REPLY_VALUES: Readonly<Partial<Record<EchoOutcome, string>>>;
+export declare const ICMP_REPLY_VALUES: Readonly<Partial<Record<EchoOutcome, string>>>;
 
 ### .#IPV4_MIN_MTU
-declare const IPV4_MIN_MTU = 68;
+export declare const IPV4_MIN_MTU = 68;
 
 ### .#IPV6_MIN_MTU
-declare const IPV6_MIN_MTU = 1280;
+export declare const IPV6_MIN_MTU = 1280;
 
 ### .#IcmpEcho
-interface IcmpEcho {
+export interface IcmpEcho {
   readonly address: string;
   readonly outcome: EchoOutcome;
   readonly sent: number;
@@ -2015,99 +2015,99 @@ interface InterfaceAddress {
 type InterfaceTable = Readonly<Record<string, readonly InterfaceAddress[] | undefined>>;
 
 ### .#JITTER_GAIN
-declare const JITTER_GAIN: number;
+export declare const JITTER_GAIN: number;
 
 ### .#KEPT_FIELDS
 export declare const KEPT_FIELDS: readonly string[];
 
 ### .#KindScale
-interface KindScale {
+export interface KindScale {
   readonly slope: number;
   readonly bias: number;
 }
 
 ### .#KindShare
-interface KindShare {
+export interface KindShare {
   readonly kind: ActionKind;
   readonly probability: number;
   readonly cost: number;
 }
 
 ### .#LAB_BAR_STEP
-declare const LAB_BAR_STEP = .001;
+export declare const LAB_BAR_STEP = .001;
 
 ### .#LAB_RECORD_FORMAT
-declare const LAB_RECORD_FORMAT = "netdiag.lab-record/1";
+export declare const LAB_RECORD_FORMAT = "netdiag.lab-record/1";
 
 ### .#LAYERS
-declare const LAYERS: readonly ["link", "wifi", "ip", "route", "path", "dns", "tcp", "tls", "http"];
+export declare const LAYERS: readonly ["link", "wifi", "ip", "route", "path", "dns", "tcp", "tls", "http"];
 
 ### .#LINK_PROBE
 export declare const LINK_PROBE: Probe<LinkInput, LinkRaw>;
 
 ### .#LINK_STATE
-declare const LINK_STATE: FactKind<LinkState>;
+export declare const LINK_STATE: FactKind<LinkState>;
 
 ### .#LINK_STATES
-declare const LINK_STATES: readonly ["up", "down"];
+export declare const LINK_STATES: readonly ["up", "down"];
 
 ### .#LINK_STATE_VALUES
-declare const LINK_STATE_VALUES: Readonly<Record<LinkStateValue, string>>;
+export declare const LINK_STATE_VALUES: Readonly<Record<LinkStateValue, string>>;
 
 ### .#LINK_SUBJECT
 export declare const LINK_SUBJECT = "localhost";
 
 ### .#LOCAL_SUFFIXES
-declare const LOCAL_SUFFIXES: readonly string[];
+export declare const LOCAL_SUFFIXES: readonly string[];
 
 ### .#LOOKUP_KINDS
-declare const LOOKUP_KINDS: readonly FactKind<unknown>[];
+export declare const LOOKUP_KINDS: readonly FactKind<unknown>[];
 
 ### .#LOSS_DEGREES
-declare const LOSS_DEGREES: readonly LossDegree[];
+export declare const LOSS_DEGREES: readonly LossDegree[];
 
 ### .#LOSS_MIN_SENT
-declare const LOSS_MIN_SENT = 20;
+export declare const LOSS_MIN_SENT = 20;
 
 ### .#LOSS_START_LEVEL
-declare const LOSS_START_LEVEL = .05;
+export declare const LOSS_START_LEVEL = .05;
 
 ### .#LOSS_STEPS
-declare const LOSS_STEPS: readonly LossStep[];
+export declare const LOSS_STEPS: readonly LossStep[];
 
 ### .#LabBars
-type LabBars = Readonly<Record<string, number>>;
+export type LabBars = Readonly<Record<string, number>>;
 
 ### .#LabBarsOptions
-interface LabBarsOptions {
+export interface LabBarsOptions {
   readonly k?: number | undefined;
   readonly minimum?: number | undefined;
 }
 
 ### .#LabCause
-interface LabCause {
+export interface LabCause {
   readonly id: string;
   readonly probability: number;
 }
 
 ### .#LabClassRecall
-type LabClassRecall = Pick<ClassScore<string>, "label" | "support" | "recallInterval">;
+export type LabClassRecall = Pick<ClassScore<string>, "label" | "support" | "recallInterval">;
 
 ### .#LabGate
-interface LabGate {
+export interface LabGate {
   readonly pass: boolean;
   readonly verdicts: readonly LabVerdict[];
   readonly unbarred: readonly string[];
 }
 
 ### .#LabRecalls
-interface LabRecalls {
+export interface LabRecalls {
   readonly catalog: string;
   readonly classes: readonly LabClassRecall[];
 }
 
 ### .#LabRecord
-interface LabRecord {
+export interface LabRecord {
   readonly format: typeof LAB_RECORD_FORMAT;
   readonly case: string;
   readonly catalog: string;
@@ -2120,7 +2120,7 @@ interface LabRecord {
 }
 
 ### .#LabScore
-interface LabScore {
+export interface LabScore {
   readonly catalog: string;
   readonly n: number;
   readonly correct: number;
@@ -2132,10 +2132,10 @@ interface LabScore {
 }
 
 ### .#LabStatus
-type LabStatus = "pass" | "fail" | "no-read";
+export type LabStatus = "pass" | "fail" | "no-read";
 
 ### .#LabVerdict
-interface LabVerdict {
+export interface LabVerdict {
   readonly hypothesis: string;
   readonly status: LabStatus;
   readonly bar: number;
@@ -2144,7 +2144,7 @@ interface LabVerdict {
 }
 
 ### .#Layer
-type Layer = (typeof LAYERS)[number];
+export type Layer = (typeof LAYERS)[number];
 
 ### .#LinkInput
 interface LinkInput {
@@ -2152,7 +2152,7 @@ interface LinkInput {
 }
 
 ### .#LinkInterface
-interface LinkInterface {
+export interface LinkInterface {
   readonly name: string;
   readonly addresses: readonly string[];
 }
@@ -2166,7 +2166,7 @@ interface LinkRaw {
 }
 
 ### .#LinkState
-interface LinkState {
+export interface LinkState {
   readonly state: LinkStateValue;
   readonly interfaces: readonly LinkInterface[];
   readonly gateway?: string | undefined;
@@ -2174,24 +2174,24 @@ interface LinkState {
 }
 
 ### .#LinkStateValue
-type LinkStateValue = (typeof LINK_STATES)[number];
+export type LinkStateValue = (typeof LINK_STATES)[number];
 
 ### .#LoggedCertificates
-interface LoggedCertificates {
+export interface LoggedCertificates {
   readonly count: number;
   readonly issuers: readonly string[];
   readonly newest?: string | undefined;
 }
 
 ### .#LossDegree
-interface LossDegree {
+export interface LossDegree {
   readonly id: string;
   readonly loss: number;
   readonly share: number;
 }
 
 ### .#LossEstimate
-interface LossEstimate {
+export interface LossEstimate {
   readonly sent: number;
   readonly lost: number;
   readonly ratio: number;
@@ -2200,28 +2200,28 @@ interface LossEstimate {
 }
 
 ### .#LossHop
-interface LossHop {
+export interface LossHop {
   readonly ttl: number;
   readonly address: string;
   readonly loss: LossEstimate;
 }
 
 ### .#LossNetwork
-interface LossNetwork {
+export interface LossNetwork {
   readonly owner?: PathOwner | undefined;
   readonly origin?: PathOrigin | undefined;
   readonly hops: readonly LossHop[];
 }
 
 ### .#LossOrigin
-interface LossOrigin {
+export interface LossOrigin {
   readonly fact: string;
   readonly start: LossStart;
   readonly networks: readonly LossNetwork[];
 }
 
 ### .#LossStart
-interface LossStart {
+export interface LossStart {
   readonly address: string;
   readonly loss: LossEstimate;
   readonly after?: LossHop | undefined;
@@ -2229,7 +2229,7 @@ interface LossStart {
 }
 
 ### .#LossStep
-interface LossStep {
+export interface LossStep {
   readonly feature: string;
   readonly timeout: string;
   readonly tries: number;
@@ -2241,31 +2241,31 @@ interface LossStep {
 export declare const MAX_DNS_TRIES = 10;
 
 ### .#MAX_JOINT_VALUES
-declare const MAX_JOINT_VALUES = 65536;
+export declare const MAX_JOINT_VALUES = 65536;
 
 ### .#MAX_LOGGED_ISSUERS
-declare const MAX_LOGGED_ISSUERS = 8;
+export declare const MAX_LOGGED_ISSUERS = 8;
 
 ### .#MAX_MTR_CYCLES
-declare const MAX_MTR_CYCLES = 100;
+export declare const MAX_MTR_CYCLES = 100;
 
 ### .#MAX_OWNER_ADDRESSES
 export declare const MAX_OWNER_ADDRESSES = 64;
 
 ### .#MAX_PING_COUNT
-declare const MAX_PING_COUNT = 100;
+export declare const MAX_PING_COUNT = 100;
 
 ### .#MAX_REGISTRATION_NAMES
 export declare const MAX_REGISTRATION_NAMES = 64;
 
 ### .#MAX_REGISTRY_TEXT
-declare const MAX_REGISTRY_TEXT = 200;
+export declare const MAX_REGISTRY_TEXT = 200;
 
 ### .#MAX_TRANSPARENCY_NAMES
-declare const MAX_TRANSPARENCY_NAMES = 8;
+export declare const MAX_TRANSPARENCY_NAMES = 8;
 
 ### .#MAX_WHOIS_NAMES
-declare const MAX_WHOIS_NAMES = 64;
+export declare const MAX_WHOIS_NAMES = 64;
 
 ### .#MAX_ZONE_ALIASES
 export declare const MAX_ZONE_ALIASES = 8;
@@ -2274,38 +2274,38 @@ export declare const MAX_ZONE_ALIASES = 8;
 export declare const MAX_ZONE_NAMES = 64;
 
 ### .#MIN_CONNECT_MS
-declare const MIN_CONNECT_MS = 1;
+export declare const MIN_CONNECT_MS = 1;
 
 ### .#MTU_OUTCOMES
-declare const MTU_OUTCOMES: readonly ["measured", "none", "error"];
+export declare const MTU_OUTCOMES: readonly ["measured", "none", "error"];
 
 ### .#MTU_SEARCHES
-declare const MTU_SEARCHES: readonly MtuSearch[];
+export declare const MTU_SEARCHES: readonly MtuSearch[];
 
 ### .#MTU_STOPS
-declare const MTU_STOPS: readonly ["message", "silent"];
+export declare const MTU_STOPS: readonly ["message", "silent"];
 
 ### .#MTU_TRY_RESULTS
-declare const MTU_TRY_RESULTS: readonly ["reply", "too-big", "none", "error"];
+export declare const MTU_TRY_RESULTS: readonly ["reply", "too-big", "none", "error"];
 
 ### .#MtuBounds
-interface MtuBounds {
+export interface MtuBounds {
   readonly floor: number;
   readonly least?: number | undefined;
   readonly ceiling: number;
 }
 
 ### .#MtuOutcome
-type MtuOutcome = (typeof MTU_OUTCOMES)[number];
+export type MtuOutcome = (typeof MTU_OUTCOMES)[number];
 
 ### .#MtuSearch
-type MtuSearch = "auto" | "always" | "never";
+export type MtuSearch = "auto" | "always" | "never";
 
 ### .#MtuStop
-type MtuStop = (typeof MTU_STOPS)[number];
+export type MtuStop = (typeof MTU_STOPS)[number];
 
 ### .#MtuTry
-interface MtuTry {
+export interface MtuTry {
   readonly size: number;
   readonly result: MtuTryResult;
   readonly mtu?: number | undefined;
@@ -2314,16 +2314,16 @@ interface MtuTry {
 }
 
 ### .#MtuTryResult
-type MtuTryResult = (typeof MTU_TRY_RESULTS)[number];
+export type MtuTryResult = (typeof MTU_TRY_RESULTS)[number];
 
 ### .#NATIVE_KINDS
-declare const NATIVE_KINDS: readonly FactKind<unknown>[];
+export declare const NATIVE_KINDS: readonly FactKind<unknown>[];
 
 ### .#NONE
-declare const NONE = "none";
+export declare const NONE = "none";
 
 ### .#NO_CALIBRATION
-declare const NO_CALIBRATION: Calibration;
+export declare const NO_CALIBRATION: Calibration;
 
 ### .#NameCertificate
 interface NameCertificate {
@@ -2345,7 +2345,7 @@ interface NameRecord {
 }
 
 ### .#NameTransparency
-interface NameTransparency {
+export interface NameTransparency {
   readonly name: string;
   readonly service: string;
   readonly outcome: TransparencyOutcome;
@@ -2357,7 +2357,7 @@ interface NameTransparency {
 }
 
 ### .#NameZone
-interface NameZone {
+export interface NameZone {
   readonly name: string;
   readonly outcome: ZoneOutcome;
   readonly zone?: string | undefined;
@@ -2421,25 +2421,25 @@ interface NamesReport {
 export declare const ORIGIN_CONCURRENCY = 4;
 
 ### .#ORIGIN_OUTCOMES
-declare const ORIGIN_OUTCOMES: readonly ["found", "unrouted", "special", "failed"];
+export declare const ORIGIN_OUTCOMES: readonly ["found", "unrouted", "special", "failed"];
 
 ### .#ORIGIN_PROBE_ID
 export declare const ORIGIN_PROBE_ID = "dns.origin";
 
 ### .#OWNER_OUTCOMES
-declare const OWNER_OUTCOMES: readonly ["found", "unregistered", "special", "unlisted", "failed"];
+export declare const OWNER_OUTCOMES: readonly ["found", "unregistered", "special", "unlisted", "failed"];
 
 ### .#OWNER_PROBE_ID
 export declare const OWNER_PROBE_ID = "rdap.owner";
 
 ### .#Observable
-interface Observable {
+export interface Observable {
   readonly feature: string;
   readonly primary: boolean;
 }
 
 ### .#Observation
-interface Observation<V = unknown> {
+export interface Observation<V = unknown> {
   readonly kind: FactKind<V>;
   readonly subject: Target;
   readonly value: V;
@@ -2464,7 +2464,7 @@ interface OriginLookup {
 }
 
 ### .#OriginOutcome
-type OriginOutcome = (typeof ORIGIN_OUTCOMES)[number];
+export type OriginOutcome = (typeof ORIGIN_OUTCOMES)[number];
 
 ### .#OriginRaw
 interface OriginRaw {
@@ -2482,7 +2482,7 @@ interface OwnerInput {
 }
 
 ### .#OwnerNetwork
-interface OwnerNetwork {
+export interface OwnerNetwork {
   readonly handle: string;
   readonly name?: string | undefined;
   readonly start: string;
@@ -2495,7 +2495,7 @@ interface OwnerNetwork {
 }
 
 ### .#OwnerOutcome
-type OwnerOutcome = (typeof OWNER_OUTCOMES)[number];
+export type OwnerOutcome = (typeof OWNER_OUTCOMES)[number];
 
 ### .#OwnerProbeOptions
 interface OwnerProbeOptions {
@@ -2516,46 +2516,46 @@ interface OwnerRaw {
 }
 
 ### .#PACKET_PROTOCOLS
-declare const PACKET_PROTOCOLS: readonly ["tcp", "udp", "other"];
+export declare const PACKET_PROTOCOLS: readonly ["tcp", "udp", "other"];
 
 ### .#PAIR_LEVEL
-declare const PAIR_LEVEL = .95;
+export declare const PAIR_LEVEL = .95;
 
 ### .#PARTS
-declare const PARTS: readonly ["interface", "wifi", "gateway", "resolver", "path", "service"];
+export declare const PARTS: readonly ["interface", "wifi", "gateway", "resolver", "path", "service"];
 
 ### .#PATH_CAPTURE
-declare const PATH_CAPTURE: FactKind<PathCapture>;
+export declare const PATH_CAPTURE: FactKind<PathCapture>;
 
 ### .#PATH_LOSS_BINS
-declare const PATH_LOSS_BINS: readonly Bin[];
+export declare const PATH_LOSS_BINS: readonly Bin[];
 
 ### .#PATH_MTU
-declare const PATH_MTU: FactKind<PathMtu>;
+export declare const PATH_MTU: FactKind<PathMtu>;
 
 ### .#PATH_MTU_VALUES
-declare const PATH_MTU_VALUES: Readonly<Record<MtuStop | "full", string>>;
+export declare const PATH_MTU_VALUES: Readonly<Record<MtuStop | "full", string>>;
 
 ### .#PATH_ORIGIN
-declare const PATH_ORIGIN: FactKind<PathOrigin>;
+export declare const PATH_ORIGIN: FactKind<PathOrigin>;
 
 ### .#PATH_OWNER
-declare const PATH_OWNER: FactKind<PathOwner>;
+export declare const PATH_OWNER: FactKind<PathOwner>;
 
 ### .#PATH_REPORT
-declare const PATH_REPORT: FactKind<PathReport>;
+export declare const PATH_REPORT: FactKind<PathReport>;
 
 ### .#PATH_THROUGHPUT
-declare const PATH_THROUGHPUT: FactKind<PathThroughput>;
+export declare const PATH_THROUGHPUT: FactKind<PathThroughput>;
 
 ### .#PATH_TRACE
-declare const PATH_TRACE: FactKind<PathTrace>;
+export declare const PATH_TRACE: FactKind<PathTrace>;
 
 ### .#PDV_QUANTILE
-declare const PDV_QUANTILE = .99;
+export declare const PDV_QUANTILE = .99;
 
 ### .#PROBE_ATTRIBUTES
-declare const PROBE_ATTRIBUTES: {
+export declare const PROBE_ATTRIBUTES: {
   readonly id: "netdiag.probe.id";
   readonly version: "netdiag.probe.version";
   readonly layer: "netdiag.probe.layer";
@@ -2568,19 +2568,19 @@ declare const PROBE_ATTRIBUTES: {
 };
 
 ### .#PROBE_SPAN
-declare const PROBE_SPAN = "probe";
+export declare const PROBE_SPAN = "probe";
 
 ### .#PROBE_TRACER
-declare const PROBE_TRACER = "@mark1russell7/netdiag";
+export declare const PROBE_TRACER = "@mark1russell7/netdiag";
 
 ### .#PacketProtocol
-type PacketProtocol = (typeof PACKET_PROTOCOLS)[number];
+export type PacketProtocol = (typeof PACKET_PROTOCOLS)[number];
 
 ### .#Part
-type Part = (typeof PARTS)[number];
+export type Part = (typeof PARTS)[number];
 
 ### .#PathCapture
-interface PathCapture {
+export interface PathCapture {
   readonly address: string;
   readonly port?: number | undefined;
   readonly protocol?: CaptureProtocol | undefined;
@@ -2594,7 +2594,7 @@ interface PathCapture {
 }
 
 ### .#PathMtu
-interface PathMtu {
+export interface PathMtu {
   readonly address: string;
   readonly outcome: MtuOutcome;
   readonly ceiling: number;
@@ -2605,7 +2605,7 @@ interface PathMtu {
 }
 
 ### .#PathOrigin
-interface PathOrigin {
+export interface PathOrigin {
   readonly address: string;
   readonly outcome: OriginOutcome;
   readonly class?: string | undefined;
@@ -2618,7 +2618,7 @@ interface PathOrigin {
 }
 
 ### .#PathOwner
-interface PathOwner {
+export interface PathOwner {
   readonly address: string;
   readonly outcome: OwnerOutcome;
   readonly class?: string | undefined;
@@ -2628,7 +2628,7 @@ interface PathOwner {
 }
 
 ### .#PathReport
-interface PathReport {
+export interface PathReport {
   readonly address: string;
   readonly outcome: TraceOutcome;
   readonly cycles: number;
@@ -2637,7 +2637,7 @@ interface PathReport {
 }
 
 ### .#PathThroughput
-interface PathThroughput {
+export interface PathThroughput {
   readonly address: string;
   readonly port: number;
   readonly protocol: ThroughputProtocol;
@@ -2658,7 +2658,7 @@ interface PathThroughput {
 }
 
 ### .#PathTrace
-interface PathTrace {
+export interface PathTrace {
   readonly address: string;
   readonly outcome: TraceOutcome;
   readonly maxHops: number;
@@ -2709,7 +2709,7 @@ interface PortFailure {
 }
 
 ### .#PortLedger
-type PortLedger = ReadonlyMap<string, ReadonlySet<number>>;
+export type PortLedger = ReadonlyMap<string, ReadonlySet<number>>;
 
 ### .#PortVerdict
 interface PortVerdict {
@@ -2727,10 +2727,10 @@ interface PortVisit {
 }
 
 ### .#Prediction
-type Prediction = Distribution | Expectation;
+export type Prediction = Distribution | Expectation;
 
 ### .#Probe
-interface Probe<I, R> {
+export interface Probe<I, R> {
   readonly id: string;
   readonly version: string;
   readonly summary: string;
@@ -2745,22 +2745,22 @@ interface Probe<I, R> {
 }
 
 ### .#ProbeChoice
-interface ProbeChoice {
+export interface ProbeChoice {
   readonly candidate: Candidate;
   readonly gain: number;
 }
 
 ### .#ProbeContext
-interface ProbeContext {
+export interface ProbeContext {
   readonly clock: Clock;
   readonly signal: AbortSignal;
 }
 
 ### .#ProbeMode
-type ProbeMode = "active" | "passive";
+export type ProbeMode = "active" | "passive";
 
 ### .#ProbeOutcome
-type ProbeOutcome<R> = {
+export type ProbeOutcome<R> = {
   readonly status: "done";
   readonly time: FactTime;
   readonly raw: R;
@@ -2783,7 +2783,7 @@ type ProbeOutcome<R> = {
 };
 
 ### .#ProbeValue
-interface ProbeValue {
+export interface ProbeValue {
   readonly candidate: Candidate;
   readonly after: number;
   readonly price: number;
@@ -2791,43 +2791,43 @@ interface ProbeValue {
 }
 
 ### .#RDAP_BOOTSTRAP
-declare const RDAP_BOOTSTRAP: Readonly<Record<AddressFamily, string>>;
+export declare const RDAP_BOOTSTRAP: Readonly<Record<AddressFamily, string>>;
 
 ### .#RDAP_DNS_BOOTSTRAP
-declare const RDAP_DNS_BOOTSTRAP = "https://data.iana.org/rdap/dns.json";
+export declare const RDAP_DNS_BOOTSTRAP = "https://data.iana.org/rdap/dns.json";
 
 ### .#RDAP_DOMAIN_REGISTRIES
-declare const RDAP_DOMAIN_REGISTRIES: readonly string[];
+export declare const RDAP_DOMAIN_REGISTRIES: readonly string[];
 
 ### .#RDAP_REGISTRIES
-declare const RDAP_REGISTRIES: readonly string[];
+export declare const RDAP_REGISTRIES: readonly string[];
 
 ### .#REACHES
-declare const REACHES: readonly Reach[];
+export declare const REACHES: readonly Reach[];
 
 ### .#RECORD_TYPES
-declare const RECORD_TYPES: readonly ["A", "AAAA"];
+export declare const RECORD_TYPES: readonly ["A", "AAAA"];
 
 ### .#RECOVERY_SPAN
 export declare const RECOVERY_SPAN = "netdiag recovery";
 
 ### .#REGISTRATION_OUTCOMES
-declare const REGISTRATION_OUTCOMES: readonly ["found", "unregistered", "unlisted", "failed"];
+export declare const REGISTRATION_OUTCOMES: readonly ["found", "unregistered", "unlisted", "failed"];
 
 ### .#REGISTRATION_PROBE_ID
 export declare const REGISTRATION_PROBE_ID = "rdap.registration";
 
 ### .#RTO_ALPHA
-declare const RTO_ALPHA: number;
+export declare const RTO_ALPHA: number;
 
 ### .#RTO_BETA
-declare const RTO_BETA: number;
+export declare const RTO_BETA: number;
 
 ### .#RTO_K
-declare const RTO_K = 4;
+export declare const RTO_K = 4;
 
 ### .#RangeGrant
-interface RangeGrant {
+export interface RangeGrant {
   readonly kind: "range";
   readonly cidr: string;
   readonly basis: GrantBasis;
@@ -2835,19 +2835,19 @@ interface RangeGrant {
 }
 
 ### .#RankOptions
-interface RankOptions {
+export interface RankOptions {
   readonly top?: number | undefined;
 }
 
 ### .#RdapBootstrap
-interface RdapBootstrap {
+export interface RdapBootstrap {
   readonly family: AddressFamily;
   readonly publication?: string | undefined;
   readonly services: readonly RdapService[];
 }
 
 ### .#RdapExchange
-interface RdapExchange {
+export interface RdapExchange {
   readonly url: string;
   readonly status?: number | undefined;
   readonly location?: string | undefined;
@@ -2856,17 +2856,17 @@ interface RdapExchange {
 }
 
 ### .#RdapGet
-type RdapGet = (request: RdapRequest, signal: AbortSignal) => Promise<RdapReply>;
+export type RdapGet = (request: RdapRequest, signal: AbortSignal) => Promise<RdapReply>;
 
 ### .#RdapReply
-interface RdapReply {
+export interface RdapReply {
   readonly status: number;
   readonly headers: Readonly<Record<string, string>>;
   readonly body: string;
 }
 
 ### .#RdapRequest
-interface RdapRequest {
+export interface RdapRequest {
   readonly host: string;
   readonly url: string;
   readonly headers: Readonly<Record<string, string>>;
@@ -2874,35 +2874,35 @@ interface RdapRequest {
 }
 
 ### .#RdapService
-interface RdapService {
+export interface RdapService {
   readonly ranges: readonly Cidr[];
   readonly urls: readonly string[];
 }
 
 ### .#Reach
-type Reach = "shared" | "upstream" | "target";
+export type Reach = "shared" | "upstream" | "target";
 
 ### .#ReachShare
-interface ReachShare {
+export interface ReachShare {
   readonly reach: Reach;
   readonly probability: number;
 }
 
 ### .#ReadOptions
-interface ReadOptions {
+export interface ReadOptions {
   readonly primary?: ((fact: Fact) => boolean) | undefined;
   readonly gateway?: string | undefined;
   readonly history?: HistoryHasher | undefined;
 }
 
 ### .#Reading
-interface Reading {
+export interface Reading {
   readonly evidence: readonly Evidence[];
   readonly skipped: readonly Skipped[];
 }
 
 ### .#RecordType
-type RecordType = (typeof RECORD_TYPES)[number];
+export type RecordType = (typeof RECORD_TYPES)[number];
 
 ### .#RecoveryPort
 interface RecoveryPort {
@@ -2912,7 +2912,7 @@ interface RecoveryPort {
 }
 
 ### .#RegisteredDomain
-interface RegisteredDomain {
+export interface RegisteredDomain {
   readonly domain: string;
   readonly registrar?: string | undefined;
   readonly registrarId?: string | undefined;
@@ -2936,7 +2936,7 @@ interface RegistrationInput {
 }
 
 ### .#RegistrationOutcome
-type RegistrationOutcome = (typeof REGISTRATION_OUTCOMES)[number];
+export type RegistrationOutcome = (typeof REGISTRATION_OUTCOMES)[number];
 
 ### .#RegistrationProbeOptions
 interface RegistrationProbeOptions {
@@ -2959,7 +2959,7 @@ interface RegistrationState {
 }
 
 ### .#ReportHop
-interface ReportHop {
+export interface ReportHop {
   readonly ttl: number;
   readonly address?: string | undefined;
   readonly sent: number;
@@ -2970,7 +2970,7 @@ interface ReportHop {
 }
 
 ### .#RtoEstimate
-interface RtoEstimate {
+export interface RtoEstimate {
   readonly samples: number;
   readonly srttMs: number;
   readonly rttvarMs: number;
@@ -2978,20 +2978,20 @@ interface RtoEstimate {
 }
 
 ### .#RtoOptions
-interface RtoOptions {
+export interface RtoOptions {
   readonly granularityMs?: number | undefined;
   readonly minMs?: number | undefined;
   readonly maxMs?: number | undefined;
 }
 
 ### .#RuledVariant
-interface RuledVariant {
+export interface RuledVariant {
   readonly rule: ActionRule;
   readonly probability: number;
 }
 
 ### .#Runner
-interface Runner {
+export interface Runner {
   readonly origin: ClockOrigin;
   scope(): Scope;
   facts(): readonly Fact[];
@@ -3000,47 +3000,47 @@ interface Runner {
 }
 
 ### .#RunnerOptions
-interface RunnerOptions {
+export interface RunnerOptions {
   readonly scope: Scope;
   readonly clock: Clock;
   readonly wall?: string | undefined;
 }
 
 ### .#SOLE_REGISTRARS
-declare const SOLE_REGISTRARS: Readonly<Record<string, string>>;
+export declare const SOLE_REGISTRARS: Readonly<Record<string, string>>;
 
 ### .#STANDARD_ACTIONS
-declare const STANDARD_ACTIONS: readonly ActionRule[];
+export declare const STANDARD_ACTIONS: readonly ActionRule[];
 
 ### .#STANDARD_CATALOG
-declare const STANDARD_CATALOG: Catalog;
+export declare const STANDARD_CATALOG: Catalog;
 
 ### .#STANDARD_CATALOG_SPEC
-declare const STANDARD_CATALOG_SPEC: CatalogSpec;
+export declare const STANDARD_CATALOG_SPEC: CatalogSpec;
 
 ### .#STANDARD_CONCENTRATIONS
-declare const STANDARD_CONCENTRATIONS: Readonly<Record<string, number>>;
+export declare const STANDARD_CONCENTRATIONS: Readonly<Record<string, number>>;
 
 ### .#STANDARD_FAULTS
-declare const STANDARD_FAULTS: readonly Fault[];
+export declare const STANDARD_FAULTS: readonly Fault[];
 
 ### .#STANDARD_FEATURES
-declare const STANDARD_FEATURES: readonly Feature[];
+export declare const STANDARD_FEATURES: readonly Feature[];
 
 ### .#STANDARD_POLICY
-declare const STANDARD_POLICY: ActionPolicy;
+export declare const STANDARD_POLICY: ActionPolicy;
 
 ### .#STRENGTHS
-declare const STRENGTHS: Readonly<Record<Strength, number>>;
+export declare const STRENGTHS: Readonly<Record<Strength, number>>;
 
 ### .#Scope
-interface Scope {
+export interface Scope {
   readonly grants: readonly Grant[];
   readonly maxPortsPerHost: number;
 }
 
 ### .#ScopeDecision
-type ScopeDecision = {
+export type ScopeDecision = {
   readonly allowed: true;
   readonly grant: Grant;
 } | {
@@ -3049,7 +3049,7 @@ type ScopeDecision = {
 };
 
 ### .#Skipped
-interface Skipped {
+export interface Skipped {
   readonly fact: string;
   readonly reason: string;
 }
@@ -3062,7 +3062,7 @@ interface SoaRecord {
 }
 
 ### .#Step
-type Step = {
+export type Step = {
   readonly kind: "probe";
   readonly probe: ProbeValue;
   readonly choice: ActionChoice;
@@ -3074,80 +3074,80 @@ type Step = {
 };
 
 ### .#StepOptions
-interface StepOptions {
+export interface StepOptions {
   readonly price: number;
   readonly policy?: ActionPolicy | undefined;
 }
 
 ### .#Strength
-type Strength = "sure" | "strong" | "usual" | "weak";
+export type Strength = "sure" | "strong" | "usual" | "weak";
 
 ### .#TCP_CONNECT
-declare const TCP_CONNECT: FactKind<TcpConnect>;
+export declare const TCP_CONNECT: FactKind<TcpConnect>;
 
 ### .#TCP_CONNECT_VALUES
-declare const TCP_CONNECT_VALUES: Readonly<Partial<Record<ConnectOutcome, string>>>;
+export declare const TCP_CONNECT_VALUES: Readonly<Partial<Record<ConnectOutcome, string>>>;
 
 ### .#TCP_PROBE
 export declare const TCP_PROBE: Probe<TcpInput, TcpRaw>;
 
 ### .#TCP_TIME_BINS
-declare const TCP_TIME_BINS: readonly Bin[];
+export declare const TCP_TIME_BINS: readonly Bin[];
 
 ### .#THROUGHPUT_OUTCOMES
-declare const THROUGHPUT_OUTCOMES: readonly ["measured", "refused", "busy", "error"];
+export declare const THROUGHPUT_OUTCOMES: readonly ["measured", "refused", "busy", "error"];
 
 ### .#THROUGHPUT_PROTOCOLS
-declare const THROUGHPUT_PROTOCOLS: readonly ["tcp", "udp"];
+export declare const THROUGHPUT_PROTOCOLS: readonly ["tcp", "udp"];
 
 ### .#TLS_HANDSHAKE
-declare const TLS_HANDSHAKE: FactKind<TlsHandshake>;
+export declare const TLS_HANDSHAKE: FactKind<TlsHandshake>;
 
 ### .#TLS_HANDSHAKE_VALUES
-declare const TLS_HANDSHAKE_VALUES: Readonly<Partial<Record<HandshakeOutcome, string>>>;
+export declare const TLS_HANDSHAKE_VALUES: Readonly<Partial<Record<HandshakeOutcome, string>>>;
 
 ### .#TLS_LOGGED_VALUES
-declare const TLS_LOGGED_VALUES: Readonly<Partial<Record<TransparencyOutcome, string>>>;
+export declare const TLS_LOGGED_VALUES: Readonly<Partial<Record<TransparencyOutcome, string>>>;
 
 ### .#TLS_PROBE
 export declare const TLS_PROBE: Probe<TlsInput, TlsRaw>;
 
 ### .#TLS_RATIO_BINS
-declare const TLS_RATIO_BINS: readonly Bin[];
+export declare const TLS_RATIO_BINS: readonly Bin[];
 
 ### .#TLS_TRANSPARENCY
-declare const TLS_TRANSPARENCY: FactKind<NameTransparency>;
+export declare const TLS_TRANSPARENCY: FactKind<NameTransparency>;
 
 ### .#TLS_TRUST_VALUES
-declare const TLS_TRUST_VALUES: Readonly<Record<Trust, string>>;
+export declare const TLS_TRUST_VALUES: Readonly<Record<Trust, string>>;
 
 ### .#TOOL_KINDS
-declare const TOOL_KINDS: readonly FactKind<unknown>[];
+export declare const TOOL_KINDS: readonly FactKind<unknown>[];
 
 ### .#TRACE_OUTCOMES
-declare const TRACE_OUTCOMES: readonly ["reached", "stopped", "unreachable", "error"];
+export declare const TRACE_OUTCOMES: readonly ["reached", "stopped", "unreachable", "error"];
 
 ### .#TRANSPARENCY_HOST
-declare const TRANSPARENCY_HOST = "crt.sh";
+export declare const TRANSPARENCY_HOST = "crt.sh";
 
 ### .#TRANSPARENCY_OUTCOMES
-declare const TRANSPARENCY_OUTCOMES: readonly ["found", "none", "failed"];
+export declare const TRANSPARENCY_OUTCOMES: readonly ["found", "none", "failed"];
 
 ### .#TRANSPARENCY_PROBE_ID
-declare const TRANSPARENCY_PROBE_ID = "ct.search";
+export declare const TRANSPARENCY_PROBE_ID = "ct.search";
 
 ### .#TRUSTS
-declare const TRUSTS: readonly ["public", "private", "none"];
+export declare const TRUSTS: readonly ["public", "private", "none"];
 
 ### .#Target
-interface Target {
+export interface Target {
   readonly host: string;
   readonly kind: HostKind;
   readonly port?: number | undefined;
 }
 
 ### .#TcpConnect
-interface TcpConnect {
+export interface TcpConnect {
   readonly address: string;
   readonly port: number;
   readonly family: 4 | 6;
@@ -3180,7 +3180,7 @@ interface TcpRaw {
 }
 
 ### .#ThroughputInterval
-interface ThroughputInterval {
+export interface ThroughputInterval {
   readonly startMs: number;
   readonly endMs: number;
   readonly bytes: number;
@@ -3192,13 +3192,13 @@ interface ThroughputInterval {
 }
 
 ### .#ThroughputOutcome
-type ThroughputOutcome = (typeof THROUGHPUT_OUTCOMES)[number];
+export type ThroughputOutcome = (typeof THROUGHPUT_OUTCOMES)[number];
 
 ### .#ThroughputProtocol
-type ThroughputProtocol = (typeof THROUGHPUT_PROTOCOLS)[number];
+export type ThroughputProtocol = (typeof THROUGHPUT_PROTOCOLS)[number];
 
 ### .#TlsCertificate
-interface TlsCertificate {
+export interface TlsCertificate {
   readonly subject: string;
   readonly issuer: string;
   readonly issuerOrganization?: string | undefined;
@@ -3215,7 +3215,7 @@ interface TlsCertificate {
 }
 
 ### .#TlsHandshake
-interface TlsHandshake {
+export interface TlsHandshake {
   readonly address: string;
   readonly port: number;
   readonly servername?: string | undefined;
@@ -3263,7 +3263,7 @@ interface TlsRaw {
 }
 
 ### .#TraceHop
-interface TraceHop {
+export interface TraceHop {
   readonly ttl: number;
   readonly addresses: readonly string[];
   readonly sent: number;
@@ -3273,35 +3273,35 @@ interface TraceHop {
 }
 
 ### .#TraceOutcome
-type TraceOutcome = (typeof TRACE_OUTCOMES)[number];
+export type TraceOutcome = (typeof TRACE_OUTCOMES)[number];
 
 ### .#TransparencyDecision
-type TransparencyDecision = {
+export type TransparencyDecision = {
   readonly next: URL;
 } | {
   readonly transparency: NameTransparency;
 };
 
 ### .#TransparencyInput
-interface TransparencyInput {
+export interface TransparencyInput {
   readonly names: readonly string[];
 }
 
 ### .#TransparencyOutcome
-type TransparencyOutcome = (typeof TRANSPARENCY_OUTCOMES)[number];
+export type TransparencyOutcome = (typeof TRANSPARENCY_OUTCOMES)[number];
 
 ### .#TransparencyProbeOptions
-interface TransparencyProbeOptions {
+export interface TransparencyProbeOptions {
   readonly maxBody?: number | undefined;
 }
 
 ### .#TransparencyRaw
-interface TransparencyRaw {
+export interface TransparencyRaw {
   readonly exchanges: readonly RdapExchange[];
 }
 
 ### .#Trust
-type Trust = (typeof TRUSTS)[number];
+export type Trust = (typeof TRUSTS)[number];
 
 ### .#TxtAnswer
 interface TxtAnswer {
@@ -3323,26 +3323,26 @@ interface TxtQuery {
 type TxtResolve = (query: TxtQuery, signal: AbortSignal) => Promise<TxtAnswer>;
 
 ### .#UNKNOWN
-declare const UNKNOWN = "unknown";
+export declare const UNKNOWN = "unknown";
 
 ### .#VISIT_RECORDS
 export declare const VISIT_RECORDS: readonly RecordType[];
 
 ### .#VISIT_ROLES
-declare const VISIT_ROLES: readonly ["target", "reference", "gateway", "local"];
+export declare const VISIT_ROLES: readonly ["target", "reference", "gateway", "local"];
 
 ### .#ValueOf
-type ValueOf<K> = K extends FactKind<infer V> ? V : never;
+export type ValueOf<K> = K extends FactKind<infer V> ? V : never;
 
 ### .#VisitHost
-interface VisitHost {
+export interface VisitHost {
   readonly host: string;
   readonly port?: number | undefined;
   readonly history?: HostHistory | undefined;
 }
 
 ### .#VisitInput
-interface VisitInput {
+export interface VisitInput {
   readonly target: VisitHost;
   readonly references?: readonly VisitHost[] | undefined;
   readonly gateway?: string | undefined;
@@ -3391,16 +3391,16 @@ interface VisitProbes {
 }
 
 ### .#VisitResolver
-interface VisitResolver {
+export interface VisitResolver {
   readonly address: string;
   readonly port?: number | undefined;
 }
 
 ### .#VisitRole
-type VisitRole = (typeof VISIT_ROLES)[number];
+export type VisitRole = (typeof VISIT_ROLES)[number];
 
 ### .#VisitStep
-type VisitStep = {
+export type VisitStep = {
   readonly kind: "fact";
   readonly role: VisitRole;
   readonly host: string;
@@ -3416,53 +3416,53 @@ type VisitStep = {
 export declare const WEB_SCHEMES: Readonly<Record<string, "http" | "https">>;
 
 ### .#WHOIS_IANA
-declare const WHOIS_IANA = "whois.iana.org";
+export declare const WHOIS_IANA = "whois.iana.org";
 
 ### .#WHOIS_PORT
-declare const WHOIS_PORT = 43;
+export declare const WHOIS_PORT = 43;
 
 ### .#WHOIS_PROBE_ID
-declare const WHOIS_PROBE_ID = "whois.registration";
+export declare const WHOIS_PROBE_ID = "whois.registration";
 
 ### .#WHOIS_SERVERS
-declare const WHOIS_SERVERS: readonly string[];
+export declare const WHOIS_SERVERS: readonly string[];
 
 ### .#WIFI_BANDS
-declare const WIFI_BANDS: readonly ["2.4", "5", "6"];
+export declare const WIFI_BANDS: readonly ["2.4", "5", "6"];
 
 ### .#WIFI_CHANGE_KINDS
-declare const WIFI_CHANGE_KINDS: readonly ["roam", "network", "channel", "drop", "join"];
+export declare const WIFI_CHANGE_KINDS: readonly ["roam", "network", "channel", "drop", "join"];
 
 ### .#WIFI_FLOOR_DBM
-declare const WIFI_FLOOR_DBM = -120;
+export declare const WIFI_FLOOR_DBM = -120;
 
 ### .#WIFI_INTERFACES
-declare const WIFI_INTERFACES: FactKind<WifiInterfaces>;
+export declare const WIFI_INTERFACES: FactKind<WifiInterfaces>;
 
 ### .#WIFI_LINK
-declare const WIFI_LINK: FactKind<WifiLink>;
+export declare const WIFI_LINK: FactKind<WifiLink>;
 
 ### .#WIFI_SIGNAL_BINS
-declare const WIFI_SIGNAL_BINS: readonly Bin[];
+export declare const WIFI_SIGNAL_BINS: readonly Bin[];
 
 ### .#WIFI_STATES
-declare const WIFI_STATES: readonly ["connected", "disconnected", "off"];
+export declare const WIFI_STATES: readonly ["connected", "disconnected", "off"];
 
 ### .#WIFI_WIDTHS
-declare const WIFI_WIDTHS: readonly [20, 40, 80, 160, 320];
+export declare const WIFI_WIDTHS: readonly [20, 40, 80, 160, 320];
 
 ### .#WaitOn
-type WaitOn = "network" | "resolver" | "upstream";
+export type WaitOn = "network" | "resolver" | "upstream";
 
 ### .#WhoisDecision
-type WhoisDecision = {
+export type WhoisDecision = {
   readonly next: WhoisRequest;
 } | {
   readonly registration: DomainRegistration;
 };
 
 ### .#WhoisExchange
-interface WhoisExchange {
+export interface WhoisExchange {
   readonly host: string;
   readonly query: string;
   readonly reply?: string | undefined;
@@ -3470,26 +3470,26 @@ interface WhoisExchange {
 }
 
 ### .#WhoisInput
-interface WhoisInput {
+export interface WhoisInput {
   readonly names: readonly string[];
   readonly servers?: readonly string[] | undefined;
 }
 
 ### .#WhoisProbeOptions
-interface WhoisProbeOptions {
+export interface WhoisProbeOptions {
   readonly maxReply?: number | undefined;
 }
 
 ### .#WhoisQuery
-type WhoisQuery = (request: WhoisRequest, signal: AbortSignal) => Promise<string>;
+export type WhoisQuery = (request: WhoisRequest, signal: AbortSignal) => Promise<string>;
 
 ### .#WhoisRaw
-interface WhoisRaw {
+export interface WhoisRaw {
   readonly exchanges: readonly WhoisExchange[];
 }
 
 ### .#WhoisRead
-type WhoisRead = {
+export type WhoisRead = {
   readonly kind: "absent";
 } | {
   readonly kind: "record";
@@ -3499,7 +3499,7 @@ type WhoisRead = {
 };
 
 ### .#WhoisRecord
-interface WhoisRecord {
+export interface WhoisRecord {
   readonly domain?: string | undefined;
   readonly registrar?: string | undefined;
   readonly registered?: string | undefined;
@@ -3508,33 +3508,33 @@ interface WhoisRecord {
 }
 
 ### .#WhoisRequest
-interface WhoisRequest {
+export interface WhoisRequest {
   readonly host: string;
   readonly query: string;
   readonly what: string;
 }
 
 ### .#WhoisState
-interface WhoisState {
+export interface WhoisState {
   readonly find: (host: string, query: string) => WhoisExchange | undefined;
   readonly servers: ReadonlySet<string>;
 }
 
 ### .#WifiBand
-type WifiBand = (typeof WIFI_BANDS)[number];
+export type WifiBand = (typeof WIFI_BANDS)[number];
 
 ### .#WifiChange
-interface WifiChange {
+export interface WifiChange {
   readonly kind: WifiChangeKind;
   readonly at: number;
   readonly fact: string;
 }
 
 ### .#WifiChangeKind
-type WifiChangeKind = (typeof WIFI_CHANGE_KINDS)[number];
+export type WifiChangeKind = (typeof WIFI_CHANGE_KINDS)[number];
 
 ### .#WifiChanges
-interface WifiChanges {
+export interface WifiChanges {
   readonly interface: string;
   readonly samples: number;
   readonly changes: readonly WifiChange[];
@@ -3543,12 +3543,12 @@ interface WifiChanges {
 }
 
 ### .#WifiInterfaces
-interface WifiInterfaces {
+export interface WifiInterfaces {
   readonly interfaces: readonly string[];
 }
 
 ### .#WifiLink
-interface WifiLink {
+export interface WifiLink {
   readonly interface: string;
   readonly state: WifiState;
   readonly ssid?: string | undefined;
@@ -3565,7 +3565,7 @@ interface WifiLink {
 }
 
 ### .#WifiSignalSummary
-interface WifiSignalSummary {
+export interface WifiSignalSummary {
   readonly samples: number;
   readonly minDbm: number;
   readonly medianDbm: number;
@@ -3574,10 +3574,10 @@ interface WifiSignalSummary {
 }
 
 ### .#WifiState
-type WifiState = (typeof WIFI_STATES)[number];
+export type WifiState = (typeof WIFI_STATES)[number];
 
 ### .#ZONE_OUTCOMES
-declare const ZONE_OUTCOMES: readonly ["found", "failed"];
+export declare const ZONE_OUTCOMES: readonly ["found", "failed"];
 
 ### .#ZONE_PROBE_ID
 export declare const ZONE_PROBE_ID = "dns.zone";
@@ -3616,7 +3616,7 @@ interface ZoneLookup {
 }
 
 ### .#ZoneOutcome
-type ZoneOutcome = (typeof ZONE_OUTCOMES)[number];
+export type ZoneOutcome = (typeof ZONE_OUTCOMES)[number];
 
 ### .#ZoneQuery
 interface ZoneQuery {
@@ -3649,115 +3649,115 @@ interface ZoneStep {
 }
 
 ### .#ackSamples
-declare function ackSamples(capture: PathCapture): number[];
+export declare function ackSamples(capture: PathCapture): number[];
 
 ### .#actionCost
-declare function actionCost(catalog: Catalog, rule: ActionRule, kind: ActionKind, costs: ActionCosts): number;
+export declare function actionCost(catalog: Catalog, rule: ActionRule, kind: ActionKind, costs: ActionCosts): number;
 
 ### .#addressBytes
-declare function addressBytes(address: string): number[] | undefined;
+export declare function addressBytes(address: string): number[] | undefined;
 
 ### .#addressClass
-declare function addressClass(address: string): AddressClass | undefined;
+export declare function addressClass(address: string): AddressClass | undefined;
 
 ### .#addressFamily
-declare function addressFamily(address: string): AddressFamily | undefined;
+export declare function addressFamily(address: string): AddressFamily | undefined;
 
 ### .#addressKind
-declare function addressKind(address: string): "public" | "private" | undefined;
+export declare function addressKind(address: string): "public" | "private" | undefined;
 
 ### .#alikeBand
-declare function alikeBand(records: readonly LabRecord[]): AlikeBand;
+export declare function alikeBand(records: readonly LabRecord[]): AlikeBand;
 
 ### .#alikeCauses
-declare function alikeCauses(catalog: Catalog, diagnosis: Diagnosis, cause: string, epsilon?: number): readonly string[];
+export declare function alikeCauses(catalog: Catalog, diagnosis: Diagnosis, cause: string, epsilon?: number): readonly string[];
 
 ### .#alikeDistance
-declare function alikeDistance(catalog: Catalog, diagnosis: Diagnosis, first: string, second: string): number;
+export declare function alikeDistance(catalog: Catalog, diagnosis: Diagnosis, first: string, second: string): number;
 
 ### .#alikeMargin
-declare function alikeMargin(catalog: Catalog, diagnosis: Diagnosis, cause: string, epsilon?: number): AlikeMargin | undefined;
+export declare function alikeMargin(catalog: Catalog, diagnosis: Diagnosis, cause: string, epsilon?: number): AlikeMargin | undefined;
 
 ### .#bandProblems
-declare function bandProblems(band: AlikeBand, epsilon?: number, margin?: number): string[];
+export declare function bandProblems(band: AlikeBand, epsilon?: number, margin?: number): string[];
 
 ### .#bandwidthOf
-declare function bandwidthOf(capture: PathCapture): BandwidthEstimate | undefined;
+export declare function bandwidthOf(capture: PathCapture): BandwidthEstimate | undefined;
 
 ### .#binOf
-declare function binOf(bins: readonly Bin[], x: number): string;
+export declare function binOf(bins: readonly Bin[], x: number): string;
 
 ### .#canonicalAddress
-declare function canonicalAddress(address: string): string;
+export declare function canonicalAddress(address: string): string;
 
 ### .#canonicalHost
-declare function canonicalHost(host: string): string;
+export declare function canonicalHost(host: string): string;
 
 ### .#causeVariants
-declare function causeVariants(cause: Cause): readonly CauseVariant[];
+export declare function causeVariants(cause: Cause): readonly CauseVariant[];
 
 ### .#certProblem
 export declare function certProblem(code: string): CertProblem;
 
 ### .#checkActions
-declare function checkActions(catalog: Catalog, rules: readonly ActionRule[]): string[];
+export declare function checkActions(catalog: Catalog, rules: readonly ActionRule[]): string[];
 
 ### .#checkPolicy
-declare function checkPolicy(policy: ActionPolicy): string[];
+export declare function checkPolicy(policy: ActionPolicy): string[];
 
 ### .#chooseAction
-declare function chooseAction(catalog: Catalog, diagnosis: Diagnosis, rules: readonly ActionRule[], policy?: ActionPolicy): ActionChoice;
+export declare function chooseAction(catalog: Catalog, diagnosis: Diagnosis, rules: readonly ActionRule[], policy?: ActionPolicy): ActionChoice;
 
 ### .#chooseByCost
-declare function chooseByCost(catalog: Catalog, variants: readonly RuledVariant[], costs: ActionCosts): ActionChoice;
+export declare function chooseByCost(catalog: Catalog, variants: readonly RuledVariant[], costs: ActionCosts): ActionChoice;
 
 ### .#chooseStep
-declare function chooseStep(catalog: Catalog, diagnosis: Diagnosis, rules: readonly ActionRule[], candidates: readonly Candidate[], options: StepOptions): Step;
+export declare function chooseStep(catalog: Catalog, diagnosis: Diagnosis, rules: readonly ActionRule[], candidates: readonly Candidate[], options: StepOptions): Step;
 
 ### .#cidrContains
-declare function cidrContains(cidr: Cidr, address: string): boolean;
+export declare function cidrContains(cidr: Cidr, address: string): boolean;
 
 ### .#cidrSet
-declare function cidrSet(ranges: readonly Cidr[]): CidrSet;
+export declare function cidrSet(ranges: readonly Cidr[]): CidrSet;
 
 ### .#compileCatalog
-declare function compileCatalog(spec: CatalogSpec): Result<Catalog, string[]>;
+export declare function compileCatalog(spec: CatalogSpec): Result<Catalog, string[]>;
 
 ### .#connectOutcome
 export declare function connectOutcome(code: string | undefined): ConnectOutcome;
 
 ### .#createRunner
-declare function createRunner(options: RunnerOptions): Runner;
+export declare function createRunner(options: RunnerOptions): Runner;
 
 ### .#decideRegistration
 export declare function decideRegistration(name: string, state: RegistrationState): RegistrationDecision;
 
 ### .#decideScope
-declare function decideScope(scope: Scope, peer: Target, ledger?: PortLedger): ScopeDecision;
+export declare function decideScope(scope: Scope, peer: Target, ledger?: PortLedger): ScopeDecision;
 
 ### .#decideTransparency
-declare function decideTransparency(name: string, find: (url: string) => RdapExchange | undefined): TransparencyDecision;
+export declare function decideTransparency(name: string, find: (url: string) => RdapExchange | undefined): TransparencyDecision;
 
 ### .#decideWhois
-declare function decideWhois(name: string, state: WhoisState): WhoisDecision;
+export declare function decideWhois(name: string, state: WhoisState): WhoisDecision;
 
 ### .#decideZone
 export declare function decideZone(name: string, steps: readonly ZoneStep[]): ZoneDecision;
 
 ### .#defineFactKind
-declare function defineFactKind<V>(spec: FactKind<V>): FactKind<V>;
+export declare function defineFactKind<V>(spec: FactKind<V>): FactKind<V>;
 
 ### .#defineProbe
-declare function defineProbe<I, R>(probe: Probe<I, R>): Probe<I, R>;
+export declare function defineProbe<I, R>(probe: Probe<I, R>): Probe<I, R>;
 
 ### .#delayMetrics
-declare function delayMetrics(delaysMs: readonly number[]): DelayMetrics | undefined;
+export declare function delayMetrics(delaysMs: readonly number[]): DelayMetrics | undefined;
 
 ### .#describeOutcome
 export declare function describeOutcome(outcome: ProbeOutcome<unknown>): string;
 
 ### .#diagnose
-declare function diagnose(catalog: Catalog, evidence: readonly Evidence[]): Diagnosis;
+export declare function diagnose(catalog: Catalog, evidence: readonly Evidence[]): Diagnosis;
 
 ### .#diagnosisPort
 export declare function diagnosisPort(options: DiagnosisPortOptions): RecoveryPort;
@@ -3769,103 +3769,103 @@ export declare function dnsBootstrapOf(exchange: RdapExchange | undefined): DnsB
 export declare function dnsOutcome(code: string | undefined): DnsOutcome;
 
 ### .#dnsServiceFor
-declare function dnsServiceFor(bootstrap: DnsBootstrap, name: string): DnsServiceMatch | undefined;
+export declare function dnsServiceFor(bootstrap: DnsBootstrap, name: string): DnsServiceMatch | undefined;
 
 ### .#domainQuery
-declare function domainQuery(base: URL, name: string): URL;
+export declare function domainQuery(base: URL, name: string): URL;
 
 ### .#echoMetrics
-declare function echoMetrics(echo: IcmpEcho): EchoMetrics;
+export declare function echoMetrics(echo: IcmpEcho): EchoMetrics;
 
 ### .#estimateAttributes
 export declare function estimateAttributes(estimate: Estimate, role?: VisitRole): Attributes;
 
 ### .#estimatesOf
-declare function estimatesOf(fact: Fact): readonly Estimate[];
+export declare function estimatesOf(fact: Fact): readonly Estimate[];
 
 ### .#expand
-declare function expand(feature: Feature, prediction: Prediction): Result<Distribution, string[]>;
+export declare function expand(feature: Feature, prediction: Prediction): Result<Distribution, string[]>;
 
 ### .#explain
-declare function explain(catalog: Catalog, evidence: readonly Evidence[], hypothesis: string, versus?: string): Contribution[];
+export declare function explain(catalog: Catalog, evidence: readonly Evidence[], hypothesis: string, versus?: string): Contribution[];
 
 ### .#factsOf
-declare function factsOf<V>(kind: FactKind<V>, facts: readonly Fact[]): Fact<V>[];
+export declare function factsOf<V>(kind: FactKind<V>, facts: readonly Fact[]): Fact<V>[];
 
 ### .#featuresOf
-declare function featuresOf(kinds: readonly string[], options?: FeaturesOptions): string[];
+export declare function featuresOf(kinds: readonly string[], options?: FeaturesOptions): string[];
 
 ### .#formatCidr
-declare function formatCidr(cidr: Cidr): string;
+export declare function formatCidr(cidr: Cidr): string;
 
 ### .#formatTarget
-declare function formatTarget(t: Target): string;
+export declare function formatTarget(t: Target): string;
 
 ### .#grantProblems
-declare function grantProblems(grant: Grant): string[];
+export declare function grantProblems(grant: Grant): string[];
 
 ### .#handshakeOutcome
 export declare function handshakeOutcome(thrown: unknown, expired: boolean): HandshakeOutcome;
 
 ### .#harmOf
-declare function harmOf(catalog: Catalog, rule: ActionRule): readonly ActionKind[];
+export declare function harmOf(catalog: Catalog, rule: ActionRule): readonly ActionKind[];
 
 ### .#harmfulOf
-declare function harmfulOf(catalog: Catalog, rule: ActionRule): readonly ActionKind[];
+export declare function harmfulOf(catalog: Catalog, rule: ActionRule): readonly ActionKind[];
 
 ### .#historyKey
-declare function historyKey<V>(spec: HistoryKeySpec<V>): HistoryKey;
+export declare function historyKey<V>(spec: HistoryKeySpec<V>): HistoryKey;
 
 ### .#historyOf
-declare function historyOf(steps: readonly VisitStep[], options: HistoryOptions): ReadonlyMap<string, HostHistory>;
+export declare function historyOf(steps: readonly VisitStep[], options: HistoryOptions): ReadonlyMap<string, HostHistory>;
 
 ### .#historyProbe
 export declare function historyProbe(keys?: readonly HistoryKey[]): Probe<HistoryInput, HistoryRaw>;
 
 ### .#hostKind
-declare function hostKind(host: string): HostKind;
+export declare function hostKind(host: string): HostKind;
 
 ### .#httpProbe
 export declare function httpProbe(options?: TlsProbeOptions): Probe<HttpInput, HttpRaw>;
 
 ### .#identitiesOf
-declare function identitiesOf(name: string): readonly string[];
+export declare function identitiesOf(name: string): readonly string[];
 
 ### .#interfaceOf
 export declare function interfaceOf(interfaces: readonly LinkInterface[], gateway: string): string | undefined;
 
 ### .#ipVersion
-declare function ipVersion(text: string): 0 | 4 | 6;
+export declare function ipVersion(text: string): 0 | 4 | 6;
 
 ### .#ipdv
-declare function ipdv(delaysMs: readonly number[]): number[];
+export declare function ipdv(delaysMs: readonly number[]): number[];
 
 ### .#isFactOf
-declare function isFactOf<V>(kind: FactKind<V>, fact: Fact): fact is Fact<V>;
+export declare function isFactOf<V>(kind: FactKind<V>, fact: Fact): fact is Fact<V>;
 
 ### .#isLayer
-declare function isLayer(value: unknown): value is Layer;
+export declare function isLayer(value: unknown): value is Layer;
 
 ### .#isLocalName
-declare function isLocalName(name: string): boolean;
+export declare function isLocalName(name: string): boolean;
 
 ### .#kindProbabilities
-declare function kindProbabilities(variants: readonly RuledVariant[]): Partial<Record<ActionKind, number>>;
+export declare function kindProbabilities(variants: readonly RuledVariant[]): Partial<Record<ActionKind, number>>;
 
 ### .#labBars
-declare function labBars(scores: readonly LabRecalls[], options?: LabBarsOptions): Result<LabBars, string[]>;
+export declare function labBars(scores: readonly LabRecalls[], options?: LabBarsOptions): Result<LabBars, string[]>;
 
 ### .#labGate
-declare function labGate(score: LabRecalls, bars: LabBars): Result<LabGate, string[]>;
+export declare function labGate(score: LabRecalls, bars: LabBars): Result<LabGate, string[]>;
 
 ### .#labRecordOf
-declare function labRecordOf(catalog: Catalog, caseId: string, truth: string, diagnosis: Diagnosis, epsilon?: number): Result<LabRecord, string>;
+export declare function labRecordOf(catalog: Catalog, caseId: string, truth: string, diagnosis: Diagnosis, epsilon?: number): Result<LabRecord, string>;
 
 ### .#largePacketsLost
 export declare function largePacketsLost(facts: readonly Fact[]): boolean;
 
 ### .#layerRank
-declare function layerRank(layer: Layer): number;
+export declare function layerRank(layer: Layer): number;
 
 ### .#linkProbe
 export declare function linkProbe(read?: () => InterfaceTable): Probe<LinkInput, LinkRaw>;
@@ -3874,40 +3874,40 @@ export declare function linkProbe(read?: () => InterfaceTable): Probe<LinkInput,
 export declare function linkStateOf(interfaces: readonly LinkInterface[], gateway?: string): LinkState;
 
 ### .#lookupGrants
-declare function lookupGrants(reason: string): HostGrant[];
+export declare function lookupGrants(reason: string): HostGrant[];
 
 ### .#lookupNames
 export declare function lookupNames(input: NamesInput, options: NamesOptions): Promise<NamesReport>;
 
 ### .#lossNetworks
-declare function lossNetworks(start: LossStart, owners: readonly PathOwner[], origins?: readonly PathOrigin[]): LossNetwork[];
+export declare function lossNetworks(start: LossStart, owners: readonly PathOwner[], origins?: readonly PathOrigin[]): LossNetwork[];
 
 ### .#lossOf
-declare function lossOf(sent: number, received: number): LossEstimate | undefined;
+export declare function lossOf(sent: number, received: number): LossEstimate | undefined;
 
 ### .#lossOrigins
-declare function lossOrigins(facts: readonly Fact[], level?: number): LossOrigin[];
+export declare function lossOrigins(facts: readonly Fact[], level?: number): LossOrigin[];
 
 ### .#lossStart
-declare function lossStart(report: PathReport, level?: number): LossStart | undefined;
+export declare function lossStart(report: PathReport, level?: number): LossStart | undefined;
 
 ### .#machineHasher
 export declare function machineHasher(key: Uint8Array): HistoryHasher;
 
 ### .#mtuOf
-declare function mtuOf(address: string, tries: readonly MtuTry[], bounds: MtuBounds): PathMtu;
+export declare function mtuOf(address: string, tries: readonly MtuTry[], bounds: MtuBounds): PathMtu;
 
 ### .#nameRecords
 export declare function nameRecords(names: readonly string[], facts: readonly Fact[]): NameRecord[];
 
 ### .#namedGrant
-declare function namedGrant(t: Target, note?: string): Grant;
+export declare function namedGrant(t: Target, note?: string): Grant;
 
 ### .#networkQuery
-declare function networkQuery(base: URL, address: string): URL;
+export declare function networkQuery(base: URL, address: string): URL;
 
 ### .#nextMtuSize
-declare function nextMtuSize(tries: readonly MtuTry[], bounds: MtuBounds): number | undefined;
+export declare function nextMtuSize(tries: readonly MtuTry[], bounds: MtuBounds): number | undefined;
 
 ### .#nodeResolveTxt
 export declare const nodeResolveTxt: TxtResolve;
@@ -3916,131 +3916,131 @@ export declare const nodeResolveTxt: TxtResolve;
 export declare const nodeResolveZone: ZoneResolve;
 
 ### .#observe
-declare function observe<V>(kind: FactKind<V>, subject: Target, value: V, time?: FactTime): Observation<V>;
+export declare function observe<V>(kind: FactKind<V>, subject: Target, value: V, time?: FactTime): Observation<V>;
 
 ### .#originProbe
 export declare function originProbe(resolve: TxtResolve): Probe<OriginInput, OriginRaw>;
 
 ### .#originQuery
-declare function originQuery(address: string): string;
+export declare function originQuery(address: string): string;
 
 ### .#ownerProbe
 export declare function ownerProbe(get: RdapGet, options?: OwnerProbeOptions): Probe<OwnerInput, OwnerRaw>;
 
 ### .#packetPairs
-declare function packetPairs(capture: PathCapture): number[];
+export declare function packetPairs(capture: PathCapture): number[];
 
 ### .#parseCidr
-declare function parseCidr(text: string): Result<Cidr, string>;
+export declare function parseCidr(text: string): Result<Cidr, string>;
 
 ### .#parseTarget
-declare function parseTarget(text: string): Result<Target, string>;
+export declare function parseTarget(text: string): Result<Target, string>;
 
 ### .#pdv
-declare function pdv(delaysMs: readonly number[]): number[];
+export declare function pdv(delaysMs: readonly number[]): number[];
 
 ### .#predictive
-declare function predictive(catalog: Catalog, diagnosis: Diagnosis, feature: string, primary: boolean): Distribution;
+export declare function predictive(catalog: Catalog, diagnosis: Diagnosis, feature: string, primary: boolean): Distribution;
 
 ### .#probeBytes
 export declare function probeBytes(id: string, input: unknown): number;
 
 ### .#rankProbes
-declare function rankProbes(catalog: Catalog, diagnosis: Diagnosis, candidates: readonly Candidate[], options?: RankOptions): ProbeChoice[];
+export declare function rankProbes(catalog: Catalog, diagnosis: Diagnosis, candidates: readonly Candidate[], options?: RankOptions): ProbeChoice[];
 
 ### .#readBootstrap
-declare function readBootstrap(text: string, family: AddressFamily): Result<RdapBootstrap, string>;
+export declare function readBootstrap(text: string, family: AddressFamily): Result<RdapBootstrap, string>;
 
 ### .#readDnsBootstrap
-declare function readDnsBootstrap(text: string): Result<DnsBootstrap, string>;
+export declare function readDnsBootstrap(text: string): Result<DnsBootstrap, string>;
 
 ### .#readDomain
-declare function readDomain(text: string): Result<RegisteredDomain, string>;
+export declare function readDomain(text: string): Result<RegisteredDomain, string>;
 
 ### .#readEvidence
-declare function readEvidence(facts: readonly Fact[], options?: ReadOptions): Reading;
+export declare function readEvidence(facts: readonly Fact[], options?: ReadOptions): Reading;
 
 ### .#readFact
-declare function readFact(value: unknown, kinds: readonly FactKind<unknown>[]): Result<Fact, string[]>;
+export declare function readFact(value: unknown, kinds: readonly FactKind<unknown>[]): Result<Fact, string[]>;
 
 ### .#readNetwork
-declare function readNetwork(text: string): Result<OwnerNetwork, string>;
+export declare function readNetwork(text: string): Result<OwnerNetwork, string>;
 
 ### .#readOrigin
-declare function readOrigin(records: readonly (readonly string[])[], address: string): Result<CymruOrigin, string>;
+export declare function readOrigin(records: readonly (readonly string[])[], address: string): Result<CymruOrigin, string>;
 
 ### .#readTransparency
-declare function readTransparency(body: string, identity: string): Result<LoggedCertificates, string>;
+export declare function readTransparency(body: string, identity: string): Result<LoggedCertificates, string>;
 
 ### .#readWhois
-declare function readWhois(reply: string, server: string): WhoisRead;
+export declare function readWhois(reply: string, server: string): WhoisRead;
 
 ### .#recordEstimates
 export declare function recordEstimates(fact: Fact, role?: VisitRole): readonly Estimate[];
 
 ### .#registrationGrants
-declare function registrationGrants(reason: string, registries?: readonly string[]): HostGrant[];
+export declare function registrationGrants(reason: string, registries?: readonly string[]): HostGrant[];
 
 ### .#registrationProbe
 export declare function registrationProbe(get: RdapGet, options?: RegistrationProbeOptions): Probe<RegistrationInput, RegistrationRaw>;
 
 ### .#resolvedGrant
-declare function resolvedGrant(name: string, address: string, factId?: string): RangeGrant;
+export declare function resolvedGrant(name: string, address: string, factId?: string): RangeGrant;
 
 ### .#rfc3550Jitter
-declare function rfc3550Jitter(delaysMs: readonly number[]): number | undefined;
+export declare function rfc3550Jitter(delaysMs: readonly number[]): number | undefined;
 
 ### .#rtoOf
-declare function rtoOf(samplesMs: readonly number[], options?: RtoOptions): RtoEstimate | undefined;
+export declare function rtoOf(samplesMs: readonly number[], options?: RtoOptions): RtoEstimate | undefined;
 
 ### .#ruleOf
-declare function ruleOf(rules: readonly ActionRule[], cause: string, reach?: Reach, degree?: string): ActionRule;
+export declare function ruleOf(rules: readonly ActionRule[], cause: string, reach?: Reach, degree?: string): ActionRule;
 
 ### .#ruledVariants
-declare function ruledVariants(diagnosis: Diagnosis, rules: readonly ActionRule[], calibration?: Calibration): RuledVariant[];
+export declare function ruledVariants(diagnosis: Diagnosis, rules: readonly ActionRule[], calibration?: Calibration): RuledVariant[];
 
 ### .#sameTarget
-declare function sameTarget(a: Target, b: Target): boolean;
+export declare function sameTarget(a: Target, b: Target): boolean;
 
 ### .#scopeOf
-declare function scopeOf(grants: readonly Grant[], options?: {
+export declare function scopeOf(grants: readonly Grant[], options?: {
   readonly maxPortsPerHost?: number;
 }): Result<Scope, string[]>;
 
 ### .#scoreLab
-declare function scoreLab(catalog: Catalog, records: readonly LabRecord[]): Result<LabScore, string[]>;
+export declare function scoreLab(catalog: Catalog, records: readonly LabRecord[]): Result<LabScore, string[]>;
 
 ### .#scoredCause
-declare function scoredCause(record: LabRecord): string;
+export declare function scoredCause(record: LabRecord): string;
 
 ### .#secureBase
-declare function secureBase(service: {
+export declare function secureBase(service: {
   readonly urls: readonly string[];
 }): URL | undefined;
 
 ### .#serviceFor
-declare function serviceFor(bootstrap: RdapBootstrap, address: string): RdapService | undefined;
+export declare function serviceFor(bootstrap: RdapBootstrap, address: string): RdapService | undefined;
 
 ### .#target
-declare function target(host: string, port?: number): Target;
+export declare function target(host: string, port?: number): Target;
 
 ### .#tcpProbe
 export declare function tcpProbe(options?: ConnectOptions): Probe<TcpInput, TcpRaw>;
 
 ### .#temper
-declare function temper(variants: readonly RuledVariant[], calibration: Calibration): RuledVariant[];
+export declare function temper(variants: readonly RuledVariant[], calibration: Calibration): RuledVariant[];
 
 ### .#tlsProbe
 export declare function tlsProbe(options?: TlsProbeOptions): Probe<TlsInput, TlsRaw>;
 
 ### .#transparencyGrants
-declare function transparencyGrants(reason: string): HostGrant[];
+export declare function transparencyGrants(reason: string): HostGrant[];
 
 ### .#transparencyProbe
-declare function transparencyProbe(get: RdapGet, options?: TransparencyProbeOptions): Probe<TransparencyInput, TransparencyRaw>;
+export declare function transparencyProbe(get: RdapGet, options?: TransparencyProbeOptions): Probe<TransparencyInput, TransparencyRaw>;
 
 ### .#transparencyQuery
-declare function transparencyQuery(identity: string): URL;
+export declare function transparencyQuery(identity: string): URL;
 
 ### .#triesOf
 export declare function triesOf(tries: number | undefined): number;
@@ -4058,25 +4058,25 @@ export declare function visitTarget(input: VisitInput, options: VisitOptions): A
 export declare function waitKey(on: WaitOn, input: VisitInput): string;
 
 ### .#whoisExchange
-declare function whoisExchange(query: WhoisQuery, maxReply: number, request: WhoisRequest, signal: AbortSignal): Promise<WhoisExchange>;
+export declare function whoisExchange(query: WhoisQuery, maxReply: number, request: WhoisRequest, signal: AbortSignal): Promise<WhoisExchange>;
 
 ### .#whoisGrants
-declare function whoisGrants(reason: string, servers?: readonly string[]): HostGrant[];
+export declare function whoisGrants(reason: string, servers?: readonly string[]): HostGrant[];
 
 ### .#whoisProbe
-declare function whoisProbe(query: WhoisQuery, options?: WhoisProbeOptions): Probe<WhoisInput, WhoisRaw>;
+export declare function whoisProbe(query: WhoisQuery, options?: WhoisProbeOptions): Probe<WhoisInput, WhoisRaw>;
 
 ### .#whoisServerOf
-declare function whoisServerOf(reply: string): string | undefined;
+export declare function whoisServerOf(reply: string): string | undefined;
 
 ### .#widen
-declare function widen(scope: Scope, grants: readonly Grant[]): Result<Scope, string[]>;
+export declare function widen(scope: Scope, grants: readonly Grant[]): Result<Scope, string[]>;
 
 ### .#wifiChanges
-declare function wifiChanges(facts: readonly Fact<WifiLink>[]): WifiChanges[];
+export declare function wifiChanges(facts: readonly Fact<WifiLink>[]): WifiChanges[];
 
 ### .#wifiSignalOf
-declare function wifiSignalOf(link: WifiLink): number | undefined;
+export declare function wifiSignalOf(link: WifiLink): number | undefined;
 
 ### .#zoneName
 export declare function zoneName(text: string): string | undefined;
@@ -4085,7 +4085,7 @@ export declare function zoneName(text: string): string | undefined;
 export declare function zoneProbe(resolve: ZoneResolve): Probe<ZoneInput, ZoneRaw>;
 
 ### ./tools#AVAILABILITY_TIMEOUT_MS
-declare const AVAILABILITY_TIMEOUT_MS = 5e3;
+export declare const AVAILABILITY_TIMEOUT_MS = 5e3;
 
 ### ./tools#CAPTURE_FIELDS
 export declare const CAPTURE_FIELDS: readonly string[];
@@ -4104,7 +4104,7 @@ interface CaptureInput {
 }
 
 ### ./tools#CommandRunOptions
-interface CommandRunOptions {
+export interface CommandRunOptions {
   readonly args: readonly string[];
   readonly timeout: number;
   readonly signal: AbortSignal;
@@ -4112,7 +4112,7 @@ interface CommandRunOptions {
 }
 
 ### ./tools#CommandRunner
-type CommandRunner = (command: string, options: CommandRunOptions) => Promise<ToolOutput>;
+export type CommandRunner = (command: string, options: CommandRunOptions) => Promise<ToolOutput>;
 
 ### ./tools#DEFAULT_CAPTURE_PACKETS
 export declare const DEFAULT_CAPTURE_PACKETS = 1e3;
@@ -4127,13 +4127,13 @@ export declare const DEFAULT_IPERF3_PORT = 5201;
 export declare const DEFAULT_IPERF3_SECONDS = 10;
 
 ### ./tools#DEFAULT_MTU_COUNT
-declare const DEFAULT_MTU_COUNT = 3;
+export declare const DEFAULT_MTU_COUNT = 3;
 
 ### ./tools#DEFAULT_MTU_WAIT_MS
-declare const DEFAULT_MTU_WAIT_MS = 1e3;
+export declare const DEFAULT_MTU_WAIT_MS = 1e3;
 
 ### ./tools#DEFAULT_PING_WAIT_MS
-declare const DEFAULT_PING_WAIT_MS = 1e3;
+export declare const DEFAULT_PING_WAIT_MS = 1e3;
 
 ### ./tools#DEFAULT_TRACE_HOPS
 export declare const DEFAULT_TRACE_HOPS = 30;
@@ -4145,7 +4145,7 @@ export declare const DEFAULT_TRACE_WAIT_MS = 1e3;
 export declare const DEFAULT_UDP_BITS_PER_SECOND = 1e6;
 
 ### ./tools#ECHO_HEADER_BYTES
-declare const ECHO_HEADER_BYTES: Readonly<Record<AddressFamily, number>>;
+export declare const ECHO_HEADER_BYTES: Readonly<Record<AddressFamily, number>>;
 
 ### ./tools#IPERF3_MIN_VERSION
 export declare const IPERF3_MIN_VERSION: readonly [number, number];
@@ -4154,7 +4154,7 @@ export declare const IPERF3_MIN_VERSION: readonly [number, number];
 export declare const IPERF3_SETUP_MS = 5e3;
 
 ### ./tools#IW_TIMEOUT_MS
-declare const IW_TIMEOUT_MS = 5e3;
+export declare const IW_TIMEOUT_MS = 5e3;
 
 ### ./tools#Iperf3Input
 interface Iperf3Input {
@@ -4183,26 +4183,26 @@ export declare const MAX_IPERF3_SECONDS = 60;
 export declare const MAX_IPERF3_STREAMS = 16;
 
 ### ./tools#MAX_MTU_CEILING
-declare const MAX_MTU_CEILING = 9216;
+export declare const MAX_MTU_CEILING = 9216;
 
 ### ./tools#MAX_MTU_COUNT
-declare const MAX_MTU_COUNT = 10;
+export declare const MAX_MTU_COUNT = 10;
 
 ### ./tools#MAX_TRACE_HOPS
 export declare const MAX_TRACE_HOPS = 64;
 
 ### ./tools#MTR_GRACE_MS
-declare const MTR_GRACE_MS = 5e3;
+export declare const MTR_GRACE_MS = 5e3;
 
 ### ./tools#MtrInput
-interface MtrInput {
+export interface MtrInput {
   readonly address: string;
   readonly cycles?: number | undefined;
   readonly maxHops?: number | undefined;
 }
 
 ### ./tools#MtuInput
-interface MtuInput {
+export interface MtuInput {
   readonly address: string;
   readonly ceiling?: number | undefined;
   readonly count?: number | undefined;
@@ -4210,7 +4210,7 @@ interface MtuInput {
 }
 
 ### ./tools#MtuRaw
-interface MtuRaw {
+export interface MtuRaw {
   readonly platform: string;
   readonly bounds: MtuBounds;
   readonly steps: readonly {
@@ -4222,35 +4222,35 @@ interface MtuRaw {
 }
 
 ### ./tools#NETSH_TIMEOUT_MS
-declare const NETSH_TIMEOUT_MS = 1e4;
+export declare const NETSH_TIMEOUT_MS = 1e4;
 
 ### ./tools#PING6_LAST_WAIT_MS
-declare const PING6_LAST_WAIT_MS = 1e4;
+export declare const PING6_LAST_WAIT_MS = 1e4;
 
 ### ./tools#PING_INTERVAL_MS
-declare const PING_INTERVAL_MS = 200;
+export declare const PING_INTERVAL_MS = 200;
 
 ### ./tools#PingInput
-interface PingInput {
+export interface PingInput {
   readonly address: string;
   readonly count?: number | undefined;
   readonly waitMs?: number | undefined;
 }
 
 ### ./tools#SYSTEM_PROFILER_TIMEOUT_MS
-declare const SYSTEM_PROFILER_TIMEOUT_MS = 3e4;
+export declare const SYSTEM_PROFILER_TIMEOUT_MS = 3e4;
 
 ### ./tools#TOOL_LICENSES
 export declare const TOOL_LICENSES: readonly ToolLicense[];
 
 ### ./tools#TOOL_MARGIN_MS
-declare const TOOL_MARGIN_MS = 3e3;
+export declare const TOOL_MARGIN_MS = 3e3;
 
 ### ./tools#TRACE_QUERIES
 export declare const TRACE_QUERIES = 3;
 
 ### ./tools#ToolCommand
-interface ToolCommand {
+export interface ToolCommand {
   readonly command: string;
   readonly args: readonly string[];
   readonly timeoutMs: number;
@@ -4258,7 +4258,7 @@ interface ToolCommand {
 }
 
 ### ./tools#ToolHost
-interface ToolHost {
+export interface ToolHost {
   readonly platform: string;
   run(command: string, args: readonly string[], options: ToolRunOptions): Promise<ToolOutput>;
 }
@@ -4272,7 +4272,7 @@ interface ToolLicense {
 }
 
 ### ./tools#ToolOutput
-interface ToolOutput {
+export interface ToolOutput {
   readonly exitCode: number;
   readonly stdout: string;
   readonly stderr: string;
@@ -4281,7 +4281,7 @@ interface ToolOutput {
 }
 
 ### ./tools#ToolRaw
-interface ToolRaw extends ToolOutput {
+export interface ToolRaw extends ToolOutput {
   readonly platform: string;
   readonly command: string;
   readonly args: readonly string[];
@@ -4290,7 +4290,7 @@ interface ToolRaw extends ToolOutput {
 }
 
 ### ./tools#ToolRunOptions
-interface ToolRunOptions {
+export interface ToolRunOptions {
   readonly timeoutMs: number;
   readonly signal: AbortSignal;
   readonly env?: Readonly<Record<string, string>> | undefined;
@@ -4307,27 +4307,27 @@ interface TraceInput {
 }
 
 ### ./tools#WIFI_TOOLS
-declare const WIFI_TOOLS: Readonly<Record<string, string>>;
+export declare const WIFI_TOOLS: Readonly<Record<string, string>>;
 
 ### ./tools#WifiChannel
-interface WifiChannel {
+export interface WifiChannel {
   readonly channel: number;
   readonly band: WifiBand;
 }
 
 ### ./tools#WifiInput
-interface WifiInput {
+export interface WifiInput {
   readonly interface?: string | undefined;
 }
 
 ### ./tools#WifiRaw
-interface WifiRaw {
+export interface WifiRaw {
   readonly platform: string;
   readonly runs: readonly ToolRaw[];
 }
 
 ### ./tools#availabilityOf
-declare function availabilityOf(tool: string, output: ToolOutput, version?: RegExp): Availability;
+export declare function availabilityOf(tool: string, output: ToolOutput, version?: RegExp): Availability;
 
 ### ./tools#captureAvailability
 export declare function captureAvailability(host: ToolHost, context: ProbeContext): Promise<Availability>;
@@ -4342,7 +4342,7 @@ export declare function captureFilter(flow: Pick<CaptureInput, "address" | "port
 export declare function captureProbe(host: ToolHost): Probe<CaptureInput, ToolRaw>;
 
 ### ./tools#commandHost
-declare function commandHost(runner: CommandRunner, platform: string): ToolHost;
+export declare function commandHost(runner: CommandRunner, platform: string): ToolHost;
 
 ### ./tools#iperf3Availability
 export declare function iperf3Availability(host: ToolHost, context: ProbeContext): Promise<Availability>;
@@ -4354,28 +4354,28 @@ export declare function iperf3Command(input: Iperf3Input): ToolCommand;
 export declare function iperf3Probe(host: ToolHost): Probe<Iperf3Input, ToolRaw>;
 
 ### ./tools#mtrAvailability
-declare function mtrAvailability(host: ToolHost, context: ProbeContext): Promise<Availability>;
+export declare function mtrAvailability(host: ToolHost, context: ProbeContext): Promise<Availability>;
 
 ### ./tools#mtrCommand
-declare function mtrCommand(platform: string, input: MtrInput): ToolCommand | undefined;
+export declare function mtrCommand(platform: string, input: MtrInput): ToolCommand | undefined;
 
 ### ./tools#mtrProbe
-declare function mtrProbe(host: ToolHost): Probe<MtrInput, ToolRaw>;
+export declare function mtrProbe(host: ToolHost): Probe<MtrInput, ToolRaw>;
 
 ### ./tools#mtuCommand
-declare function mtuCommand(platform: string, input: MtuInput, size: number): ToolCommand | undefined;
+export declare function mtuCommand(platform: string, input: MtuInput, size: number): ToolCommand | undefined;
 
 ### ./tools#mtuProbe
-declare function mtuProbe(host: ToolHost): Probe<MtuInput, MtuRaw>;
+export declare function mtuProbe(host: ToolHost): Probe<MtuInput, MtuRaw>;
 
 ### ./tools#pingAvailability
-declare function pingAvailability(host: ToolHost, context: ProbeContext): Promise<Availability>;
+export declare function pingAvailability(host: ToolHost, context: ProbeContext): Promise<Availability>;
 
 ### ./tools#pingCommand
-declare function pingCommand(platform: string, input: PingInput): ToolCommand | undefined;
+export declare function pingCommand(platform: string, input: PingInput): ToolCommand | undefined;
 
 ### ./tools#pingProbe
-declare function pingProbe(host: ToolHost): Probe<PingInput, ToolRaw>;
+export declare function pingProbe(host: ToolHost): Probe<PingInput, ToolRaw>;
 
 ### ./tools#readCapture
 export declare function readCapture(raw: ToolRaw, input: CaptureInput): PathCapture;
@@ -4384,16 +4384,16 @@ export declare function readCapture(raw: ToolRaw, input: CaptureInput): PathCapt
 export declare function readIperf3(raw: ToolRaw, input: Iperf3Input): PathThroughput;
 
 ### ./tools#readMtr
-declare function readMtr(raw: ToolRaw, input: {
+export declare function readMtr(raw: ToolRaw, input: {
   readonly address: string;
   readonly cycles?: number | undefined;
 }): PathReport;
 
 ### ./tools#readMtuTry
-declare function readMtuTry(raw: ToolRaw, size: number): MtuTry;
+export declare function readMtuTry(raw: ToolRaw, size: number): MtuTry;
 
 ### ./tools#readPing
-declare function readPing(raw: ToolRaw, address: string): IcmpEcho;
+export declare function readPing(raw: ToolRaw, address: string): IcmpEcho;
 
 ### ./tools#readTraceroute
 export declare function readTraceroute(raw: ToolRaw, input: {
@@ -4402,10 +4402,10 @@ export declare function readTraceroute(raw: ToolRaw, input: {
 }): PathTrace;
 
 ### ./tools#readWifi
-declare function readWifi(raw: WifiRaw, input?: WifiInput): WifiLink[];
+export declare function readWifi(raw: WifiRaw, input?: WifiInput): WifiLink[];
 
 ### ./tools#runTool
-declare function runTool(host: ToolHost, tool: ToolCommand, context: ProbeContext): Promise<ToolRaw>;
+export declare function runTool(host: ToolHost, tool: ToolCommand, context: ProbeContext): Promise<ToolRaw>;
 
 ### ./tools#toolLicense
 export declare function toolLicense(tool: string): ToolLicense | undefined;
@@ -4420,10 +4420,10 @@ export declare function tracerouteCommand(platform: string, input: TraceInput): 
 export declare function tracerouteProbe(host: ToolHost): Probe<TraceInput, ToolRaw>;
 
 ### ./tools#wifiAvailability
-declare function wifiAvailability(host: ToolHost, context: ProbeContext): Promise<Availability>;
+export declare function wifiAvailability(host: ToolHost, context: ProbeContext): Promise<Availability>;
 
 ### ./tools#wifiChannelOf
-declare function wifiChannelOf(mhz: number): WifiChannel | undefined;
+export declare function wifiChannelOf(mhz: number): WifiChannel | undefined;
 
 ### ./tools#wifiProbe
-declare function wifiProbe(host: ToolHost): Probe<WifiInput, WifiRaw>;
+export declare function wifiProbe(host: ToolHost): Probe<WifiInput, WifiRaw>;

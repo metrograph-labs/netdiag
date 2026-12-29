@@ -107,16 +107,16 @@ netdiag: ./build/bin.js
 ## Declarations
 
 ### .#ADD_GATEWAY
-declare const ADD_GATEWAY = "Give the address of your router with --gateway <address>.";
+export declare const ADD_GATEWAY = "Give the address of your router with --gateway <address>.";
 
 ### .#ADD_REFERENCE
-declare const ADD_REFERENCE = "Add a host that works for you with --reference <host>, for example a large web site.";
+export declare const ADD_REFERENCE = "Add a host that works for you with --reference <host>, for example a large web site.";
 
 ### .#CERT_LOGS_SOURCE
 export declare const CERT_LOGS_SOURCE = "Certificate Transparency";
 
 ### .#CHECK_FORMAT
-declare const CHECK_FORMAT = "netdiag-check/1";
+export declare const CHECK_FORMAT = "netdiag-check/1";
 
 ### .#CheckDeps
 interface CheckDeps {
@@ -132,14 +132,14 @@ interface CheckDeps {
 }
 
 ### .#CheckFact
-interface CheckFact {
+export interface CheckFact {
   readonly role: VisitRole;
   readonly host: string;
   readonly fact: Fact;
 }
 
 ### .#CheckOptions
-interface CheckOptions {
+export interface CheckOptions {
   readonly target: string;
   readonly port?: number | undefined;
   readonly scheme?: Scheme | undefined;
@@ -157,7 +157,7 @@ interface CheckOptions {
 }
 
 ### .#CheckPlan
-interface CheckPlan {
+export interface CheckPlan {
   readonly target: Target;
   readonly scheme: Scheme;
   readonly path: string;
@@ -171,14 +171,14 @@ interface CheckPlan {
 }
 
 ### .#CheckProblem
-interface CheckProblem {
+export interface CheckProblem {
   readonly role: VisitRole;
   readonly host: string;
   readonly problem: string;
 }
 
 ### .#CheckReport
-interface CheckReport {
+export interface CheckReport {
   readonly format: typeof CHECK_FORMAT;
   readonly target: string;
   readonly scheme: Scheme;
@@ -215,10 +215,10 @@ interface HistoryStoreOptions {
 }
 
 ### .#MAX_REPORT_PROBLEMS
-declare const MAX_REPORT_PROBLEMS = 20;
+export declare const MAX_REPORT_PROBLEMS = 20;
 
 ### .#NEXT_PROBES
-declare const NEXT_PROBES: readonly NextProbe[];
+export declare const NEXT_PROBES: readonly NextProbe[];
 
 ### .#NamesCommandOptions
 interface NamesCommandOptions {
@@ -248,7 +248,7 @@ interface NetdiagCliOptions {
 }
 
 ### .#NextProbe
-interface NextProbe {
+export interface NextProbe {
   readonly id: string;
   readonly role: VisitRole;
   readonly probe: NextProbeKind;
@@ -257,10 +257,10 @@ interface NextProbe {
 }
 
 ### .#NextProbeKind
-type NextProbeKind = "dns" | "ping" | "tls" | "http" | "https" | "mtu" | "logs";
+export type NextProbeKind = "dns" | "ping" | "tls" | "http" | "https" | "mtu" | "logs";
 
 ### .#NextStep
-interface NextStep {
+export interface NextStep {
   readonly id: string;
   readonly step: string;
   readonly gain: number;
@@ -268,13 +268,13 @@ interface NextStep {
 }
 
 ### .#PATH_LOSS_FAULT
-declare const PATH_LOSS_FAULT = "path.loss";
+export declare const PATH_LOSS_FAULT = "path.loss";
 
 ### .#PROGRAM
 export declare const PROGRAM = "netdiag";
 
 ### .#PlanSystem
-interface PlanSystem {
+export interface PlanSystem {
   readonly resolvers: readonly string[];
 }
 
@@ -300,13 +300,13 @@ type RunProgram = (command: string, options: {
 }>;
 
 ### .#SCHEMES
-declare const SCHEMES: readonly ["http", "https"];
+export declare const SCHEMES: readonly ["http", "https"];
 
 ### .#Scheme
-type Scheme = (typeof SCHEMES)[number];
+export type Scheme = (typeof SCHEMES)[number];
 
 ### .#TOP_CAUSES
-declare const TOP_CAUSES = 3;
+export declare const TOP_CAUSES = 3;
 
 ### .#WHOIS_ACTIVE_HOSTS
 export declare const WHOIS_ACTIVE_HOSTS = 2;
@@ -349,13 +349,13 @@ export declare function dataFolder(platform?: NodeJS.Platform, env?: NodeJS.Proc
 export declare function formatNames(report: NamesReport): string;
 
 ### .#formatReport
-declare function formatReport(report: CheckReport): string[];
+export declare function formatReport(report: CheckReport): string[];
 
 ### .#hopText
-declare function hopText(owner: PathOwner | undefined, origin: PathOrigin | undefined): string;
+export declare function hopText(owner: PathOwner | undefined, origin: PathOrigin | undefined): string;
 
 ### .#hopsText
-declare function hopsText(hops: readonly LossHop[]): string;
+export declare function hopsText(hops: readonly LossHop[]): string;
 
 ### .#isGoodCheck
 export declare function isGoodCheck(report: {
@@ -365,7 +365,7 @@ export declare function isGoodCheck(report: {
 }): boolean;
 
 ### .#isScheme
-declare function isScheme(value: unknown): value is Scheme;
+export declare function isScheme(value: unknown): value is Scheme;
 
 ### .#main
 export declare function main(argv: readonly string[]): Promise<number>;
@@ -374,10 +374,10 @@ export declare function main(argv: readonly string[]): Promise<number>;
 export declare function names(options: NamesCommandOptions, deps: NamesDeps): Promise<NamesReport>;
 
 ### .#networkName
-declare function networkName(network: LossNetwork): string;
+export declare function networkName(network: LossNetwork): string;
 
 ### .#nextSteps
-declare function nextSteps(diagnosis: Diagnosis, plan: CheckPlan, addressed: ReadonlySet<VisitRole>): NextStep[];
+export declare function nextSteps(diagnosis: Diagnosis, plan: CheckPlan, addressed: ReadonlySet<VisitRole>): NextStep[];
 
 ### .#nodeWhoisSocket
 export declare function nodeWhoisSocket(limits?: WhoisSocketLimits): WhoisSocket;
@@ -386,40 +386,40 @@ export declare function nodeWhoisSocket(limits?: WhoisSocketLimits): WhoisSocket
 export declare function openHistory(options: HistoryStoreOptions): Promise<HistoryStore>;
 
 ### .#originAsText
-declare function originAsText(owner: PathOwner | undefined, origin: PathOrigin | undefined): string;
+export declare function originAsText(owner: PathOwner | undefined, origin: PathOrigin | undefined): string;
 
 ### .#originLines
-declare function originLines(origin: LossOrigin): string[];
+export declare function originLines(origin: LossOrigin): string[];
 
 ### .#originText
-declare function originText(origin: LossOrigin): string;
+export declare function originText(origin: LossOrigin): string;
 
 ### .#ownerText
-declare function ownerText(owner: PathOwner, origin?: PathOrigin): string;
+export declare function ownerText(owner: PathOwner, origin?: PathOrigin): string;
 
 ### .#packageVersion
 export declare function packageVersion(): string;
 
 ### .#percentOf
-declare function percentOf(probability: number): string;
+export declare function percentOf(probability: number): string;
 
 ### .#planCheck
-declare function planCheck(options: CheckOptions, system: PlanSystem): Result<CheckPlan, readonly string[]>;
+export declare function planCheck(options: CheckOptions, system: PlanSystem): Result<CheckPlan, readonly string[]>;
 
 ### .#rdapPort
 export declare function rdapPort(pace: Pace, transport: Transport, source?: string): RdapGet;
 
 ### .#readCheckReport
-declare function readCheckReport(value: unknown): Result<CheckReport, string[]>;
+export declare function readCheckReport(value: unknown): Result<CheckReport, string[]>;
 
 ### .#reportOf
-declare function reportOf(plan: CheckPlan, steps: readonly VisitStep[], history?: HistoryHasher): CheckReport;
+export declare function reportOf(plan: CheckPlan, steps: readonly VisitStep[], history?: HistoryHasher): CheckReport;
 
 ### .#stepText
-declare function stepText(probe: NextProbe, observes: readonly Observable[], plan: CheckPlan): string;
+export declare function stepText(probe: NextProbe, observes: readonly Observable[], plan: CheckPlan): string;
 
 ### .#subjectText
-declare function subjectText(role: string, host: string): string;
+export declare function subjectText(role: string, host: string): string;
 
 ### .#systemDeps
 export declare function systemDeps(): CheckDeps;
