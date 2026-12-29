@@ -38,3 +38,12 @@ These faults have no bar on the layer E1, because the Docker lab of `@mark1russe
 - Class: `address.conflict`.
 - Step: a fault that adds the address of the client to a second container of the same network, and its lift.
 - Check: `ip -j neigh` of the router shows the two MAC addresses for the address, one after the other.
+
+## 7. A fault at a sibling host
+
+- Classes: `resolver.slow`, and the silent form of `resolver.down`.
+- The resolver of the kernel lab is a sibling host. The steps `netem` and `fault` act on the client, the target, the hops and the replicated groups, and not on a sibling.
+- Step: a place for a sibling in `netem` and `fault`, for example `{ at: resolver }`.
+- Check: with a delay of 500 ms at the resolver, a DNS answer takes 500 ms or more, and a connect to the target keeps its time.
+- The silent form shows if netdiag tells a silent resolver from a silent gateway when the gateway answers. The loopback lab has no gateway, so the two causes have the same facts there.
+- `resolver.slow` also needs a feature of the catalog for the time of a DNS answer.

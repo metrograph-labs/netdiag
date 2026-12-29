@@ -50,7 +50,7 @@ export const HOME_ORDER: readonly HomeClass[] = [
   {
     id: "resolver.slow",
     why: "Each new page needs a resolver, and the resolver is often the small router of the home.",
-    wait: { step: "fact", reason: "The catalog has no feature for the time of a DNS answer." },
+    wait: { step: "fact", reason: "The catalog has no feature for the time of a DNS answer. The harness also has no step that delays only the resolver." },
   },
   {
     id: "path.queue",
