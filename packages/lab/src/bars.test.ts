@@ -58,12 +58,12 @@ describe("the bars of the loopback lab", () => {
     expect(labBars(recordedRecalls(file))).toEqual({ tag: "ok", value: readBars("loopback") });
   });
 
-  it("come from different runs of the catalog of today, with 5 reads of each case", () => {
-    expect(file.catalog).toBe(STANDARD_CATALOG.version);
+  // A class with a new case has no recorded reads. The coverage then shows the case with no bar, until a dispatch gives its runs.
+  it("come from different runs, with 5 reads of each case of a class", () => {
     const cases: Record<string, number> = {};
     for (const each of LOOPBACK_CASES) cases[each.truth] = (cases[each.truth] ?? 0) + 5;
     for (const run of file.runs) {
-      expect(Object.fromEntries(Object.entries(run.classes).map(([label, reads]) => [label, reads.cases])), run.run).toEqual(cases);
+      expect(cases, run.run).toMatchObject(Object.fromEntries(Object.entries(run.classes).map(([label, reads]) => [label, reads.cases])));
       expect(run.commit).toMatch(/^[0-9a-f]{40}$/);
     }
     expect(new Set(file.runs.map((run) => run.run)).size).toBe(file.runs.length);

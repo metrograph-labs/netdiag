@@ -223,6 +223,8 @@ The coverage query tells which fault classes of the catalog have a case in which
 - A world is data: its layer, its cases, the bars of its gate, its traits, and the thing that its gate holds. A new world is one more entry.
 - The catalog of netdiag gives the layer of each fault class. `STANDARD_CLASS_NEEDS` gives the traits that a world needs for a case of a class. The fault grammar gives them.
 
+`HOME_ORDER` of `src/home.ts` gives the order of the classes with no bar on E1, by the chance that a person meets them. Each of them has the step that it waits for: a dispatch, the harness, or a fact of netdiag. `homeProblems` tells a class of the catalog with no bar and no reason. The requests to the harness are in `notes/harness-requests-e1.md`.
+
 The query gives a row for each class. The row has the layer of the class, and a cell for each world. A cell has the ids of the cases of the class, and tells if the world has a bar for it. The query also gives the gaps as data:
 
 | Gap | What it tells |

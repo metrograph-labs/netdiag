@@ -187,6 +187,42 @@ The ladder of the coverage comes from the data of the labs. `coverage` of `@netd
 
 <!-- coverage:end -->
 
+### The order of the classes on E1
+
+The layer E1 is processes and containers on one kernel. This part tells which class gets a bar there next, and why the other classes have none yet.
+
+- The order is data: `HOME_ORDER` in `packages/lab/src/home.ts`. Each class with no bar has the step that it waits for.
+- A unit test fails when a class of the catalog has no bar on E1 and no reason. It also fails when a class with a bar keeps its reason.
+- The same command writes this part.
+
+<!-- home:start. The command `pnpm --filter @netdiag/lab roadmap` writes this part. Do not edit it. -->
+
+The order is a judgement, and not a count of real faults. Its rules are, from the strongest to the weakest:
+
+- A fault of a part that each visit uses comes before a fault of a part that few visits use.
+- A fault that comes with normal use, for example distance or load, comes before a fault that needs a wrong setting or a broken part.
+- A fault of a part in the building comes before a fault of one server.
+
+| Place | Class | Why a person meets it | The bar on E1 |
+| ---: | --- | --- | --- |
+| 1 | `wifi.weak` | Most devices use Wi-Fi, and distance and walls make each radio link weaker. | Waits for the harness. The networks of the harness have no radio. The module `mac80211_hwsim` can make one, and nobody verified it on a hosted runner. |
+| 2 | `wifi.busy` | The networks of the neighbors use the same channels, most of all in the evening. | Waits for the harness. The networks of the harness have no radio. The module `mac80211_hwsim` can make one, and nobody verified it on a hosted runner. |
+| 3 | `resolver.slow` | Each new page needs a resolver, and the resolver is often the small router of the home. | Waits for a fact of netdiag. The catalog has no feature for the time of a DNS answer. |
+| 4 | `path.queue` | One large upload fills the queue of the access link, and each other device then waits. | Waits for a fact of netdiag. `tc netem` can make the queue. But netdiag sends no load, so it cannot compare the delay with a load and without one. |
+| 5 | `interface.down` | A person pulls a cable, or sets a device to flight mode. | Waits for the harness. The Docker lab of the harness has no step that takes the link of the client down. Only its fabric for the layer E3 has one. |
+| 6 | `wifi.refused` | A person types a wrong passphrase, or the passphrase of the network changes. | Waits for the harness. The networks of the harness have no radio. The module `mac80211_hwsim` can make one, and nobody verified it on a hosted runner. |
+| 7 | `dhcp.none` | A router that starts again gives no address for some minutes. | Waits for the harness. Docker sets the address of each container, so no client of the harness asks a DHCP server. |
+| 8 | `path.delay` | Satellite links, mobile links and far servers have a long delay on each visit. | Waits for a fact of netdiag. `tc netem` can make the delay. But netdiag does not know the normal delay of a path, so it cannot tell a fault from a far server. |
+| 9 | `ipv6.broken` | Many providers give IPv6, and a wrong router setting breaks it with no sign, because IPv4 still works. | Waits for the harness. The networks of the harness have no IPv6. |
+| 10 | `server.limit` | Many persons of one office have one public address, so a server counts them as one client. | Waits for a fact of netdiag. The feature `http.status` does not tell the status 429 from the other client errors. |
+| 11 | `proxy.error` | Some offices send each request through a proxy, and the proxy can fail. | A bar: `proxy.error`. |
+| 12 | `clock.wrong` | A device with an empty battery starts with a wrong date, and each certificate then looks wrong. | Waits for the harness. All containers of one host have the one clock of its kernel. A library can give one process a different time, and the harness has no step for it. |
+| 13 | `address.conflict` | Two devices get the same address when a person sets one by hand. | Waits for the harness. Docker does not give one address to two containers of one network. |
+| 14 | `proxy.auth` | Some offices have a proxy that asks for a sign-in. | Waits for a fact of netdiag. netdiag sends no request through the proxy that the system names, so it does not see the status 407. |
+| 15 | `dns.blocked` | Some networks let DNS queries go only to their own resolver. | Waits for a fact of netdiag. netdiag asks one resolver in each visit. The fault shows only against a second resolver. |
+
+<!-- home:end -->
+
 ### The fault atlas
 
 The fault atlas is data: `FAULT_ATLAS` in `packages/lab/src/atlas.ts` (ND-17). Each entry is a fault of real networks, with its layer, its signs, the world that can make it, and its sources. Each source is a section of an RFC or a public report, and each was read before it was cited.
