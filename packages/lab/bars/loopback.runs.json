@@ -1,0 +1,95 @@
+{
+  "catalog": "16",
+  "runs": [
+    {
+      "run": "52438751687",
+      "commit": "955cb7f82f03c81e2fc9b008a3046daecf464c93",
+      "classes": {
+        "none": { "cases": 5, "hits": 5 },
+        "captive.portal": { "cases": 5, "hits": 5 },
+        "resolver.down": { "cases": 10, "hits": 10, "alike": 5 },
+        "resolver.failing": { "cases": 5, "hits": 5 },
+        "name.missing": { "cases": 5, "hits": 5 },
+        "port.closed": { "cases": 5, "hits": 5 },
+        "tls.proxy": { "cases": 5, "hits": 5 },
+        "tls.cert-invalid": { "cases": 10, "hits": 10 },
+        "tls.mismatch": { "cases": 5, "hits": 5 },
+        "server.slow": { "cases": 5, "hits": 5 },
+        "server.error": { "cases": 5, "hits": 5 },
+        "proxy.error": { "cases": 5, "hits": 5 }
+      }
+    },
+    {
+      "run": "52445946771",
+      "commit": "32f85c301611d8b2edc70a85d780da7905c6c614",
+      "classes": {
+        "none": { "cases": 5, "hits": 5 },
+        "captive.portal": { "cases": 5, "hits": 5 },
+        "resolver.down": { "cases": 10, "hits": 10, "alike": 5 },
+        "resolver.failing": { "cases": 5, "hits": 5 },
+        "name.missing": { "cases": 5, "hits": 5 },
+        "port.closed": { "cases": 5, "hits": 5 },
+        "tls.proxy": { "cases": 5, "hits": 5 },
+        "tls.cert-invalid": { "cases": 10, "hits": 10 },
+        "tls.mismatch": { "cases": 5, "hits": 5 },
+        "server.slow": { "cases": 5, "hits": 5 },
+        "server.error": { "cases": 5, "hits": 5 },
+        "proxy.error": { "cases": 5, "hits": 5 }
+      }
+    },
+    {
+      "run": "52466986294",
+      "commit": "4824b75963f91479e1964d059933bd2309527677",
+      "classes": {
+        "none": { "cases": 5, "hits": 5 },
+        "captive.portal": { "cases": 5, "hits": 5 },
+        "resolver.down": { "cases": 10, "hits": 10, "alike": 5 },
+        "resolver.failing": { "cases": 5, "hits": 5 },
+        "name.missing": { "cases": 5, "hits": 5 },
+        "port.closed": { "cases": 5, "hits": 5 },
+        "tls.proxy": { "cases": 5, "hits": 5 },
+        "tls.cert-invalid": { "cases": 10, "hits": 10 },
+        "tls.mismatch": { "cases": 5, "hits": 5 },
+        "server.slow": { "cases": 5, "hits": 5 },
+        "server.error": { "cases": 5, "hits": 5 },
+        "proxy.error": { "cases": 5, "hits": 5 }
+      }
+    },
+    {
+      "run": "52557440768",
+      "commit": "ed13d0fe73c31c93c7dc6538bce81cc492ecf080",
+      "classes": {
+        "none": { "cases": 5, "hits": 5 },
+        "captive.portal": { "cases": 5, "hits": 5 },
+        "resolver.down": { "cases": 10, "hits": 10, "alike": 5 },
+        "resolver.failing": { "cases": 5, "hits": 5 },
+        "name.missing": { "cases": 5, "hits": 5 },
+        "port.closed": { "cases": 5, "hits": 5 },
+        "tls.proxy": { "cases": 5, "hits": 5 },
+        "tls.cert-invalid": { "cases": 10, "hits": 10 },
+        "tls.mismatch": { "cases": 5, "hits": 5 },
+        "server.slow": { "cases": 5, "hits": 5 },
+        "server.error": { "cases": 5, "hits": 5 },
+        "proxy.error": { "cases": 5, "hits": 5 }
+      }
+    },
+    {
+      "run": "52568493959",
+      "commit": "0859f07381eb4c728eaf0909fc9d913ab7be3ef5",
+      "classes": {
+        "none": { "cases": 5, "hits": 5 },
+        "captive.portal": { "cases": 5, "hits": 5 },
+        "resolver.down": { "cases": 10, "hits": 10, "alike": 5 },
+        "resolver.failing": { "cases": 5, "hits": 5 },
+        "name.missing": { "cases": 5, "hits": 5 },
+        "port.closed": { "cases": 5, "hits": 5 },
+        "tls.proxy": { "cases": 5, "hits": 5 },
+        "tls.cert-invalid": { "cases": 10, "hits": 10 },
+        "tls.mismatch": { "cases": 5, "hits": 5 },
+        "server.slow": { "cases": 5, "hits": 5 },
+        "server.error": { "cases": 5, "hits": 5 },
+        "proxy.error": { "cases": 5, "hits": 5 }
+      }
+    }
+  ]
+}

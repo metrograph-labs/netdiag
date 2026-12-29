@@ -1,6 +1,9 @@
+import { readFileSync } from "node:fs";
 import { STANDARD_CATALOG, diagnose, labBars, labRecordOf, scoreLab, type LabRecord, type LabScore } from "@mark1russell7/netdiag";
 import { describe, expect, it } from "vitest";
-import { barsMarkdown, runScore } from "./bars.ts";
+import { barsMarkdown, recordedRecalls, runScore, type RecordedRuns } from "./bars.ts";
+import { LOOPBACK_CASES } from "./cases.ts";
+import { BARS_FOLDER, readBars } from "./worlds.ts";
 
 /** The record of a case that the evidence of a refused connect diagnoses. */
 function record(caseId: string, truth: string): LabRecord {
@@ -45,5 +48,31 @@ describe("barsMarkdown", () => {
     expect(rows).toContain(`| \`${predicted}\` | ${(bars.value[predicted] ?? Number.NaN).toFixed(3)} | ${Array(5).fill(low.toFixed(3)).join(" | ")} |`);
     expect(markdown).toContain("| Hypothesis | Bar | 1 | 2 | 3 | 4 | 5 |");
     expect(markdown).toContain("\n1. `run-1`\n2. `run-2`\n");
+  });
+});
+
+describe("the bars of the loopback lab", () => {
+  const file = JSON.parse(readFileSync(new URL("loopback.runs.json", BARS_FOLDER), "utf8")) as RecordedRuns;
+
+  it("are the result of labBars on the recorded runs", () => {
+    expect(labBars(recordedRecalls(file))).toEqual({ tag: "ok", value: readBars("loopback") });
+  });
+
+  it("come from different runs of the catalog of today, with 5 reads of each case", () => {
+    expect(file.catalog).toBe(STANDARD_CATALOG.version);
+    const cases: Record<string, number> = {};
+    for (const each of LOOPBACK_CASES) cases[each.truth] = (cases[each.truth] ?? 0) + 5;
+    for (const run of file.runs) {
+      expect(Object.fromEntries(Object.entries(run.classes).map(([label, reads]) => [label, reads.cases])), run.run).toEqual(cases);
+      expect(run.commit).toMatch(/^[0-9a-f]{40}$/);
+    }
+    expect(new Set(file.runs.map((run) => run.run)).size).toBe(file.runs.length);
+  });
+
+  it("fall when one run loses a read of a class", () => {
+    const [first, ...rest] = file.runs;
+    const worse = { ...file, runs: [{ ...first!, classes: { ...first!.classes, "proxy.error": { cases: 5, hits: 4 } } }, ...rest] };
+    const bars = labBars(recordedRecalls(worse));
+    expect(bars.tag === "ok" ? bars.value["proxy.error"] : undefined).toBeLessThan(readBars("loopback")["proxy.error"]!);
   });
 });

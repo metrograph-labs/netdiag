@@ -69,7 +69,7 @@ The ladder of the coverage comes from the data of the labs. `coverage` of `@netd
 
 <!-- coverage:start. The command `pnpm --filter @netdiag/lab roadmap` writes this part. Do not edit it. -->
 
-- **619 gaps** in 658 cells: 94 classes on 7 layers. The classes of the catalog have 109 gaps, and the proposed classes have 510 gaps. 38 cells covered, and 1 cell impossible. The work ends only at zero gaps.
+- **618 gaps** in 658 cells: 94 classes on 7 layers. The classes of the catalog have 108 gaps, and the proposed classes have 510 gaps. 39 cells covered, and 1 cell impossible. The work ends only at zero gaps.
 
 | Class | Layer | E0 | E1 | E2 | E3 | E4 | E5 | E6 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -93,7 +93,7 @@ The ladder of the coverage comes from the data of the labs. `coverage` of `@netd
 | `captive.portal` | `http` | ✓ 80 cases of `sim` | ✓ `captive.portal` | ○ | ○ | ○ | ○ | ○ |
 | `server.slow` | `http` | ✓ 80 cases of `sim` | ✓ `server.slow` | ○ | ○ | ○ | ○ | ○ |
 | `server.error` | `http` | ✓ 80 cases of `sim` | ✓ `server.error` | ○ | ○ | ○ | ○ | ○ |
-| `proxy.error` | `http` | ✓ 80 cases of `sim` | ◐ `proxy.error` | ○ | ○ | ○ | ○ | ○ |
+| `proxy.error` | `http` | ✓ 80 cases of `sim` | ✓ `proxy.error` | ○ | ○ | ○ | ○ | ○ |
 
 | Proposed class | Layer | E0 | E1 | E2 | E3 | E4 | E5 | E6 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |

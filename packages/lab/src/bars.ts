@@ -1,5 +1,6 @@
 import { err, ok, type Result } from "@mark1russell7/optional";
 import type { LabBars, LabRecalls } from "@mark1russell7/netdiag";
+import { wilson } from "@mark1russell7/rigor-statistics";
 
 // The bars of the gate (ND-7, step 4). The command `bars-main.ts` reads the file `score.json` of each run of one lab,
 // and the where cases of the kernel lab (ND-15) write the same file.
@@ -24,6 +25,41 @@ export function runScore(name: string, file: RunScoreFile): Result<LabRecalls, s
   const score = file.score;
   if (score === undefined || typeof score.catalog !== "string" || !Array.isArray(score.classes)) return err(`The run ${name} has no score.`);
   return ok(score);
+}
+
+/** The reads of one class in one run of a lab. */
+export interface ClassReads {
+  /** The count of the reads with this class as the truth. */
+  readonly cases: number;
+  /** The count of the reads that the score counts as right. */
+  readonly hits: number;
+  /** The count of the hits where the first cause is an alike cause: a different cause with the same facts in the lab. */
+  readonly alike?: number | undefined;
+}
+
+/** The counts of one run of a lab in CI, from the table of its log. */
+export interface RecordedRun {
+  /** The id of the run in GitHub Actions. */
+  readonly run: string;
+  readonly commit: string;
+  readonly classes: Readonly<Record<string, ClassReads>>;
+}
+
+/** A file `bars/<lab>.runs.json`: the runs that gave the bars of the lab. */
+export interface RecordedRuns {
+  readonly catalog: string;
+  readonly runs: readonly RecordedRun[];
+}
+
+/**
+ * This function gives the recalls of each recorded run, for `labBars`. The interval of a recall is the Wilson interval
+ * of its counts, as in `scoreLab`. Thus the bars of a lab are a result of its recorded runs.
+ */
+export function recordedRecalls(file: RecordedRuns): readonly LabRecalls[] {
+  return file.runs.map((run) => ({
+    catalog: file.catalog,
+    classes: Object.entries(run.classes).map(([label, reads]) => ({ label, support: reads.cases, recallInterval: wilson(reads.hits, reads.cases) })),
+  }));
 }
 
 const fixed = (value: number): string => value.toFixed(3);
