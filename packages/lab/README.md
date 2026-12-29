@@ -194,7 +194,7 @@ The bars of the loopback lab come from 5 runs on `main`. The file `bars/loopback
 - [52557440768](https://github.com/metrograph-labs/netdiag/actions/runs/52557440768)
 - [52568493959](https://github.com/metrograph-labs/netdiag/actions/runs/52568493959)
 
-A test computes the bars again from these counts. It fails when `bars/loopback.json` has a different value.
+A test computes the bars again from these counts. It fails when `bars/loopback.json` has a different value. The bars stay valid when the version of the catalog goes up, because each lab job then compares the new catalog with them.
 
 The field `alike` counts the hits where the first cause is a different cause with the same facts. For `resolver.down` it is 5 of 10 in each run. The loopback lab has no gateway, so a silent resolver and a silent gateway give the same facts there. The score then accepts the two causes, and the bar of 0.722 holds that rule. The kernel lab has a gateway, but it has no case of a silent resolver yet.
 
@@ -202,7 +202,7 @@ The field `alike` counts the hits where the first cause is a different cause wit
 - The bars hold for 5 rounds. A job with a different number of rounds gets no file, and thus no gate.
 - The where gate gives a case below its bar more rounds. The gates of the two labs have one look only.
 - To change the bars, start a new dispatch with `bars` set to `true`. Then commit its files in a pull request.
-- New bars of the loopback lab also need the counts of their runs in `bars/loopback.runs.json`.
+- The bars of the loopback lab can also come from 5 runs on `main` with one catalog. `src/record-main.ts` reads their job logs and writes `bars/loopback.runs.json`. New bars of this lab always need this file.
 
 ### The gate of the actions
 

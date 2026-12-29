@@ -42,13 +42,38 @@ export interface RecordedRun {
   /** The id of the run in GitHub Actions. */
   readonly run: string;
   readonly commit: string;
+  /** The version of the catalog of the run. */
+  readonly catalog: string;
   readonly classes: Readonly<Record<string, ClassReads>>;
 }
 
 /** A file `bars/<lab>.runs.json`: the runs that gave the bars of the lab. */
 export interface RecordedRuns {
-  readonly catalog: string;
   readonly runs: readonly RecordedRun[];
+}
+
+/**
+ * This function reads the counts of one run from the log of its job. The log has the commit, the version of the catalog,
+ * the line of each read, and the table of the classes. A read with a different first cause must be a hit with an alike
+ * cause in the report. Otherwise the run has a miss, or the log is not complete, and the function gives an error.
+ */
+export function recordedRun(run: string, log: string): Result<RecordedRun, string> {
+  const commit = /COMMIT: ([0-9a-f]{40})/.exec(log)?.[1];
+  const catalog = /Catalog (\S+)\. Accuracy/.exec(log)?.[1];
+  const start = log.indexOf("| Hypothesis | Cases | Hits |");
+  if (commit === undefined || catalog === undefined || start < 0) return err(`The log of the run ${run} has no commit, no catalog or no table of the classes.`);
+  const end = log.indexOf("###", start);
+  const table = log.slice(start, end < 0 ? undefined : end);
+  const reads = [...log.matchAll(/round \d+ \S+: (\S+) -> (\S+)/g)];
+  const classes: Record<string, ClassReads> = {};
+  for (const [, label, cases, hits] of table.matchAll(/\| `([^`]+)` \| (\d+) \| (\d+) \|/g)) {
+    const mine = reads.filter((read) => read[1] === label);
+    const alike = mine.filter((read) => read[2] !== label).length;
+    const told = [...log.matchAll(/- `[^`]+#\d+`: `([^`]+)` got `/g)].filter((line) => line[1] === label).length;
+    if (mine.length !== Number(cases) || alike !== told) return err(`The log of the run ${run} has ${mine.length} reads of ${label!}, ${alike} with a different first cause. Its report has ${cases!} reads and ${told} alike causes.`);
+    classes[label!] = { cases: Number(cases), hits: Number(hits), ...(alike > 0 ? { alike } : {}) };
+  }
+  return ok({ run, commit, catalog, classes });
 }
 
 /**
@@ -57,7 +82,7 @@ export interface RecordedRuns {
  */
 export function recordedRecalls(file: RecordedRuns): readonly LabRecalls[] {
   return file.runs.map((run) => ({
-    catalog: file.catalog,
+    catalog: run.catalog,
     classes: Object.entries(run.classes).map(([label, reads]) => ({ label, support: reads.cases, recallInterval: wilson(reads.hits, reads.cases) })),
   }));
 }
