@@ -144,6 +144,7 @@ jobs:
   # harness. The guest installs this checkout from its lockfile. A runner with no KVM gives a void run with no record.
   # E4 has no bars yet, so the job is not in the check `Kernel lab OK`. It starts on a push to main and on a dispatch
   # with e4 true. A dispatch with 5 runs gives the bars of E4. Then the job goes into the check of each pull request.
+  # The option --no-hosts leaves the host cases out: no run showed that the kernel of the guest has the false radios.
   e4:
     name: Kernel lab in a VM guest (E4)
     if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.e4) }}
@@ -155,7 +156,7 @@ jobs:
     uses: metrograph-labs/systems/.github/workflows/vm-run.yml@e28ef1d31f40430691e037f4676e62d1ad35ea4f # main
     with:
       harness: e28ef1d31f40430691e037f4676e62d1ad35ea4f
-      argv: ${{ format('["node", "packages/lab/src/kernel/main.ts", "--rounds", "{0}", "--out", "/out/lab"]', fromJSON(inputs.rounds || '5')) }}
+      argv: ${{ format('["node", "packages/lab/src/kernel/main.ts", "--rounds", "{0}", "--out", "/out/lab", "--no-hosts"]', fromJSON(inputs.rounds || '5')) }}
       limit: 120
       artifact: lab-e4-${{ github.sha }}-${{ matrix.run }}
 
