@@ -33,6 +33,9 @@ describe("the read of the addresses", () => {
     expect(state(eth(["BROADCAST", "UP"], ["192.0.2.9", 24]))).toBe("no-link");
     // An address in a different network than the network of the gateway is still an address.
     expect(state(eth(UP, ["198.51.100.9", 24]), "192.0.2.1")).toBe("assigned");
+    // A router gives an IPv6 address with no DHCP server. The IPv4 gateway still needs an IPv4 address.
+    expect(state(eth(UP, ["2001:db8:1::20", 64]), "192.0.2.1")).toBe("missing");
+    expect(state(eth(UP, ["2001:db8:1::20", 64]))).toBe("assigned");
   });
 
   it("gives a missing address when only another network has one", () => {

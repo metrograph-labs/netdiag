@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { FAULT_ATLAS } from "./atlas.ts";
 import {
   DEGREE_REASONS,
+  degreeExample,
   FAULT_GRAMMAR,
   FAULT_MODES,
   FAULT_PLACES,
@@ -135,8 +136,7 @@ describe("the fault grammar", () => {
     const reach = (): Reach => "target";
     for (const entry of OPTION_DEGREES) {
       expect(OPTION_IDS.has(entry.option), entry.option).toBe(true);
-      const params = Object.fromEntries(Object.entries(entry.when ?? {}).map(([name, values]) => [name, values[0] as string]));
-      const [choice] = faultsOf(fault(entry.option, params));
+      const [choice] = faultsOf(fault(entry.option, degreeExample(entry)));
       if (choice === undefined) throw new Error(`The fault ${entry.option} has no choice.`);
       const hypothesis = STANDARD_CATALOG.hypotheses.find((each) => each.id === faultClass(choice));
       expect(hypothesis?.degree, entry.option).toContain(entry.degree);
@@ -151,8 +151,7 @@ describe("the fault grammar", () => {
     const loss = new Set(LOSS_DEGREES.map((each) => each.id));
     const made = new Set<string>();
     for (const entry of OPTION_DEGREES) {
-      const params = Object.fromEntries(Object.entries(entry.when ?? {}).map(([name, values]) => [name, values[0] as string]));
-      for (const choice of faultsOf(fault(entry.option, params))) made.add(`${faultClass(choice)}/${entry.degree}`);
+      for (const choice of faultsOf(fault(entry.option, degreeExample(entry)))) made.add(`${faultClass(choice)}/${entry.degree}`);
     }
     const all = STANDARD_CATALOG.hypotheses.flatMap((each) => (each.degree ?? []).filter((degree) => !loss.has(degree)).map((degree) => `${each.id}/${degree}`));
     expect(all.length).toBeGreaterThan(10);

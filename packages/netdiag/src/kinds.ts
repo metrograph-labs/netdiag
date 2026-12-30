@@ -920,7 +920,7 @@ export interface AddressedInterface {
  * The states of the addresses of this computer.
  *
  * - `assigned`: an interface with a link has an address. With a gateway, its network has the gateway.
- * - `missing`: an interface has a link and no address, for example because no DHCP server answered.
+ * - `missing`: an interface has a link and no address of the family of the gateway, for example because no DHCP server answered.
  * - `no-link`: no interface has a link, so the addresses tell nothing.
  */
 export const ADDRESS_STATES = ["assigned", "missing", "no-link"] as const;
@@ -946,11 +946,13 @@ export const IP_ADDRESS: FactKind<IpAddresses> = defineFactKind<IpAddresses>({
   summary: "The interfaces of this computer with their links and their addresses: an address, no address, or no link.",
   check: (value): value is IpAddresses => {
     if (!isRecord(value) || !isOneOf(ADDRESS_STATES, value["state"]) || !optional(value["gateway"], isText)) return false;
-    const { state, interfaces } = value;
+    const { state, interfaces, gateway } = value;
     if (!Array.isArray(interfaces) || !interfaces.every(isAddressedInterface)) return false;
     const linked = interfaces.filter((entry) => entry.link);
     if (state === "no-link") return linked.length === 0;
-    return state === "assigned" ? linked.some((entry) => entry.addresses.length > 0) : linked.some((entry) => entry.addresses.length === 0);
+    // An address with a colon is of IPv6. Without a gateway, each family counts.
+    const addressed = (entry: AddressedInterface): boolean => entry.addresses.some((cidr) => !isText(gateway) || cidr.includes(":") === gateway.includes(":"));
+    return state === "assigned" ? linked.some(addressed) : !linked.every(addressed);
   },
 });
 

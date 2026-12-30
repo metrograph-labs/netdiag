@@ -4,7 +4,7 @@ import { isGoodCheck } from "@mark1russell7/netdiag-cli";
 import { random } from "@mark1russell7/rigor-generators";
 import { reliabilityTest } from "@mark1russell7/rigor-statistics";
 import { describe, expect, it } from "vitest";
-import { fault, faults, faultsOf, faultValues, GRAMMAR_ENGINE, NO_FAULT, OPTION_DEGREES, termClasses, termNeeds, type FaultTerm } from "../grammar.ts";
+import { degreeExample, fault, faults, faultsOf, faultValues, GRAMMAR_ENGINE, NO_FAULT, OPTION_DEGREES, termClasses, termNeeds, type FaultTerm } from "../grammar.ts";
 import { REFERENCE_NAME, TARGET_NAME } from "../cases.ts";
 import { DNS_TIMEOUT_MS, evidenceOfLabel, readVisit, type Visit } from "../run.ts";
 import { BARS_FOLDER } from "../worlds.ts";
@@ -116,10 +116,10 @@ describe("the visits of the simulated world", () => {
   it("show the degree of each fault with a degree: it is the most probable degree of its hypothesis", async () => {
     for (const entry of OPTION_DEGREES) {
       for (const place of entry.when?.["place"] ?? [undefined]) {
-        const kind = entry.when?.["kind"]?.[0];
-        const labCase = simCase(fault(entry.option, { ...(place === undefined ? {} : { place }), ...(kind === undefined ? {} : { kind }) }));
+        const params = { ...degreeExample(entry), ...(place === undefined ? {} : { place }) };
+        const labCase = simCase(fault(entry.option, params), entry.option.startsWith("wifi/") ? "wifi" : undefined);
         const visit = await visitSim(labCase);
-        const name = `${entry.option} at ${String(place)} ${String(kind)}`;
+        const name = `${entry.option} ${JSON.stringify(params)}`;
         if (visit.status !== "visited") throw new Error(`The case ${name} has no visit.`);
         const variant = caseVariant(labCase);
         expect(variant?.degree, name).toBe(entry.degree);
@@ -177,7 +177,7 @@ describe("the plan of the simulated world", () => {
   it("has the cases of each class of the catalog that a fault gives, and of none", () => {
     expect(SIM_CLASSES).toContain(NO_FAULT);
     expect(SIM_CLASSES).not.toContain("unknown");
-    expect(SIM_CLASSES).toHaveLength(22);
+    expect(SIM_CLASSES).toHaveLength(28);
     expect(plan).toHaveLength(SIM_CLASSES.length * CASES_PER_CLASS);
     expect(new Set(plan.map((each) => each.id)).size).toBe(plan.length);
   });

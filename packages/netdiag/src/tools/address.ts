@@ -55,12 +55,18 @@ function holds(cidrs: readonly string[], address: string): string | undefined {
   });
 }
 
-/** This function gives the state of the addresses of the interfaces. The links come first: an interface with no link can keep its address. */
+/**
+ * This function gives the state of the addresses of the interfaces. The links come first: an interface with no link can keep
+ * its address. A gateway needs an address of its own family. A router gives an IPv6 address with no DHCP server, so
+ * an interface can have an IPv6 address and no lease.
+ */
 function addressState(interfaces: readonly AddressedInterface[], gateway: string | undefined): AddressState {
   const linked = interfaces.filter((entry) => entry.link);
   if (linked.length === 0) return "no-link";
-  const has = linked.some((entry) => (gateway === undefined ? entry.addresses.length > 0 : holds(entry.addresses, gateway) !== undefined));
-  return has || linked.every((entry) => entry.addresses.length > 0) ? "assigned" : "missing";
+  const family = gateway === undefined ? undefined : addressFamily(gateway);
+  const addressed = (entry: AddressedInterface): boolean => entry.addresses.some((cidr) => family === undefined || addressFamily(cidr.slice(0, cidr.indexOf("/"))) === family);
+  const has = linked.some((entry) => (gateway === undefined ? addressed(entry) : holds(entry.addresses, gateway) !== undefined));
+  return has || linked.every(addressed) ? "assigned" : "missing";
 }
 
 /**
