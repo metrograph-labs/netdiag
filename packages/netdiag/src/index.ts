@@ -57,6 +57,7 @@ export {
   DEFAULT_TIMEOUT_MS,
   KEPT_FIELDS,
   certProblem,
+  clockOffsetOf,
   connectOutcome,
   handshakeOutcome,
   type ConnectOptions,

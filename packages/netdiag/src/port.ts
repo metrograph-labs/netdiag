@@ -109,6 +109,8 @@ export const WEB_SCHEMES: Readonly<Record<string, "http" | "https">> = { http: "
 
 /** One echo request and its reply have 98 bytes each on Ethernet. */
 const ECHO_BYTES = 196;
+/** An ARP search has two broadcast requests of 60 bytes at most, and an answer to each. */
+const ARP_BYTES = 240;
 /** A DNS query with its reply over UDP has at most this count of bytes. */
 const DNS_BYTES = 1024;
 /** The certificates and the headers of one HTTPS request have approximately this count of bytes at most. */
@@ -130,6 +132,8 @@ export function probeBytes(id: string, input: unknown): number {
       return count("tries", DNS_TRIES) * DNS_BYTES;
     case "icmp.ping":
       return count("count", DEFAULT_PING_COUNT) * ECHO_BYTES;
+    case "ip.duplicate":
+      return ARP_BYTES;
     case "path.mtr":
       return count("cycles", DEFAULT_MTR_CYCLES) * PATH_HOPS * ECHO_BYTES;
     case "http.request":

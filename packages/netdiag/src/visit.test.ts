@@ -9,6 +9,7 @@ import {
   DNS_ANSWER,
   HTTP_RESPONSE,
   ICMP_ECHO,
+  IP_DUPLICATE,
   LINK_STATE,
   PATH_MTU,
   PATH_ORIGIN,
@@ -100,8 +101,8 @@ const range = (cidr: string): Grant => ({ kind: "range", cidr, basis: "owned" })
 
 async function visit(input: VisitInput, options: Partial<VisitOptions> = {}): Promise<VisitStep[]> {
   const steps: VisitStep[] = [];
-  // The fake tool hosts of most tests have no Wi-Fi tool. The tests of the Wi-Fi read set the option wifi.
-  for await (const step of visitTarget(input, { clock: realClock, tls: { roots: [ca.cert] }, interfaces: () => TABLE, wifi: false, ...options })) steps.push(step);
+  // The fake tool hosts of most tests have no tool of the Wi-Fi and of the addresses. The tests of these reads set the options.
+  for await (const step of visitTarget(input, { clock: realClock, tls: { roots: [ca.cert] }, interfaces: () => TABLE, wifi: false, addresses: false, ...options })) steps.push(step);
   return steps;
 }
 
@@ -239,7 +240,30 @@ describe("the visit of a target", () => {
     expect(shape(steps)).toEqual(["local link.state localhost", "local wifi.interfaces localhost", "local wifi.link localhost"]);
     const wifi = steps[2];
     expect(wifi?.kind === "fact" && isFactOf(WIFI_LINK, wifi.fact) ? wifi.fact.value : undefined).toMatchObject({ interface: "wlan0", state: "connected", ssid: "lab-net", signalDbm: -80, channel: 36, band: "5" });
-    expect(tools.calls.map((call) => [call.command, ...call.args].join(" "))).toEqual(["iw --version", "iw dev", "iw dev wlan0 link", "iw dev wlan0 survey dump"]);
+    expect(tools.calls.map((call) => [call.command, ...call.args].join(" "))).toEqual(["iw --version", "iw dev", "iw dev wlan0 link", "iw dev wlan0 survey dump", "iw dev wlan0 scan dump", "wpa_cli -i wlan0 list_networks"]);
+  });
+
+  it("reads the addresses after the link, and searches a second host only with a grant of its own address", async () => {
+    const ok = (stdout: string) => ({ exitCode: 0, stdout, stderr: "" });
+    const table = [{ ifname: "eth0", flags: ["BROADCAST", "UP", "LOWER_UP"], link_type: "ether", addr_info: [{ family: "inet", local: "192.0.2.10", prefixlen: 24, scope: "global" }] }];
+    const rules: FakeRule[] = [
+      [(args, command) => command === "ip" && args[0] === "-V", ok("ip utility, iproute2-6.1.0, libbpf 1.1.2\n")],
+      [(_args, command) => command === "ip", ok(JSON.stringify(table))],
+      [(args, command) => command === "arping" && args[0] === "-V", ok("arping from iputils 20221126\n")],
+      [(_args, command) => command === "arping", { exitCode: 1, stdout: "Unicast reply from 192.0.2.10 [02:00:00:00:00:FE]  0.6ms\nReceived 1 response(s)\n", stderr: "" }],
+    ];
+    const input: VisitInput = { target: { host: NAME }, gateway: "192.0.2.1", grants: [range(`${RESOLVER}/32`)] };
+    const tools = fakeToolHost<ToolRunOptions>("linux", rules);
+    const plain = await visit(input, { tools, pingCount: 0, addresses: undefined });
+    expect(shape(plain)).toEqual(["local link.state 192.0.2.1", "local ip.address 192.0.2.1"]);
+    expect(tools.calls.map((call) => call.command)).toEqual(["ip", "ip"]);
+    const granted = await visit({ ...input, grants: [...input.grants, range("192.0.2.10/32")] }, { tools, pingCount: 0, addresses: true });
+    expect(shape(granted)).toEqual(["local link.state 192.0.2.1", "local ip.address 192.0.2.1", "local ip.duplicate 192.0.2.10"]);
+    expect(granted.flatMap((step) => (step.kind === "fact" && isFactOf(IP_DUPLICATE, step.fact) ? [step.fact.value] : []))).toEqual([{ address: "192.0.2.10", interface: "eth0", outcome: "found", mac: "02:00:00:00:00:fe" }]);
+    // The two tools are of Linux. A visit on another system starts none of them and gives no problem for them.
+    const mac = fakeToolHost<ToolRunOptions>("darwin", []);
+    expect(shape(await visit(input, { tools: mac, pingCount: 0, addresses: true }))).toEqual(["local link.state 192.0.2.1"]);
+    expect(mac.calls).toEqual([]);
   });
 
   it("reads the Wi-Fi link by default, gives a problem for a Wi-Fi tool that does not start, and does not read it with wifi false", async () => {

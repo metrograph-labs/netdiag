@@ -35,6 +35,47 @@ const FEATURES: readonly Feature[] = [
     healthy: { connected: 0.6, none: 0.4 },
   },
   {
+    id: "wifi.channel",
+    layer: "wifi",
+    local: true,
+    summary: "The use of the Wi-Fi channel, as the access point tells it: free, or busy (70 % of the time or more).",
+    values: ["free", "busy"],
+    healthy: { free: 0.9, busy: 0.1 },
+  },
+  {
+    id: "wifi.join",
+    layer: "wifi",
+    local: true,
+    summary: "The tries of this computer to join its Wi-Fi network: refused when the network refused it, idle when no network refused it.",
+    values: ["idle", "refused"],
+    healthy: { idle: 0.99, refused: 0.01 },
+  },
+  {
+    id: "address.state",
+    layer: "ip",
+    local: true,
+    summary: "The address of this computer: assigned, missing on an interface with a link, or no-link when no interface has a link.",
+    values: ["assigned", "missing", "no-link"],
+    healthy: { assigned: 0.99, missing: 0.005, "no-link": 0.005 },
+  },
+  {
+    id: "address.owner",
+    layer: "ip",
+    local: true,
+    summary: "The owner of the address of this computer: alone when only this computer has it, conflict when a second host answers for it.",
+    values: ["alone", "conflict"],
+    healthy: { alone: 0.999, conflict: 0.001 },
+  },
+  {
+    // Certificates, signatures and sign-in codes need the correct time. The servers of a visit each tell their time.
+    id: "clock.time",
+    layer: "http",
+    local: true,
+    summary: "The clock of this computer compared with the field `date` of the HTTP responses: right, or wrong (30 s or more from each server).",
+    values: ["right", "wrong"],
+    healthy: { right: 0.99, wrong: 0.01 },
+  },
+  {
     id: "gateway.reply",
     layer: "route",
     local: true,
@@ -78,6 +119,13 @@ const FEATURES: readonly Feature[] = [
     summary: "The kind of the addresses of a public name: public, or private (RFC 1918, RFC 6598, RFC 4193, loopback, link-local or unspecified).",
     values: ["public", "private"],
     healthy: { public: 0.95, private: 0.05 },
+  },
+  {
+    id: "dns.time",
+    layer: "dns",
+    summary: "The time of the fastest answer of the resolver for the name of the target: short (below 300 ms), or long.",
+    values: ["short", "long"],
+    healthy: { short: 0.95, long: 0.05 },
   },
   {
     id: "ip.family",
@@ -206,12 +254,15 @@ export interface LossStep {
   readonly time?: string | undefined;
   /** The bins of the time feature where a late step lands. */
   readonly late?: Distribution | undefined;
+  /** The count of the exchanges that each must be late for a late step. The default is 1. */
+  readonly exchanges?: number | undefined;
 }
 
 /**
  * The steps of a visit that a loss changes, with their tries in the time limit of 5 s of a probe.
  *
- * - A DNS query has 3 tries, the default of the DNS probe.
+ * - A DNS query has 3 tries, the default of the DNS probe. A second try starts after 666 ms, so its answer is `long`. The
+ *   fastest of the two queries of a name gives the time. Thus the time is `long` only when each query is late.
  * - A connect sends its SYN at 0, 1 and 3 s: the RTO of a connect starts at 1 s and doubles. A late SYN gives
  *   `retry`, not `long`.
  * - A TLS or HTTP exchange sends again at 0.2, 0.6 and 1.4 s: the RTO starts at the floor of 200 ms of Linux and
@@ -224,7 +275,7 @@ export interface LossStep {
  *   takes each request.
  */
 export const LOSS_STEPS: readonly LossStep[] = [
-  { feature: "dns.answer", timeout: "timeout", tries: 3 },
+  { feature: "dns.answer", timeout: "timeout", tries: 3, time: "dns.time", late: { long: 1 }, exchanges: 2 },
   { feature: "tcp.connect", timeout: "timeout", tries: 3, time: "tcp.time", late: { retry: 1 } },
   { feature: "tls.handshake", timeout: "timeout", tries: 4, time: "tls.ratio", late: { mid: 0.5, high: 0.5 } },
   { feature: "http.status", timeout: "none", tries: 4, time: "http.ttfb", late: { mid: 0.5, high: 0.5 } },
@@ -249,7 +300,7 @@ function lossSigns(loss: number): Record<string, Prediction> {
   for (const step of LOSS_STEPS) {
     const timeout = loss ** step.tries;
     signs[step.feature] = moved(step.feature, timeout, { [step.timeout]: 1 });
-    if (step.time !== undefined && step.late !== undefined) signs[step.time] = moved(step.time, (loss - timeout) / (1 - timeout), step.late);
+    if (step.time !== undefined && step.late !== undefined) signs[step.time] = moved(step.time, ((loss - timeout) / (1 - timeout)) ** (step.exchanges ?? 1), step.late);
   }
   const connect = LOSS_STEPS.find((step) => step.feature === "tcp.connect");
   if (connect === undefined) throw new Error("The loss steps have no connect.");
@@ -321,6 +372,21 @@ function lossDegrees(): readonly Degree[] {
 }
 
 /**
+ * The prior of a fault that has the general signs of an older fault of the catalog and one sign of its own. For example, a
+ * computer with no lease fails as a computer with no link does. Only a local read gives the sign of its own. With no such
+ * read, the diagnosis names the older fault, which is the more frequent one. The other faults have the prior 1.
+ */
+const OWN_SIGN_PRIOR = 0.25;
+
+/**
+ * This function gives the degrees of a fault of the radio: `steady`, and the degrees of a loss. A radio sends a lost frame
+ * again, usually some times. Thus a bad radio can be slow with no lost packet.
+ */
+function radioDegrees(): readonly Degree[] {
+  return [{ id: "steady", summary: "The radio sends each lost frame again, so no packet is lost.", share: 3 }, ...lossDegrees()];
+}
+
+/**
  * The faults of the standard catalog. Each prediction is a rule of practice. The lab runs (ND-7) then fit the
  * distributions, and the priors.
  */
@@ -334,6 +400,7 @@ export const STANDARD_FAULTS: readonly Fault[] = [
     step: "Connect the cable or the Wi-Fi network, and make sure that the interface is on.",
     predicts: {
       "link.state": { expect: "down", strength: "sure" },
+      "address.state": { expect: "no-link", strength: "sure" },
       "gateway.reply": { expect: "none", strength: "sure" },
     },
     degrees: [
@@ -375,7 +442,95 @@ export const STANDARD_FAULTS: readonly Fault[] = [
     },
     // A frame that the radio loses is a lost packet for TCP, so the signs of the loss are those of `path.loss`. The radio
     // is the first link, so the loss starts before the gateway.
-    degrees: lossDegrees(),
+    degrees: radioDegrees(),
+  },
+  {
+    id: "wifi.busy",
+    prior: OWN_SIGN_PRIOR,
+    part: "wifi",
+    layer: "wifi",
+    reach: "shared",
+    summary: "The Wi-Fi channel is busy, so the computer waits for its turn and loses packets.",
+    step: "Set the access point to a different channel or to the 5 GHz band, or use a cable.",
+    predicts: {
+      "wifi.channel": { expect: "busy", strength: "strong" },
+      "wifi.state": { connected: 0.999, none: 0.001 },
+    },
+    degrees: radioDegrees(),
+  },
+  {
+    id: "wifi.refused",
+    prior: OWN_SIGN_PRIOR,
+    part: "wifi",
+    layer: "wifi",
+    reach: "shared",
+    summary: "The Wi-Fi network refuses this computer, for example because the password is wrong.",
+    step: "Type the password of the Wi-Fi network again, and make sure that the access point permits this computer.",
+    predicts: {
+      "wifi.join": { expect: "refused", strength: "sure" },
+      "wifi.state": { connected: 0.001, none: 0.999 },
+    },
+    degrees: [
+      {
+        id: "only-link",
+        summary: "The computer has no other link, so it has no route.",
+        share: 1,
+        predicts: {
+          "link.state": { expect: "down", strength: "sure" },
+          "address.state": { expect: "no-link", strength: "sure" },
+          "gateway.reply": { expect: "none", strength: "sure" },
+          "dns.answer": { expect: "unreachable", strength: "strong" },
+          "icmp.reply": { expect: "unreachable", strength: "sure" },
+          "tcp.connect": { expect: "unreachable", strength: "sure" },
+        },
+      },
+      { id: "other-link", summary: "The computer has a different link that works, for example a cable.", share: 1 },
+    ],
+  },
+  {
+    id: "dhcp.none",
+    prior: OWN_SIGN_PRIOR,
+    part: "interface",
+    layer: "ip",
+    reach: "shared",
+    summary: "The computer has a link and no address, because no DHCP server gave it a lease.",
+    step: "Restart the router or its DHCP server, or set the address of the computer by hand.",
+    predicts: {
+      "address.state": { expect: "missing", strength: "sure" },
+      // The link probe reads the interfaces with an address. An interface with no address is not in its table.
+      "link.state": { expect: "down", strength: "sure" },
+      "gateway.reply": { expect: "none", strength: "sure" },
+      "dns.answer": { expect: "unreachable", strength: "strong" },
+      "icmp.reply": { expect: "unreachable", strength: "sure" },
+      "tcp.connect": { expect: "unreachable", strength: "sure" },
+    },
+  },
+  {
+    id: "address.conflict",
+    prior: OWN_SIGN_PRIOR,
+    part: "interface",
+    layer: "ip",
+    reach: "shared",
+    summary: "A second host of the local network has the address of this computer.",
+    step: "Set a different address on one of the two hosts, or let the DHCP server give each address.",
+    predicts: {
+      "address.owner": { expect: "conflict", strength: "sure" },
+    },
+    // The gateway has one of the two hosts in its ARP table. That host gets each answer.
+    degrees: [
+      {
+        id: "lost",
+        summary: "The answers go to the second host, so no exchange of this computer succeeds.",
+        share: 1,
+        predicts: {
+          "gateway.reply": { expect: "none", strength: "strong" },
+          "dns.answer": { expect: "timeout", strength: "strong" },
+          "icmp.reply": { expect: "none", strength: "strong" },
+          "tcp.connect": { expect: "timeout", strength: "strong" },
+        },
+      },
+      { id: "answered", summary: "The answers go to this computer. The second host gets none.", share: 1 },
+    ],
   },
   {
     id: "gateway.down",
@@ -445,6 +600,38 @@ export const STANDARD_FAULTS: readonly Fault[] = [
         summary: "No DNS service listens on the resolver, so its host answers that the port is unreachable.",
         share: 1,
         predicts: { "dns.answer": { expect: "unreachable", strength: "strong" } },
+      },
+    ],
+  },
+  {
+    id: "resolver.slow",
+    part: "resolver",
+    layer: "dns",
+    reach: "shared",
+    summary: "The DNS resolver answers late.",
+    step: "Use a different DNS resolver, or examine the load of the resolver and its own resolvers.",
+    predicts: {
+      "dns.time": { expect: "long", strength: "strong" },
+    },
+  },
+  {
+    id: "clock.wrong",
+    part: "computer",
+    layer: "tls",
+    reach: "shared",
+    summary: "The clock of this computer is wrong.",
+    step: "Set the clock of the computer, and make sure that its time service operates.",
+    predicts: {
+      "clock.time": { expect: "wrong", strength: "sure" },
+    },
+    degrees: [
+      { id: "in-dates", summary: "The certificates are still in their dates on the wrong clock.", share: 1 },
+      {
+        id: "out-of-dates",
+        summary: "The certificates are not in their dates on the wrong clock, so each handshake fails.",
+        share: 1,
+        // The chain still ends at its usual root, so the trust and the root keep their healthy values.
+        predicts: { "tls.handshake": { "cert-error": 0.975 - FLOOR, ok: FLOOR, alert: 0.01, timeout: 0.01, reset: 0.005 } },
       },
     ],
   },
@@ -703,9 +890,9 @@ export const STANDARD_FAULTS: readonly Fault[] = [
   },
 ];
 
-/** The standard catalog: the rules of practice as the first likelihoods. Each hypothesis has the prior weight 1. */
+/** The standard catalog: the rules of practice as the first likelihoods. A hypothesis with no `prior` has the prior weight 1. */
 export const STANDARD_CATALOG_SPEC: CatalogSpec = {
-  version: "16",
+  version: "17",
   features: STANDARD_FEATURES,
   faults: STANDARD_FAULTS,
 };

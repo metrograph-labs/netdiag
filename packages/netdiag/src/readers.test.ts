@@ -2,11 +2,15 @@ import { uniformDouble } from "@mark1russell7/rigor-testkit/arbitrary";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
+  ADDRESS_OWNER_VALUES,
+  ADDRESS_STATE_VALUES,
   BASELINE_KINDS,
+  CLOCK_TIME_BINS,
   CONNECT_OUTCOMES,
   DNS_ANSWER,
   DNS_ANSWER_VALUES,
   DNS_OUTCOMES,
+  DNS_TIME_BINS,
   FEATURE_SOURCES,
   ECHO_OUTCOMES,
   GATEWAY_REPLY_VALUES,
@@ -16,6 +20,8 @@ import {
   HTTP_TTFB_BINS,
   ICMP_ECHO,
   ICMP_REPLY_VALUES,
+  IP_ADDRESS,
+  IP_DUPLICATE,
   LINK_STATE,
   LINK_STATE_VALUES,
   LOSS_MIN_SENT,
@@ -38,6 +44,7 @@ import {
   TLS_RATIO_BINS,
   TLS_TRUST_VALUES,
   TRUSTS,
+  WIFI_CHANNEL_BINS,
   WIFI_INTERFACES,
   WIFI_LINK,
   WIFI_SIGNAL_BINS,
@@ -55,6 +62,8 @@ import {
   type FactKind,
   type HttpResponse,
   type IcmpEcho,
+  type IpAddresses,
+  type IpDuplicate,
   type LinkState,
   type NameTransparency,
   type PathMtu,
@@ -184,6 +193,8 @@ describe("the tables of the readers", () => {
     ["icmp.reply", ICMP_REPLY_VALUES],
     ["gateway.reply", GATEWAY_REPLY_VALUES],
     ["link.state", LINK_STATE_VALUES],
+    ["address.state", ADDRESS_STATE_VALUES],
+    ["address.owner", ADDRESS_OWNER_VALUES],
     ["path.mtu", PATH_MTU_VALUES],
   ])("give only values of the feature %s", (id, table) => {
     for (const value of Object.values(table)) if (value !== undefined) expect(featureValues(id)).toContain(value);
@@ -191,6 +202,9 @@ describe("the tables of the readers", () => {
 
   it.each<[string, readonly Bin[]]>([
     ["tcp.time", TCP_TIME_BINS],
+    ["dns.time", DNS_TIME_BINS],
+    ["clock.time", CLOCK_TIME_BINS],
+    ["wifi.channel", WIFI_CHANNEL_BINS],
     ["tls.ratio", TLS_RATIO_BINS],
     ["http.ttfb", HTTP_TTFB_BINS],
   ])("give each value of the feature %s from a bin", (id, bins) => {
@@ -217,7 +231,7 @@ describe("the tables of the readers", () => {
   });
 
   it("name only features of the catalog, with the fact kinds of the readers", () => {
-    const kinds = [DNS_ANSWER, TCP_CONNECT, TLS_HANDSHAKE, TLS_TRANSPARENCY, HTTP_RESPONSE, ICMP_ECHO, PATH_REPORT, LINK_STATE, PATH_MTU, WIFI_LINK, WIFI_INTERFACES, ...Object.values(BASELINE_KINDS)].map((kind) => kind.kind);
+    const kinds = [DNS_ANSWER, TCP_CONNECT, TLS_HANDSHAKE, TLS_TRANSPARENCY, HTTP_RESPONSE, ICMP_ECHO, PATH_REPORT, LINK_STATE, IP_ADDRESS, IP_DUPLICATE, PATH_MTU, WIFI_LINK, WIFI_INTERFACES, ...Object.values(BASELINE_KINDS)].map((kind) => kind.kind);
     for (const [feature, sources] of Object.entries(FEATURE_SOURCES)) {
       expect(STANDARD_FEATURES.map((f) => f.id)).toContain(feature);
       for (const source of sources) for (const kind of source) expect(kinds).toContain(kind);
@@ -234,8 +248,11 @@ describe("the tables of the readers", () => {
     expect(featuresOf([PATH_REPORT.kind], { gateway: false })).toEqual(["path.loss"]);
     expect(featuresOf([LINK_STATE.kind])).toEqual(["link.state"]);
     expect(featuresOf([PATH_MTU.kind])).toEqual(["path.mtu"]);
-    expect(featuresOf([WIFI_LINK.kind])).toEqual(["wifi.signal", "wifi.state"]);
+    expect(featuresOf([WIFI_LINK.kind])).toEqual(["wifi.signal", "wifi.state", "wifi.channel", "wifi.join"]);
     expect(featuresOf([WIFI_INTERFACES.kind])).toEqual(["wifi.state"]);
+    expect(featuresOf([IP_ADDRESS.kind, IP_DUPLICATE.kind])).toEqual(["address.state", "address.owner"]);
+    expect(featuresOf([DNS_ANSWER.kind])).toEqual(["dns.answer", "dns.address", "dns.time"]);
+    expect(featuresOf([HTTP_RESPONSE.kind])).toEqual(["http.status", "clock.time"]);
     expect(featuresOf([])).toEqual([]);
   });
 
@@ -251,6 +268,53 @@ describe("readEvidence", () => {
     expect(evidence.filter((e) => e.feature === "dns.answer")).toEqual([{ feature: "dns.answer", value: "ok", primary: true, facts: ["f0", "f1", "f2"] }]);
     expect(valuesOf(readEvidence(factsOf([dns("example.com", "AAAA", "nodata")])).evidence, "dns.answer")).toEqual(["ok"]);
     expect(valuesOf(readEvidence(factsOf([dns("example.com", "A", "unreachable")])).evidence, "dns.answer")).toEqual(["unreachable"]);
+  });
+
+  it("gives dns.time from the answers of a resolver only, and one short answer decides", () => {
+    const time = (...entries: Entry[]): string[] => valuesOf(readEvidence(factsOf(entries)).evidence, "dns.time");
+    const late = (record: "A" | "AAAA", outcome: DnsAnswer["outcome"], ms: number): Entry => [DNS_ANSWER, { ...(dns("example.com", record, outcome, outcome === "ok" ? ["93.184.216.34"] : [])[1] as DnsAnswer), ms }];
+    expect(time(late("A", "ok", 500), late("AAAA", "nodata", 510))).toEqual(["long"]);
+    // One lost query makes one answer late. The other answer tells the time of the resolver.
+    expect(time(late("A", "ok", 676), late("AAAA", "nodata", 5))).toEqual(["short"]);
+    expect(time(late("A", "ok", 5), late("AAAA", "nodata", 676))).toEqual(["short"]);
+    expect(time(late("A", "timeout", 2000), late("AAAA", "unreachable", 1))).toEqual([]);
+  });
+
+  it("gives clock.time from the offset of each server, and one server that agrees decides", () => {
+    const at = (address: string, clockOffsetMs?: number): Entry => {
+      const [kind, value] = http(address, "response", 200, 5);
+      return [kind, { ...(value as HttpResponse), clockOffsetMs }];
+    };
+    const clock = (...entries: Entry[]): string[] => valuesOf(readEvidence(factsOf(entries)).evidence, "clock.time");
+    expect(clock(at("192.0.2.1", -900))).toEqual(["right"]);
+    expect(clock(at("192.0.2.1", 90_000), at("192.0.2.2", 90_500))).toEqual(["wrong"]);
+    expect(clock(at("192.0.2.1", -90_000))).toEqual(["wrong"]);
+    // A server with a wrong clock is not a computer with a wrong clock.
+    expect(clock(at("192.0.2.1", 90_000), at("192.0.2.2", 200))).toEqual(["right"]);
+    expect(clock(at("192.0.2.1", 200), at("192.0.2.2", 90_000))).toEqual(["right"]);
+    expect(clock(at("192.0.2.1"))).toEqual([]);
+  });
+
+  it("gives address.state and address.owner from the reads of this computer", () => {
+    const addresses = (state: IpAddresses["state"], link: boolean, list: string[]): Entry => [IP_ADDRESS, { state, interfaces: [{ name: "eth0", link, addresses: list }] } satisfies IpAddresses];
+    const owner = (value: Partial<IpDuplicate>): Entry => [IP_DUPLICATE, { address: "192.0.2.9", interface: "eth0", outcome: "none", ...value }];
+    const values = (...entries: Entry[]): string[] => readEvidence(factsOf(entries)).evidence.map(({ feature, value }) => `${feature}=${value}`);
+    expect(values(addresses("missing", true, []), owner({ outcome: "found", mac: "02:00:00:00:00:01" }))).toEqual(["address.state=missing", "address.owner=conflict"]);
+    expect(values(addresses("no-link", false, ["192.0.2.9/24"]), owner({}))).toEqual(["address.state=no-link", "address.owner=alone"]);
+    expect(readEvidence(factsOf([owner({ outcome: "error", detail: "no permission" })]))).toMatchObject({ evidence: [], skipped: [{ fact: "f0" }] });
+    // The kind refuses a state that its interfaces do not have.
+    expect(readEvidence(factsOf([addresses("missing", true, ["192.0.2.9/24"])])).evidence).toEqual([]);
+  });
+
+  it("gives wifi.channel and wifi.join only from a tool that tells them", () => {
+    const wifi = (value: Partial<WifiLink>): string[] => {
+      const { evidence } = readEvidence(factsOf([[WIFI_LINK, { interface: "wlan0", state: "connected", signalDbm: -50, ...value }]]));
+      return ["wifi.channel", "wifi.join"].flatMap((feature) => valuesOf(evidence, feature));
+    };
+    expect(wifi({})).toEqual([]);
+    expect(wifi({ busy: 0.9, refused: false })).toEqual(["busy", "idle"]);
+    expect(wifi({ busy: 0.1 })).toEqual(["free"]);
+    expect(wifi({ state: "disconnected", signalDbm: undefined, refused: true })).toEqual(["refused"]);
   });
 
   it("gives dns.address for a public name only, and one private address decides", () => {
@@ -272,7 +336,7 @@ describe("readEvidence", () => {
     const answers = [dns("example.com", "A", "ok", ["93.184.216.34"]), dns("example.com", "AAAA", "ok", ["2606:2800::1"])];
     const v6 = [tcp("2606:2800::1", 443, "unreachable"), echo("2606:2800::1", "unreachable"), report("2606:2800::1", "reached", LOSS_MIN_SENT, 0)];
     const { evidence, skipped } = readEvidence(factsOf([...answers, tcp("93.184.216.34", 443, "connected"), echo("93.184.216.34", "reply"), ...v6]));
-    expect(evidence.map(({ feature, value }) => `${feature}=${value}`)).toEqual(["dns.answer=ok", "dns.address=public", "ip.family=ipv4-only", "tcp.connect=connected", "tcp.time=short", "icmp.reply=reply"]);
+    expect(evidence.map(({ feature, value }) => `${feature}=${value}`)).toEqual(["dns.answer=ok", "dns.time=short", "dns.address=public", "ip.family=ipv4-only", "tcp.connect=connected", "tcp.time=short", "icmp.reply=reply"]);
     // The connect gave ip.family, so it is not a skip. The echo and the report give their reason one time each.
     const reasons = skipped.map((item) => item.reason);
     expect(reasons.filter((reason) => reason.includes("broken family of example.com"))).toHaveLength(2);
@@ -476,6 +540,28 @@ describe("the readers and the model", () => {
 
   it("names a captive portal: a private address and a certificate with no root of the store", () => {
     expect(top([dns("example.com", "A", "ok", ["10.0.0.5"]), tcp("10.0.0.5", 443, "connected", 5), tls("10.0.0.5", "cert-error", 12, "none")])).toBe("captive.portal");
+  });
+
+  it("names each fault of the host from the one read that tells it", () => {
+    const wifi = (value: Partial<WifiLink>): Entry => [WIFI_LINK, { interface: "wlan0", state: "connected", signalDbm: -50, ...value }];
+    const works: Entry[] = [dns("example.com", "A", "ok", ["93.184.216.34"]), tcp("93.184.216.34", 443, "connected", 5), echo("93.184.216.34", "reply")];
+    const cut: Entry[] = [dns("example.com", "A", "unreachable"), tcp("93.184.216.34", 443, "unreachable"), echo("93.184.216.34", "unreachable")];
+    const link = (state: LinkState["state"]): Entry => [LINK_STATE, { state, interfaces: [] }];
+    const list: Entry = [WIFI_INTERFACES, { interfaces: ["wlan0"] }];
+    const cases: [string, Entry[]][] = [
+      ["dhcp.none", [link("down"), [IP_ADDRESS, { state: "missing", interfaces: [{ name: "eth0", link: true, addresses: [] }] }], ...cut]],
+      ["interface.down", [link("down"), [IP_ADDRESS, { state: "no-link", interfaces: [{ name: "eth0", link: false, addresses: [] }] }], ...cut]],
+      ["address.conflict", [[IP_DUPLICATE, { address: "192.0.2.9", interface: "eth0", outcome: "found", mac: "02:00:00:00:00:01" }], ...works]],
+      ["wifi.busy", [wifi({ busy: 0.9, refused: false }), ...works]],
+      ["wifi.weak", [wifi({ signalDbm: -85, busy: 0.1, refused: false }), ...works]],
+      ["wifi.refused", [list, wifi({ state: "disconnected", signalDbm: undefined, refused: true }), ...works]],
+      ["wifi.refused", [link("down"), list, wifi({ state: "disconnected", signalDbm: undefined, refused: true }), ...cut]],
+    ];
+    for (const [cause, entries] of cases) expect(top(entries), cause).toBe(cause);
+    // With no read of its own sign, no visit names the fault.
+    for (const [cause, entries] of cases.filter(([each]) => each !== "interface.down")) {
+      expect(top(entries.filter(([kind]) => kind !== IP_ADDRESS && kind !== IP_DUPLICATE && kind !== WIFI_LINK)), cause).not.toBe(cause);
+    }
   });
 
   it("names an MTU black hole from a silent stop above the MTU, and not from a stop with a message", () => {

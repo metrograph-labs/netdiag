@@ -377,7 +377,7 @@ export function httpProbe(options: TlsProbeOptions = {}): Probe<HttpInput, HttpR
   const portOf = (input: HttpInput): number => input.port ?? (input.scheme === "https" ? 443 : 80);
   return defineProbe<HttpInput, HttpRaw>({
     id: "http.request",
-    version: "1",
+    version: "2",
     summary: "One HTTP/1.1 request, with the time of each phase: TCP, TLS and the first byte.",
     layer: "http",
     mode: "active",

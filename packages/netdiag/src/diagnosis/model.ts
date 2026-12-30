@@ -29,9 +29,9 @@ export interface Feature {
 }
 
 /** The parts of the model. Each fault is in one part. */
-export const PARTS = ["interface", "wifi", "gateway", "resolver", "path", "service"] as const;
+export const PARTS = ["computer", "interface", "wifi", "gateway", "resolver", "path", "service"] as const;
 
-/** A part of the model: the network interface, the Wi-Fi link, the gateway, the DNS resolver, the path or the remote service. */
+/** A part of the model: the computer itself (for example its clock), the network interface, the Wi-Fi link, the gateway, the DNS resolver, the path or the remote service. */
 export type Part = (typeof PARTS)[number];
 
 /**
