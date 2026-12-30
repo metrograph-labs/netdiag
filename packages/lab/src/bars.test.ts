@@ -3,6 +3,9 @@ import { STANDARD_CATALOG, diagnose, labBars, labRecordOf, scoreLab, type LabRec
 import { describe, expect, it } from "vitest";
 import { barsMarkdown, recordedRecalls, recordedRun, runScore, type RecordedRuns } from "./bars.ts";
 import { LOOPBACK_CASES } from "./cases.ts";
+import { KERNEL_CASES } from "./kernel/cases.ts";
+import { hostClasses } from "./kernel/host-gate.ts";
+import { HOST_CASES } from "./kernel/hosts.ts";
 import { BARS_FOLDER, readBars } from "./worlds.ts";
 
 /** The record of a case that the evidence of a refused connect diagnoses. */
@@ -86,6 +89,40 @@ describe("the bars of the loopback lab", () => {
     const worse = { runs: [{ ...first!, classes: { ...first!.classes, "proxy.error": { cases: 5, hits: 4 } } }, ...rest] };
     const bars = labBars(recordedRecalls(worse));
     expect(bars.tag === "ok" ? bars.value["proxy.error"] : undefined).toBeLessThan(readBars("loopback")["proxy.error"]!);
+  });
+});
+
+describe("the bars of the kernel lab", () => {
+  const file = JSON.parse(readFileSync(new URL("kernel.runs.json", BARS_FOLDER), "utf8")) as RecordedRuns;
+  const cases = [...KERNEL_CASES, ...HOST_CASES];
+
+  it("are the result of labBars on the recorded runs", () => {
+    expect(labBars(recordedRecalls(file))).toEqual({ tag: "ok", value: readBars("kernel") });
+  });
+
+  it("hold each class of the kernel cases and of the host cases", () => {
+    expect(Object.keys(readBars("kernel")).sort()).toEqual([...new Set(cases.map((each) => each.truth))].sort());
+    for (const label of hostClasses()) expect(readBars("kernel")[label], label).toBeGreaterThan(0.5);
+  });
+
+  it("come from five different runs or more, with 5 rounds of each class", () => {
+    expect(new Set(file.runs.map((run) => run.run)).size).toBe(file.runs.length);
+    expect(file.runs.length).toBeGreaterThanOrEqual(5);
+    for (const run of file.runs) {
+      expect(run.commit).toMatch(/^[0-9a-f]{40}$/);
+      for (const [label, reads] of Object.entries(run.classes)) expect(reads.cases, `${run.run} ${label}`).toBeGreaterThanOrEqual(label === "none" ? 10 : 5 * cases.filter((each) => each.truth === label).length);
+    }
+  });
+
+  it("are not over the lower end of a class with a hit in each read, and fall when one run loses a read", () => {
+    for (const run of recordedRecalls(file)) for (const each of run.classes) expect(readBars("kernel")[each.label], each.label).toBeLessThanOrEqual(each.recallInterval.low);
+    const [first, ...rest] = file.runs;
+    for (const label of hostClasses()) {
+      const { cases: reads, hits } = first!.classes[label]!;
+      const worse = { runs: [{ ...first!, classes: { ...first!.classes, [label]: { cases: reads, hits: hits - 1 } } }, ...rest] };
+      const bars = labBars(recordedRecalls(worse));
+      expect(bars.tag === "ok" ? bars.value[label] : undefined, label).toBeLessThan(readBars("kernel")[label]!);
+    }
   });
 });
 

@@ -41,16 +41,13 @@ export const HOME_ORDER_SOURCE: readonly string[] = [
   "- A fault of a part in the building comes before a fault of one server.",
 ];
 
-const RUNS = "The kernel lab makes this fault. Its bar comes from five runs or more with one catalog.";
-
 /** The classes with no bar on E1 when the order began, with the largest chance first. */
 export const HOME_ORDER: readonly HomeClass[] = [
-  { id: "wifi.weak", why: "Most devices use Wi-Fi, and distance and walls make each radio link weaker.", wait: { step: "dispatch", reason: RUNS } },
-  { id: "wifi.busy", why: "The networks of the neighbors use the same channels, most of all in the evening.", wait: { step: "dispatch", reason: RUNS } },
+  { id: "wifi.weak", why: "Most devices use Wi-Fi, and distance and walls make each radio link weaker." },
+  { id: "wifi.busy", why: "The networks of the neighbors use the same channels, most of all in the evening." },
   {
     id: "resolver.slow",
     why: "Each new page needs a resolver, and the resolver is often the small router of the home.",
-    wait: { step: "dispatch", reason: RUNS },
   },
   {
     id: "path.queue",
@@ -60,13 +57,11 @@ export const HOME_ORDER: readonly HomeClass[] = [
   {
     id: "interface.down",
     why: "A person pulls a cable, or sets a device to flight mode.",
-    wait: { step: "dispatch", reason: RUNS },
   },
-  { id: "wifi.refused", why: "A person types a wrong passphrase, or the passphrase of the network changes.", wait: { step: "dispatch", reason: RUNS } },
+  { id: "wifi.refused", why: "A person types a wrong passphrase, or the passphrase of the network changes." },
   {
     id: "dhcp.none",
     why: "A router that starts again gives no address for some minutes.",
-    wait: { step: "dispatch", reason: RUNS },
   },
   {
     id: "path.delay",
@@ -76,7 +71,6 @@ export const HOME_ORDER: readonly HomeClass[] = [
   {
     id: "ipv6.broken",
     why: "Many providers give IPv6, and a wrong router setting breaks it with no sign, because IPv4 still works.",
-    wait: { step: "dispatch", reason: RUNS },
   },
   {
     id: "server.limit",
@@ -87,12 +81,10 @@ export const HOME_ORDER: readonly HomeClass[] = [
   {
     id: "clock.wrong",
     why: "A device with an empty battery starts with a wrong date, and each certificate then looks wrong.",
-    wait: { step: "dispatch", reason: RUNS },
   },
   {
     id: "address.conflict",
     why: "Two devices get the same address when a person sets one by hand.",
-    wait: { step: "dispatch", reason: RUNS },
   },
   {
     id: "proxy.auth",

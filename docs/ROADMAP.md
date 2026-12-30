@@ -69,30 +69,30 @@ The ladder of the coverage comes from the data of the labs. `coverage` of `@netd
 
 <!-- coverage:start. The command `pnpm --filter @netdiag/lab roadmap` writes this part. Do not edit it. -->
 
-- **618 gaps** in 658 cells: 94 classes on 7 layers. The classes of the catalog have 150 gaps, and the proposed classes have 468 gaps. 39 cells covered, and 1 cell impossible. The work ends only at zero gaps.
+- **603 gaps** in 658 cells: 94 classes on 7 layers. The classes of the catalog have 135 gaps, and the proposed classes have 468 gaps. 54 cells covered, and 1 cell impossible. The work ends only at zero gaps.
 
 | Class | Layer | E0 | E1 | E2 | E3 | E4 | E5 | E6 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `interface.down` | `link` | ✓ 80 cases of `sim` | ◐ `interface.down` | ○ | ○ | ○ | ○ | ○ |
-| `wifi.weak` | `wifi` | ✓ 80 cases of `sim` | ◐ `wifi.weak` | ○ | ○ | ○ | ○ | ○ |
-| `wifi.busy` | `wifi` | ◐ 80 cases of `sim` | ◐ `wifi.busy` | ○ | ○ | ○ | ○ | ○ |
-| `wifi.refused` | `wifi` | ◐ 80 cases of `sim` | ◐ `wifi.refused` | ○ | ○ | ○ | ○ | ○ |
-| `dhcp.none` | `ip` | ◐ 80 cases of `sim` | ◐ `dhcp.none` | ○ | ○ | ○ | ○ | ○ |
-| `address.conflict` | `ip` | ◐ 80 cases of `sim` | ◐ `address.conflict` | ○ | ○ | ○ | ○ | ○ |
+| `interface.down` | `link` | ✓ 80 cases of `sim` | ✓ `interface.down` | ○ | ○ | ○ | ○ | ○ |
+| `wifi.weak` | `wifi` | ✓ 80 cases of `sim` | ✓ `wifi.weak` | ○ | ○ | ○ | ○ | ○ |
+| `wifi.busy` | `wifi` | ✓ 80 cases of `sim` | ✓ `wifi.busy` | ○ | ○ | ○ | ○ | ○ |
+| `wifi.refused` | `wifi` | ✓ 80 cases of `sim` | ✓ `wifi.refused` | ○ | ○ | ○ | ○ | ○ |
+| `dhcp.none` | `ip` | ✓ 80 cases of `sim` | ✓ `dhcp.none` | ○ | ○ | ○ | ○ | ○ |
+| `address.conflict` | `ip` | ✓ 80 cases of `sim` | ✓ `address.conflict` | ○ | ○ | ○ | ○ | ○ |
 | `host.down` | `ip` | ✓ 80 cases of `sim` | ✓ `host.down` | ○ | ○ | ○ | ○ | ○ |
 | `filter.icmp` | `ip` | ✓ 80 cases of `sim` | ✓ `filter.icmp` | ○ | ○ | ○ | ○ | ○ |
-| `ipv6.broken` | `ip` | ✓ 80 cases of `sim` | ◐ `ipv6.no-route`, `ipv6.false-router` | ○ | ○ | ○ | ○ | ○ |
+| `ipv6.broken` | `ip` | ✓ 80 cases of `sim` | ✓ `ipv6.no-route`, `ipv6.false-router` | ○ | ○ | ○ | ○ | ○ |
 | `gateway.down` | `route` | ✓ 80 cases of `sim` | ✓ `gateway.down` | ○ | ○ | ○ | ○ | ○ |
 | `path.loss` | `path` | ✓ 80 cases of `sim` | ✓ `path.loss`, `loss.last-link`, `loss.first-link` | ○ | ○ | ○ | ○ | ○ |
 | `path.mtu` | `path` | ✓ 80 cases of `sim` | ✓ `path.mtu` | ○ | ○ | ○ | ○ | ○ |
 | `resolver.down` | `dns` | ✓ 80 cases of `sim` | ✓ `resolver.down/silent`, `resolver.down/absent`, `resolver.down` | ○ | ○ | ○ | ○ | ○ |
-| `resolver.slow` | `dns` | ◐ 80 cases of `sim` | ◐ `resolver.slow` | ○ | ○ | ○ | ○ | ○ |
+| `resolver.slow` | `dns` | ✓ 80 cases of `sim` | ✓ `resolver.slow` | ○ | ○ | ○ | ○ | ○ |
 | `resolver.failing` | `dns` | ✓ 80 cases of `sim` | ✓ `resolver.failing` | ○ | ○ | ○ | ○ | ○ |
 | `name.missing` | `dns` | ✓ 80 cases of `sim` | ✓ `name.missing` | ○ | ○ | ○ | ○ | ○ |
 | `port.closed` | `tcp` | ✓ 80 cases of `sim` | ✓ `port.closed` | ○ | ○ | ○ | ○ | ○ |
 | `filter.drop` | `tcp` | ✓ 80 cases of `sim` | ✓ `filter.drop` | ○ | ○ | ○ | ○ | ○ |
 | `filter.reset` | `tcp` | ✓ 80 cases of `sim` | ✓ `filter.reset` | ○ | ○ | ○ | ○ | ○ |
-| `clock.wrong` | `tls` | ◐ 80 cases of `sim` | ◐ `clock.in-dates`, `clock.out-of-dates` | ○ | ○ | ○ | ○ | ○ |
+| `clock.wrong` | `tls` | ✓ 80 cases of `sim` | ✓ `clock.in-dates`, `clock.out-of-dates` | ○ | ○ | ○ | ○ | ○ |
 | `tls.proxy` | `tls` | ✓ 80 cases of `sim` | ✓ `tls.proxy` | ○ | ○ | ○ | ○ | ○ |
 | `tls.cert-invalid` | `tls` | ✓ 80 cases of `sim` | ✓ `tls.cert-invalid/expired`, `tls.cert-invalid/wrong-name` | ○ | ○ | ○ | ○ | ○ |
 | `tls.mismatch` | `tls` | ✓ 80 cases of `sim` | ✓ `tls.mismatch` | ○ | ○ | ○ | ○ | ○ |
@@ -183,7 +183,7 @@ The ladder of the coverage comes from the data of the labs. `coverage` of `@netd
 - The reasons of the impossible cells:
   1. E4 cannot prove "A physical NIC". Thus it cannot have a physical NIC or its firmware. Source: S7, the table "The layers", row E4, column "What it cannot prove".
 - The worlds: Simulated network (E0), Loopback (E1), Kernel (E1), Kernel, host cases (E1), Kernel, where cases (E1).
-- The control `none`. Simulated network: 80 cases, a bar. Loopback: 1 case, a bar. Kernel: 1 case, a bar. Kernel, host cases: 1 case, a bar. Kernel, where cases: 1 case, a bar.
+- The control `none`. Simulated network: 80 cases, a bar. Loopback: 1 case, a bar. Kernel: 1 case, a bar. Kernel, host cases: 2 cases, a bar. Kernel, where cases: 1 case, a bar.
 
 <!-- coverage:end -->
 
@@ -205,19 +205,19 @@ The order is a judgement, and not a count of real faults. Its rules are, from th
 
 | Place | Class | Why a person meets it | The bar on E1 |
 | ---: | --- | --- | --- |
-| 1 | `wifi.weak` | Most devices use Wi-Fi, and distance and walls make each radio link weaker. | Waits for a dispatch. The kernel lab makes this fault. Its bar comes from five runs or more with one catalog. |
-| 2 | `wifi.busy` | The networks of the neighbors use the same channels, most of all in the evening. | Waits for a dispatch. The kernel lab makes this fault. Its bar comes from five runs or more with one catalog. |
-| 3 | `resolver.slow` | Each new page needs a resolver, and the resolver is often the small router of the home. | Waits for a dispatch. The kernel lab makes this fault. Its bar comes from five runs or more with one catalog. |
+| 1 | `wifi.weak` | Most devices use Wi-Fi, and distance and walls make each radio link weaker. | A bar: `wifi.weak`. |
+| 2 | `wifi.busy` | The networks of the neighbors use the same channels, most of all in the evening. | A bar: `wifi.busy`. |
+| 3 | `resolver.slow` | Each new page needs a resolver, and the resolver is often the small router of the home. | A bar: `resolver.slow`. |
 | 4 | `path.queue` | One large upload fills the queue of the access link, and each other device then waits. | Waits for a fact of netdiag. `tc netem` can make the queue. But netdiag sends no load, so it cannot compare the delay with a load and without one. |
-| 5 | `interface.down` | A person pulls a cable, or sets a device to flight mode. | Waits for a dispatch. The kernel lab makes this fault. Its bar comes from five runs or more with one catalog. |
-| 6 | `wifi.refused` | A person types a wrong passphrase, or the passphrase of the network changes. | Waits for a dispatch. The kernel lab makes this fault. Its bar comes from five runs or more with one catalog. |
-| 7 | `dhcp.none` | A router that starts again gives no address for some minutes. | Waits for a dispatch. The kernel lab makes this fault. Its bar comes from five runs or more with one catalog. |
+| 5 | `interface.down` | A person pulls a cable, or sets a device to flight mode. | A bar: `interface.down`. |
+| 6 | `wifi.refused` | A person types a wrong passphrase, or the passphrase of the network changes. | A bar: `wifi.refused`. |
+| 7 | `dhcp.none` | A router that starts again gives no address for some minutes. | A bar: `dhcp.none`. |
 | 8 | `path.delay` | Satellite links, mobile links and far servers have a long delay on each visit. | Waits for a fact of netdiag. `tc netem` can make the delay. But netdiag does not know the normal delay of a path, so it cannot tell a fault from a far server. |
-| 9 | `ipv6.broken` | Many providers give IPv6, and a wrong router setting breaks it with no sign, because IPv4 still works. | Waits for a dispatch. The kernel lab makes this fault. Its bar comes from five runs or more with one catalog. |
+| 9 | `ipv6.broken` | Many providers give IPv6, and a wrong router setting breaks it with no sign, because IPv4 still works. | A bar: `ipv6.no-route`, `ipv6.false-router`. |
 | 10 | `server.limit` | Many persons of one office have one public address, so a server counts them as one client. | Waits for a fact of netdiag. The feature `http.status` does not tell the status 429 from the other client errors. |
 | 11 | `proxy.error` | Some offices send each request through a proxy, and the proxy can fail. | A bar: `proxy.error`. |
-| 12 | `clock.wrong` | A device with an empty battery starts with a wrong date, and each certificate then looks wrong. | Waits for a dispatch. The kernel lab makes this fault. Its bar comes from five runs or more with one catalog. |
-| 13 | `address.conflict` | Two devices get the same address when a person sets one by hand. | Waits for a dispatch. The kernel lab makes this fault. Its bar comes from five runs or more with one catalog. |
+| 12 | `clock.wrong` | A device with an empty battery starts with a wrong date, and each certificate then looks wrong. | A bar: `clock.in-dates`, `clock.out-of-dates`. |
+| 13 | `address.conflict` | Two devices get the same address when a person sets one by hand. | A bar: `address.conflict`. |
 | 14 | `proxy.auth` | Some offices have a proxy that asks for a sign-in. | Waits for a fact of netdiag. netdiag sends no request through the proxy that the system names, so it does not see the status 407. |
 | 15 | `dns.blocked` | Some networks let DNS queries go only to their own resolver. | Waits for a fact of netdiag. netdiag asks one resolver in each visit. The fault shows only against a second resolver. |
 
@@ -236,25 +236,24 @@ The fault atlas is data: `FAULT_ATLAS` in `packages/lab/src/atlas.ts` (ND-17). E
 | Layer | Entries | Covered | Gap: no bar | Gap: no case | Gap: no class |
 | --- | --- | --- | --- | --- | --- |
 | `link` | 2 | 1 | 0 | 0 | 1 |
-| `wifi` | 4 | 1 | 2 | 0 | 1 |
-| `ip` | 6 | 3 | 2 | 0 | 1 |
+| `wifi` | 4 | 3 | 0 | 0 | 1 |
+| `ip` | 6 | 5 | 0 | 0 | 1 |
 | `route` | 5 | 1 | 0 | 0 | 4 |
 | `path` | 9 | 3 | 0 | 0 | 6 |
-| `dns` | 10 | 3 | 1 | 0 | 6 |
+| `dns` | 10 | 4 | 0 | 0 | 6 |
 | `tcp` | 5 | 3 | 0 | 0 | 2 |
-| `tls` | 6 | 5 | 1 | 0 | 0 |
+| `tls` | 6 | 6 | 0 | 0 | 0 |
 | `http` | 5 | 4 | 0 | 0 | 1 |
-| All | 52 | 24 | 6 | 0 | 22 |
+| All | 52 | 30 | 0 | 0 | 22 |
 
 | World | Entries | Covered | Gap: no bar | Gap: no case | Gap: no class |
 | --- | --- | --- | --- | --- | --- |
 | Loopback | 14 | 13 | 0 | 0 | 1 |
-| Kernel | 19 | 10 | 6 | 0 | 3 |
+| Kernel | 19 | 16 | 0 | 0 | 3 |
 | containerlab | 16 | 1 | 0 | 0 | 15 |
 | VMs | 3 | 0 | 0 | 0 | 3 |
 
 - The atlas has 52 entries. 30 name a class of the catalog, and 22 have no class.
-- The gaps of the bars, an entry of a class with a case and no bar: `wifi.interference` (`wifi.busy`, Kernel), `wifi.sign-in-refused` (`wifi.refused`, Kernel), `ip.dhcp-no-lease` (`dhcp.none`, Kernel), `ip.address-conflict` (`address.conflict`, Kernel), `dns.resolver-slow` (`resolver.slow`, Kernel), `tls.wrong-clock` (`clock.wrong`, Kernel).
 - The gaps of the catalog. The atlas proposes 21 classes:
   - `link.storm` (`link`, containerlab): `link.switching-loop`.
   - `wifi.multicast` (`wifi`, VMs): `wifi.multicast-loss`.

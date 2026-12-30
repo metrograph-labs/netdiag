@@ -211,7 +211,17 @@ node packages/lab/src/bars-main.ts --out bars-out/kernel.json runs/*
 
 ### The bars in the repository
 
-The files `bars/loopback.json` and `bars/kernel.json` keep the bars of the two labs. Each file comes from 5 runs in CI. The bars of the kernel lab come from the dispatch [43773578029](https://github.com/metrograph-labs/netdiag/actions/runs/43773578029).
+The files `bars/loopback.json` and `bars/kernel.json` keep the bars of the two labs. Each file comes from 5 runs in CI.
+
+The bars of the kernel lab come from 5 runs of one pull request. The file `bars/kernel.runs.json` keeps the run, the commit and the counts of each class:
+
+- [52705803227](https://github.com/metrograph-labs/netdiag/actions/runs/52705803227)
+- [52709996210](https://github.com/metrograph-labs/netdiag/actions/runs/52709996210)
+- [52717438945](https://github.com/metrograph-labs/netdiag/actions/runs/52717438945)
+- [52723720214](https://github.com/metrograph-labs/netdiag/actions/runs/52723720214)
+- [52728508787](https://github.com/metrograph-labs/netdiag/actions/runs/52728508787)
+
+Each class had a hit in each read, so the bar of 5 reads is 0.565 and the bar of 10 reads is 0.722. The first two runs have 10 reads of `none`, and the other runs have 15. The spread of these lower ends puts the bar of `none` at 0.641. The first two runs also used earlier concentrations of the repeats, with the same catalog version.
 
 The bars of the loopback lab come from 5 runs on `main`. The file `bars/loopback.runs.json` keeps the run, the commit and the counts of each class:
 
@@ -221,7 +231,7 @@ The bars of the loopback lab come from 5 runs on `main`. The file `bars/loopback
 - [52557440768](https://github.com/metrograph-labs/netdiag/actions/runs/52557440768)
 - [52568493959](https://github.com/metrograph-labs/netdiag/actions/runs/52568493959)
 
-A test computes the bars again from these counts. It fails when `bars/loopback.json` has a different value. The bars stay valid when the version of the catalog goes up, because each lab job then compares the new catalog with them.
+A test computes the bars of each lab again from these counts. It fails when the file of the bars has a different value. The bars stay valid when the version of the catalog goes up, because each lab job then compares the new catalog with them.
 
 The field `alike` counts the hits where the first cause is a different cause with the same facts. For `resolver.down` it is 5 of 10 in each run. The loopback lab has no gateway, so a silent resolver and a silent gateway give the same facts there. The score then accepts the two causes, and the bar of 0.722 holds that rule. The kernel lab has a gateway, and its case `resolver.down` tells the two apart.
 
@@ -229,7 +239,7 @@ The field `alike` counts the hits where the first cause is a different cause wit
 - The bars hold for 5 rounds. A job with a different number of rounds gets no file, and thus no gate.
 - The where gate gives a case below its bar more rounds. The gates of the two labs have one look only.
 - To change the bars, start a new dispatch with `bars` set to `true`. Then commit its files in a pull request.
-- The bars of the loopback lab can also come from 5 runs on `main` with one catalog. `src/record-main.ts` reads their job logs and writes `bars/loopback.runs.json`. New bars of this lab always need this file.
+- The bars can also come from 5 runs of the check with one catalog. `src/record-main.ts` reads their job logs and writes `bars/loopback.runs.json` or `bars/kernel.runs.json`. New bars always need this file.
 
 ### The gate of the actions
 

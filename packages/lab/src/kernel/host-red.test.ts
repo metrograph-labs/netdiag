@@ -1,7 +1,7 @@
 import { STANDARD_CATALOG, type LabGate } from "@mark1russell7/netdiag";
-import { wilson } from "@mark1russell7/rigor-statistics";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { readBars } from "../worlds.ts";
 import { hostClasses, hostSignGate } from "./host-gate.ts";
 import { HOST_CASES } from "./hosts.ts";
 import { probeOfLine, replayHosts, type HostVisit } from "./replay.ts";
@@ -13,13 +13,8 @@ const visits = readFileSync(new URL("../../bars/hosts.visits.ndjson", import.met
   .split("\n")
   .map((line) => JSON.parse(line) as HostVisit);
 
-/** The lower Wilson end of a class with a hit in each read. It is the highest bar that these visits can pass. */
-const bars = Object.fromEntries(
-  hostClasses().map((label) => {
-    const support = visits.filter((visit) => HOST_CASES.find((each) => each.id === visit.case)?.truth === label).length;
-    return [label, Math.floor(wilson(support, support).low * 1000) / 1000];
-  }),
-);
+/** The bars that the lab job passes to the gate. */
+const bars = readBars("kernel");
 
 function gateWithout(off: readonly string[]): LabGate {
   const gate = hostSignGate(STANDARD_CATALOG.version, replayHosts(visits, STANDARD_CATALOG, off), bars);

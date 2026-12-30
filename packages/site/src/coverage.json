@@ -3,21 +3,21 @@
   "counts": {
     "total": {
       "cells": 658,
-      "covered": 39,
-      "noBar": 15,
+      "covered": 54,
+      "noBar": 0,
       "gap": 135,
       "noClass": 468,
       "impossible": 1,
-      "gaps": 618
+      "gaps": 603
     },
     "classes": {
       "cells": 189,
-      "covered": 39,
-      "noBar": 15,
+      "covered": 54,
+      "noBar": 0,
       "gap": 135,
       "noClass": 0,
       "impossible": 0,
-      "gaps": 150
+      "gaps": 135
     },
     "proposals": {
       "cells": 469,
@@ -385,14 +385,14 @@
         },
         {
           "layer": "E1",
-          "state": "no-bar",
+          "state": "covered",
           "worlds": [
             {
               "world": "host",
               "cases": [
                 "interface.down"
               ],
-              "bar": false
+              "bar": true
             }
           ],
           "limits": []
@@ -536,14 +536,14 @@
         },
         {
           "layer": "E1",
-          "state": "no-bar",
+          "state": "covered",
           "worlds": [
             {
               "world": "host",
               "cases": [
                 "wifi.weak"
               ],
-              "bar": false
+              "bar": true
             }
           ],
           "limits": []
@@ -594,7 +594,7 @@
       "cells": [
         {
           "layer": "E0",
-          "state": "no-bar",
+          "state": "covered",
           "worlds": [
             {
               "world": "sim",
@@ -680,21 +680,21 @@
                 "wifi.busy#79",
                 "wifi.busy#80"
               ],
-              "bar": false
+              "bar": true
             }
           ],
           "limits": []
         },
         {
           "layer": "E1",
-          "state": "no-bar",
+          "state": "covered",
           "worlds": [
             {
               "world": "host",
               "cases": [
                 "wifi.busy"
               ],
-              "bar": false
+              "bar": true
             }
           ],
           "limits": []
@@ -745,7 +745,7 @@
       "cells": [
         {
           "layer": "E0",
-          "state": "no-bar",
+          "state": "covered",
           "worlds": [
             {
               "world": "sim",
@@ -831,21 +831,21 @@
                 "wifi.refused#79",
                 "wifi.refused#80"
               ],
-              "bar": false
+              "bar": true
             }
           ],
           "limits": []
         },
         {
           "layer": "E1",
-          "state": "no-bar",
+          "state": "covered",
           "worlds": [
             {
               "world": "host",
               "cases": [
                 "wifi.refused"
               ],
-              "bar": false
+              "bar": true
             }
           ],
           "limits": []
@@ -894,7 +894,7 @@
       "cells": [
         {
           "layer": "E0",
-          "state": "no-bar",
+          "state": "covered",
           "worlds": [
             {
               "world": "sim",
@@ -980,21 +980,21 @@
                 "dhcp.none#79",
                 "dhcp.none#80"
               ],
-              "bar": false
+              "bar": true
             }
           ],
           "limits": []
         },
         {
           "layer": "E1",
-          "state": "no-bar",
+          "state": "covered",
           "worlds": [
             {
               "world": "host",
               "cases": [
                 "dhcp.none"
               ],
-              "bar": false
+              "bar": true
             }
           ],
           "limits": []
@@ -1043,7 +1043,7 @@
       "cells": [
         {
           "layer": "E0",
-          "state": "no-bar",
+          "state": "covered",
           "worlds": [
             {
               "world": "sim",
@@ -1129,21 +1129,21 @@
                 "address.conflict#79",
                 "address.conflict#80"
               ],
-              "bar": false
+              "bar": true
             }
           ],
           "limits": []
         },
         {
           "layer": "E1",
-          "state": "no-bar",
+          "state": "covered",
           "worlds": [
             {
               "world": "host",
               "cases": [
                 "address.conflict"
               ],
-              "bar": false
+              "bar": true
             }
           ],
           "limits": []
@@ -1585,7 +1585,7 @@
         },
         {
           "layer": "E1",
-          "state": "no-bar",
+          "state": "covered",
           "worlds": [
             {
               "world": "host",
@@ -1593,7 +1593,7 @@
                 "ipv6.no-route",
                 "ipv6.false-router"
               ],
-              "bar": false
+              "bar": true
             }
           ],
           "limits": []
@@ -2205,7 +2205,7 @@
               "cases": [
                 "resolver.down"
               ],
-              "bar": false
+              "bar": true
             }
           ],
           "limits": []
@@ -2254,7 +2254,7 @@
       "cells": [
         {
           "layer": "E0",
-          "state": "no-bar",
+          "state": "covered",
           "worlds": [
             {
               "world": "sim",
@@ -2340,21 +2340,21 @@
                 "resolver.slow#79",
                 "resolver.slow#80"
               ],
-              "bar": false
+              "bar": true
             }
           ],
           "limits": []
         },
         {
           "layer": "E1",
-          "state": "no-bar",
+          "state": "covered",
           "worlds": [
             {
               "world": "host",
               "cases": [
                 "resolver.slow"
               ],
-              "bar": false
+              "bar": true
             }
           ],
           "limits": []
@@ -3148,7 +3148,7 @@
       "cells": [
         {
           "layer": "E0",
-          "state": "no-bar",
+          "state": "covered",
           "worlds": [
             {
               "world": "sim",
@@ -3234,14 +3234,14 @@
                 "clock.wrong#79",
                 "clock.wrong#80"
               ],
-              "bar": false
+              "bar": true
             }
           ],
           "limits": []
         },
         {
           "layer": "E1",
-          "state": "no-bar",
+          "state": "covered",
           "worlds": [
             {
               "world": "host",
@@ -3249,7 +3249,7 @@
                 "clock.in-dates",
                 "clock.out-of-dates"
               ],
-              "bar": false
+              "bar": true
             }
           ],
           "limits": []

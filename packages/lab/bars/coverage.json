@@ -1,9 +1,9 @@
 {
-  "gaps": 618,
-  "classGaps": 108,
-  "proposalGaps": 510,
+  "gaps": 603,
+  "classGaps": 135,
+  "proposalGaps": 468,
   "cells": 658,
-  "covered": 39,
+  "covered": 54,
   "impossible": 1,
-  "note": "The class proxy.error has a bar on E1 from 5 recorded runs of the loopback lab. So the gaps fall from 619 to 618. The class link.duplex needs a physical NIC, so E4 cannot have it."
+  "note": "Six proposed classes are now classes of the catalog, and the host cases of the kernel lab have a bar for ten classes on E1. So the gaps fall from 618 to 603. The gaps of the classes go up, because the six new classes have gaps on the layers E2 to E6. The class link.duplex needs a physical NIC, so E4 cannot have it."
 }
