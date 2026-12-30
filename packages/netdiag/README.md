@@ -438,12 +438,16 @@ Each question has the span `netdiag recovery` with the cause, the action and the
 
 **The detection floor of a loss.** A check with 20 echo requests to each address cannot find a small loss. The lab swept the share of lost packets on the simulated network. The floor is the smallest share that 9 of 10 checks or more name as `path.loss`.
 
-| The loss | IPv4 and IPv6 addresses | IPv4 addresses only |
-| --- | --- | --- |
-| In the two directions | 10 % | 10 % |
-| In one direction | 10 % | 15 % |
+| The loss | The link | IPv4 and IPv6 addresses | IPv4 addresses only |
+| --- | --- | --- | --- |
+| In the two directions | wired | 10 % | 10 % |
+| In the two directions | Wi-Fi | 5 % | 10 % |
+| In one direction | wired | 10 % | 15 % (see below) |
+| In one direction | Wi-Fi | 15 % | 15 % |
 
-- Wi-Fi and a wired link have the same floor. The count of the echo requests makes the difference: a host with the two families gets two times as many.
+- The count of the echo requests makes the largest difference: a host with the two families gets two times as many.
+- A check of a wired host with IPv4 only names a loss of 15 % to 40 % in one direction. At 50 %, it names 368 of 400 losses, and that is a little under the limit.
+- At such a large loss, a fast DNS answer is a sign against a loss near the client. Then `filter.drop` or `resolver.slow` can be first.
 - With 40 requests to each address, a check of an IPv4 host finds 92 % of the losses of 10 % in one direction. With 20 requests, it finds 81 %. The option `pingCount` sets the count.
 - Under the floor, a check usually gives the cause `none`. Thus `none` does not tell that the path loses no packet.
 

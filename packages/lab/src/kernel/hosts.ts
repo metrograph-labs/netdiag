@@ -44,7 +44,7 @@ export interface HostCase extends CaseBase, HostWorldPlan {
 
 const DAY = { life: "day", signs: [] } as const;
 
-/** The host cases: a control, and one case or more for each host fault. Each case is in each round. */
+/** The host cases: two controls, and one case or more for each host fault. Each case is in each round. */
 export const HOST_CASES: readonly HostCase[] = [
   {
     ...DAY,
@@ -137,6 +137,13 @@ export const HOST_CASES: readonly HostCase[] = [
     topology: "clock",
     variant: { degree: "out-of-dates" },
     picks: (fault) => fault.kind === "clock",
+  },
+  {
+    ...DAY,
+    id: "radio.none",
+    truth: "none",
+    summary: "The client has a Wi-Fi link with a strong signal, a free channel and no refused network. There is no fault.",
+    topology: "radio",
   },
   {
     ...DAY,

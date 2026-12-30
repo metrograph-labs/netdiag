@@ -25,8 +25,8 @@ describe("the gate of the host signs", () => {
   const link = caseOf("interface.down");
   const down = ["link.state=down@reference", "gateway.reply=none@reference"];
 
-  it("has one sign for each host case with a fault, and none for the control", () => {
-    expect(HOST_CASES.filter((each) => each.own === undefined).map((each) => each.id)).toEqual(["host.none"]);
+  it("has one sign for each host case with a fault, and none for the controls", () => {
+    expect(HOST_CASES.filter((each) => each.own === undefined).map((each) => each.id)).toEqual(["host.none", "radio.none"]);
     expect(hostClasses()).toEqual(["interface.down", "address.conflict", "resolver.slow", "resolver.down", "dhcp.none", "ipv6.broken", "clock.wrong", "wifi.weak", "wifi.busy", "wifi.refused"]);
     for (const each of HOST_CASES) {
       if (each.own === undefined) continue;

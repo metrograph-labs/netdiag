@@ -12,6 +12,8 @@ export interface HostVisit {
   readonly round: number;
   readonly gateway: string;
   readonly events: readonly { readonly ev: string }[];
+  /** The reason that the wait for the agent stopped, when the agent did not end. */
+  readonly ended?: string | undefined;
 }
 
 /** This function gives the id of the probe of a line of the agent. A line with no fact has none. */
@@ -29,6 +31,6 @@ export function replayHosts(visits: readonly HostVisit[], catalog: Catalog, off:
     const labCase = HOST_CASES.find((each) => each.id === visit.case);
     if (labCase === undefined) throw new Error(`The lab has no host case ${visit.case}.`);
     const events = visit.events.filter((line) => !off.includes(probeOfLine(line) ?? ""));
-    return readVisit(labCase, visit.round, visitOf(events, undefined, visit.gateway), catalog);
+    return readVisit(labCase, visit.round, visitOf(events, visit.ended, visit.gateway), catalog);
   });
 }

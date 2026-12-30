@@ -102,6 +102,7 @@ The host cases make the faults of the client computer and of its local network. 
 | `ipv6.false-router` | `ipv6.broken` | `ipv6` | A false router takes the IPv6 packets. |
 | `clock.in-dates` | `clock.wrong` | `clock` | The clock is wrong, and each certificate is in its dates. |
 | `clock.out-of-dates` | `clock.wrong` | `clock` | The clock is wrong, and each certificate is out of its dates. |
+| `radio.none` | `none` | `radio` | No fault. The client has a strong signal and a free channel. |
 | `wifi.weak` | `wifi.weak` | `radio` | The signal of the access point is weak. |
 | `wifi.busy` | `wifi.busy` | `radio` | Other stations use the channel most of the time. |
 | `wifi.refused` | `wifi.refused` | `radio` | The passphrase of the client is wrong. A second link stays up. |

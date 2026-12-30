@@ -63,7 +63,7 @@ export async function startHostRound(plan: HostWorldPlan, round: number, trusts:
         if (fault !== null) await lab.applyFault(fault);
         const files = radio ? [{ content: await supplicantNetworks(), target: NETWORKS_PATH }] : [];
         const { events, ended } = await agentLines(world, hostPlan(addresses, lab.clientIp, radio), trust, files);
-        keep({ case: labCase.id, round, gateway: addresses.gateway, events: [...events] });
+        keep({ case: labCase.id, round, gateway: addresses.gateway, events: [...events], ended });
         return visitOf(events, ended, addresses.gateway);
       } finally {
         if (fault !== null) await lab.liftFault(fault);

@@ -41,10 +41,11 @@ describe("the host cases", () => {
     expect(rest.map((fault) => (fault.kind === "lease" ? fault.form : fault.kind))).toEqual(["no-router", "dead-router"]);
   });
 
-  it("take the two offsets of the clock in turn, and give no fault for the control", () => {
+  it("take the two offsets of the clock in turn, and give no fault for the controls", () => {
     const offsets = [0, 1, 2].map((round) => hostFault(caseOf("clock.in-dates"), HOST_TOPOLOGIES.clock, round));
     expect(offsets.map((fault) => fault?.kind === "clock" && Math.sign(fault.offset.value))).toEqual([1, -1, 1]);
     expect(hostFault(caseOf("host.none"), HOST_TOPOLOGIES.address, 0)).toBeNull();
+    expect(hostFault(caseOf("radio.none"), HOST_TOPOLOGIES.radio, 0)).toBeNull();
   });
 
   it("refuse a topology that lost the fault of a case", () => {
