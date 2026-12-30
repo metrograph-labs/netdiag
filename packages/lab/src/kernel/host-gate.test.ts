@@ -1,7 +1,9 @@
 import { LAB_RECORD_FORMAT, STANDARD_CATALOG, type LabGate } from "@mark1russell7/netdiag";
 import { describe, expect, it } from "vitest";
 import type { CaseRun } from "../run.ts";
-import { hostClasses, hostSignGate, ownHit } from "./host-gate.ts";
+import { readBars } from "../worlds.ts";
+import { KERNEL_CASES } from "./cases.ts";
+import { barsOfCases, hostClasses, hostSignGate, ownHit } from "./host-gate.ts";
 import { HOST_CASES, type HostCase } from "./hosts.ts";
 
 const VERSION = STANDARD_CATALOG.version;
@@ -53,6 +55,13 @@ describe("the gate of the host signs", () => {
     expect(green.pass).toBe(true);
     expect(gateOf(rounds.map((round) => read(link, round, round === 0 ? [] : down)), bars).pass).toBe(false);
     expect(gateOf([], bars).verdicts[0]?.status).toBe("no-read");
+  });
+
+  it("gives only the bars of the classes that a run with no host case has", () => {
+    const bars = barsOfCases(readBars("kernel"), KERNEL_CASES);
+    expect(Object.keys(bars).sort()).toEqual([...new Set(KERNEL_CASES.map((each) => each.truth))].sort());
+    expect(hostSignGate(VERSION, [], bars)).toBeUndefined();
+    expect(barsOfCases(readBars("kernel"), [...KERNEL_CASES, ...HOST_CASES])).toEqual(readBars("kernel"));
   });
 
   it("gives no gate when no host class has a bar, and an error for a bar that is not from 0 to 1", () => {

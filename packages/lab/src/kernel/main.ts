@@ -6,6 +6,7 @@
 //   node packages/lab/src/kernel/main.ts --rounds 5 --out lab-kernel-out [--bars bars.json] [--no-hosts]
 //
 // The option `--no-hosts` starts no host case. It is for a machine whose kernel does not have the module of the false radios.
+// The gate then reads no bar of a class that only the host cases have.
 //
 // The exit code is 0 when each run gave a read and each gate passed, 1 when a gate failed, and 2 for a run with no read.
 
@@ -20,7 +21,7 @@ import { labActionGate, labActions, labActionsMarkdown } from "../actions.ts";
 import { gateLines, labReport, reportMarkdown } from "../report.ts";
 import { runRounds, type CaseRun } from "../run.ts";
 import { KERNEL_CASES, KERNEL_OPEN_ACTIONS } from "./cases.ts";
-import { hostSignGate } from "./host-gate.ts";
+import { barsOfCases, hostSignGate } from "./host-gate.ts";
 import { HOST_CASES, HOST_OPEN_ACTIONS } from "./hosts.ts";
 import { runHosts } from "./host-world.ts";
 import type { HostVisit } from "./replay.ts";
@@ -59,7 +60,9 @@ const [kernelRuns, hostRuns] = await Promise.all([
 const runs = [...kernelRuns, ...hostRuns];
 const report = labReport(STANDARD_CATALOG, runs, rounds, cases.length);
 
-const bars = values.bars === undefined ? undefined : (JSON.parse(await readFile(values.bars, "utf8")) as LabBars);
+const allBars = values.bars === undefined ? undefined : (JSON.parse(await readFile(values.bars, "utf8")) as LabBars);
+// A complete run gives each bar to the gate, so a bar with no case stays an error.
+const bars = allBars === undefined || hosts ? allBars : barsOfCases(allBars, cases);
 let gate: LabGate | undefined;
 if (bars !== undefined && report.score !== undefined) {
   const checked = labGate(report.score, bars);

@@ -19,6 +19,7 @@ import {
   actionCalibration,
   actionLimits,
   classesWithNoLimit,
+  firstLimitsSummary,
   withNewLimits,
   actionRates,
   actionsText,
@@ -471,6 +472,8 @@ describe("the limits of the actions", () => {
     expect(later).toEqual({ ...limits, lows: { a: [0.9, 0.8], b: [0.7, 0.65] }, highs: { a: [0.01, 0.02], b: [0.02, 0.03] }, limits: { a: 0.7, b: 0.6 } });
     expect(Object.keys(later.limits)).toEqual(["a", "b"]);
     expect(classesWithNoLimit({ a: rate(1, 0), b: rate(1, 0) }, later)).toEqual([]);
+    expect(firstLimitsSummary(later, ["a"])).toContain("- `a` has its first limit of the correct low end: 0.7.");
+    expect(firstLimitsSummary(later, [])).toBe("");
   });
 
   it("visit the same cases of a class when a run has only that class", async () => {

@@ -1,7 +1,7 @@
 import { labGate, scoredCause, type LabBars, type LabGate } from "@mark1russell7/netdiag";
 import type { Result } from "@mark1russell7/optional";
 import { wilson } from "@mark1russell7/rigor-statistics";
-import type { CaseRun } from "../run.ts";
+import type { CaseBase, CaseRun } from "../run.ts";
 import { HOST_CASES, type HostCase } from "./hosts.ts";
 
 // The gate of the host signs. A diagnosis can name a host fault from other facts or from a prior. For example, a computer
@@ -11,6 +11,15 @@ import { HOST_CASES, type HostCase } from "./hosts.ts";
 /** This function gives the classes of the host cases that have a sign of their own, in the order of the cases. */
 export function hostClasses(cases: readonly HostCase[] = HOST_CASES): readonly string[] {
   return [...new Set(cases.filter((each) => each.own !== undefined).map((each) => each.truth))];
+}
+
+/**
+ * This function gives the bars of the classes that the cases have. A run with `--no-hosts` has no read of a host class,
+ * and a bar of that class then fails the gate for a case that nobody started.
+ */
+export function barsOfCases(bars: LabBars, cases: readonly CaseBase[]): LabBars {
+  const truths = new Set(cases.map((each) => each.truth));
+  return Object.fromEntries(Object.entries(bars).filter(([label]) => truths.has(label)));
 }
 
 /**

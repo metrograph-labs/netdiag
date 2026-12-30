@@ -505,6 +505,12 @@ export function withNewLimits(limits: ActionLimits, rates: readonly Readonly<Rec
   return { ...limits, lows: merged(limits.lows, lows), highs: merged(limits.highs, highs), limits: merged(limits.limits, added) };
 }
 
+/** This function gives one line for each new class with its first limit, because a person must give the reason for a low limit. */
+export function firstLimitsSummary(limits: ActionLimits, labels: Iterable<string>): string {
+  const lines = [...labels].map((label) => `- \`${label}\` has its first limit of the correct low end: ${String(limits.limits[label])}. Give the reason for a low limit in the pull request.`);
+  return lines.length === 0 ? "" : `### First limits\n\n${lines.join("\n")}\n`;
+}
+
 /** This function gives the text of the file `bars/action-limits.json`. */
 export function actionLimitsText(limits: ActionLimits): string {
   return `${JSON.stringify(limits, null, 2)}\n`;

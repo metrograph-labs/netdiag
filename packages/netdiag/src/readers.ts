@@ -590,6 +590,9 @@ function statusValue(response: HttpResponse): string | undefined {
  * A family is broken when none of its addresses connects. It is also broken when it loses more than half of its packets
  * and the other family loses none. A false IPv6 router does this: some packets take the correct router, and one connect
  * can pass. A family with no reply does not count here, because a host can refuse to answer the echo requests.
+ *
+ * A host that drops only the larger part of the echo requests of one family reads as broken there too. The action is then
+ * the other family of the same host, which had no loss.
  */
 function readFamily(
   sorted: Facts,
