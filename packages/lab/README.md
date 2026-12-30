@@ -443,8 +443,8 @@ A class with a bar above 0 is covered on E0. Each class has a bar above 0 today.
 A bar is from cases with one fault. `pairRuns` of `src/sim/pairs.ts` visits cases with two independent faults of different classes. The catalog has no hypothesis for two faults, so the score examines the ranking.
 
 - The first cause must be one of the two faults. After the repair of that fault, the next check has one fault.
-- The seeds 201 to 205 give 10 cases of each of the 190 pairs of classes. No bar and no fit uses these seeds.
-- The first cause is correct in 1,861 of 1,900 cases. The first two causes are the two faults in 372 cases. One fault frequently hides the other.
+- The seeds 201 to 205 give 10 cases of each of the 325 pairs of classes. No bar and no fit uses these seeds.
+- The first cause is correct in 3,210 of 3,250 cases. The first two causes are the two faults in 783 cases. One fault frequently hides the other.
 - The file `bars/pairs.json` keeps the counts of each class and the weak pairs. The sim command writes it with `--write`.
 - The gate fails when the low end of a class is under `PAIR_FOUND_LIMIT` (0.85), or when a count changes.
 - The weakest pair is `ipv6.broken` and `port.closed`. The diagnosis reads it as `host.down` in 10 of 10 cases.
@@ -455,7 +455,7 @@ A silent visit is a visit where a fault passed each of its draws, for example a 
 
 - The world then visits the case again with a new seed, `SIM_VISITS` (10) times or fewer.
 - A fault that is silent in each of these visits gives no read.
-- The summary gives the silent visits of each class. A unit test holds their count, 20 of 8,800 today.
+- The summary gives the silent visits of each class. A unit test holds their count, 20 of 11,200 today.
 
 ### The detection floor of a path loss
 
@@ -467,7 +467,7 @@ pnpm --filter @netdiag/lab floor --write
 
 The sweep has a cell for each medium, for a loss in the two directions or in one, and for three kinds of check. A check has addresses of the two families, or IPv4 only, or IPv4 only with 40 requests. Each cell has the same seeds. The command writes `bars/loss-floor.json`: the points and the floor of each cell. The test `floor.test.ts` makes the points at each floor again, so a change of the model shows in the file.
 
-The gate missed 7 cases with a small share. Each was IPv4, and 6 of the 7 were on Wi-Fi. The sweep tells the cause: a host with one address gets half the requests. The medium has no effect.
+The gate missed 7 cases with a small share. Each was IPv4, and 6 of the 7 were on Wi-Fi. The sweep tells the cause: a host with one address gets half the requests. The medium has a small effect.
 
 ### The choice between a probe and an action
 
@@ -487,14 +487,15 @@ These are the rows at the price of the gate, 0.01 for each second:
 
 | Group | Correct, no probe | Correct, with probes | Harmful, no probe | Harmful, with probes | Cost, no probe | Cost and price, with probes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `plan` | 424 of 440 | 432 of 440 | 0 | 0 | 0.036 | 0.027 |
-| `private-root` | 100 of 200 | 200 of 200 | 0 | 0 | 0.5 | 0.058 |
-| `path.loss` | 247 of 400 | 264 of 400 | 0 | 0 | 0.383 | 0.400 |
-| `wifi.weak` | 225 of 400 | 236 of 400 | 0 | 8 | 0.438 | 0.946 |
+| `plan` | 541 of 560 | 547 of 560 | 0 | 0 | 0.034 | 0.030 |
+| `private-root` | 100 of 200 | 200 of 200 | 0 | 0 | 0.5 | 0.073 |
+| `path.loss` | 254 of 400 | 273 of 400 | 3 | 1 | 0.507 | 0.415 |
+| `wifi.weak` | 229 of 400 | 238 of 400 | 10 | 10 | 0.903 | 0.926 |
 
 - In the plan and after a private root, the probes pay for their price, with no harm. The certificate logs give the correct action in each case of a private root.
-- At the two borders of a loss, the probes do not pay for their price. More echo requests confirm the share, and they do not move the case to one degree.
-- At the border of `wifi.weak`, the probes also add harmful actions. The model takes each degree as exact, so more requests make it too sure. Thus a service must not repeat a probe there. A continuous degree of the loss is the next step.
+- At the border of `path.loss`, the probes pay for their price since the catalog has the six host faults. Before, the action with no probe had no harm here, and the probes did not pay.
+- At the border of `wifi.weak`, the probes do not pay for their price. More echo requests confirm the share, and they do not move the case to one degree.
+- The border of `wifi.weak` has harmful actions with and without probes. The model takes each degree as exact, so more requests make it too sure. Thus a service must not repeat a probe there. A continuous degree of the loss is the next step.
 
 A price is a preference of the service: how many seconds are as bad as one useless action. No lab can measure it. The gate uses 0.01, the best price on a first set of cases. The rows come from other seeds.
 
@@ -506,7 +507,7 @@ The hits come from 5 seeds of 80 cases, thus 400 visits for each class.
 
 | Class | Hits | The other answers | The cause |
 | --- | --- | --- | --- |
-| `path.loss` | 98 % | `none`, `resolver.down` | Five visits lost 1 ping of 20, with each other value on time. A healthy path loses 1 ping of 20 in 8 of 100 visits, so one visit cannot tell them apart. One visit lost the `A` query of each name, and the `AAAA` answers hid the timeouts. Two visits lost pings to only one of two hosts. One loss of 58 % made both DNS queries time out, and read as a down resolver. |
+| `path.loss` | 98 % | `none`, `resolver.down`, `resolver.slow` | Most of these visits lost 1 ping of 20, with each other value on time. A healthy path loses 1 ping of 20 in 8 of 100 visits, so one visit cannot tell them apart. One visit lost the `A` query of each name, and the `AAAA` answers hid the timeouts. Two visits lost pings to only one of two hosts. One loss of 58 % made both DNS queries time out, and read as a down resolver. |
 
 Sixteen changes of ND-17 closed weak points. The first two are measures with 12 cases of each class, and the last fourteen with 80:
 

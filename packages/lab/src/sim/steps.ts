@@ -68,12 +68,12 @@ export const STEP_PRICES: readonly (number | null)[] = [null, 0.05, 0.02, 0.01, 
 export const STEP_PRICE = 0.01;
 
 /**
- * The groups where the probes do not pay for their price: the two borders of a loss. The share of such a case is between
- * two degrees of the catalog. More echo requests confirm that share, and they do not move the case to one degree. The
- * model takes each degree as exact, so it expects more from a probe than the probe gives. The test fails when a group of
- * this list has a gain, or when another group has none.
+ * The groups where the probes do not pay for their price: the border of a loss on a weak Wi-Fi link. The share of such a
+ * case is between two degrees of the catalog. More echo requests confirm that share, and they do not move the case to one
+ * degree. The model takes each degree as exact, so it expects more from a probe than the probe gives. The test fails when
+ * a group of this list has a gain, or when another group has none.
  */
-export const STEP_OPEN: readonly StepGroup[] = ["path.loss", "wifi.weak"];
+export const STEP_OPEN: readonly StepGroup[] = ["wifi.weak"];
 
 /**
  * This function gives the borders of the loss where the action changes. A border is the middle of two degrees that are
