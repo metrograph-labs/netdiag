@@ -41,6 +41,7 @@ export interface ClassReads {
 export interface RecordedRun {
   /** The id of the run in GitHub Actions. */
   readonly run: string;
+  /** The commit that the run read. For a run of a pull request it is the merge commit of the request. */
   readonly commit: string;
   /** The version of the catalog of the run. */
   readonly catalog: string;
@@ -58,7 +59,8 @@ export interface RecordedRuns {
  * cause in the report. Otherwise the run has a miss, or the log is not complete, and the function gives an error.
  */
 export function recordedRun(run: string, log: string): Result<RecordedRun, string> {
-  const commit = /COMMIT: ([0-9a-f]{40})/.exec(log)?.[1];
+  // The log of `lab-kernel.yml` tells the commit only in the name of its outputs.
+  const commit = (/COMMIT: ([0-9a-f]{40})/.exec(log) ?? /name: lab-kernel-([0-9a-f]{40})-\d+/.exec(log))?.[1];
   const catalog = /Catalog (\S+)\. Accuracy/.exec(log)?.[1];
   const start = log.indexOf("| Hypothesis | Cases | Hits |");
   if (commit === undefined || catalog === undefined || start < 0) return err(`The log of the run ${run} has no commit, no catalog or no table of the classes.`);

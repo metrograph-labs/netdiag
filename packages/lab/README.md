@@ -427,6 +427,8 @@ pnpm --filter @netdiag/lab sim [--out <folder>] [--write] [--base <commit>] [--f
 - The workflow `sim.yml` starts the command with `--write` on each pull request. Its summary gives the diff of each file of the bars, and its artifact has the files.
 - With `--out`, the command also writes `summary.md` and the outcome of each case into the folder. Each outcome has the number of its visits.
 
+With `--write`, a new class gets its first limit of the correct actions in `bars/action-limits.json`, from the five seed sets of the file. The command changes no limit of another class.
+
 The gate has three more limits:
 
 - **The histories.** An authority moves one host at a time to a new root. Thus a history can have a new root at each host, at the target only, or at the reference only. The file `bars/histories.json` has the rates of each history. The gate visits each healthy case one time for each of these rotations, and it holds the false actions of each rotation.

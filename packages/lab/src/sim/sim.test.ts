@@ -18,6 +18,8 @@ import { concentrationCatalog, concentrationRecord, concentrationsSource, repeat
 import {
   actionCalibration,
   actionLimits,
+  classesWithNoLimit,
+  withNewLimits,
   actionRates,
   actionsText,
   barsText,
@@ -459,6 +461,21 @@ describe("the limits of the actions", () => {
       "The class a has the correct low end 0.59, under its limit 0.6.",
       "The class b has no limit of the correct low end in bars/action-limits.json.",
     ]);
+  });
+
+  it("give a new class its first limit, and change no limit of the other classes", () => {
+    const limits = actionLimits("test", [[1], [2]], [{ b: rate(0.7, 0.02) }, { b: rate(0.65, 0.03) }], [calibration(0.01, 0.002), calibration(0.015, 0.003)]);
+    expect(classesWithNoLimit({ a: rate(1, 0), b: rate(1, 0) }, limits)).toEqual(["a"]);
+    const later = withNewLimits(limits, [{ a: rate(0.9, 0.01), b: rate(0.1, 0.9) }, { a: rate(0.8, 0.02), b: rate(0.1, 0.9) }]);
+    expect(later).toEqual({ ...limits, lows: { a: [0.9, 0.8], b: [0.7, 0.65] }, highs: { a: [0.01, 0.02], b: [0.02, 0.03] }, limits: { a: 0.7, b: 0.6 } });
+    expect(Object.keys(later.limits)).toEqual(["a", "b"]);
+    expect(classesWithNoLimit({ a: rate(1, 0), b: rate(1, 0) }, later)).toEqual([]);
+  });
+
+  it("visit the same cases of a class when a run has only that class", async () => {
+    const some = await simRuns([1], undefined, undefined, new Set(["dhcp.none"]));
+    expect(some.outcomes.map((each) => each.case.id)).toEqual(simCases(1).filter((each) => each.truth === "dhcp.none").map((each) => each.id));
+    expect(some.outcomes.map((each) => each.predicted)).toEqual(some.outcomes.map(() => "dhcp.none"));
   });
 
   it("hold the false actions of the healthy cell of each rotation, and the harm of the rotated cases", () => {

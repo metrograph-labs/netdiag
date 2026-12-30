@@ -6,6 +6,7 @@
 // Without --write, the command writes no bars. The exit code is 1 when a file of the bars or the file of
 // `STANDARD_POLICY` does not have the values of the runs.
 // With --out, the command also writes the summary and the outcome of each case into the folder.
+// With --write, a class with no limit of the correct low end gets its first limit from the five seed sets.
 // With --limits, the command writes the limits of the correct low end from five seed sets into
 // `bars/action-limits.json`, with the reason. Change the limits only with a reason in the PR.
 // With --base, the command reads the counts of the known gaps from that commit, and not from the branch. A branch that
@@ -29,6 +30,7 @@ import {
   barsText,
   binProblems,
   calibrationText,
+  classesWithNoLimit,
   gapsText,
   gateCalibration,
   historiesText,
@@ -42,6 +44,7 @@ import {
   simRuns,
   simSummary,
   withCatalog,
+  withNewLimits,
   type ActionLimits,
   type SimActionRate,
   type SimCalibration,
@@ -76,10 +79,21 @@ if (values.limits !== undefined) {
   }
   await writeFile(LIMITS_FILE, actionLimitsText(actionLimits(values.limits, SIM_LIMIT_SETS, rates, calibrations)));
 }
-const limits = await readFile(LIMITS_FILE, "utf8").then(
+let limits = await readFile(LIMITS_FILE, "utf8").then(
   (text) => JSON.parse(text) as ActionLimits,
   () => undefined,
 );
+const newClasses = new Set(limits === undefined || !values.write ? [] : classesWithNoLimit(actionRates(runs.outcomes), limits));
+if (limits !== undefined && newClasses.size > 0) {
+  const rates: Readonly<Record<string, SimActionRate>>[] = [];
+  for (const seeds of limits.sets) {
+    const each = await simRuns(seeds, fit.policy, catalog, newClasses);
+    limitRuns.push(...each.problems.map((problem) => `The limit seeds ${seeds.join(", ")}: ${problem}`));
+    rates.push(actionRates(each.outcomes));
+  }
+  limits = withNewLimits(limits, rates);
+  await writeFile(LIMITS_FILE, actionLimitsText(limits));
+}
 // The command reads the counts of the gaps before it writes a file. Thus --write cannot widen a gap.
 const COUNTS_FILE = new URL("gap-counts.json", BARS_FOLDER);
 const counts = await readFile(COUNTS_FILE, "utf8").then(
