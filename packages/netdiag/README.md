@@ -545,7 +545,7 @@ A lab makes one fault on purpose. Then netdiag must name it. The entry `@mark1ru
 | `labBars(scores, options)` | The bars of the gate from the scores of 5 or more runs of one lab. |
 
 - The recall of a hypothesis is the part of its runs where the diagnosis names it.
-- In some worlds, the facts cannot tell two causes apart. The record then gets these causes from `alikeCauses` as `alike`. The run is a hit when the truth and its alike causes are the first causes of the diagnosis.
+- In some worlds, the facts cannot tell two causes apart. The record then gets these causes from `alikeCauses` as `alike`. The run is a hit when each cause before the truth is alike to it.
 - When the truth is alike to each possible cause, the probes told no cause apart. The score then counts the predicted cause.
 - Two causes are alike when their likeliest variants give each value of each read feature the same probability. A tie of the evidence alone is not sufficient.
 - The distances of the standard catalog are 0, or 0.0123 and more. Thus the band from `ALIKE_EPSILON / ALIKE_MARGIN` to `ALIKE_EPSILON * ALIKE_MARGIN` is empty. A lab fails when a cause is in this band.

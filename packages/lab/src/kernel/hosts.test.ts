@@ -87,10 +87,11 @@ describe("the plan of a host case", () => {
     const ipv6 = { target: "fd00:1::2", reference: "fd00:1::3" };
     expect(hostPlan({ ...addresses, ipv6 }, "172.21.0.2", false).grants).toEqual(expect.arrayContaining(["fd00:1::2/128", "fd00:1::3/128"]));
     expect(kernelZone({ ...addresses, ipv6 })).toEqual({
-      [KERNEL_TARGET_NAME]: { rcode: 0, a: [addresses.target], aaaa: [ipv6.target] },
-      [KERNEL_REFERENCE_NAME]: { rcode: 0, a: [addresses.reference], aaaa: [ipv6.reference] },
+      [KERNEL_TARGET_NAME]: { rcode: 0, a: [addresses.target], aaaa: ["fd000001000000000000000000000002"] },
+      [KERNEL_REFERENCE_NAME]: { rcode: 0, a: [addresses.reference], aaaa: ["fd000001000000000000000000000003"] },
     });
     expect(kernelZone(addresses)[KERNEL_TARGET_NAME]).toEqual({ rcode: 0, a: [addresses.target] });
+    expect(() => kernelZone({ ...addresses, ipv6: { ...ipv6, target: addresses.target } })).toThrow(RangeError);
   });
 });
 

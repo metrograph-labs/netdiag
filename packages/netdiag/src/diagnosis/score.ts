@@ -1,6 +1,6 @@
 import { err, ok, type Result } from "@mark1russell7/optional";
 import { type ClassScore, type Confusion, type Proportion, brier, classScores, confusion, noiseFloor, wilson } from "@mark1russell7/rigor-statistics";
-import { ALIKE_EPSILON, ALIKE_MARGIN, alikeCauses, alikeMargin, type AlikeMargin, type Catalog, type Diagnosis } from "./model.ts";
+import { ALIKE_EPSILON, ALIKE_MARGIN, NONE, alikeCauses, alikeMargin, type AlikeMargin, type Catalog, type Diagnosis } from "./model.ts";
 
 /** The format of a lab record. */
 export const LAB_RECORD_FORMAT = "netdiag.lab-record/1";
@@ -63,16 +63,18 @@ export function labRecordOf(catalog: Catalog, caseId: string, truth: string, dia
 
 /**
  * This function gives the cause that the score counts as the prediction of a record. Without alike causes, it is the
- * predicted cause. With alike causes, the truth and the alike causes are a set of `k` causes. The score counts the truth
- * when the first `k` causes of the diagnosis are this set. Else it counts the first of these `k` causes that is not in
- * the set. When the set has each cause with a probability above 0, the probes told no cause apart. The score then counts
- * the predicted cause.
+ * predicted cause. With alike causes, the score counts the truth when each cause before the truth is alike to it. Else it
+ * counts the first cause before the truth that is not alike. An alike cause with a small prior can stand far behind the
+ * truth, and it does not change the score. When each cause with a probability above 0 is alike, the probes told no cause
+ * apart. The score then counts the predicted cause. A diagnosis with no fault is not a hit of a fault, and a diagnosis
+ * with a fault is not a hit of `none`. In these two cases, the score counts the predicted cause also.
  */
 export function scoredCause(record: LabRecord): string {
+  if ((record.truth === NONE) !== (record.predicted === NONE)) return record.predicted;
   const set = new Set([record.truth, ...(record.alike ?? [])]);
   if (record.causes.every((cause) => cause.probability <= 0 || set.has(cause.id))) return record.predicted;
-  const outside = record.causes.slice(0, set.size).find((cause) => !set.has(cause.id));
-  return outside?.id ?? (set.has(record.predicted) ? record.truth : record.predicted);
+  const outside = record.causes.slice(0, record.rank - 1).find((cause) => !set.has(cause.id));
+  return outside?.id ?? record.truth;
 }
 
 /** The scores of the lab records of one catalog. */

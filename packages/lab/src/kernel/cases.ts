@@ -1,3 +1,4 @@
+import { addressBytes } from "@mark1russell7/netdiag";
 import type { FaultOptions, FaultPlace, HopPlace, Lab, NetworkFault } from "@mark1russell7/harness";
 import type { Sign, SignGroup } from "../cases.ts";
 import type { LaterClass } from "../report.ts";
@@ -67,9 +68,16 @@ export interface KernelPeers {
 /** The part of a lab of the harness that the steps of a plan use. */
 export type StepLab = Pick<Lab, "fault" | "lift" | "netem" | "targetSysctl" | "offload" | "forget">;
 
+/** This function gives an IPv6 address as the 32 hexadecimal digits that the DNS server of the fixtures wants. */
+function ipv6Digits(address: string): string {
+  const bytes = addressBytes(address);
+  if (bytes?.length !== 16) throw new RangeError(`${address} is not an IPv6 address.`);
+  return Buffer.from(bytes).toString("hex");
+}
+
 /** This function gives the zone of the resolver of a kernel world. Each name has an A record, and an AAAA record in a world with IPv6. */
 export function kernelZone(peers: KernelPeers): KernelZone {
-  const entry = (a: string, aaaa: string | undefined): KernelZone[string] => ({ rcode: 0, a: [a], ...(aaaa === undefined ? {} : { aaaa: [aaaa] }) });
+  const entry = (a: string, aaaa: string | undefined): KernelZone[string] => ({ rcode: 0, a: [a], ...(aaaa === undefined ? {} : { aaaa: [ipv6Digits(aaaa)] }) });
   return { [KERNEL_TARGET_NAME]: entry(peers.target, peers.ipv6?.target), [KERNEL_REFERENCE_NAME]: entry(peers.reference, peers.ipv6?.reference) };
 }
 

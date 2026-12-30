@@ -6,6 +6,7 @@ import { runCommand } from "@procedures/shell/command";
 import { runRounds, type CaseRun, type LabRound } from "../run.ts";
 import { hostFault, hostTopology, hostWorlds, type CertificateLife, type HostCase, type HostWorldPlan } from "./hosts.ts";
 import { visitOf, type AgentPlan } from "./protocol.ts";
+import type { HostVisit } from "./replay.ts";
 import { agentLines, kernelPlan, labImage, openKernelWorld, type KernelAddresses, type KernelTrust } from "./world.ts";
 
 // The worlds of the host cases. Each world is a topology of the harness with the servers and the resolver of the kernel
@@ -21,14 +22,6 @@ export const RADIO_SETTLE_MS = 8000;
 const DOCKER_LIMIT_MS = 30_000;
 /** The label that the containers of the harness have. */
 const LAB_LABEL = "org.testcontainers=true";
-
-/** The visit of a host case, with the lines that its agent wrote. A replay reads them again. */
-export interface HostVisit {
-  readonly case: string;
-  readonly round: number;
-  readonly gateway: string;
-  readonly events: readonly { readonly ev: string }[];
-}
 
 /** The certificates of each life. */
 export type HostTrust = Readonly<Record<CertificateLife, KernelTrust>>;

@@ -40,7 +40,7 @@ const FEATURES: readonly Feature[] = [
     local: true,
     summary: "The use of the Wi-Fi channel, as the access point tells it: free, or busy (70 % of the time or more).",
     values: ["free", "busy"],
-    healthy: { free: 0.9, busy: 0.1 },
+    healthy: { free: 0.95, busy: 0.05 },
   },
   {
     id: "wifi.join",

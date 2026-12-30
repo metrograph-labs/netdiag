@@ -8,6 +8,7 @@ import type { CaseBase } from "../run.ts";
 //
 // The harness reads back the outcome of each of these faults, or it throws. Thus a host case has no signs. A probe of
 // netdiag that does not see its fault gives a miss of the class, and not a run with no read.
+// Each host case names the sign that the probe of its class gives (`own`). The gate `hostSignGate` holds this sign.
 
 /** The name that the faults of the harness use for the resolver. The resolver of the lab takes this name. */
 export const RESOLVER_SIBLING = "resolver";
@@ -24,9 +25,19 @@ export interface HostWorldPlan {
   readonly life: CertificateLife;
 }
 
+/** The sign that one probe of netdiag gives of the fault of a host case. */
+export interface HostSign {
+  /** The id of the probe. */
+  readonly probe: string;
+  /** The evidence as `feature=value`, with no role. */
+  readonly evidence: string;
+}
+
 /** A host case: its world, and the faults that it takes from the topology of its world. */
 export interface HostCase extends CaseBase, HostWorldPlan {
   readonly summary: string;
+  /** The sign of the fault from the probe of its class. The control has none. The gate `hostSignGate` reads it. */
+  readonly own?: HostSign | undefined;
   /** This function picks the faults of the case from the faults of its topology. A case with no function has no fault. */
   readonly picks?: ((fault: HostFault) => boolean) | undefined;
 }
@@ -45,6 +56,7 @@ export const HOST_CASES: readonly HostCase[] = [
   {
     ...DAY,
     id: "interface.down",
+    own: { probe: "link.state", evidence: "link.state=down" },
     truth: "interface.down",
     summary: "The link of the client is down.",
     topology: "link",
@@ -53,6 +65,7 @@ export const HOST_CASES: readonly HostCase[] = [
   {
     ...DAY,
     id: "address.conflict",
+    own: { probe: "ip.duplicate", evidence: "address.owner=conflict" },
     truth: "address.conflict",
     summary: "A second host takes the address of the client and tells its neighbors.",
     topology: "address",
@@ -62,6 +75,7 @@ export const HOST_CASES: readonly HostCase[] = [
   {
     ...DAY,
     id: "resolver.slow",
+    own: { probe: "dns.query", evidence: "dns.time=long" },
     truth: "resolver.slow",
     summary: "The resolver delays each answer by 500 ms.",
     topology: "resolver",
@@ -70,6 +84,7 @@ export const HOST_CASES: readonly HostCase[] = [
   {
     ...DAY,
     id: "resolver.down",
+    own: { probe: "dns.query", evidence: "dns.answer=timeout" },
     truth: "resolver.down",
     summary: "The resolver gives no answer. The router and the servers operate.",
     topology: "resolver",
@@ -78,6 +93,7 @@ export const HOST_CASES: readonly HostCase[] = [
   {
     ...DAY,
     id: "dhcp.none",
+    own: { probe: "ip.address", evidence: "address.state=missing" },
     truth: "dhcp.none",
     summary: "The DHCP server gives no answer, so the client has no address.",
     topology: "lease",
@@ -86,6 +102,7 @@ export const HOST_CASES: readonly HostCase[] = [
   {
     ...DAY,
     id: "ipv6.no-route",
+    own: { probe: "http.request", evidence: "ip.family=ipv4-only" },
     truth: "ipv6.broken",
     summary: "The client has an IPv6 address and no IPv6 route to the servers. IPv4 works.",
     topology: "ipv6",
@@ -94,6 +111,7 @@ export const HOST_CASES: readonly HostCase[] = [
   {
     ...DAY,
     id: "ipv6.false-router",
+    own: { probe: "http.request", evidence: "ip.family=ipv4-only" },
     truth: "ipv6.broken",
     summary: "A false router tells the client that it is the IPv6 router, and it drops each packet. IPv4 works.",
     topology: "ipv6",
@@ -101,6 +119,7 @@ export const HOST_CASES: readonly HostCase[] = [
   },
   {
     id: "clock.in-dates",
+    own: { probe: "http.request", evidence: "clock.time=wrong" },
     truth: "clock.wrong",
     summary: "The clock of the client is 3 days ahead or behind. Each certificate is in its dates on that clock.",
     topology: "clock",
@@ -112,6 +131,7 @@ export const HOST_CASES: readonly HostCase[] = [
   {
     ...DAY,
     id: "clock.out-of-dates",
+    own: { probe: "http.request", evidence: "tls.handshake=cert-error" },
     truth: "clock.wrong",
     summary: "The clock of the client is 3 days ahead or behind. Each certificate is out of its dates on that clock.",
     topology: "clock",
@@ -121,6 +141,7 @@ export const HOST_CASES: readonly HostCase[] = [
   {
     ...DAY,
     id: "wifi.weak",
+    own: { probe: "wifi.link", evidence: "wifi.signal=weak" },
     truth: "wifi.weak",
     summary: "The signal of the access point is -85 dBm. The false air loses no frame.",
     topology: "radio",
@@ -130,6 +151,7 @@ export const HOST_CASES: readonly HostCase[] = [
   {
     ...DAY,
     id: "wifi.busy",
+    own: { probe: "wifi.link", evidence: "wifi.channel=busy" },
     truth: "wifi.busy",
     summary: "The access point tells that its channel is in use for 90 % of the time. The false air loses no frame.",
     topology: "radio",
@@ -139,6 +161,7 @@ export const HOST_CASES: readonly HostCase[] = [
   {
     ...DAY,
     id: "wifi.refused",
+    own: { probe: "wifi.link", evidence: "wifi.join=refused" },
     truth: "wifi.refused",
     summary: "The access point has a different passphrase and refuses the client. The other link of the client operates.",
     topology: "radio",

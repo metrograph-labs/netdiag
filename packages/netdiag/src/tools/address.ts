@@ -47,7 +47,7 @@ function kindOf(entry: Readonly<Record<string, unknown>>): string | undefined {
  * This function tells if an interface goes to no network outside. A bridge goes outside only through a port that is a
  * network card. A `veth` with no bridge goes outside, because it is the interface of a computer that is a container.
  */
-function isInside(entry: Readonly<Record<string, unknown>>, entries: readonly unknown[]): boolean {
+function staysInside(entry: Readonly<Record<string, unknown>>, entries: readonly unknown[]): boolean {
   const kind = kindOf(entry);
   if (kind === "veth") return entry["master"] !== undefined;
   if (kind !== "bridge") return kind !== undefined && INSIDE_KINDS.includes(kind);
@@ -65,7 +65,7 @@ function interfaceOfIp(entry: unknown, _at: number, entries: readonly unknown[])
     return addressClass(info["local"]) === "link-local" ? [] : [`${canonicalAddress(info["local"])}/${info["prefixlen"]}`];
   });
   // UP tells that the interface is on. LOWER_UP tells that the driver has a carrier.
-  return [{ name: entry["ifname"], link: flags.includes("UP") && flags.includes("LOWER_UP"), addresses, ...(isInside(entry, entries) ? { inside: true } : {}) }];
+  return [{ name: entry["ifname"], link: flags.includes("UP") && flags.includes("LOWER_UP"), addresses, ...(staysInside(entry, entries) ? { inside: true } : {}) }];
 }
 
 function holds(cidrs: readonly string[], address: string): string | undefined {
