@@ -67,5 +67,6 @@ describe("the gate of the pairs", () => {
     const broken = outcomes.map((each) => (each.case.classes.includes("server.slow") ? { ...each, result: "wrong" as const, causes: ["unknown"] } : each));
     expect(pairProblems(broken).join("\n")).toContain(`The pairs of server.slow: the first cause is one of the two faults in 0 of 250 cases. The low end 0 is under ${PAIR_FOUND_LIMIT}.`);
     expect(weakPairs(broken).length).toBeGreaterThan(weakPairs(outcomes).length);
-  });
+    // The CI run 52723720214 took more than the 5 s of the default.
+  }, 30_000);
 });

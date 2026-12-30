@@ -269,7 +269,8 @@ describe("the bars of the simulated world", () => {
     expect(fit.problems).toEqual([]);
     expect(policyText(fit)).toBe(readFileSync(new URL("policy.json", BARS_FOLDER), "utf8"));
     expect(STANDARD_POLICY).toEqual(fit.policy);
-  }, 600_000);
+    // The CI run 52723720214 took 617 s. On main, the coverage job took 1.45 times the time of the checks job, thus 895 s.
+  }, 1_200_000);
 
   it("are in bars/sim.json. To change them, start pnpm --filter @netdiag/lab sim --write, and tell the reason", async () => {
     const runs = await simRuns();

@@ -52,5 +52,6 @@ describe("the choice between a probe and an action", () => {
       expect(await stepRow(group, null), group).toEqual(row(group, null));
       if (!STEP_OPEN.includes(group)) expect(await stepRow(group, STEP_PRICE), group).toEqual(row(group, STEP_PRICE));
     }
-  }, 300_000);
+    // The CI run 52723720214 took 500 s, before the table of the probes became two times faster.
+  }, 600_000);
 });

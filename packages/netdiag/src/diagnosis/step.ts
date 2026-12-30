@@ -75,16 +75,16 @@ export function chooseStep(catalog: Catalog, diagnosis: Diagnosis, rules: readon
     // A column of the table has the joint probability of each rule and one outcome. The best action of the outcome has
     // the least sum of these probabilities multiplied by its costs.
     const table = tableOf(catalog, rows, candidate.observes, earlier);
-    let after = 0;
-    for (let outcome = 0; outcome < (table[0]?.length ?? 0); outcome += 1) {
-      let least = Number.POSITIVE_INFINITY;
-      for (const cost of costs) {
-        let sum = 0;
-        for (let row = 0; row < table.length; row += 1) sum += (table[row]?.[outcome] ?? 0) * (cost[row] ?? 0);
-        if (sum < least) least = sum;
-      }
-      after += least;
+    const least = new Float64Array(table[0]?.length ?? 0).fill(Number.POSITIVE_INFINITY);
+    for (const cost of costs) {
+      const sums = new Float64Array(least.length);
+      table.forEach((row, at) => {
+        const each = cost[at] ?? 0;
+        for (let outcome = 0; outcome < sums.length; outcome += 1) sums[outcome] = (sums[outcome] ?? 0) + (row[outcome] ?? 0) * each;
+      });
+      for (let outcome = 0; outcome < sums.length; outcome += 1) least[outcome] = Math.min(least[outcome] ?? 0, sums[outcome] ?? 0);
     }
+    const after = least.reduce((sum, each) => sum + each, 0);
     const price = options.price * (candidate.cost ?? 0);
     return { value: { candidate, after, price, net: choice.cost - after - price }, order };
   });
