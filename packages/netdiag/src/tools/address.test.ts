@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { createRunner, IP_ADDRESS, IP_DUPLICATE, isFactOf, scopeOf, type Grant } from "../index.ts";
 import { addressProbe, arpingCommand, duplicateProbe, ownAddressOf, readAddresses, readArping, type ToolRaw, type ToolRunOptions } from "./index.ts";
 
-// The JSON follows `ip -j addr show` of iproute2 6.1, and the text follows `arping -D` of iputils 20221126.
+// The JSON follows `ip -j -d addr show` of iproute2 6.1, and the text follows `arping -D` of iputils 20221126.
 
 const raw = (command: string, stdout: string, more: Partial<ToolRaw> = {}): ToolRaw => ({ platform: "linux", command, args: [], start: 0, end: 5, exitCode: 0, stdout, stderr: "", ...more });
 
@@ -42,6 +42,31 @@ describe("the read of the addresses", () => {
     const bridge = { ifname: "br0", flags: UP, link_type: "ether", addr_info: [{ family: "inet", local: "10.9.0.1", prefixlen: 24, scope: "global" }] };
     expect(readAddresses(table(eth(UP), bridge), { gateway: "192.0.2.1" }).state).toBe("missing");
     expect(readAddresses(table(eth(UP, ["192.0.2.9", 24]), bridge), { gateway: "192.0.2.1" }).state).toBe("assigned");
+  });
+
+  it("does not count a tunnel or the bridge of a container program, because they go to no network outside", () => {
+    const of = (ifname: string, kind: string | undefined, address?: string, master?: string): unknown => ({
+      ifname,
+      flags: UP,
+      link_type: "ether",
+      ...(kind === undefined ? {} : { linkinfo: { info_kind: kind } }),
+      ...(master === undefined ? {} : { master }),
+      addr_info: address === undefined ? [] : [{ family: "inet", local: address, prefixlen: 24, scope: "global" }],
+    });
+    const stateOf = (gateway: string | undefined, ...entries: readonly unknown[]): string => readAddresses(table(...entries), { gateway }).state;
+    const docker = [of("docker0", "bridge", "172.17.0.1"), of("veth1", "veth", undefined, "docker0")];
+    const tunnel = of("tun0", "tun", "10.8.0.2");
+    // The network card has a link and no lease. The other interfaces keep their addresses.
+    expect(stateOf(undefined, of("eth0", undefined), ...docker, tunnel)).toBe("missing");
+    expect(stateOf("192.0.2.1", of("eth0", undefined), ...docker, tunnel)).toBe("missing");
+    expect(stateOf(undefined, of("eth0", undefined, "192.0.2.9"), ...docker)).toBe("assigned");
+    // The network card has no cable.
+    expect(stateOf("192.0.2.1", eth(["BROADCAST", "UP"]), ...docker, tunnel)).toBe("no-link");
+    // A tunnel with the gateway counts. A bridge with a network card as its port counts. The one `veth` of a container counts.
+    expect(stateOf("10.8.0.1", eth(["BROADCAST", "UP"]), tunnel)).toBe("assigned");
+    expect(stateOf(undefined, of("br0", "bridge", "192.0.2.9"), of("eth0", undefined, undefined, "br0"))).toBe("assigned");
+    expect(stateOf(undefined, of("eth0", "veth", "192.0.2.9"))).toBe("assigned");
+    for (const gateway of [undefined, "192.0.2.1", "10.8.0.1"]) expect(IP_ADDRESS.check(readAddresses(table(of("eth0", undefined), ...docker, tunnel), { gateway }))).toBe(true);
   });
 
   it("gives a value of the kind for each table", () => {

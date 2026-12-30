@@ -914,10 +914,14 @@ export interface AddressedInterface {
   readonly link: boolean;
   /** The addresses of the interface as CIDR ranges, with no address of the class `link-local`. */
   readonly addresses: readonly string[];
+  /** The interface does not go to a network outside, for example the bridge of a container program or a tunnel. */
+  readonly inside?: boolean | undefined;
 }
 
 /**
  * The states of the addresses of this computer.
+ *
+ * An interface with `inside` counts only when its network has the gateway.
  *
  * - `assigned`: an interface with a link has an address. With a gateway, its network has the gateway.
  * - `missing`: an interface has a link and no address of the family of the gateway, for example because no DHCP server answered.
@@ -936,7 +940,7 @@ export interface IpAddresses {
 }
 
 function isAddressedInterface(value: unknown): value is AddressedInterface {
-  return isRecord(value) && isText(value["name"]) && typeof value["link"] === "boolean" && isTextList(value["addresses"]);
+  return isRecord(value) && isText(value["name"]) && typeof value["link"] === "boolean" && isTextList(value["addresses"]) && optional(value["inside"], (inside) => typeof inside === "boolean");
 }
 
 /** The fact kind `ip.address`. */
@@ -948,11 +952,12 @@ export const IP_ADDRESS: FactKind<IpAddresses> = defineFactKind<IpAddresses>({
     if (!isRecord(value) || !isOneOf(ADDRESS_STATES, value["state"]) || !optional(value["gateway"], isText)) return false;
     const { state, interfaces, gateway } = value;
     if (!Array.isArray(interfaces) || !interfaces.every(isAddressedInterface)) return false;
-    const linked = interfaces.filter((entry) => entry.link);
+    const linked = interfaces.filter((entry) => entry.link && entry.inside !== true);
     if (state === "no-link") return linked.length === 0;
     // An address with a colon is of IPv6. Without a gateway, each family counts.
     const addressed = (entry: AddressedInterface): boolean => entry.addresses.some((cidr) => !isText(gateway) || cidr.includes(":") === gateway.includes(":"));
-    return state === "assigned" ? linked.some(addressed) : !linked.every(addressed);
+    if (state === "missing") return !linked.every(addressed);
+    return linked.some(addressed) || (isText(gateway) && interfaces.some((entry) => entry.link && addressed(entry)));
   },
 });
 

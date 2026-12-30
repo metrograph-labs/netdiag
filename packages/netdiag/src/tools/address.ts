@@ -9,7 +9,7 @@ import { AVAILABILITY_TIMEOUT_MS, availabilityOf, runTool, TOOL_MARGIN_MS, type 
 
 // The adapters of two Linux tools for the addresses of this computer.
 //
-// - `ip -j addr show` of iproute2 gives each interface as JSON, also an interface with a link and no address. The
+// - `ip -j -d addr show` of iproute2 gives each interface as JSON, also an interface with a link and no address. The
 //   function `os.networkInterfaces()` does not list such an interface, so it cannot show a lease that is not there.
 // - `arping -D` of iputils asks the local network who has the address of this computer. Its sender address is 0.0.0.0, so
 //   this computer does not answer, and no host changes its ARP table (RFC 5227).
@@ -23,7 +23,7 @@ export interface AddressInput {
 /** The time limit of `ip addr show`, in milliseconds. */
 export const ADDRESS_TIMEOUT_MS = 5000;
 
-const IP_ADDR: ToolCommand = { command: "ip", args: ["-j", "addr", "show"], timeoutMs: ADDRESS_TIMEOUT_MS + TOOL_MARGIN_MS, env: ENGLISH };
+const IP_ADDR: ToolCommand = { command: "ip", args: ["-j", "-d", "addr", "show"], timeoutMs: ADDRESS_TIMEOUT_MS + TOOL_MARGIN_MS, env: ENGLISH };
 
 /** This function throws when a command did not start, when the time limit stopped it, or when it failed. */
 function outputOf(raw: ToolRaw): string {
@@ -34,8 +34,28 @@ function outputOf(raw: ToolRaw): string {
   return raw.stdout;
 }
 
-/** This function reads one interface of the JSON of `ip`. It gives no interface for loopback. */
-function interfaceOfIp(entry: unknown): AddressedInterface[] {
+/** The kinds of an interface that the kernel makes for a tunnel or for the programs of this computer. */
+const INSIDE_KINDS: readonly string[] = ["dummy", "gre", "ifb", "ipip", "sit", "tun", "vxlan", "wireguard"];
+
+/** This function gives the kind of a virtual interface, for example `bridge`. A network card has no kind. */
+function kindOf(entry: Readonly<Record<string, unknown>>): string | undefined {
+  const info = entry["linkinfo"];
+  return isRecord(info) && typeof info["info_kind"] === "string" ? info["info_kind"] : undefined;
+}
+
+/**
+ * This function tells if an interface goes to no network outside. A bridge goes outside only through a port that is a
+ * network card. A `veth` with no bridge goes outside, because it is the interface of a computer that is a container.
+ */
+function isInside(entry: Readonly<Record<string, unknown>>, entries: readonly unknown[]): boolean {
+  const kind = kindOf(entry);
+  if (kind === "veth") return entry["master"] !== undefined;
+  if (kind !== "bridge") return kind !== undefined && INSIDE_KINDS.includes(kind);
+  return !entries.some((port) => isRecord(port) && port["master"] === entry["ifname"] && !["tun", "veth"].includes(kindOf(port) ?? ""));
+}
+
+/** This function reads one interface of the JSON of `ip`. It gives no interface for loopback */
+function interfaceOfIp(entry: unknown, _at: number, entries: readonly unknown[]): AddressedInterface[] {
   if (!isRecord(entry) || typeof entry["ifname"] !== "string") return [];
   const flags: readonly unknown[] = Array.isArray(entry["flags"]) ? entry["flags"] : [];
   if (flags.includes("LOOPBACK") || entry["link_type"] === "loopback") return [];
@@ -45,7 +65,7 @@ function interfaceOfIp(entry: unknown): AddressedInterface[] {
     return addressClass(info["local"]) === "link-local" ? [] : [`${canonicalAddress(info["local"])}/${info["prefixlen"]}`];
   });
   // UP tells that the interface is on. LOWER_UP tells that the driver has a carrier.
-  return [{ name: entry["ifname"], link: flags.includes("UP") && flags.includes("LOWER_UP"), addresses }];
+  return [{ name: entry["ifname"], link: flags.includes("UP") && flags.includes("LOWER_UP"), addresses, ...(isInside(entry, entries) ? { inside: true } : {}) }];
 }
 
 function holds(cidrs: readonly string[], address: string): string | undefined {
@@ -58,19 +78,20 @@ function holds(cidrs: readonly string[], address: string): string | undefined {
 /**
  * This function gives the state of the addresses of the interfaces. The links come first: an interface with no link can keep
  * its address. A gateway needs an address of its own family. A router gives an IPv6 address with no DHCP server, so
- * an interface can have an IPv6 address and no lease.
+ * an interface can have an IPv6 address and no lease. An interface with `inside` counts only when its network has the gateway.
  */
 function addressState(interfaces: readonly AddressedInterface[], gateway: string | undefined): AddressState {
-  const linked = interfaces.filter((entry) => entry.link);
+  const joins = (entry: AddressedInterface): boolean => gateway !== undefined && holds(entry.addresses, gateway) !== undefined;
+  const linked = interfaces.filter((entry) => entry.link && (entry.inside !== true || joins(entry)));
   if (linked.length === 0) return "no-link";
   const family = gateway === undefined ? undefined : addressFamily(gateway);
   const addressed = (entry: AddressedInterface): boolean => entry.addresses.some((cidr) => family === undefined || addressFamily(cidr.slice(0, cidr.indexOf("/"))) === family);
-  const has = linked.some((entry) => (gateway === undefined ? addressed(entry) : holds(entry.addresses, gateway) !== undefined));
+  const has = linked.some((entry) => (gateway === undefined ? addressed(entry) : joins(entry)));
   return has || linked.every(addressed) ? "assigned" : "missing";
 }
 
 /**
- * This function reads the raw output of `ip -j addr show` into the value of a fact `ip.address`. It throws for output that
+ * This function reads the raw output of `ip -j -d addr show` into the value of a fact `ip.address`. It throws for output that
  * it cannot read.
  */
 export function readAddresses(raw: ToolRaw, input: AddressInput = {}): IpAddresses {

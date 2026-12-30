@@ -1351,6 +1351,7 @@ export interface AddressedInterface {
   readonly name: string;
   readonly link: boolean;
   readonly addresses: readonly string[];
+  readonly inside?: boolean | undefined;
 }
 
 ### .#AlikeBand
