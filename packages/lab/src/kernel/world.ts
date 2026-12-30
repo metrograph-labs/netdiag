@@ -1,10 +1,11 @@
 import { fileURLToPath } from "node:url";
 import { readFileSync } from "node:fs";
-import { imageOf, openLab, type BuildImage, type ClientImage, type Lab, type Sibling, type Target, type Topology } from "@mark1russell7/harness";
+import { imageOf, openLab, type BuildImage, type ClientImage, type Lab, type LabOptions, type Sibling, type Target, type Topology } from "@mark1russell7/harness";
 import { quantity } from "@mark1russell7/quantity";
 import { errorMessage } from "@mark1russell7/text";
-import type { Authority, Pems } from "@netdiag/fixtures";
+import type { Authority, Pems, Validity } from "@netdiag/fixtures";
 import { DNS_TIMEOUT_MS, HTTP_TIMEOUT_MS, type LabRound, type Visit } from "../run.ts";
+import { RESOLVER_SIBLING } from "./hosts.ts";
 import { KERNEL_HOP, KERNEL_PORT, KERNEL_REFERENCE_NAME, KERNEL_TARGET_NAME, applySteps, faultPlan, kernelZone, type KernelCase, type KernelPeers } from "./cases.ts";
 import { HTTPS_READY, httpsArgs } from "./https.ts";
 import { agentArgs, visitOf, type AgentPlan } from "./protocol.ts";
@@ -61,9 +62,9 @@ export interface KernelTrust {
   readonly reference: Pems;
 }
 
-/** This function issues the certificates of the kernel world from a root of trust. */
-export async function kernelTrust(ca: Authority): Promise<KernelTrust> {
-  return { root: ca.cert, target: await ca.issue([KERNEL_TARGET_NAME]), reference: await ca.issue([KERNEL_REFERENCE_NAME]) };
+/** This function issues the certificates of the kernel world from a root of trust. The default life is the default of `issue`: one day. */
+export async function kernelTrust(ca: Authority, validity?: Validity): Promise<KernelTrust> {
+  return { root: ca.cert, target: await ca.issue([KERNEL_TARGET_NAME], validity), reference: await ca.issue([KERNEL_REFERENCE_NAME], validity) };
 }
 
 /** The addresses of a kernel world. */
@@ -73,7 +74,7 @@ export interface KernelAddresses extends KernelPeers {
   readonly gateway: string;
 }
 
-/** This function gives the plan of the agent in a world. The scope has the three lab hosts and the gateway only. */
+/** This function gives the plan of the agent in a world. The scope has the addresses of the three lab hosts and of the gateway only. */
 export function kernelPlan(addresses: KernelAddresses): AgentPlan {
   return {
     target: KERNEL_TARGET_NAME,
@@ -82,10 +83,14 @@ export function kernelPlan(addresses: KernelAddresses): AgentPlan {
     resolver: addresses.resolver,
     resolverPort: 53,
     gateway: addresses.gateway,
-    grants: [addresses.target, addresses.reference, addresses.resolver, addresses.gateway].map((address) => `${address}/32`),
+    grants: [
+      ...[addresses.target, addresses.reference, addresses.resolver, addresses.gateway].map((address) => `${address}/32`),
+      ...(addresses.ipv6 === undefined ? [] : [addresses.ipv6.target, addresses.ipv6.reference].map((address) => `${address}/128`)),
+    ],
     pingCount: KERNEL_PING_COUNT,
     mtrCycles: 0,
     owners: false,
+    wifi: false,
     root: KERNEL_ROOT_PATH,
     dnsTimeoutMs: DNS_TIMEOUT_MS,
     httpTimeoutMs: HTTP_TIMEOUT_MS,
@@ -103,14 +108,14 @@ export function wherePlan(addresses: KernelAddresses): AgentPlan {
   return { ...kernelPlan(addresses), target: addresses.target, references: [], pingCount: 0, mtrCycles: WHERE_CYCLES, owners: true };
 }
 
-/** The HTTPS host of the target on the stock Node image, with its script as a file. */
-export function kernelTarget(script: string, pems: Pems): Target {
+/** The HTTPS host of the target on the stock Node image, with its script as a file. It listens on `address`, or on each IPv4 address. */
+export function kernelTarget(script: string, pems: Pems, address?: string): Target {
   return {
     image: NODE_IMAGE,
     port: KERNEL_PORT,
     ready: HTTPS_READY,
     files: { "/srv/https.ts": script },
-    command: ["node", "/srv/https.ts", ...httpsArgs({ port: KERNEL_PORT, ...pems })],
+    command: ["node", "/srv/https.ts", ...httpsArgs({ port: KERNEL_PORT, ...pems, address })],
   };
 }
 
@@ -122,23 +127,51 @@ export interface KernelWorld {
   readonly addresses: KernelAddresses;
 }
 
-/** This function starts a kernel world. On a failure, it stops each part that started. */
-export async function openKernelWorld(trust: KernelTrust, image: BuildImage = labImage()): Promise<KernelWorld> {
+/**
+ * This function starts a kernel world on a topology. On a failure, it stops each part that started. In a topology with
+ * IPv6, the two servers listen on IPv6 also, and the zone has their IPv6 addresses.
+ */
+export async function openKernelWorld(trust: KernelTrust, image: BuildImage = labImage(), topology: Topology = KERNEL_TOPOLOGY, options: LabOptions = {}): Promise<KernelWorld> {
   const tag = await imageOf(image);
   const script = readFileSync(new URL("./https.ts", import.meta.url), "utf8");
   const client: ClientImage = { image, command: ["node", "packages/lab/src/kernel/agent.ts"] };
-  const lab = await openLab(kernelTarget(script, trust.target), client, KERNEL_TOPOLOGY);
+  const listen = topology.host?.ipv6 === true ? "::" : undefined;
+  const lab = await openLab(kernelTarget(script, trust.target, listen), client, topology, [], options);
   try {
-    const reference = await lab.sibling(tag, ["node", "packages/lab/src/kernel/https.ts", ...httpsArgs({ port: KERNEL_PORT, ...trust.reference })], HTTPS_READY);
-    const zone = kernelZone({ target: lab.targetIp, reference: reference.ip });
-    const resolver = await lab.sibling(tag, ["node", "packages/lab/src/kernel/resolver.ts", zoneArg(zone)], RESOLVER_READY);
+    const reference = await lab.sibling(tag, ["node", "packages/lab/src/kernel/https.ts", ...httpsArgs({ port: KERNEL_PORT, ...trust.reference, address: listen })], HTTPS_READY);
+    const peers: KernelPeers = { target: lab.targetIp, reference: reference.ip, ipv6: ipv6Of(lab, reference, listen !== undefined) };
+    const resolver = await lab.sibling(tag, ["node", "packages/lab/src/kernel/resolver.ts", zoneArg(kernelZone(peers))], RESOLVER_READY, { name: RESOLVER_SIBLING });
     const gateway = lab.topology?.hops[KERNEL_HOP]?.address?.client;
     if (gateway === undefined) throw new Error(`The harness gave no address of the router ${KERNEL_HOP} on the network of the client.`);
-    return { lab, reference, resolver, addresses: { target: lab.targetIp, reference: reference.ip, resolver: resolver.ip, gateway } };
+    return { lab, reference, resolver, addresses: { ...peers, resolver: resolver.ip, gateway } };
   } catch (thrown) {
     await lab.close();
     throw thrown;
   }
+}
+
+/** This function gives the IPv6 addresses of the two servers. It throws when a world with IPv6 has none. */
+function ipv6Of(lab: Lab, reference: Sibling, wanted: boolean): KernelPeers["ipv6"] {
+  if (!wanted) return undefined;
+  if (lab.ipv6 === undefined || reference.ipv6 === undefined) throw new Error("The harness gave no IPv6 address of the servers.");
+  return { target: lab.ipv6.target, reference: reference.ipv6 };
+}
+
+/**
+ * This function starts the agent with a plan in a world, and waits for its last line. It gives each line of the agent. A
+ * wait that ends with no last line gives its reason in `ended`, not a throw. `files` go into the container of the agent.
+ */
+export async function agentLines(world: KernelWorld, plan: AgentPlan, trust: KernelTrust, files: readonly { readonly content: string; readonly target: string }[] = []): Promise<{ readonly events: readonly { readonly ev: string }[]; readonly ended?: string | undefined }> {
+  const probe = await world.lab.probe(agentArgs(plan), [{ content: trust.root, target: KERNEL_ROOT_PATH }, ...files]);
+  let ended: string | undefined;
+  try {
+    await probe.until(["done", "fail"], AGENT_LIMIT_MS);
+  } catch (thrown) {
+    ended = errorMessage(thrown);
+  } finally {
+    await probe.stop();
+  }
+  return { events: probe.events, ended };
 }
 
 /** The part of a case that a kernel world uses: its fault, or none. */
@@ -157,16 +190,8 @@ export async function visitKernel(
   const plan = faultPlan(labCase.fault, world.addresses);
   try {
     await applySteps(world.lab, plan.apply);
-    const probe = await world.lab.probe(agentArgs(agent(world.addresses)), [{ content: trust.root, target: KERNEL_ROOT_PATH }]);
-    let ended: string | undefined;
-    try {
-      await probe.until(["done", "fail"], AGENT_LIMIT_MS);
-    } catch (thrown) {
-      ended = errorMessage(thrown);
-    } finally {
-      await probe.stop();
-    }
-    return visitOf(probe.events, ended, world.addresses.gateway);
+    const { events, ended } = await agentLines(world, agent(world.addresses), trust);
+    return visitOf(events, ended, world.addresses.gateway);
   } finally {
     await applySteps(world.lab, plan.lift);
   }

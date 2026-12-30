@@ -9,7 +9,7 @@ import type { ToolRunOptions } from "@mark1russell7/netdiag/tools";
 import { authority, fakeToolHost, startDnsServer, type Authority, type FakeRule } from "@netdiag/fixtures";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { refuseRdap, refuseTxt, startAgent } from "./agent.ts";
-import { KERNEL_CASES, KERNEL_LATER, KERNEL_REFERENCE_NAME, KERNEL_TARGET_NAME, TOWARD_TARGET, applySteps, faultPlan, kernelZone, type StepLab } from "./cases.ts";
+import { KERNEL_CASES, KERNEL_REFERENCE_NAME, KERNEL_TARGET_NAME, TOWARD_TARGET, applySteps, faultPlan, kernelZone, type StepLab } from "./cases.ts";
 import { httpsArgs, parseHttpsArgs, startHttps } from "./https.ts";
 import { agentArgs, LOOKUP_REASON, parseAgentArgs, visitInputOf, visitOf, type AgentLine, type AgentPlan } from "./protocol.ts";
 import { parseZoneArg, zoneArg } from "./resolver.ts";
@@ -30,11 +30,8 @@ describe("the kernel cases", () => {
     }
   });
 
-  it("cover the second slice, and the list for later has the other kernel classes of the catalog", () => {
+  it("cover the second slice", () => {
     expect(KERNEL_CASES.map((c) => c.truth)).toEqual(["none", "filter.drop", "filter.icmp", "path.loss", "path.mtu", "host.down", "filter.reset", "gateway.down"]);
-    const ids = new Set(STANDARD_CATALOG.hypotheses.map((h) => h.id));
-    expect(KERNEL_LATER.map((later) => later.hypothesis)).toEqual(["ipv6.broken"]);
-    for (const later of KERNEL_LATER) expect(ids.has(later.hypothesis), later.hypothesis).toBe(true);
   });
 });
 
@@ -252,6 +249,15 @@ describe("the world as data", () => {
   });
 });
 
+/** The answers of `ip` of a computer with one interface. The visit reads its addresses first. */
+const IP_RULES: readonly FakeRule[] = [
+  [(args, command) => command === "ip" && args[0] === "-V", { exitCode: 0, stdout: "ip utility, iproute2-6.15.0\n", stderr: "" }],
+  [
+    (args, command) => command === "ip" && args.includes("addr"),
+    { exitCode: 0, stdout: JSON.stringify([{ ifname: "eth0", operstate: "UP", flags: ["UP", "LOWER_UP"], addr_info: [{ family: "inet", local: "127.0.0.9", prefixlen: 24, scope: "global" }] }]), stderr: "" },
+  ],
+];
+
 describe("the HTTPS host and the agent on loopback addresses", () => {
   let ca: Authority;
   let folder: string;
@@ -292,11 +298,12 @@ describe("the HTTPS host and the agent on loopback addresses", () => {
     try {
       const base = kernelPlan({ target: "127.0.0.2", reference: "127.0.0.3", resolver: "127.0.0.1", gateway: "127.0.0.4" });
       const plan: AgentPlan = { ...base, port: host.port, references: [], resolverPort: dns.port, pingCount: 0, root };
-      const tools = fakeToolHost<ToolRunOptions>("linux", []);
+      const tools = fakeToolHost<ToolRunOptions>("linux", [...IP_RULES]);
       const lines: AgentLine[] = [];
       await startAgent(agentArgs(plan), { tools, clock: realClock, write: (line) => lines.push(line) });
       expect(lines.map((line) => (line.ev === "fact" ? `${line.role} ${line.fact.kind}` : line.ev))).toEqual([
         "local link.state",
+        "local ip.address",
         "target dns.answer",
         "target dns.answer",
         "target tcp.connect",
@@ -306,7 +313,7 @@ describe("the HTTPS host and the agent on loopback addresses", () => {
       ]);
       const response = lines.find((line) => line.ev === "fact" && line.fact.kind === "http.response");
       expect(response?.ev === "fact" && response.fact.value).toMatchObject({ status: 200 });
-      expect(tools.calls).toEqual([]);
+      expect(new Set(tools.calls.map((call) => call.command))).toEqual(new Set(["ip"]));
     } finally {
       await dns.close();
       await host.close();
@@ -324,6 +331,7 @@ describe("the HTTPS host and the agent on loopback addresses", () => {
       const hubs = ["127.0.0.4", "127.0.0.2"].map((address, index) => ({ count: index + 1, host: address, "Loss%": 0, Snt: 2, Last: 0.5, Best: 0.4, Avg: 0.6, Wrst: 1.2, StDev: 0.1 }));
       const report = JSON.stringify({ report: { mtr: { src: "lab", dst: "127.0.0.2", tos: 0, tests: 2 }, hubs } });
       const rules: FakeRule[] = [
+        ...IP_RULES,
         [(args, command) => command === "mtr" && args[0] === "--version", { exitCode: 0, stdout: "mtr 0.95\n", stderr: "" }],
         [(args, command) => command === "mtr" && args[0] === "--json", { exitCode: 0, stdout: report, stderr: "" }],
       ];
@@ -340,7 +348,7 @@ describe("the HTTPS host and the agent on loopback addresses", () => {
         'target path.origin {"address":"127.0.0.4","outcome":"special","class":"loopback"}',
         'target path.origin {"address":"127.0.0.2","outcome":"special","class":"loopback"}',
       ]);
-      expect(tools.calls.map((call) => `${call.command} ${call.args[0] ?? ""}`)).toEqual(["mtr --version", "mtr --json"]);
+      expect(tools.calls.filter((call) => call.command !== "ip").map((call) => `${call.command} ${call.args[0] ?? ""}`)).toEqual(["mtr --version", "mtr --json"]);
     } finally {
       await host.close();
     }

@@ -5,9 +5,9 @@
 # The base is pinned by digest. The harness refuses a base that is not.
 FROM node:26.15.0-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818
 
-# The tools of the visit: ping of iputils, mtr, Modern traceroute and ip.
+# The tools of the visit: ping and arping of iputils, mtr, Modern traceroute, ip and iw.
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends iputils-ping mtr-tiny traceroute iproute2 \
+  && apt-get install -y --no-install-recommends iputils-ping iputils-arping mtr-tiny traceroute iproute2 iw \
   && rm -rf /var/lib/apt/lists/*
 
 # The version of pnpm is the version of the field packageManager of the root package.json.

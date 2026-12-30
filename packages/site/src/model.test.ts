@@ -136,7 +136,8 @@ describe("the probes", () => {
       if (top?.id === truth) first++;
     }
     expect(first).toBeGreaterThan(TRUTHS.length / 2);
-  });
+    // The test makes a full search for each truth, and each step ranks each probe. It examines no time.
+  }, 60_000);
 
   it("observe nothing new when a probe runs again", () => {
     const state = search("host.down", "1", ["tcp", "tcp"]);

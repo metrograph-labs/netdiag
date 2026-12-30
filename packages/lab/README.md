@@ -68,7 +68,7 @@ Each round starts one world. Each case adds its fault to the world, starts the a
 | Reference | The netdiag image | `www.ref.test` on HTTPS, a second site for the comparison. |
 | Resolver | The netdiag image | It answers the two names from a fixed zone (`src/kernel/resolver.ts`). |
 
-- The netdiag image is `kernel/Dockerfile`: Node 24 on a base pinned by digest, with `ping`, `mtr`, `traceroute` and `ip`.
+- The netdiag image is `kernel/Dockerfile`: Node 24 on a base pinned by digest, with `ping`, `arping`, `mtr`, `traceroute`, `ip` and `iw`.
 - The agent probes only the three lab hosts and the gateway. Its scope grants each of these addresses as a `/32` range.
 - The visit first reads the link of the client to the gateway. At the end, it pings the gateway.
 - The agent starts `ping` through `commandHost` of netdiag and `runCommand` of `@procedures/shell`, with a list of arguments and no shell.
@@ -86,7 +86,31 @@ Each round starts one world. Each case adds its fault to the world, starts the a
 | `filter.reset` | The target lets each SYN pass, and resets each later segment from the client. The connect or the TLS handshake gets the reset. |
 | `gateway.down` | The router drops each packet, and the link of the client stays up. |
 
-The gate lists `ipv6.broken` with no bar, because the networks of the harness have no IPv6. `KERNEL_LATER` in `src/kernel/cases.ts` gives the reason.
+### The host cases
+
+The host cases make the faults of the client computer and of its local network. `HOST_CASES` of `src/kernel/hosts.ts` has them. Each case takes its topology and its faults from `HOST_TOPOLOGIES` of the harness. The lab has no copy of them.
+
+| Case | True cause | Topology | Fault |
+| --- | --- | --- | --- |
+| `host.none` | `none` | `address` | No fault. Two more hosts are on the network of the client. |
+| `interface.down` | `interface.down` | `link` | The interface of the client is down. |
+| `address.conflict` | `address.conflict` | `address` | A second computer has the address of the client. |
+| `resolver.slow` | `resolver.slow` | `resolver` | Each answer of the resolver comes late. |
+| `resolver.down` | `resolver.down` | `resolver` | The resolver gives no answer, and the gateway does. |
+| `dhcp.none` | `dhcp.none` | `lease` | The DHCP server gives no address. |
+| `ipv6.no-route` | `ipv6.broken` | `ipv6` | The client has an IPv6 address and no route. |
+| `ipv6.false-router` | `ipv6.broken` | `ipv6` | A false router takes the IPv6 packets. |
+| `clock.in-dates` | `clock.wrong` | `clock` | The clock is wrong, and each certificate is in its dates. |
+| `clock.out-of-dates` | `clock.wrong` | `clock` | The clock is wrong, and each certificate is out of its dates. |
+| `wifi.weak` | `wifi.weak` | `radio` | The signal of the access point is weak. |
+| `wifi.busy` | `wifi.busy` | `radio` | Other stations use the channel most of the time. |
+| `wifi.refused` | `wifi.refused` | `radio` | The passphrase of the client is wrong. A second link stays up. |
+
+- Each round starts one world for each topology, and one more for the certificates of a year. The host cases run at the same time as the other cases, in their own networks.
+- The harness reads back the outcome of each fault, or it throws. Thus a host case has no signs. A probe that does not see the fault gives a miss, and not a case with no read.
+- The radios are virtual, from the kernel module `mac80211_hwsim`. When the kernel does not have it, the Wi-Fi cases have no read and the exit code is 2.
+- The supplicant of the client runs in a container of the harness, not in the client. The lab reads its networks there, and the agent gives them to the probe as the output of `wpa_cli`.
+- The file `hosts.ndjson` of the outputs has the facts of each host case.
 
 ### How to start the kernel lab
 
@@ -196,7 +220,7 @@ The bars of the loopback lab come from 5 runs on `main`. The file `bars/loopback
 
 A test computes the bars again from these counts. It fails when `bars/loopback.json` has a different value. The bars stay valid when the version of the catalog goes up, because each lab job then compares the new catalog with them.
 
-The field `alike` counts the hits where the first cause is a different cause with the same facts. For `resolver.down` it is 5 of 10 in each run. The loopback lab has no gateway, so a silent resolver and a silent gateway give the same facts there. The score then accepts the two causes, and the bar of 0.722 holds that rule. The kernel lab has a gateway, but it has no case of a silent resolver yet.
+The field `alike` counts the hits where the first cause is a different cause with the same facts. For `resolver.down` it is 5 of 10 in each run. The loopback lab has no gateway, so a silent resolver and a silent gateway give the same facts there. The score then accepts the two causes, and the bar of 0.722 holds that rule. The kernel lab has a gateway, and its case `resolver.down` tells the two apart.
 
 - Each lab job passes its file with `--bars`. A recall below its bar fails the job, and thus the pull request.
 - The bars hold for 5 rounds. A job with a different number of rounds gets no file, and thus no gate.
@@ -212,6 +236,7 @@ The loopback lab and the kernel lab also give the action of a service for each r
 - The harmful actions of each class must agree with the limit of 5 %. An exact binomial test with the correction of Holm decides that, with and without `--bars`.
 - A case names the reach and the degree of its fault only when the action of its class changes with them.
 - `KERNEL_OPEN_ACTIONS` has `path.loss`: its loss of 20 % is near the border of 22.5 %, where the action changes. The gate holds only the harm of this class.
+- `HOST_OPEN_ACTIONS` gives the host classes with an open action, with the reason.
 - The where cases have no gate of the actions. They score the place where a loss starts, not a cause.
 
 ## The coverage of the fault classes
@@ -219,7 +244,7 @@ The loopback lab and the kernel lab also give the action of a service for each r
 The coverage query tells which fault classes of the catalog have a case in which world, on each layer of the lab (ND-17). A gap is not a pass.
 
 - `coverage` of `src/coverage.ts` joins the classes of the catalog with the cases of each world. It imports no `node:` module itself, but its ladder imports the harness.
-- `labWorlds` of `src/worlds.ts` gives the worlds of today: the simulated world, the loopback lab, the kernel lab and the where cases. It reads the bars of each world from `bars/`.
+- `labWorlds` of `src/worlds.ts` gives the worlds of today: the simulated world, the loopback lab, the kernel lab, its host cases and its where cases. It reads the bars of each world from `bars/`.
 - A world is data: its layer, its cases, the bars of its gate, its traits, and the thing that its gate holds. A new world is one more entry.
 - The catalog of netdiag gives the layer of each fault class. `STANDARD_CLASS_NEEDS` gives the traits that a world needs for a case of a class. The fault grammar gives them.
 
@@ -233,7 +258,7 @@ The query gives a row for each class. The row has the layer of the class, and a 
 | `noBar` | A class with a case and no bar in any world. |
 | `layers` | A layer of `LAYERS` with no case of a class. |
 
-A case of a class that needs a trait counts only in a world with that trait. For example, a case of `ipv6.broken` needs a world with IPv6. Today only the simulated world has IPv6. The field `problems` tells each case that does not count.
+A case of a class that needs a trait counts only in a world with that trait. For example, a case of `ipv6.broken` needs a world with IPv6. The simulated world and the host cases have IPv6. The field `problems` tells each case that does not count.
 
 ### The ladder: each class on each layer
 

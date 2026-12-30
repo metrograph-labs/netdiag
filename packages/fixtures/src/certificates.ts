@@ -37,18 +37,18 @@ function pemsOf(result: { readonly private: string; readonly cert: string }): Pe
 }
 
 /**
- * This function makes a root of trust with the common name, and with the organization when the call gives one. It is
- * valid from one minute before the call for one day.
+ * This function makes a root of trust with the common name, and with the organization when the call gives one. The default
+ * validity is from one minute before the call for one day.
  */
-export async function authority(commonName: string, organization?: string): Promise<Authority> {
+export async function authority(commonName: string, organization?: string, validity: Validity = {}): Promise<Authority> {
   const now = Date.now();
   const subject = [{ name: "commonName", value: commonName }, ...(organization === undefined ? [] : [{ name: "organizationName", value: organization }])];
   const root = pemsOf(
     await generate(subject, {
       keyType: "ec",
       algorithm: "sha256",
-      notBeforeDate: new Date(now - 60_000),
-      notAfterDate: new Date(now + DAY_MS),
+      notBeforeDate: validity.notBefore ?? new Date(now - 60_000),
+      notAfterDate: validity.notAfter ?? new Date(now + DAY_MS),
       extensions: [
         { name: "basicConstraints", cA: true },
         { name: "keyUsage", keyCertSign: true, cRLSign: true, digitalSignature: true },
@@ -57,13 +57,13 @@ export async function authority(commonName: string, organization?: string): Prom
   );
   return {
     ...root,
-    issue: async (names, validity = {}) =>
+    issue: async (names, own = {}) =>
       pemsOf(
         await generate([{ name: "commonName", value: names[0] ?? "server" }], {
           keyType: "ec",
           algorithm: "sha256",
-          notBeforeDate: validity.notBefore ?? new Date(Date.now() - 60_000),
-          notAfterDate: validity.notAfter ?? new Date(Date.now() + DAY_MS),
+          notBeforeDate: own.notBefore ?? new Date(Date.now() - 60_000),
+          notAfterDate: own.notAfter ?? new Date(Date.now() + DAY_MS),
           extensions: serverExtensions(names),
           ca: { key: root.key, cert: root.cert },
         }),

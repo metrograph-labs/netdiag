@@ -31,7 +31,10 @@ export interface Feature {
 /** The parts of the model. Each fault is in one part. */
 export const PARTS = ["computer", "interface", "wifi", "gateway", "resolver", "path", "service"] as const;
 
-/** A part of the model: the computer itself (for example its clock), the network interface, the Wi-Fi link, the gateway, the DNS resolver, the path or the remote service. */
+/**
+ * A part of the model: the computer, the network interface, the Wi-Fi link, the gateway, the DNS resolver, the path or the
+ * remote service. The clock is a part of the computer.
+ */
 export type Part = (typeof PARTS)[number];
 
 /**
@@ -513,6 +516,9 @@ function logLikelihood(catalog: Catalog, used: readonly Evidence[], hypothesis: 
   return itemLogs(catalog, used, hypothesis, reach, degree).reduce((sum, log) => sum + log, 0);
 }
 
+/** The digits of the probability of a cause. The digits after them are errors of floating point, and they break a tie by chance. */
+const PROBABILITY_DIGITS = 12;
+
 /** One variant of a hypothesis: its reach and its degree, and the logarithm of its prior and of the likelihood of the evidence. */
 interface VariantLog {
   readonly reach: Reach | undefined;
@@ -554,7 +560,8 @@ function sumsBy<K>(variants: readonly CauseVariant[], key: (variant: CauseVarian
  * agrees with the earlier observations adds less evidence. A feature without a concentration has independent repeats.
  *
  * The calculation uses logarithms, so a long list of evidence does not go to zero. The order of the evidence does not
- * change the result. An exact tie keeps the order of the catalog, with "no fault" first.
+ * change the result. A tie keeps the order of the catalog, with "no fault" first. A probability has
+ * 12 digits, so the errors of floating point do not break a tie.
  */
 export function diagnose(catalog: Catalog, evidence: readonly Evidence[]): Diagnosis {
   const { used, ignored } = usable(catalog, evidence);
@@ -562,12 +569,12 @@ export function diagnose(catalog: Catalog, evidence: readonly Evidence[]): Diagn
   const top = Math.max(...variants.flat().map((variant) => variant.log));
   const weights = variants.map((each) => each.map((variant) => ({ reach: variant.reach, degree: variant.degree, weight: Math.exp(variant.log - top) })));
   const total = weights.flat().reduce((sum, variant) => sum + variant.weight, 0);
-  // An exact tie keeps the order of the catalog: "no fault" first, then the faults, then "unknown cause". Thus a fault
+  // A tie keeps the order of the catalog: "no fault" first, then the faults, then "unknown cause". Thus a fault
   // whose features are not observed does not come before "no fault".
   const causes = catalog.hypotheses
     .map((h, i) => {
       const parts = weights[i] ?? [];
-      const probability = parts.reduce((sum, variant) => sum + variant.weight, 0) / total;
+      const probability = Number((parts.reduce((sum, variant) => sum + variant.weight, 0) / total).toPrecision(PROBABILITY_DIGITS));
       if (h.reach === undefined || h.reach.length === 0) return { ...h, probability, order: i };
       const shares: CauseVariant[] = parts.map((variant) => ({ reach: variant.reach, ...(variant.degree !== undefined ? { degree: variant.degree } : {}), probability: variant.weight / total }));
       const reaches = sumsBy(shares, (variant) => variant.reach).map(({ key, probability: p }) => ({ reach: key, probability: p }));

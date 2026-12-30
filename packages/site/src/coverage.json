@@ -4,29 +4,29 @@
     "total": {
       "cells": 658,
       "covered": 39,
-      "noBar": 0,
-      "gap": 108,
-      "noClass": 510,
+      "noBar": 15,
+      "gap": 135,
+      "noClass": 468,
       "impossible": 1,
       "gaps": 618
     },
     "classes": {
-      "cells": 147,
+      "cells": 189,
       "covered": 39,
-      "noBar": 0,
-      "gap": 108,
+      "noBar": 15,
+      "gap": 135,
       "noClass": 0,
       "impossible": 0,
-      "gaps": 108
+      "gaps": 150
     },
     "proposals": {
-      "cells": 511,
+      "cells": 469,
       "covered": 0,
       "noBar": 0,
       "gap": 0,
-      "noClass": 510,
+      "noClass": 468,
       "impossible": 1,
-      "gaps": 510
+      "gaps": 468
     }
   },
   "layers": [
@@ -265,6 +265,12 @@
       "scores": "class"
     },
     {
+      "id": "host",
+      "name": "Kernel, host cases",
+      "layer": "E1",
+      "scores": "class"
+    },
+    {
       "id": "where",
       "name": "Kernel, where cases",
       "layer": "E1",
@@ -379,8 +385,16 @@
         },
         {
           "layer": "E1",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "host",
+              "cases": [
+                "interface.down"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
@@ -522,8 +536,616 @@
         },
         {
           "layer": "E1",
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "host",
+              "cases": [
+                "wifi.weak"
+              ],
+              "bar": false
+            }
+          ],
+          "limits": []
+        },
+        {
+          "layer": "E2",
           "state": "gap",
           "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E3",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E4",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E5",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E6",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        }
+      ]
+    },
+    {
+      "id": "wifi.busy",
+      "kind": "class",
+      "layer": "wifi",
+      "needs": [
+        "wifi"
+      ],
+      "entries": [],
+      "options": [
+        "wifi/loss"
+      ],
+      "cells": [
+        {
+          "layer": "E0",
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "sim",
+              "cases": [
+                "wifi.busy#1",
+                "wifi.busy#2",
+                "wifi.busy#3",
+                "wifi.busy#4",
+                "wifi.busy#5",
+                "wifi.busy#6",
+                "wifi.busy#7",
+                "wifi.busy#8",
+                "wifi.busy#9",
+                "wifi.busy#10",
+                "wifi.busy#11",
+                "wifi.busy#12",
+                "wifi.busy#13",
+                "wifi.busy#14",
+                "wifi.busy#15",
+                "wifi.busy#16",
+                "wifi.busy#17",
+                "wifi.busy#18",
+                "wifi.busy#19",
+                "wifi.busy#20",
+                "wifi.busy#21",
+                "wifi.busy#22",
+                "wifi.busy#23",
+                "wifi.busy#24",
+                "wifi.busy#25",
+                "wifi.busy#26",
+                "wifi.busy#27",
+                "wifi.busy#28",
+                "wifi.busy#29",
+                "wifi.busy#30",
+                "wifi.busy#31",
+                "wifi.busy#32",
+                "wifi.busy#33",
+                "wifi.busy#34",
+                "wifi.busy#35",
+                "wifi.busy#36",
+                "wifi.busy#37",
+                "wifi.busy#38",
+                "wifi.busy#39",
+                "wifi.busy#40",
+                "wifi.busy#41",
+                "wifi.busy#42",
+                "wifi.busy#43",
+                "wifi.busy#44",
+                "wifi.busy#45",
+                "wifi.busy#46",
+                "wifi.busy#47",
+                "wifi.busy#48",
+                "wifi.busy#49",
+                "wifi.busy#50",
+                "wifi.busy#51",
+                "wifi.busy#52",
+                "wifi.busy#53",
+                "wifi.busy#54",
+                "wifi.busy#55",
+                "wifi.busy#56",
+                "wifi.busy#57",
+                "wifi.busy#58",
+                "wifi.busy#59",
+                "wifi.busy#60",
+                "wifi.busy#61",
+                "wifi.busy#62",
+                "wifi.busy#63",
+                "wifi.busy#64",
+                "wifi.busy#65",
+                "wifi.busy#66",
+                "wifi.busy#67",
+                "wifi.busy#68",
+                "wifi.busy#69",
+                "wifi.busy#70",
+                "wifi.busy#71",
+                "wifi.busy#72",
+                "wifi.busy#73",
+                "wifi.busy#74",
+                "wifi.busy#75",
+                "wifi.busy#76",
+                "wifi.busy#77",
+                "wifi.busy#78",
+                "wifi.busy#79",
+                "wifi.busy#80"
+              ],
+              "bar": false
+            }
+          ],
+          "limits": []
+        },
+        {
+          "layer": "E1",
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "host",
+              "cases": [
+                "wifi.busy"
+              ],
+              "bar": false
+            }
+          ],
+          "limits": []
+        },
+        {
+          "layer": "E2",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E3",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E4",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E5",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E6",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        }
+      ]
+    },
+    {
+      "id": "wifi.refused",
+      "kind": "class",
+      "layer": "wifi",
+      "needs": [
+        "wifi"
+      ],
+      "entries": [],
+      "options": [
+        "wifi/refuse"
+      ],
+      "cells": [
+        {
+          "layer": "E0",
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "sim",
+              "cases": [
+                "wifi.refused#1",
+                "wifi.refused#2",
+                "wifi.refused#3",
+                "wifi.refused#4",
+                "wifi.refused#5",
+                "wifi.refused#6",
+                "wifi.refused#7",
+                "wifi.refused#8",
+                "wifi.refused#9",
+                "wifi.refused#10",
+                "wifi.refused#11",
+                "wifi.refused#12",
+                "wifi.refused#13",
+                "wifi.refused#14",
+                "wifi.refused#15",
+                "wifi.refused#16",
+                "wifi.refused#17",
+                "wifi.refused#18",
+                "wifi.refused#19",
+                "wifi.refused#20",
+                "wifi.refused#21",
+                "wifi.refused#22",
+                "wifi.refused#23",
+                "wifi.refused#24",
+                "wifi.refused#25",
+                "wifi.refused#26",
+                "wifi.refused#27",
+                "wifi.refused#28",
+                "wifi.refused#29",
+                "wifi.refused#30",
+                "wifi.refused#31",
+                "wifi.refused#32",
+                "wifi.refused#33",
+                "wifi.refused#34",
+                "wifi.refused#35",
+                "wifi.refused#36",
+                "wifi.refused#37",
+                "wifi.refused#38",
+                "wifi.refused#39",
+                "wifi.refused#40",
+                "wifi.refused#41",
+                "wifi.refused#42",
+                "wifi.refused#43",
+                "wifi.refused#44",
+                "wifi.refused#45",
+                "wifi.refused#46",
+                "wifi.refused#47",
+                "wifi.refused#48",
+                "wifi.refused#49",
+                "wifi.refused#50",
+                "wifi.refused#51",
+                "wifi.refused#52",
+                "wifi.refused#53",
+                "wifi.refused#54",
+                "wifi.refused#55",
+                "wifi.refused#56",
+                "wifi.refused#57",
+                "wifi.refused#58",
+                "wifi.refused#59",
+                "wifi.refused#60",
+                "wifi.refused#61",
+                "wifi.refused#62",
+                "wifi.refused#63",
+                "wifi.refused#64",
+                "wifi.refused#65",
+                "wifi.refused#66",
+                "wifi.refused#67",
+                "wifi.refused#68",
+                "wifi.refused#69",
+                "wifi.refused#70",
+                "wifi.refused#71",
+                "wifi.refused#72",
+                "wifi.refused#73",
+                "wifi.refused#74",
+                "wifi.refused#75",
+                "wifi.refused#76",
+                "wifi.refused#77",
+                "wifi.refused#78",
+                "wifi.refused#79",
+                "wifi.refused#80"
+              ],
+              "bar": false
+            }
+          ],
+          "limits": []
+        },
+        {
+          "layer": "E1",
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "host",
+              "cases": [
+                "wifi.refused"
+              ],
+              "bar": false
+            }
+          ],
+          "limits": []
+        },
+        {
+          "layer": "E2",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E3",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E4",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E5",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E6",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        }
+      ]
+    },
+    {
+      "id": "dhcp.none",
+      "kind": "class",
+      "layer": "ip",
+      "needs": [],
+      "entries": [],
+      "options": [
+        "ip/down"
+      ],
+      "cells": [
+        {
+          "layer": "E0",
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "sim",
+              "cases": [
+                "dhcp.none#1",
+                "dhcp.none#2",
+                "dhcp.none#3",
+                "dhcp.none#4",
+                "dhcp.none#5",
+                "dhcp.none#6",
+                "dhcp.none#7",
+                "dhcp.none#8",
+                "dhcp.none#9",
+                "dhcp.none#10",
+                "dhcp.none#11",
+                "dhcp.none#12",
+                "dhcp.none#13",
+                "dhcp.none#14",
+                "dhcp.none#15",
+                "dhcp.none#16",
+                "dhcp.none#17",
+                "dhcp.none#18",
+                "dhcp.none#19",
+                "dhcp.none#20",
+                "dhcp.none#21",
+                "dhcp.none#22",
+                "dhcp.none#23",
+                "dhcp.none#24",
+                "dhcp.none#25",
+                "dhcp.none#26",
+                "dhcp.none#27",
+                "dhcp.none#28",
+                "dhcp.none#29",
+                "dhcp.none#30",
+                "dhcp.none#31",
+                "dhcp.none#32",
+                "dhcp.none#33",
+                "dhcp.none#34",
+                "dhcp.none#35",
+                "dhcp.none#36",
+                "dhcp.none#37",
+                "dhcp.none#38",
+                "dhcp.none#39",
+                "dhcp.none#40",
+                "dhcp.none#41",
+                "dhcp.none#42",
+                "dhcp.none#43",
+                "dhcp.none#44",
+                "dhcp.none#45",
+                "dhcp.none#46",
+                "dhcp.none#47",
+                "dhcp.none#48",
+                "dhcp.none#49",
+                "dhcp.none#50",
+                "dhcp.none#51",
+                "dhcp.none#52",
+                "dhcp.none#53",
+                "dhcp.none#54",
+                "dhcp.none#55",
+                "dhcp.none#56",
+                "dhcp.none#57",
+                "dhcp.none#58",
+                "dhcp.none#59",
+                "dhcp.none#60",
+                "dhcp.none#61",
+                "dhcp.none#62",
+                "dhcp.none#63",
+                "dhcp.none#64",
+                "dhcp.none#65",
+                "dhcp.none#66",
+                "dhcp.none#67",
+                "dhcp.none#68",
+                "dhcp.none#69",
+                "dhcp.none#70",
+                "dhcp.none#71",
+                "dhcp.none#72",
+                "dhcp.none#73",
+                "dhcp.none#74",
+                "dhcp.none#75",
+                "dhcp.none#76",
+                "dhcp.none#77",
+                "dhcp.none#78",
+                "dhcp.none#79",
+                "dhcp.none#80"
+              ],
+              "bar": false
+            }
+          ],
+          "limits": []
+        },
+        {
+          "layer": "E1",
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "host",
+              "cases": [
+                "dhcp.none"
+              ],
+              "bar": false
+            }
+          ],
+          "limits": []
+        },
+        {
+          "layer": "E2",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E3",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E4",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E5",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E6",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        }
+      ]
+    },
+    {
+      "id": "address.conflict",
+      "kind": "class",
+      "layer": "ip",
+      "needs": [],
+      "entries": [],
+      "options": [
+        "ip/duplicate"
+      ],
+      "cells": [
+        {
+          "layer": "E0",
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "sim",
+              "cases": [
+                "address.conflict#1",
+                "address.conflict#2",
+                "address.conflict#3",
+                "address.conflict#4",
+                "address.conflict#5",
+                "address.conflict#6",
+                "address.conflict#7",
+                "address.conflict#8",
+                "address.conflict#9",
+                "address.conflict#10",
+                "address.conflict#11",
+                "address.conflict#12",
+                "address.conflict#13",
+                "address.conflict#14",
+                "address.conflict#15",
+                "address.conflict#16",
+                "address.conflict#17",
+                "address.conflict#18",
+                "address.conflict#19",
+                "address.conflict#20",
+                "address.conflict#21",
+                "address.conflict#22",
+                "address.conflict#23",
+                "address.conflict#24",
+                "address.conflict#25",
+                "address.conflict#26",
+                "address.conflict#27",
+                "address.conflict#28",
+                "address.conflict#29",
+                "address.conflict#30",
+                "address.conflict#31",
+                "address.conflict#32",
+                "address.conflict#33",
+                "address.conflict#34",
+                "address.conflict#35",
+                "address.conflict#36",
+                "address.conflict#37",
+                "address.conflict#38",
+                "address.conflict#39",
+                "address.conflict#40",
+                "address.conflict#41",
+                "address.conflict#42",
+                "address.conflict#43",
+                "address.conflict#44",
+                "address.conflict#45",
+                "address.conflict#46",
+                "address.conflict#47",
+                "address.conflict#48",
+                "address.conflict#49",
+                "address.conflict#50",
+                "address.conflict#51",
+                "address.conflict#52",
+                "address.conflict#53",
+                "address.conflict#54",
+                "address.conflict#55",
+                "address.conflict#56",
+                "address.conflict#57",
+                "address.conflict#58",
+                "address.conflict#59",
+                "address.conflict#60",
+                "address.conflict#61",
+                "address.conflict#62",
+                "address.conflict#63",
+                "address.conflict#64",
+                "address.conflict#65",
+                "address.conflict#66",
+                "address.conflict#67",
+                "address.conflict#68",
+                "address.conflict#69",
+                "address.conflict#70",
+                "address.conflict#71",
+                "address.conflict#72",
+                "address.conflict#73",
+                "address.conflict#74",
+                "address.conflict#75",
+                "address.conflict#76",
+                "address.conflict#77",
+                "address.conflict#78",
+                "address.conflict#79",
+                "address.conflict#80"
+              ],
+              "bar": false
+            }
+          ],
+          "limits": []
+        },
+        {
+          "layer": "E1",
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "host",
+              "cases": [
+                "address.conflict"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
@@ -963,8 +1585,17 @@
         },
         {
           "layer": "E1",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "host",
+              "cases": [
+                "ipv6.no-route",
+                "ipv6.false-router"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
@@ -1568,6 +2199,162 @@
                 "resolver.down/absent"
               ],
               "bar": true
+            },
+            {
+              "world": "host",
+              "cases": [
+                "resolver.down"
+              ],
+              "bar": false
+            }
+          ],
+          "limits": []
+        },
+        {
+          "layer": "E2",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E3",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E4",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E5",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E6",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        }
+      ]
+    },
+    {
+      "id": "resolver.slow",
+      "kind": "class",
+      "layer": "dns",
+      "needs": [],
+      "entries": [],
+      "options": [
+        "dns/delay"
+      ],
+      "cells": [
+        {
+          "layer": "E0",
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "sim",
+              "cases": [
+                "resolver.slow#1",
+                "resolver.slow#2",
+                "resolver.slow#3",
+                "resolver.slow#4",
+                "resolver.slow#5",
+                "resolver.slow#6",
+                "resolver.slow#7",
+                "resolver.slow#8",
+                "resolver.slow#9",
+                "resolver.slow#10",
+                "resolver.slow#11",
+                "resolver.slow#12",
+                "resolver.slow#13",
+                "resolver.slow#14",
+                "resolver.slow#15",
+                "resolver.slow#16",
+                "resolver.slow#17",
+                "resolver.slow#18",
+                "resolver.slow#19",
+                "resolver.slow#20",
+                "resolver.slow#21",
+                "resolver.slow#22",
+                "resolver.slow#23",
+                "resolver.slow#24",
+                "resolver.slow#25",
+                "resolver.slow#26",
+                "resolver.slow#27",
+                "resolver.slow#28",
+                "resolver.slow#29",
+                "resolver.slow#30",
+                "resolver.slow#31",
+                "resolver.slow#32",
+                "resolver.slow#33",
+                "resolver.slow#34",
+                "resolver.slow#35",
+                "resolver.slow#36",
+                "resolver.slow#37",
+                "resolver.slow#38",
+                "resolver.slow#39",
+                "resolver.slow#40",
+                "resolver.slow#41",
+                "resolver.slow#42",
+                "resolver.slow#43",
+                "resolver.slow#44",
+                "resolver.slow#45",
+                "resolver.slow#46",
+                "resolver.slow#47",
+                "resolver.slow#48",
+                "resolver.slow#49",
+                "resolver.slow#50",
+                "resolver.slow#51",
+                "resolver.slow#52",
+                "resolver.slow#53",
+                "resolver.slow#54",
+                "resolver.slow#55",
+                "resolver.slow#56",
+                "resolver.slow#57",
+                "resolver.slow#58",
+                "resolver.slow#59",
+                "resolver.slow#60",
+                "resolver.slow#61",
+                "resolver.slow#62",
+                "resolver.slow#63",
+                "resolver.slow#64",
+                "resolver.slow#65",
+                "resolver.slow#66",
+                "resolver.slow#67",
+                "resolver.slow#68",
+                "resolver.slow#69",
+                "resolver.slow#70",
+                "resolver.slow#71",
+                "resolver.slow#72",
+                "resolver.slow#73",
+                "resolver.slow#74",
+                "resolver.slow#75",
+                "resolver.slow#76",
+                "resolver.slow#77",
+                "resolver.slow#78",
+                "resolver.slow#79",
+                "resolver.slow#80"
+              ],
+              "bar": false
+            }
+          ],
+          "limits": []
+        },
+        {
+          "layer": "E1",
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "host",
+              "cases": [
+                "resolver.slow"
+              ],
+              "bar": false
             }
           ],
           "limits": []
@@ -2313,6 +3100,156 @@
                 "filter.reset"
               ],
               "bar": true
+            }
+          ],
+          "limits": []
+        },
+        {
+          "layer": "E2",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E3",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E4",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E5",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E6",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        }
+      ]
+    },
+    {
+      "id": "clock.wrong",
+      "kind": "class",
+      "layer": "tls",
+      "needs": [],
+      "entries": [],
+      "options": [
+        "tls/skew"
+      ],
+      "cells": [
+        {
+          "layer": "E0",
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "sim",
+              "cases": [
+                "clock.wrong#1",
+                "clock.wrong#2",
+                "clock.wrong#3",
+                "clock.wrong#4",
+                "clock.wrong#5",
+                "clock.wrong#6",
+                "clock.wrong#7",
+                "clock.wrong#8",
+                "clock.wrong#9",
+                "clock.wrong#10",
+                "clock.wrong#11",
+                "clock.wrong#12",
+                "clock.wrong#13",
+                "clock.wrong#14",
+                "clock.wrong#15",
+                "clock.wrong#16",
+                "clock.wrong#17",
+                "clock.wrong#18",
+                "clock.wrong#19",
+                "clock.wrong#20",
+                "clock.wrong#21",
+                "clock.wrong#22",
+                "clock.wrong#23",
+                "clock.wrong#24",
+                "clock.wrong#25",
+                "clock.wrong#26",
+                "clock.wrong#27",
+                "clock.wrong#28",
+                "clock.wrong#29",
+                "clock.wrong#30",
+                "clock.wrong#31",
+                "clock.wrong#32",
+                "clock.wrong#33",
+                "clock.wrong#34",
+                "clock.wrong#35",
+                "clock.wrong#36",
+                "clock.wrong#37",
+                "clock.wrong#38",
+                "clock.wrong#39",
+                "clock.wrong#40",
+                "clock.wrong#41",
+                "clock.wrong#42",
+                "clock.wrong#43",
+                "clock.wrong#44",
+                "clock.wrong#45",
+                "clock.wrong#46",
+                "clock.wrong#47",
+                "clock.wrong#48",
+                "clock.wrong#49",
+                "clock.wrong#50",
+                "clock.wrong#51",
+                "clock.wrong#52",
+                "clock.wrong#53",
+                "clock.wrong#54",
+                "clock.wrong#55",
+                "clock.wrong#56",
+                "clock.wrong#57",
+                "clock.wrong#58",
+                "clock.wrong#59",
+                "clock.wrong#60",
+                "clock.wrong#61",
+                "clock.wrong#62",
+                "clock.wrong#63",
+                "clock.wrong#64",
+                "clock.wrong#65",
+                "clock.wrong#66",
+                "clock.wrong#67",
+                "clock.wrong#68",
+                "clock.wrong#69",
+                "clock.wrong#70",
+                "clock.wrong#71",
+                "clock.wrong#72",
+                "clock.wrong#73",
+                "clock.wrong#74",
+                "clock.wrong#75",
+                "clock.wrong#76",
+                "clock.wrong#77",
+                "clock.wrong#78",
+                "clock.wrong#79",
+                "clock.wrong#80"
+              ],
+              "bar": false
+            }
+          ],
+          "limits": []
+        },
+        {
+          "layer": "E1",
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "host",
+              "cases": [
+                "clock.in-dates",
+                "clock.out-of-dates"
+              ],
+              "bar": false
             }
           ],
           "limits": []
@@ -4006,64 +4943,6 @@
       ]
     },
     {
-      "id": "wifi.busy",
-      "kind": "proposal",
-      "layer": "wifi",
-      "needs": [
-        "wifi"
-      ],
-      "entries": [
-        "wifi.interference"
-      ],
-      "options": [
-        "wifi/loss"
-      ],
-      "cells": [
-        {
-          "layer": "E0",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E1",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E2",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E3",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E4",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E5",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E6",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        }
-      ]
-    },
-    {
       "id": "wifi.multicast",
       "kind": "proposal",
       "layer": "wifi",
@@ -4178,62 +5057,6 @@
       ]
     },
     {
-      "id": "wifi.refused",
-      "kind": "proposal",
-      "layer": "wifi",
-      "needs": [
-        "wifi"
-      ],
-      "entries": [],
-      "options": [
-        "wifi/refuse"
-      ],
-      "cells": [
-        {
-          "layer": "E0",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E1",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E2",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E3",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E4",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E5",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E6",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        }
-      ]
-    },
-    {
       "id": "wifi.rogue",
       "kind": "proposal",
       "layer": "wifi",
@@ -4243,62 +5066,6 @@
       "entries": [],
       "options": [
         "wifi/rogue"
-      ],
-      "cells": [
-        {
-          "layer": "E0",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E1",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E2",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E3",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E4",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E5",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E6",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        }
-      ]
-    },
-    {
-      "id": "dhcp.none",
-      "kind": "proposal",
-      "layer": "ip",
-      "needs": [],
-      "entries": [
-        "ip.dhcp-no-lease"
-      ],
-      "options": [
-        "ip/down"
       ],
       "cells": [
         {
@@ -4409,62 +5176,6 @@
       "entries": [],
       "options": [
         "ip/rogue"
-      ],
-      "cells": [
-        {
-          "layer": "E0",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E1",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E2",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E3",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E4",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E5",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E6",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        }
-      ]
-    },
-    {
-      "id": "address.conflict",
-      "kind": "proposal",
-      "layer": "ip",
-      "needs": [],
-      "entries": [
-        "ip.address-conflict"
-      ],
-      "options": [
-        "ip/duplicate"
       ],
       "cells": [
         {
@@ -6282,60 +6993,6 @@
       ]
     },
     {
-      "id": "resolver.slow",
-      "kind": "proposal",
-      "layer": "dns",
-      "needs": [],
-      "entries": [],
-      "options": [
-        "dns/delay"
-      ],
-      "cells": [
-        {
-          "layer": "E0",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E1",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E2",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E3",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E4",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E5",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E6",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        }
-      ]
-    },
-    {
       "id": "resolver.lossy",
       "kind": "proposal",
       "layer": "dns",
@@ -6936,62 +7593,6 @@
       ]
     },
     {
-      "id": "clock.wrong",
-      "kind": "proposal",
-      "layer": "tls",
-      "needs": [],
-      "entries": [
-        "tls.wrong-clock"
-      ],
-      "options": [
-        "tls/skew"
-      ],
-      "cells": [
-        {
-          "layer": "E0",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E1",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E2",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E3",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E4",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E5",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E6",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        }
-      ]
-    },
-    {
       "id": "tls.blocked",
       "kind": "proposal",
       "layer": "tls",
@@ -7445,7 +8046,7 @@
     "wifi/rogue": "A second access point with the same network name takes the client.",
     "ip/down": "The part stops: the DHCP server gives no address, or the target host is off.",
     "ip/rogue": "A second device answers for the real one: a second DHCP server, or false ARP answers for the address of the gateway.",
-    "ip/duplicate": "Two hosts of the link have the same IPv4 address.",
+    "ip/duplicate": "Two hosts of the link have the same IPv4 address. One of the two gets the answers.",
     "ip/exhaust": "The address pool of the DHCP server is full, so new clients get no address.",
     "ip/wrong": "The host has a wrong address or a wrong mask, from its own settings or from wrong DHCP options.",
     "ip/filter": "A filter drops ICMP echo, and the host is up.",

@@ -1,5 +1,6 @@
 // The command of the kernel lab. It starts one world for each round, operates each case in the round, and writes the
-// records, the score and the gate. It needs Docker, so only CI starts it (the workflow `lab-kernel.yml`).
+// records, the score and the gate. The host cases have their own worlds (host-world.ts), and they operate at the same time.
+// The file `hosts.ndjson` has the lines of the agent of each host case, so a replay can read them with no container. It needs Docker, so only CI starts it (the workflow `lab-kernel.yml`).
 //
 //   node packages/lab/src/kernel/main.ts --rounds 5 --out lab-kernel-out [--bars bars.json]
 //
@@ -9,13 +10,18 @@ import { appendFileSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
+import { imageOf } from "@mark1russell7/harness";
 import { STANDARD_CATALOG, labGate, type LabBars, type LabGate } from "@mark1russell7/netdiag";
-import { authority } from "@netdiag/fixtures";
+import { authority, type Validity } from "@netdiag/fixtures";
 import { labActionGate, labActions, labActionsMarkdown } from "../actions.ts";
 import { labReport, reportMarkdown } from "../report.ts";
-import { runRounds } from "../run.ts";
-import { KERNEL_CASES, KERNEL_LATER, KERNEL_OPEN_ACTIONS } from "./cases.ts";
-import { kernelTrust, startKernelRound } from "./world.ts";
+import { runRounds, type CaseRun } from "../run.ts";
+import { KERNEL_CASES, KERNEL_OPEN_ACTIONS } from "./cases.ts";
+import { HOST_CASES, HOST_OPEN_ACTIONS } from "./hosts.ts";
+import { runHosts, type HostVisit } from "./host-world.ts";
+import { kernelTrust, labImage, startKernelRound } from "./world.ts";
+
+const HALF_YEAR_MS = 183 * 86_400_000;
 
 const { values } = parseArgs({
   options: {
@@ -26,13 +32,25 @@ const { values } = parseArgs({
 });
 
 const rounds = Number(values.rounds);
+const cases = [...KERNEL_CASES, ...HOST_CASES];
+const openActions = [...KERNEL_OPEN_ACTIONS, ...HOST_OPEN_ACTIONS];
 const trust = await kernelTrust(await authority("netdiag kernel lab root"));
+const year: Validity = { notBefore: new Date(Date.now() - HALF_YEAR_MS), notAfter: new Date(Date.now() + HALF_YEAR_MS) };
+const yearTrust = await kernelTrust(await authority("netdiag kernel lab root of one year", undefined, year), year);
 
-const runs = await runRounds(KERNEL_CASES, rounds, () => startKernelRound(trust), STANDARD_CATALOG, (run) => {
+const show = (run: CaseRun): void => {
   const line = run.status === "read" ? `${run.record.truth} -> ${run.record.predicted}` : `no read: ${run.reason}`;
   process.stdout.write(`round ${run.round} ${run.case}: ${line}\n`);
-});
-const report = labReport(STANDARD_CATALOG, runs, rounds, KERNEL_CASES.length);
+};
+// The two groups of worlds use one image. The first build of it here keeps the two from a build at the same time.
+await imageOf(labImage());
+const visits: HostVisit[] = [];
+const [kernelRuns, hostRuns] = await Promise.all([
+  runRounds(KERNEL_CASES, rounds, () => startKernelRound(trust), STANDARD_CATALOG, show),
+  runHosts(rounds, { day: trust, year: yearTrust }, STANDARD_CATALOG, show, (visit) => visits.push(visit)),
+]);
+const runs = [...kernelRuns, ...hostRuns];
+const report = labReport(STANDARD_CATALOG, runs, rounds, cases.length);
 
 const bars = values.bars === undefined ? undefined : (JSON.parse(await readFile(values.bars, "utf8")) as LabBars);
 let gate: LabGate | undefined;
@@ -41,19 +59,20 @@ if (bars !== undefined && report.score !== undefined) {
   if (checked.tag === "err") throw new Error(`The bars have problems: ${checked.error.join(" ")}`);
   gate = checked.value;
 }
-const actions = labActions(KERNEL_CASES, runs);
-const actionGate = labActionGate(actions, bars, KERNEL_OPEN_ACTIONS);
+const actions = labActions(cases, runs);
+const actionGate = labActionGate(actions, bars, openActions);
 
 await mkdir(values.out, { recursive: true });
 await writeFile(join(values.out, "runs.ndjson"), runs.map((run) => JSON.stringify(run)).join("\n") + "\n");
+await writeFile(join(values.out, "hosts.ndjson"), visits.map((visit) => JSON.stringify(visit)).join("\n") + "\n");
 await writeFile(join(values.out, "records.ndjson"), report.records.map((record) => JSON.stringify(record)).join("\n") + "\n");
 await writeFile(
   join(values.out, "score.json"),
-  JSON.stringify({ score: report.score, problems: report.problems, noReads: report.noReads.length, later: KERNEL_LATER }, null, 2) + "\n",
+  JSON.stringify({ score: report.score, problems: report.problems, noReads: report.noReads.length }, null, 2) + "\n",
 );
 if (gate !== undefined) await writeFile(join(values.out, "gate.json"), JSON.stringify(gate, null, 2) + "\n");
 await writeFile(join(values.out, "actions.json"), JSON.stringify({ gate: actionGate, actions }, null, 2) + "\n");
-const markdown = `${reportMarkdown(report, gate, { title: "The kernel lab", later: KERNEL_LATER })}\n${labActionsMarkdown(actions, actionGate, KERNEL_OPEN_ACTIONS)}`;
+const markdown = `${reportMarkdown(report, gate, { title: "The kernel lab" })}\n${labActionsMarkdown(actions, actionGate, openActions)}`;
 await writeFile(join(values.out, "summary.md"), markdown);
 if (process.env["GITHUB_STEP_SUMMARY"] !== undefined) appendFileSync(process.env["GITHUB_STEP_SUMMARY"], markdown);
 process.stdout.write(`\n${markdown}`);

@@ -90,8 +90,8 @@ export { binOf, LOSS_MIN_SENT, PATH_LOSS_BINS, type Bin } from "./diagnosis/bins
 export const DNS_TIME_BINS: readonly Bin[] = [{ below: 300, value: "short" }, { value: "long" }];
 
 /**
- * The bins of the feature `clock.time`, on the difference of the clock of a server and the clock of this computer in
- * milliseconds, with no sign. The field `date` of HTTP has a step of one second, and a slow response adds some seconds.
+ * The bins of the feature `clock.time`, on the difference between the clock of a server and the clock of this computer.
+ * The difference is in milliseconds, with no sign. The field `date` of HTTP has a step of one second, and a slow response adds some seconds.
  */
 export const CLOCK_TIME_BINS: readonly Bin[] = [{ below: 30_000, value: "right" }, { value: "wrong" }];
 

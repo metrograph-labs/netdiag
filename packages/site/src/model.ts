@@ -41,12 +41,18 @@ export const FEATURE_NAMES: Readonly<Record<string, string>> = {
   "link.state": "The link of the interface",
   "wifi.signal": "The Wi-Fi signal",
   "wifi.state": "The state of the Wi-Fi",
+  "wifi.channel": "The use of the Wi-Fi channel",
+  "wifi.join": "The tries to join the Wi-Fi",
+  "address.state": "The address of the computer",
+  "address.owner": "A second host with the address",
+  "clock.time": "The clock of the computer",
   "gateway.reply": "A ping of the gateway",
   "gateway.loss": "The packet loss to the gateway",
   "path.loss": "The packet loss",
   "path.mtu": "The MTU of the path",
   "dns.answer": "The DNS answer",
   "dns.address": "The address that DNS gives",
+  "dns.time": "The time of the DNS answer",
   "ip.family": "The address families that connect",
   "icmp.reply": "A ping of the target",
   "tcp.connect": "The TCP connect",
@@ -222,11 +228,11 @@ const reference = (...features: string[]): Probe["observes"] => features.map((fe
 
 /**
  * The probes of the search and of the lab. Each probe is a probe of netdiag. The HTTPS request gives the facts of the
- * TCP connect, the TLS handshake and the HTTP answer, so it observes 7 features. The TLS handshake costs less, and it
+ * TCP connect, the TLS handshake and the HTTP answer, so it observes 8 features. The TLS handshake costs less, and it
  * observes 5 of them.
  */
 export const PROBES: readonly Probe[] = [
-  { id: "dns", label: "Look up the name", kinds: ["dns.answer"], cost: 1, observes: target("dns.answer", "dns.address") },
+  { id: "dns", label: "Look up the name", kinds: ["dns.answer"], cost: 1, observes: target("dns.answer", "dns.address", "dns.time") },
   { id: "tcp", label: "Connect to the port", kinds: ["tcp.connect"], cost: 1, observes: target("tcp.connect", "tcp.time") },
   {
     id: "tls",
@@ -240,7 +246,7 @@ export const PROBES: readonly Probe[] = [
     label: "Send an HTTPS request",
     kinds: ["tcp.connect", "tls.handshake", "http.response"],
     cost: 3,
-    observes: target("tcp.connect", "tcp.time", "tls.handshake", "tls.trust", "tls.ratio", "http.status", "http.ttfb"),
+    observes: target("tcp.connect", "tcp.time", "tls.handshake", "tls.trust", "tls.ratio", "http.status", "http.ttfb", "clock.time"),
   },
   { id: "ping-gateway", label: "Ping the gateway 20 times", kinds: ["icmp.echo"], gateway: true, cost: 20, observes: target("gateway.reply", "gateway.loss") },
   { id: "ping-target", label: "Ping the target 20 times", kinds: ["icmp.echo"], gateway: false, cost: 20, observes: target("icmp.reply", "path.loss") },
@@ -252,7 +258,7 @@ export const PROBES: readonly Probe[] = [
     label: "An HTTPS request to a second host",
     kinds: ["tcp.connect", "tls.handshake", "http.response"],
     cost: 3,
-    observes: reference("tcp.connect", "tcp.time", "tls.handshake", "tls.trust", "tls.ratio", "http.status", "http.ttfb"),
+    observes: reference("tcp.connect", "tcp.time", "tls.handshake", "tls.trust", "tls.ratio", "http.status", "http.ttfb", "clock.time"),
   },
 ];
 

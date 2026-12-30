@@ -141,8 +141,11 @@ The entry `@mark1russell7/netdiag/tools` has optional adapters of outside tools.
 | `mtrProbe(host)` | `path.mtr` | `mtr` (Linux and macOS) | `path.report`: the loss and the round-trip times of each hop over many cycles. |
 | `iperf3Probe(host)` | `path.iperf3` | `iperf3` (3.1 or later) | `path.throughput`: the rates of the sender and the receiver, the TCP retransmits, the UDP jitter and loss, and each interval. |
 | `captureProbe(host)` | `path.capture` | `tshark` | `path.capture`: the packets of one flow, with the time, the addresses, the ports and the TCP fields of each packet. |
-| `wifiProbe(host)` | `wifi.link` | `iw` on Linux, `system_profiler` on macOS, `netsh` on Windows | `wifi.link`: the state, the access point, the signal, the noise, the channel and the rates of each Wi-Fi interface. `wifi.interfaces`: the names of all the Wi-Fi interfaces, possibly none. |
+| `wifiProbe(host)` | `wifi.link` | `iw` and `wpa_cli` on Linux, `system_profiler` on macOS, `netsh` on Windows | `wifi.link`: the state, the access point, the signal, the noise, the channel and the rates of each Wi-Fi interface. `wifi.interfaces`: the names of all the Wi-Fi interfaces, possibly none. |
+| `addressProbe(host)` | `ip.address` | `ip` of iproute2 (Linux) | `ip.address`: the addresses and the link of each interface, and the interface on the network of the gateway. It sends no packet. |
+| `duplicateProbe(host)` | `ip.duplicate` | `arping` of iputils (Linux) | `ip.duplicate`: the hosts that answer for the address of this computer. |
 
+- `addressProbe` and `duplicateProbe` operate on Linux only. The visit starts `duplicateProbe` only when a grant has the address of this computer. `arping` must have the right to open a raw socket.
 - A host starts each tool. Its `run(command, args, options)` starts a program with a list of arguments and no shell.
 - `commandHost(runner, platform)` makes a host from a function with the shape of `runCommand` of `@procedures/shell`. A test gives a fake host.
 - netdiag does not depend on `@procedures/shell`. The caller gives the function.
@@ -426,6 +429,12 @@ Each question has the span `netdiag recovery` with the cause, the action and the
 | `path.loss` | The share of the echo requests with a reply, for 20 requests or more: `none`, `some` (up to 5 % loss), `high` or `most` (more than half lost). A report of `mtr` that reached the address gives it from its last hop. The gateway gives `gateway.loss` in its place. |
 | `wifi.signal` | The signal level of each connected Wi-Fi interface: `strong` at -60 dBm or more, `weak` below -75 dBm. The quality of Windows changes to dBm. |
 | `wifi.state` | `connected` when a Wi-Fi fact tells of a connected interface. A fact `wifi.interfaces` with no connected interface gives `none`. Then `wifi.weak` is not the cause. |
+| `wifi.channel` | The use of the channel that the access point tells in its element BSS Load: `busy` at 70 % or more. An access point with no such element gives no value. |
+| `wifi.join` | `refused` when the supplicant marked a network after a refusal, and `idle` when it marked none. Only Linux with `wpa_cli` gives it. |
+| `address.state` | The addresses of the interfaces: `assigned`, `missing` for an interface with a link and no address, or `no-link`. With a gateway, only an address of its family counts. |
+| `address.owner` | The answers of other hosts to a search for the address of this computer: `alone` or `conflict`. |
+| `clock.time` | The field `date` of the HTTP responses against the clock of this computer. An offset of 30 s or more from each server gives `wrong`. |
+| `dns.time` | The time of the fastest answer of the resolver for the name of the target: `long` at 300 ms or more. |
 
 **The detection floor of a loss.** A check with 20 echo requests to each address cannot find a small loss. The lab swept the share of lost packets on the simulated network. The floor is the smallest share that 9 of 10 checks or more name as `path.loss`.
 

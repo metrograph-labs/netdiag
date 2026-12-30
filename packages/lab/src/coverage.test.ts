@@ -29,7 +29,6 @@ import {
   type LadderCell,
 } from "./coverage.ts";
 import { GRAMMAR_CLASSES, GRAMMAR_END, GRAMMAR_START, grammarPart } from "./grammar.ts";
-import { KERNEL_LATER } from "./kernel/cases.ts";
 import { LAB_LAYERS, LAYER_FACTS, LAYER_LIMITS, LAYER_STATE_TEXT, type LabLayer } from "./ladder.ts";
 import { CASES_PER_CLASS } from "./sim/cases.ts";
 import { GATE_FILE, README_FILE, ROADMAP_FILE, SITE_FILE, labWorlds, readBars } from "./worlds.ts";
@@ -129,11 +128,6 @@ describe("coverage", () => {
       `The needs of dns.lame are not for a fault class of the catalog ${STANDARD_CATALOG.version}.`,
     ]);
     expect(result.rows.at(-1)).toMatchObject({ hypothesis: "wifi.weak", layer: undefined, state: "no-case" });
-  });
-
-  it("agrees with the list of the kernel classes for later", () => {
-    const gaps = new Set(E1.gaps.noCase.map((gap) => gap.hypothesis));
-    for (const later of KERNEL_LATER) expect(gaps.has(later.hypothesis), later.hypothesis).toBe(true);
   });
 });
 

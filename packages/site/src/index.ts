@@ -489,6 +489,7 @@ showLab();
 /** The names of the rings of the network, from the computer to the service. */
 const RING_NAMES: Readonly<Record<RingId, string>> = {
   interface: "The interface",
+  computer: "The settings of the computer",
   wifi: "The Wi-Fi link",
   gateway: "The gateway",
   resolver: "The DNS resolver",
