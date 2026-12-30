@@ -314,6 +314,7 @@ const READ_KINDS: readonly [keyof Facts, FactKind<unknown>][] = [
  * - An ICMP echo fact with replies to `LOSS_MIN_SENT` requests or more gives `path.loss`. A report of `mtr` gives it from
  *   the last hop, when the address answered there.
  * - A fact `path.mtu` with the outcome `measured` gives `path.mtu` for its address. `PATH_MTU_VALUES` gives the value.
+ * - A family is broken when no connect passes, or when it loses more than half of its packets and the other family none.
  * - When `ip.family` marks one family of a name as broken, a fact of an address of that family gives only `ip.family`.
  *   These facts gave `ip.family`, so a second feature from them counts the same failure two times.
  * - A Wi-Fi fact of a connected interface gives `wifi.signal`, one for each interface. A quality of Windows changes to dBm.
@@ -585,6 +586,10 @@ function statusValue(response: HttpResponse): string | undefined {
 /**
  * This function gives the feature `ip.family` for a name with IPv4 and IPv6 addresses. It needs a TCP connect to an
  * address of each family. It gives the addresses of each broken family, as the key of the role and the address, with the name.
+ *
+ * A family is broken when none of its addresses connects. It is also broken when it loses more than half of its packets
+ * and the other family loses none. A false IPv6 router does this: some packets take the correct router, and one connect
+ * can pass. A family with no reply does not count here, because a host can refuse to answer the echo requests.
  */
 function readFamily(
   sorted: Facts,
@@ -601,6 +606,10 @@ function readFamily(
     entry.facts.push(fact);
     names.set(key, entry);
   }
+  const shares = [...sorted.icmp, ...sorted.report].flatMap((fact) => {
+    const loss = lossOf(fact);
+    return loss === undefined || typeof loss === "string" ? [] : [{ fact, primary: primaryOf(fact), address: loss.address, bin: binOf(PATH_LOSS_BINS, loss.share) }];
+  });
   for (const [key, entry] of names) {
     if (entry.v4.size === 0 || entry.v6.size === 0) continue;
     const tried = sorted.tcp.filter((tcp) => primaryOf(tcp) === entry.primary && (entry.v4.has(tcp.value.address) || entry.v6.has(tcp.value.address)));
@@ -608,11 +617,19 @@ function readFamily(
       const connects = tried.filter((tcp) => family.has(tcp.value.address));
       return connects.length === 0 ? undefined : connects.some((tcp) => tcp.value.outcome === "connected");
     };
-    const v4 = works(entry.v4);
-    const v6 = works(entry.v6);
+    const sharesOf = (family: Set<string>): typeof shares => {
+      const own = new Set([...family].map(canonicalAddress));
+      return shares.filter((each) => each.primary === entry.primary && own.has(each.address));
+    };
+    const [shares4, shares6] = [sharesOf(entry.v4), sharesOf(entry.v6)];
+    const loses = (family: typeof shares, other: typeof shares): boolean =>
+      family.some((each) => each.bin === "most") && other.length > 0 && other.every((each) => each.bin === "none");
+    const lost = loses(shares4, shares6) || loses(shares6, shares4);
+    const v4 = works(entry.v4) && !loses(shares4, shares6);
+    const v6 = works(entry.v6) && !loses(shares6, shares4);
     if (v4 === undefined || v6 === undefined || (!v4 && !v6)) continue;
     const value = v4 && v6 ? "both" : v4 ? "ipv4-only" : "ipv6-only";
-    const evidenceFacts = [...entry.facts, ...tried];
+    const evidenceFacts = [...entry.facts, ...tried, ...(lost ? [...shares4, ...shares6].map((each) => each.fact) : [])];
     const [first, ...rest] = evidenceFacts;
     if (first === undefined) continue;
     note("ip.family", key, first, value);

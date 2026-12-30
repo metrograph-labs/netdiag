@@ -111,6 +111,8 @@ The host cases make the faults of the client computer and of its local network. 
 - The radios are virtual, from the kernel module `mac80211_hwsim`. When the kernel does not have it, the Wi-Fi cases have no read and the exit code is 2.
 - The supplicant of the client runs in a container of the harness, not in the client. The lab reads its networks there, and the agent gives them to the probe as the output of `wpa_cli`.
 - The file `hosts.ndjson` of the outputs has the facts of each host case.
+- The gate of the host signs holds each class to the probe that finds it. A run is a hit only when the diagnosis names the class and that probe gave its sign. Without this gate, `interface.down` stays green with no read of the link, because the other facts also name it.
+- The file `bars/hosts.visits.ndjson` has the visits of one CI run, with no change. A unit test diagnoses them again. It switches off the probe of each class in turn, and the gate must then be red for that class.
 
 ### How to start the kernel lab
 

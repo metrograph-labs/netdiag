@@ -130,7 +130,7 @@ const FEATURES: readonly Feature[] = [
   {
     id: "ip.family",
     layer: "ip",
-    summary: "The address families that connect, for a host with IPv4 and IPv6 addresses.",
+    summary: "The address families that work, for a host with IPv4 and IPv6 addresses.",
     values: ["both", "ipv4-only", "ipv6-only"],
     healthy: { both: 0.9, "ipv4-only": 0.08, "ipv6-only": 0.02 },
   },

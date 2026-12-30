@@ -3,7 +3,9 @@
 // The file `hosts.ndjson` has the lines of the agent of each host case, and replay.ts reads them with no container.
 // The command needs Docker, so only CI starts it (the workflow `lab-kernel.yml`).
 //
-//   node packages/lab/src/kernel/main.ts --rounds 5 --out lab-kernel-out [--bars bars.json]
+//   node packages/lab/src/kernel/main.ts --rounds 5 --out lab-kernel-out [--bars bars.json] [--no-hosts]
+//
+// The option `--no-hosts` starts no host case. It is for a machine whose kernel does not have the module of the false radios.
 //
 // The exit code is 0 when each run gave a read and each gate passed, 1 when a gate failed, and 2 for a run with no read.
 
@@ -31,12 +33,14 @@ const { values } = parseArgs({
     rounds: { type: "string", default: "5" },
     out: { type: "string", default: "lab-kernel-out" },
     bars: { type: "string" },
+    "no-hosts": { type: "boolean", default: false },
   },
 });
 
 const rounds = Number(values.rounds);
-const cases = [...KERNEL_CASES, ...HOST_CASES];
-const openActions = [...KERNEL_OPEN_ACTIONS, ...HOST_OPEN_ACTIONS];
+const hosts = !values["no-hosts"];
+const cases = [...KERNEL_CASES, ...(hosts ? HOST_CASES : [])];
+const openActions = [...KERNEL_OPEN_ACTIONS, ...(hosts ? HOST_OPEN_ACTIONS : [])];
 const trust = await kernelTrust(await authority("netdiag kernel lab root"));
 const year: Validity = { notBefore: new Date(Date.now() - HALF_YEAR_MS), notAfter: new Date(Date.now() + HALF_YEAR_MS) };
 const yearTrust = await kernelTrust(await authority("netdiag kernel lab root of one year", undefined, year), year);
@@ -50,7 +54,7 @@ await imageOf(labImage());
 const visits: HostVisit[] = [];
 const [kernelRuns, hostRuns] = await Promise.all([
   runRounds(KERNEL_CASES, rounds, () => startKernelRound(trust), STANDARD_CATALOG, show),
-  runHosts(rounds, { day: trust, year: yearTrust }, STANDARD_CATALOG, show, (visit) => visits.push(visit)),
+  !hosts ? [] : runHosts(rounds, { day: trust, year: yearTrust }, STANDARD_CATALOG, show, (visit) => visits.push(visit)),
 ]);
 const runs = [...kernelRuns, ...hostRuns];
 const report = labReport(STANDARD_CATALOG, runs, rounds, cases.length);

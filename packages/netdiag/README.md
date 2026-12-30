@@ -415,7 +415,7 @@ Each question has the span `netdiag recovery` with the cause, the action and the
 | --- | --- |
 | `dns.answer` | The outcome of each DNS query. One answer `ok` for a name and a resolver decides. `nodata` gives `ok`, because the name exists. c-ares gives `unreachable` when it cannot send the query, or when no DNS service listens on the resolver. |
 | `dns.address` | The addresses of a public name. One private address decides. A local name, for example `nas.local`, gives no value. |
-| `ip.family` | The TCP connects to the IPv4 and the IPv6 addresses of one name. When one family is broken, the other facts of its addresses give no second feature. |
+| `ip.family` | The TCP connects to the IPv4 and the IPv6 addresses of one name. A family that loses most of its echo requests is broken too, when the other family loses none. When one family is broken, the other facts of its addresses give no second feature. |
 | `tcp.connect`, `tcp.time` | The outcome and the time of each TCP connect. A time of 900 ms or more tells that the SYN went again. |
 | `tls.handshake`, `tls.trust` | The outcome of the handshake and the root of the certificate chain. A chain with no root of the store gives `private`. |
 | `tls.logged` | The logs of Certificate Transparency for a name with a private root: `logged` or `none`. A root that the history knows gives no value. |

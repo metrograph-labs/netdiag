@@ -347,6 +347,27 @@ describe("readEvidence", () => {
     expect(valuesOf(down, "icmp.reply")).toEqual(["unreachable"]);
   });
 
+  it("reads a family as broken when it loses most of its packets and the other family loses none", () => {
+    const v4 = "93.184.216.34";
+    const v6 = "2606:2800::1";
+    const answers = [dns("example.com", "A", "ok", [v4]), dns("example.com", "AAAA", "ok", [v6]), tcp(v4, 443, "connected"), tcp(v6, 443, "connected")];
+    const read = (...echoes: Entry[]) => readEvidence(factsOf([...answers, ...echoes])).evidence;
+    const family = (...echoes: Entry[]): string[] => valuesOf(read(...echoes), "ip.family");
+    const few = echo(v6, "reply", 30, 3);
+    expect(family(echo(v4, "reply", 30), few)).toEqual(["ipv4-only"]);
+    expect(family(echo(v4, "reply", 30, 3), echo(v6, "reply", 30))).toEqual(["ipv6-only"]);
+    // The echo facts that decide are in the evidence, and they give no second feature.
+    const decided = read(echo(v4, "reply", 30), few);
+    expect(decided.find((each) => each.feature === "ip.family")?.facts).toEqual(["f0", "f1", "f2", "f3", "f4", "f5"]);
+    expect(valuesOf(decided, "path.loss")).toEqual(["none"]);
+    // A loss of the two families is a loss of the path. A family with no reply can refuse the echo requests.
+    expect(family(echo(v4, "reply", 30, 3), few)).toEqual(["both"]);
+    expect(family(echo(v4, "reply", 30, 29), few)).toEqual(["both"]);
+    expect(family(few)).toEqual(["both"]);
+    expect(family(echo(v4, "reply", 30), echo(v6, "none", 30))).toEqual(["both"]);
+    expect(family(echo(v4, "reply", 30), echo(v6, "reply", 30, 15))).toEqual(["both"]);
+  });
+
   it("gives tcp.connect from the last fact, and tcp.time only for a connection", () => {
     const { evidence } = readEvidence(factsOf([tcp("192.0.2.1", 443, "timeout", 3000), tcp("192.0.2.1", 443, "connected", 40), tcp("192.0.2.1", 80, "refused", 1)]));
     expect(evidence.map(({ feature, value }) => `${feature}=${value}`)).toEqual(["tcp.connect=connected", "tcp.time=short", "tcp.connect=refused"]);
