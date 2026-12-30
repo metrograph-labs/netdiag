@@ -1,5 +1,14 @@
 # @mark1russell7/netdiag-cli
 
+## 0.5.35
+
+### Patch Changes
+
+- 20d7be1: The next step of a report knows the new facts of the host faults: the time of a DNS answer and the clock of the computer.
+- Updated dependencies [20d7be1]
+- Updated dependencies [ed13d0f]
+  - @mark1russell7/netdiag@0.14.0
+
 ## 0.5.34
 
 ### Patch Changes
