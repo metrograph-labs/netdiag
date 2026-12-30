@@ -8,7 +8,7 @@ import { faultClass, faultsOf, NO_FAULT, type FaultTerm } from "../grammar.ts";
 import { DNS_TIMEOUT_MS, HTTP_TIMEOUT_MS, type Visit } from "../run.ts";
 import { SIM_PING_COUNT, simCases, type SimCase, type SimHistory } from "./cases.ts";
 import { SIM_LOG_GRANTS, simLogs } from "./logs.ts";
-import { SIM_ADDRESSES, SIM_RANGES, SimNetwork, type PlacedFault, type SimSetup } from "./network.ts";
+import { SIM_ADDRESSES, SIM_RANGES, SIM_WALL, SimNetwork, type PlacedFault, type SimSetup } from "./network.ts";
 import { interfacesOf, simDnsProbe, simHttpProbe } from "./probes.ts";
 import { simTools } from "./tools.ts";
 
@@ -17,9 +17,6 @@ import { simTools } from "./tools.ts";
 
 /** The seed of the plan of the cases of the coverage table. */
 export const SIM_PLAN_SEED = 1;
-
-/** The fixed wall-clock time of each visit, so that two runs of one seed give the same facts. */
-const SIM_WALL = "2026-11-17T00:00:00.000Z";
 
 /** The time of the good check of each history of the simulated world: one day before the visit. */
 const SIM_CHECKED = "2026-11-16T00:00:00.000Z";
@@ -149,7 +146,7 @@ async function visitWorld(setup: SimSetup, seed: string, history: ReadonlyMap<st
     mtu: "auto",
     dnsTimeoutMs: DNS_TIMEOUT_MS,
     httpTimeoutMs: HTTP_TIMEOUT_MS,
-    wall: SIM_WALL,
+    wall: new Date(Date.parse(SIM_WALL) + net.skewMs).toISOString(),
   });
   for await (const step of visit) {
     steps.push(step);

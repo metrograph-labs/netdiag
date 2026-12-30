@@ -153,7 +153,7 @@ describe("reportMarkdown", () => {
     const report = labReport(STANDARD_CATALOG, [run("filter.drop#0", ["host.down", "filter.drop", "filter.icmp"]), run("filter.drop#1", ["host.down", "filter.icmp", "filter.drop"])], 2, 1);
     expect(report.score?.correct).toBe(1);
     const text = reportMarkdown(report);
-    expect(text).toContain("### Hits of causes with the same facts\n\n- `filter.drop#0`: `filter.drop` got `host.down`. The causes `filter.drop`, `host.down` have the same facts in this world, and they are the first 2 causes.");
+    expect(text).toContain("### Hits of causes with the same facts\n\n- `filter.drop#0`: `filter.drop` got `host.down`. The causes `filter.drop`, `host.down` have the same facts in this world, and no other cause is before the truth.");
     expect(text).toContain("### Wrong diagnoses\n\n- `filter.drop#1`: `filter.drop` got `host.down` (rank of the truth: 3).\n\n### Hits");
   });
 });

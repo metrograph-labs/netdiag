@@ -59,9 +59,12 @@ describe("the catalog", () => {
     expect(compileCatalog(STANDARD_CATALOG_SPEC)).toMatchObject({ tag: "ok" });
     expect(catalog.hypotheses[0]?.id).toBe(NONE);
     expect(catalog.hypotheses.at(-1)?.id).toBe(UNKNOWN);
-    const priors = catalog.hypotheses.map((h) => catalog.prior(h.id));
-    expect(priors.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 12);
-    expect(new Set(priors).size).toBe(1);
+    expect(catalog.hypotheses.reduce((sum, h) => sum + catalog.prior(h.id), 0)).toBeCloseTo(1, 12);
+    // A fault with the general signs of an older fault and one sign of its own has a quarter of the prior of the others.
+    const whole = catalog.prior(NONE);
+    const small = catalog.hypotheses.filter((h) => catalog.prior(h.id) !== whole);
+    expect(small.map((h) => h.id).sort()).toEqual(["address.conflict", "dhcp.none", "wifi.busy", "wifi.refused"]);
+    for (const h of small) expect(catalog.prior(h.id)).toBeCloseTo(whole / 4, 12);
   });
 
   it("gives a changed root to each fault and degree with a private trust: a root that the clients were made to trust is a new root", () => {

@@ -62,10 +62,11 @@ describe("the gate of the pairs", () => {
     const outcomes = await pairRuns();
     expect(pairProblems(outcomes)).toEqual([]);
     expect(pairsText(outcomes)).toBe(readFileSync(new URL("pairs.json", BARS_FOLDER), "utf8"));
-    expect(pairSummary(outcomes)).toContain("| all | 1900 |");
+    expect(pairSummary(outcomes)).toContain("| all | 3250 |");
     // the gate fails when the ranking of one class goes wrong
     const broken = outcomes.map((each) => (each.case.classes.includes("server.slow") ? { ...each, result: "wrong" as const, causes: ["unknown"] } : each));
-    expect(pairProblems(broken).join("\n")).toContain(`The pairs of server.slow: the first cause is one of the two faults in 0 of 190 cases. The low end 0 is under ${PAIR_FOUND_LIMIT}.`);
+    expect(pairProblems(broken).join("\n")).toContain(`The pairs of server.slow: the first cause is one of the two faults in 0 of 250 cases. The low end 0 is under ${PAIR_FOUND_LIMIT}.`);
     expect(weakPairs(broken).length).toBeGreaterThan(weakPairs(outcomes).length);
-  });
+    // The CI run 52723720214 took more than the 5 s of the default.
+  }, 30_000);
 });

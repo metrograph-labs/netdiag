@@ -3,6 +3,7 @@ import type { LabBars } from "@mark1russell7/netdiag";
 import { LOOPBACK_CASES } from "./cases.ts";
 import type { CoverageWorld } from "./coverage.ts";
 import { KERNEL_CASES } from "./kernel/cases.ts";
+import { HOST_CASES } from "./kernel/hosts.ts";
 import { WHERE_CASES } from "./kernel/where.ts";
 import { simWorld } from "./sim/world.ts";
 
@@ -32,14 +33,17 @@ export function readBars(name: string, folder: URL = BARS_FOLDER): LabBars {
 }
 
 /**
- * This function gives the worlds of the lab of today. They are the simulated network, the loopback lab, the kernel lab
- * and the where cases of the kernel lab. `bars` gives the bars of each world from the name of its file. The default reads `bars/`.
+ * This function gives the worlds of the lab of today. They are the simulated network, the loopback lab, the kernel lab,
+ * and the host cases and the where cases of the kernel lab. `bars` gives the bars of each world from the name of its file. The default reads `bars/`.
  */
 export function labWorlds(bars: (name: string) => LabBars = readBars): readonly CoverageWorld[] {
   return [
     simWorld(bars("sim")),
     { id: "loopback", name: "Loopback", layer: "E1", scores: "class", traits: [], cases: LOOPBACK_CASES, bars: bars("loopback") },
     { id: "kernel", name: "Kernel", layer: "E1", scores: "class", traits: [], cases: KERNEL_CASES, bars: bars("kernel") },
+    // The host cases have one gate with the other kernel cases. They are a world of their own here, because only their
+    // networks have IPv6, a radio and a link that goes down. A path fault of the kernel lab has no case with IPv6.
+    { id: "host", name: "Kernel, host cases", layer: "E1", scores: "class", traits: ["ipv6", "wifi", "link"], cases: HOST_CASES, bars: bars("kernel") },
     { id: "where", name: "Kernel, where cases", layer: "E1", scores: "loss-start", traits: [], cases: WHERE_CASES, bars: bars("where") },
   ];
 }

@@ -12,17 +12,17 @@ import type { ActionPolicy } from "./actions.ts";
  */
 export const STANDARD_POLICY: ActionPolicy = {
   calibration: {
-    cause: 0.25,
+    cause: 0.354,
     variant: 1,
     scale: {
-      none: { slope: 0.317, bias: -2.269 },
-      retry: { slope: 1.209, bias: -0.236 },
-      "back-off": { slope: 0.856, bias: 0.083 },
-      "change-path": { slope: 5.173, bias: 3.058 },
-      "change-copy": { slope: 1.33, bias: 0.6 },
-      "wait-network": { slope: 0.89, bias: -0.524 },
-      stop: { slope: 1.432, bias: -0.711 },
+      none: { slope: 0.58, bias: -1.628 },
+      retry: { slope: 1.2, bias: -0.463 },
+      "back-off": { slope: 0.977, bias: -0.184 },
+      "change-path": { slope: 8.63, bias: 3.487 },
+      "change-copy": { slope: 1.565, bias: 0.726 },
+      "wait-network": { slope: 0.63, bias: -1.282 },
+      stop: { slope: 1.197, bias: -0.657 },
     },
   },
-  costs: { none: 1, useless: 1, needless: 1.5, harmful: 25 },
+  costs: { none: 1, useless: 1, needless: 3, harmful: 20 },
 };

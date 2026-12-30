@@ -271,6 +271,11 @@ export interface HttpResponse {
   readonly truncated: boolean;
   /** The time from the request to the head of the response, in milliseconds. */
   readonly ttfbMs?: number | undefined;
+  /**
+   * The clock of the server less the wall clock of this computer at the head of the response, in milliseconds. It comes from
+   * the field `date`, which has a step of one second, and from `age` for a response of a cache. It includes the time of the way back.
+   */
+  readonly clockOffsetMs?: number | undefined;
   /** The time from the request to the end of the response or to the failure, in milliseconds. */
   readonly ms: number;
   readonly code?: string | undefined;
@@ -300,6 +305,7 @@ export const HTTP_RESPONSE: FactKind<HttpResponse> = defineFactKind<HttpResponse
     value["bytes"] >= 0 &&
     typeof value["truncated"] === "boolean" &&
     optional(value["ttfbMs"], isDuration) &&
+    optional(value["clockOffsetMs"], (offset) => typeof offset === "number" && Number.isFinite(offset)) &&
     isDuration(value["ms"]) &&
     optional(value["code"], isText),
 });
@@ -900,6 +906,99 @@ export const PATH_MTU: FactKind<PathMtu> = defineFactKind<PathMtu>({
     mtuAgrees(value["outcome"], value["mtu"], value["ceiling"], value["stop"]),
 });
 
+/** An interface of this computer that is not loopback, with its link and its addresses. */
+export interface AddressedInterface {
+  /** The name of the interface. */
+  readonly name: string;
+  /** The interface is on, and it has a link to its network. */
+  readonly link: boolean;
+  /** The addresses of the interface as CIDR ranges, with no address of the class `link-local`. */
+  readonly addresses: readonly string[];
+  /** The interface does not go to a network outside, for example the bridge of a container program or a tunnel. */
+  readonly inside?: boolean | undefined;
+}
+
+/**
+ * The states of the addresses of this computer.
+ *
+ * An interface with `inside` counts only when its network has the gateway.
+ *
+ * - `assigned`: an interface with a link has an address. With a gateway, its network has the gateway.
+ * - `missing`: an interface has a link and no address of the family of the gateway, for example because no DHCP server answered.
+ * - `no-link`: no interface has a link, so the addresses tell nothing.
+ */
+export const ADDRESS_STATES = ["assigned", "missing", "no-link"] as const;
+export type AddressState = (typeof ADDRESS_STATES)[number];
+
+/** The addresses of the interfaces of this computer. */
+export interface IpAddresses {
+  readonly state: AddressState;
+  /** The interfaces that are not loopback, also an interface with no link or with no address. */
+  readonly interfaces: readonly AddressedInterface[];
+  /** The gateway of the state. */
+  readonly gateway?: string | undefined;
+}
+
+function isAddressedInterface(value: unknown): value is AddressedInterface {
+  return isRecord(value) && isText(value["name"]) && typeof value["link"] === "boolean" && isTextList(value["addresses"]) && optional(value["inside"], (inside) => typeof inside === "boolean");
+}
+
+/** The fact kind `ip.address`. */
+export const IP_ADDRESS: FactKind<IpAddresses> = defineFactKind<IpAddresses>({
+  kind: "ip.address",
+  layer: "ip",
+  summary: "The interfaces of this computer with their links and their addresses: an address, no address, or no link.",
+  check: (value): value is IpAddresses => {
+    if (!isRecord(value) || !isOneOf(ADDRESS_STATES, value["state"]) || !optional(value["gateway"], isText)) return false;
+    const { state, interfaces, gateway } = value;
+    if (!Array.isArray(interfaces) || !interfaces.every(isAddressedInterface)) return false;
+    const linked = interfaces.filter((entry) => entry.link && entry.inside !== true);
+    if (state === "no-link") return linked.length === 0;
+    // An address with a colon is of IPv6. Without a gateway, each family counts.
+    const addressed = (entry: AddressedInterface): boolean => entry.addresses.some((cidr) => !isText(gateway) || cidr.includes(":") === gateway.includes(":"));
+    if (state === "missing") return !linked.every(addressed);
+    return linked.some(addressed) || (isText(gateway) && interfaces.some((entry) => entry.link && addressed(entry)));
+  },
+});
+
+/**
+ * The outcomes of the ARP search for a second host with the address of this computer (RFC 5227).
+ *
+ * - `none`: no other host answered for the address.
+ * - `found`: another host answered, so two hosts have the address.
+ * - `error`: the tool could not send the search, for example because it has no permission.
+ */
+export const DUPLICATE_OUTCOMES = ["none", "found", "error"] as const;
+export type DuplicateOutcome = (typeof DUPLICATE_OUTCOMES)[number];
+
+/** The result of the ARP search for a second host with one address of this computer. */
+export interface IpDuplicate {
+  /** The IPv4 address of this computer. */
+  readonly address: string;
+  /** The interface of the search. */
+  readonly interface: string;
+  readonly outcome: DuplicateOutcome;
+  /** The MAC address of the other host, in lower case. */
+  readonly mac?: string | undefined;
+  /** The message of a search that failed. */
+  readonly detail?: string | undefined;
+}
+
+/** The fact kind `ip.duplicate`. */
+export const IP_DUPLICATE: FactKind<IpDuplicate> = defineFactKind<IpDuplicate>({
+  kind: "ip.duplicate",
+  layer: "ip",
+  summary: "The result of the ARP search for a second host with the address of this computer.",
+  check: (value): value is IpDuplicate =>
+    isRecord(value) &&
+    isText(value["address"]) &&
+    isText(value["interface"]) &&
+    isOneOf(DUPLICATE_OUTCOMES, value["outcome"]) &&
+    optional(value["mac"], isMac) &&
+    (value["outcome"] === "found") === (value["mac"] !== undefined) &&
+    optional(value["detail"], isText),
+});
+
 /**
  * The states of a Wi-Fi interface.
  *
@@ -948,9 +1047,20 @@ export interface WifiLink {
   readonly rxMbps?: number | undefined;
   /** The standard of the link, for example `802.11ax`. */
   readonly standard?: string | undefined;
+  /** The share of the time that the channel is in use, from 0 to 1, as the access point tells it in its beacons. */
+  readonly busy?: number | undefined;
+  /**
+   * The Wi-Fi client of this computer stopped its tries of a network for a time, because the network refused it. For
+   * example, the password is wrong. A computer that does not tell this gives no value. Each state can have it.
+   */
+  readonly refused?: boolean | undefined;
 }
 
-const WIFI_LINK_FIELDS = ["ssid", "bssid", "signalDbm", "quality", "noiseDbm", "channel", "band", "widthMhz", "txMbps", "rxMbps", "standard"] as const;
+const WIFI_LINK_FIELDS = ["ssid", "bssid", "signalDbm", "quality", "noiseDbm", "channel", "band", "widthMhz", "txMbps", "rxMbps", "standard", "busy"] as const;
+
+function isMac(value: unknown): value is string {
+  return typeof value === "string" && /^[0-9a-f]{2}(:[0-9a-f]{2}){5}$/.test(value);
+}
 
 function isLevel(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value >= WIFI_FLOOR_DBM && value < 0;
@@ -971,7 +1081,7 @@ export const WIFI_LINK: FactKind<WifiLink> = defineFactKind<WifiLink>({
     isOneOf(WIFI_STATES, value["state"]) &&
     (value["state"] === "connected" || WIFI_LINK_FIELDS.every((field) => value[field] === undefined)) &&
     optional(value["ssid"], isText) &&
-    optional(value["bssid"], (bssid) => typeof bssid === "string" && /^[0-9a-f]{2}(:[0-9a-f]{2}){5}$/.test(bssid)) &&
+    optional(value["bssid"], isMac) &&
     optional(value["signalDbm"], isLevel) &&
     optional(value["quality"], (quality) => isCount(quality) && quality <= 100) &&
     optional(value["noiseDbm"], isLevel) &&
@@ -980,7 +1090,9 @@ export const WIFI_LINK: FactKind<WifiLink> = defineFactKind<WifiLink>({
     optional(value["widthMhz"], (width) => (WIFI_WIDTHS as readonly unknown[]).includes(width)) &&
     optional(value["txMbps"], isRate) &&
     optional(value["rxMbps"], isRate) &&
-    optional(value["standard"], isText),
+    optional(value["standard"], isText) &&
+    optional(value["busy"], (busy) => typeof busy === "number" && busy >= 0 && busy <= 1) &&
+    optional(value["refused"], (refused) => typeof refused === "boolean"),
 });
 
 /**
@@ -1002,7 +1114,7 @@ export const WIFI_INTERFACES: FactKind<WifiInterfaces> = defineFactKind<WifiInte
 });
 
 /** The fact kinds of the adapters of outside tools (`@mark1russell7/netdiag/tools`). */
-export const TOOL_KINDS: readonly FactKind<unknown>[] = [ICMP_ECHO, PATH_TRACE, PATH_REPORT, PATH_THROUGHPUT, PATH_CAPTURE, PATH_MTU, WIFI_LINK, WIFI_INTERFACES];
+export const TOOL_KINDS: readonly FactKind<unknown>[] = [ICMP_ECHO, PATH_TRACE, PATH_REPORT, PATH_THROUGHPUT, PATH_CAPTURE, PATH_MTU, IP_ADDRESS, IP_DUPLICATE, WIFI_LINK, WIFI_INTERFACES];
 
 /**
  * The outcomes of a lookup of the owner of an address in the public registries.

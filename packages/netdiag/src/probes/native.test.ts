@@ -29,7 +29,7 @@ import {
   type TcpConnect,
   type TlsHandshake,
 } from "../index.ts";
-import { connectPhase, dialOf, handshakePhase, trustStore, watch } from "./socket.ts";
+import { clockOffsetOf, connectPhase, dialOf, handshakePhase, trustStore, watch } from "./socket.ts";
 
 const LOCAL = "127.0.0.1";
 const closers: (() => Promise<void> | void)[] = [];
@@ -384,6 +384,38 @@ describe("the HTTP probe", () => {
     expect(response.fields["x-other"]).toBeUndefined();
     expect(response.ttfbMs).toBeGreaterThanOrEqual(0);
     expect(response.ms).toBeGreaterThanOrEqual(response.ttfbMs ?? 0);
+  });
+
+  it("gives the clock of the server less the clock of this computer, from the date and the age of the response", async () => {
+    const DAY_MS = 86_400_000;
+    const offsetOf = async (headers: Record<string, string>): Promise<number | undefined> => {
+      const port = await serve(
+        createHttpServer((_req, res) => {
+          res.sendDate = false;
+          res.writeHead(200, headers);
+          res.end("x");
+        }),
+      );
+      return factOf<HttpResponse>(await runnerWith(realClock).run(httpProbe(), { address: LOCAL, port, scheme: "http" }), HTTP_RESPONSE).clockOffsetMs;
+    };
+    const near = (offset: number | undefined, expected: number): void => expect(Math.abs((offset ?? Number.NaN) - expected)).toBeLessThan(60_000);
+    const later = new Date(Date.now() + 3 * DAY_MS).toUTCString();
+    const before = new Date(Date.now() - 3 * DAY_MS).toUTCString();
+    near(await offsetOf({ date: later }), 3 * DAY_MS);
+    near(await offsetOf({ date: before }), -3 * DAY_MS);
+    // A cache kept the response for 3 days. The date plus the age is the time now.
+    near(await offsetOf({ date: before, age: String((3 * DAY_MS) / 1000) }), 0);
+    expect(await offsetOf({})).toBeUndefined();
+    expect(await offsetOf({ date: "yesterday" })).toBeUndefined();
+  });
+
+  it("reads an age only as a count of seconds", () => {
+    const date = "Thu, 01 Jan 2026 00:00:00 GMT";
+    const wall = Date.parse(date);
+    expect(clockOffsetOf({ date }, wall)).toBe(0);
+    expect(clockOffsetOf({ date, age: "60" }, wall)).toBe(60_000);
+    for (const age of ["-60", "1.5", "one", "", "99999999999"]) expect(clockOffsetOf({ date, age }, wall), age).toBe(0);
+    expect(clockOffsetOf({ age: "60" }, wall)).toBeUndefined();
   });
 
   it("gives the facts of TCP, TLS and HTTP for https", async () => {

@@ -83,6 +83,8 @@ function rowsOf(groups: readonly (readonly Cause[])[]): readonly (readonly RowVa
  *   significant digit.
  * - A walk over the features computes each product of a prefix one time for each variant. A value with the probability
  *   0 stops its branch, because each joint value under it has the probability 0.
+ * - The probabilities of a value depend only on the count of the earlier columns with the same value. Thus the function
+ *   computes them one time for each count, before the walk.
  */
 export function tableOf(catalog: Catalog, rows: readonly (readonly RowVariant[])[], observes: readonly Observable[], earlier: ReadonlyMap<string, Tally>): number[][] {
   const columns = observes.map((item, index) => {
@@ -98,27 +100,35 @@ export function tableOf(catalog: Catalog, rows: readonly (readonly RowVariant[])
   return rows.map((variants) => {
     const row = new Array<number>(joint).fill(0);
     for (const variant of variants) {
-      // The likelihood of each value of each feature for the variant of the cause, before the repeats.
-      const likelihoods = columns.map((column) => column.values.map((value) => catalog.likelihood(variant.cause, column.feature, value, column.primary, variant.reach, variant.degree)));
+      if (variant.weight <= 0) continue;
+      // The probability of each value of each feature for the variant, for each count of the earlier columns with that value.
+      const likelihoods = columns.map((column) =>
+        column.values.map((value) => {
+          const base = catalog.likelihood(variant.cause, column.feature, value, column.primary, variant.reach, variant.degree);
+          const same = column.tally?.values.get(value) ?? 0;
+          const total = (column.tally?.total ?? 0) + column.before.length;
+          return Array.from({ length: column.before.length + 1 }, (_, count) => repeatedLikelihood(column.known, base, same + count, total));
+        }),
+      );
       // The index of the value of each column on the path of the walk.
       const chosen: number[] = [];
       const walk = (depth: number, index: number, p: number): void => {
         const column = columns[depth];
-        const bases = likelihoods[depth];
-        if (column === undefined || bases === undefined) {
+        const values = likelihoods[depth];
+        if (column === undefined || values === undefined) {
           row[index] = (row[index] ?? 0) + p;
           return;
         }
-        bases.forEach((base, value) => {
-          const name = column.values[value] ?? "";
-          const same = (column.tally?.values.get(name) ?? 0) + column.before.filter((at) => chosen[at] === value).length;
-          const q = repeatedLikelihood(column.known, base, same, (column.tally?.total ?? 0) + column.before.length);
-          if (q <= 0) return;
+        for (let value = 0; value < values.length; value += 1) {
+          let count = 0;
+          for (const at of column.before) if (chosen[at] === value) count += 1;
+          const q = values[value]?.[count] ?? 0;
+          if (q <= 0) continue;
           chosen[depth] = value;
-          walk(depth + 1, index * bases.length + value, p * q);
-        });
+          walk(depth + 1, index * values.length + value, p * q);
+        }
       };
-      if (variant.weight > 0) walk(0, 0, variant.weight);
+      walk(0, 0, variant.weight);
     }
     return row;
   });

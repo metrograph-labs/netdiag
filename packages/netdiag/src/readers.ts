@@ -9,6 +9,8 @@ import {
   DNS_ANSWER,
   HTTP_RESPONSE,
   ICMP_ECHO,
+  IP_ADDRESS,
+  IP_DUPLICATE,
   LINK_STATE,
   PATH_MTU,
   PATH_REPORT,
@@ -19,13 +21,17 @@ import {
   TLS_TRANSPARENCY,
   WIFI_INTERFACES,
   WIFI_LINK,
+  type AddressState,
   type ConnectOutcome,
   type DnsAnswer,
   type DnsOutcome,
+  type DuplicateOutcome,
   type EchoOutcome,
   type HandshakeOutcome,
   type HttpResponse,
   type IcmpEcho,
+  type IpAddresses,
+  type IpDuplicate,
   type LinkState,
   type LinkStateValue,
   type MtuStop,
@@ -79,6 +85,24 @@ export interface ReadOptions {
 
 // The loss bins are data of the catalog, so they are in the entry ./diagnosis. The reader gives them here too.
 export { binOf, LOSS_MIN_SENT, PATH_LOSS_BINS, type Bin } from "./diagnosis/bins.ts";
+
+/** The bins of the feature `dns.time`: the time of an answer of the resolver, in milliseconds. */
+export const DNS_TIME_BINS: readonly Bin[] = [{ below: 300, value: "short" }, { value: "long" }];
+
+/**
+ * The bins of the feature `clock.time`, on the difference between the clock of a server and the clock of this computer.
+ * The difference is in milliseconds, with no sign. The field `date` of HTTP has a step of one second, and a slow response adds some seconds.
+ */
+export const CLOCK_TIME_BINS: readonly Bin[] = [{ below: 30_000, value: "right" }, { value: "wrong" }];
+
+/** The bins of the feature `wifi.channel`, on the share of the time that the channel is in use. */
+export const WIFI_CHANNEL_BINS: readonly Bin[] = [{ below: 0.7, value: "free" }, { value: "busy" }];
+
+/** The value of the feature `address.state` for each state of the addresses of this computer. */
+export const ADDRESS_STATE_VALUES: Readonly<Record<AddressState, string>> = { assigned: "assigned", missing: "missing", "no-link": "no-link" };
+
+/** The value of the feature `address.owner` for each outcome of the search for a duplicate address. A search that failed gives no value. */
+export const ADDRESS_OWNER_VALUES: Readonly<Partial<Record<DuplicateOutcome, string>>> = { none: "alone", found: "conflict" };
 
 /** The bins of the feature `tcp.time`, in milliseconds. A connect of 900 ms or more sent its SYN again. */
 export const TCP_TIME_BINS: readonly Bin[] = [{ below: 150, value: "short" }, { below: 900, value: "long" }, { value: "retry" }];
@@ -188,6 +212,8 @@ interface Facts {
   readonly report: Fact<PathReport>[];
   readonly trace: Fact<PathTrace>[];
   readonly link: Fact<LinkState>[];
+  readonly addresses: Fact<IpAddresses>[];
+  readonly duplicates: Fact<IpDuplicate>[];
   readonly mtu: Fact<PathMtu>[];
   readonly wifi: Fact<WifiLink>[];
   readonly radios: Fact<WifiInterfaces>[];
@@ -200,6 +226,7 @@ interface Facts {
 export const FEATURE_SOURCES: Readonly<Record<string, readonly (readonly string[])[]>> = {
   "dns.answer": [[DNS_ANSWER.kind]],
   "dns.address": [[DNS_ANSWER.kind]],
+  "dns.time": [[DNS_ANSWER.kind]],
   "ip.family": [[DNS_ANSWER.kind, TCP_CONNECT.kind]],
   "tcp.connect": [[TCP_CONNECT.kind]],
   "tcp.time": [[TCP_CONNECT.kind]],
@@ -210,7 +237,10 @@ export const FEATURE_SOURCES: Readonly<Record<string, readonly (readonly string[
   ...Object.fromEntries(HISTORY_KEYS.map((key) => [key.feature, [[key.kind.kind, BASELINE_KINDS[key.kind.layer].kind]]])),
   "http.status": [[HTTP_RESPONSE.kind]],
   "http.ttfb": [[HTTP_RESPONSE.kind, TCP_CONNECT.kind]],
+  "clock.time": [[HTTP_RESPONSE.kind]],
   "link.state": [[LINK_STATE.kind]],
+  "address.state": [[IP_ADDRESS.kind]],
+  "address.owner": [[IP_DUPLICATE.kind]],
   "gateway.reply": [[ICMP_ECHO.kind]],
   "gateway.loss": [[ICMP_ECHO.kind], [PATH_REPORT.kind]],
   "icmp.reply": [[ICMP_ECHO.kind]],
@@ -218,6 +248,8 @@ export const FEATURE_SOURCES: Readonly<Record<string, readonly (readonly string[
   "path.mtu": [[PATH_MTU.kind]],
   "wifi.signal": [[WIFI_LINK.kind]],
   "wifi.state": [[WIFI_INTERFACES.kind], [WIFI_LINK.kind]],
+  "wifi.channel": [[WIFI_LINK.kind]],
+  "wifi.join": [[WIFI_LINK.kind]],
 };
 
 /** The options of `featuresOf`. */
@@ -258,6 +290,8 @@ const READ_KINDS: readonly [keyof Facts, FactKind<unknown>][] = [
   ["report", PATH_REPORT],
   ["trace", PATH_TRACE],
   ["link", LINK_STATE],
+  ["addresses", IP_ADDRESS],
+  ["duplicates", IP_DUPLICATE],
   ["mtu", PATH_MTU],
   ["wifi", WIFI_LINK],
   ["radios", WIFI_INTERFACES],
@@ -268,20 +302,25 @@ const READ_KINDS: readonly [keyof Facts, FactKind<unknown>][] = [
  *
  * - The reader gives one evidence for each feature, subject and role. When a subject has more facts, the last fact decides.
  * - For `dns.answer`, one answer `ok` of a name and a resolver decides. For `dns.address`, one private address decides.
+ * - Each answer of a resolver gives `dns.time`. One short time of a name and a resolver decides, because a lost packet makes one answer late.
  * - The order of the facts is the order of the runner. A ratio uses the last TCP connect before the handshake or the request.
  * - A connect in the bin `retry` sent its SYN again, so its time is not a round trip (Karn's rule). It gives no ratio.
  * - An ICMP echo fact gives `gateway.reply` for the gateway, and `icmp.reply` for each other address.
  * - The loss to the gateway, from ping or from mtr, gives `gateway.loss`, not `path.loss`. Thus a loss past the
  *   gateway shows as a loss of the path with no loss to the gateway.
- * - A link fact gives `link.state`, one for each gateway.
+ * - A link fact gives `link.state`, one for each gateway. A fact `ip.address` gives `address.state` in the same way.
+ * - A fact `ip.duplicate` gives `address.owner`, one for each address of this computer.
+ * - The offset of the clock of each server gives `clock.time`. One server that agrees with this computer decides.
  * - An ICMP echo fact with replies to `LOSS_MIN_SENT` requests or more gives `path.loss`. A report of `mtr` gives it from
  *   the last hop, when the address answered there.
  * - A fact `path.mtu` with the outcome `measured` gives `path.mtu` for its address. `PATH_MTU_VALUES` gives the value.
+ * - A family is broken when no connect passes, or when it loses more than half of its packets and the other family none.
  * - When `ip.family` marks one family of a name as broken, a fact of an address of that family gives only `ip.family`.
  *   These facts gave `ip.family`, so a second feature from them counts the same failure two times.
  * - A Wi-Fi fact of a connected interface gives `wifi.signal`, one for each interface. A quality of Windows changes to dBm.
  * - A Wi-Fi fact of a connected interface gives `wifi.state` `connected`. A fact `wifi.interfaces` gives `none` when no
  *   fact tells of a connected interface. Only the list of the interfaces tells that a computer has no Wi-Fi link.
+ * - The use of the channel of a connected interface gives `wifi.channel`. A refusal of a network gives `wifi.join`.
  * - A fact with the value of a key of `HISTORY_KEYS` and a baseline of that key and host gives the feature of the key.
  *   The feature is `same` when the baseline has the value, and `changed` when it does not. For example, a handshake
  *   gives `tls.root`.
@@ -293,7 +332,7 @@ export function readEvidence(facts: readonly Fact[], options: ReadOptions = {}):
   const primaryOf = options.primary ?? (() => true);
   const slots = new Map<string, Slot>();
   const skipped: Skipped[] = [];
-  const sorted: Facts = { dns: [], tcp: [], tls: [], logs: [], baseline: [], http: [], icmp: [], report: [], trace: [], link: [], mtu: [], wifi: [], radios: [] };
+  const sorted: Facts = { dns: [], tcp: [], tls: [], logs: [], baseline: [], http: [], icmp: [], report: [], trace: [], link: [], addresses: [], duplicates: [], mtu: [], wifi: [], radios: [] };
 
   for (const fact of facts) {
     const entry = READ_KINDS.find(([, kind]) => kind.kind === fact.kind);
@@ -333,6 +372,7 @@ export function readEvidence(facts: readonly Fact[], options: ReadOptions = {}):
       continue;
     }
     note("dns.answer", group, fact, value, "ok");
+    if (value !== "timeout" && value !== "unreachable") note("dns.time", group, fact, binOf(DNS_TIME_BINS, answer.ms), "short");
     if (answer.addresses.length > 0 && !isLocalName(answer.name)) {
       const kinds = answer.addresses.map(addressKind);
       note("dns.address", group, fact, kinds.includes("private") ? "private" : "public", "private");
@@ -442,6 +482,7 @@ export function readEvidence(facts: readonly Fact[], options: ReadOptions = {}):
   for (const fact of sorted.http) {
     const response = fact.value;
     if (ofBrokenFamily(fact, response.address)) continue;
+    if (response.clockOffsetMs !== undefined) note("clock.time", "", fact, binOf(CLOCK_TIME_BINS, Math.abs(response.clockOffsetMs)), "right");
     const group = [subject(response), response.scheme, response.host, response.method, response.path].join("\u0000");
     const status = statusValue(response);
     if (status === undefined) {
@@ -487,9 +528,17 @@ export function readEvidence(facts: readonly Fact[], options: ReadOptions = {}):
   }
 
   for (const fact of sorted.link) note("link.state", fact.value.gateway ?? "", fact, LINK_STATE_VALUES[fact.value.state]);
+  for (const fact of sorted.addresses) note("address.state", fact.value.gateway ?? "", fact, ADDRESS_STATE_VALUES[fact.value.state]);
+  for (const fact of sorted.duplicates) {
+    const value = ADDRESS_OWNER_VALUES[fact.value.outcome];
+    if (value === undefined) skip(fact, "address.owner", fact.value.outcome);
+    else note("address.owner", canonicalAddress(fact.value.address), fact, value);
+  }
 
   for (const fact of sorted.wifi) {
     const link = fact.value;
+    if (link.busy !== undefined) note("wifi.channel", link.interface, fact, binOf(WIFI_CHANNEL_BINS, link.busy));
+    if (link.refused !== undefined) note("wifi.join", link.interface, fact, link.refused ? "refused" : "idle");
     const level = wifiSignalOf(link);
     if (level !== undefined) note("wifi.signal", link.interface, fact, binOf(WIFI_SIGNAL_BINS, level));
     else if (link.state !== "connected") skipped.push({ fact: fact.id, reason: `The Wi-Fi interface ${link.interface} is ${link.state}, so it has no signal.` });
@@ -537,6 +586,13 @@ function statusValue(response: HttpResponse): string | undefined {
 /**
  * This function gives the feature `ip.family` for a name with IPv4 and IPv6 addresses. It needs a TCP connect to an
  * address of each family. It gives the addresses of each broken family, as the key of the role and the address, with the name.
+ *
+ * A family is broken when none of its addresses connects. It is also broken when it loses more than half of its packets
+ * and the other family loses none. A false IPv6 router does this: some packets take the correct router, and one connect
+ * can pass. A family with no reply does not count here, because a host can refuse to answer the echo requests.
+ *
+ * A host that drops only the larger part of the echo requests of one family reads as broken there too. The action is then
+ * the other family of the same host, which had no loss.
  */
 function readFamily(
   sorted: Facts,
@@ -553,6 +609,10 @@ function readFamily(
     entry.facts.push(fact);
     names.set(key, entry);
   }
+  const shares = [...sorted.icmp, ...sorted.report].flatMap((fact) => {
+    const loss = lossOf(fact);
+    return loss === undefined || typeof loss === "string" ? [] : [{ fact, primary: primaryOf(fact), address: loss.address, bin: binOf(PATH_LOSS_BINS, loss.share) }];
+  });
   for (const [key, entry] of names) {
     if (entry.v4.size === 0 || entry.v6.size === 0) continue;
     const tried = sorted.tcp.filter((tcp) => primaryOf(tcp) === entry.primary && (entry.v4.has(tcp.value.address) || entry.v6.has(tcp.value.address)));
@@ -560,11 +620,19 @@ function readFamily(
       const connects = tried.filter((tcp) => family.has(tcp.value.address));
       return connects.length === 0 ? undefined : connects.some((tcp) => tcp.value.outcome === "connected");
     };
-    const v4 = works(entry.v4);
-    const v6 = works(entry.v6);
+    const sharesOf = (family: Set<string>): typeof shares => {
+      const own = new Set([...family].map(canonicalAddress));
+      return shares.filter((each) => each.primary === entry.primary && own.has(each.address));
+    };
+    const [shares4, shares6] = [sharesOf(entry.v4), sharesOf(entry.v6)];
+    const loses = (family: typeof shares, other: typeof shares): boolean =>
+      family.some((each) => each.bin === "most") && other.length > 0 && other.every((each) => each.bin === "none");
+    const lost = loses(shares4, shares6) || loses(shares6, shares4);
+    const v4 = works(entry.v4) && !loses(shares4, shares6);
+    const v6 = works(entry.v6) && !loses(shares6, shares4);
     if (v4 === undefined || v6 === undefined || (!v4 && !v6)) continue;
     const value = v4 && v6 ? "both" : v4 ? "ipv4-only" : "ipv6-only";
-    const evidenceFacts = [...entry.facts, ...tried];
+    const evidenceFacts = [...entry.facts, ...tried, ...(lost ? [...shares4, ...shares6].map((each) => each.fact) : [])];
     const [first, ...rest] = evidenceFacts;
     if (first === undefined) continue;
     note("ip.family", key, first, value);

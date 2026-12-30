@@ -141,8 +141,11 @@ The entry `@mark1russell7/netdiag/tools` has optional adapters of outside tools.
 | `mtrProbe(host)` | `path.mtr` | `mtr` (Linux and macOS) | `path.report`: the loss and the round-trip times of each hop over many cycles. |
 | `iperf3Probe(host)` | `path.iperf3` | `iperf3` (3.1 or later) | `path.throughput`: the rates of the sender and the receiver, the TCP retransmits, the UDP jitter and loss, and each interval. |
 | `captureProbe(host)` | `path.capture` | `tshark` | `path.capture`: the packets of one flow, with the time, the addresses, the ports and the TCP fields of each packet. |
-| `wifiProbe(host)` | `wifi.link` | `iw` on Linux, `system_profiler` on macOS, `netsh` on Windows | `wifi.link`: the state, the access point, the signal, the noise, the channel and the rates of each Wi-Fi interface. `wifi.interfaces`: the names of all the Wi-Fi interfaces, possibly none. |
+| `wifiProbe(host)` | `wifi.link` | `iw` and `wpa_cli` on Linux, `system_profiler` on macOS, `netsh` on Windows | `wifi.link`: the state, the access point, the signal, the noise, the channel and the rates of each Wi-Fi interface. `wifi.interfaces`: the names of all the Wi-Fi interfaces, possibly none. |
+| `addressProbe(host)` | `ip.address` | `ip` of iproute2 (Linux) | `ip.address`: the addresses and the link of each interface, and the interface on the network of the gateway. It sends no packet. |
+| `duplicateProbe(host)` | `ip.duplicate` | `arping` of iputils (Linux) | `ip.duplicate`: the hosts that answer for the address of this computer. |
 
+- `addressProbe` and `duplicateProbe` operate on Linux only. The visit starts `duplicateProbe` only when a grant has the address of this computer. `arping` must have the right to open a raw socket.
 - A host starts each tool. Its `run(command, args, options)` starts a program with a list of arguments and no shell.
 - `commandHost(runner, platform)` makes a host from a function with the shape of `runCommand` of `@procedures/shell`. A test gives a fake host.
 - netdiag does not depend on `@procedures/shell`. The caller gives the function.
@@ -412,7 +415,7 @@ Each question has the span `netdiag recovery` with the cause, the action and the
 | --- | --- |
 | `dns.answer` | The outcome of each DNS query. One answer `ok` for a name and a resolver decides. `nodata` gives `ok`, because the name exists. c-ares gives `unreachable` when it cannot send the query, or when no DNS service listens on the resolver. |
 | `dns.address` | The addresses of a public name. One private address decides. A local name, for example `nas.local`, gives no value. |
-| `ip.family` | The TCP connects to the IPv4 and the IPv6 addresses of one name. When one family is broken, the other facts of its addresses give no second feature. |
+| `ip.family` | The TCP connects to the IPv4 and the IPv6 addresses of one name. A family that loses most of its echo requests is broken too, when the other family loses none. When one family is broken, the other facts of its addresses give no second feature. |
 | `tcp.connect`, `tcp.time` | The outcome and the time of each TCP connect. A time of 900 ms or more tells that the SYN went again. |
 | `tls.handshake`, `tls.trust` | The outcome of the handshake and the root of the certificate chain. A chain with no root of the store gives `private`. |
 | `tls.logged` | The logs of Certificate Transparency for a name with a private root: `logged` or `none`. A root that the history knows gives no value. |
@@ -426,15 +429,25 @@ Each question has the span `netdiag recovery` with the cause, the action and the
 | `path.loss` | The share of the echo requests with a reply, for 20 requests or more: `none`, `some` (up to 5 % loss), `high` or `most` (more than half lost). A report of `mtr` that reached the address gives it from its last hop. The gateway gives `gateway.loss` in its place. |
 | `wifi.signal` | The signal level of each connected Wi-Fi interface: `strong` at -60 dBm or more, `weak` below -75 dBm. The quality of Windows changes to dBm. |
 | `wifi.state` | `connected` when a Wi-Fi fact tells of a connected interface. A fact `wifi.interfaces` with no connected interface gives `none`. Then `wifi.weak` is not the cause. |
+| `wifi.channel` | The use of the channel that the access point tells in its element BSS Load: `busy` at 70 % or more. An access point with no such element gives no value. |
+| `wifi.join` | `refused` when the supplicant marked a network after a refusal, and `idle` when it marked none. Only Linux with `wpa_cli` gives it. |
+| `address.state` | The addresses of the interfaces: `assigned`, `missing` for an interface with a link and no address, or `no-link`. With a gateway, only an address of its family counts. |
+| `address.owner` | The answers of other hosts to a search for the address of this computer: `alone` or `conflict`. |
+| `clock.time` | The field `date` of the HTTP responses against the clock of this computer. An offset of 30 s or more from each server gives `wrong`. |
+| `dns.time` | The time of the fastest answer of the resolver for the name of the target: `long` at 300 ms or more. |
 
 **The detection floor of a loss.** A check with 20 echo requests to each address cannot find a small loss. The lab swept the share of lost packets on the simulated network. The floor is the smallest share that 9 of 10 checks or more name as `path.loss`.
 
-| The loss | IPv4 and IPv6 addresses | IPv4 addresses only |
-| --- | --- | --- |
-| In the two directions | 10 % | 10 % |
-| In one direction | 10 % | 15 % |
+| The loss | The link | IPv4 and IPv6 addresses | IPv4 addresses only |
+| --- | --- | --- | --- |
+| In the two directions | wired | 10 % | 10 % |
+| In the two directions | Wi-Fi | 5 % | 10 % |
+| In one direction | wired | 10 % | 15 % (see below) |
+| In one direction | Wi-Fi | 15 % | 15 % |
 
-- Wi-Fi and a wired link have the same floor. The count of the echo requests makes the difference: a host with the two families gets two times as many.
+- The count of the echo requests makes the largest difference: a host with the two families gets two times as many.
+- A check of a wired host with IPv4 only names a loss of 15 % to 40 % in one direction. At 50 %, it names 368 of 400 losses, and that is a little under the limit.
+- At such a large loss, a fast DNS answer is a sign against a loss near the client. Then `filter.drop` or `resolver.slow` can be first.
 - With 40 requests to each address, a check of an IPv4 host finds 92 % of the losses of 10 % in one direction. With 20 requests, it finds 81 %. The option `pingCount` sets the count.
 - Under the floor, a check usually gives the cause `none`. Thus `none` does not tell that the path loses no packet.
 
@@ -536,7 +549,7 @@ A lab makes one fault on purpose. Then netdiag must name it. The entry `@mark1ru
 | `labBars(scores, options)` | The bars of the gate from the scores of 5 or more runs of one lab. |
 
 - The recall of a hypothesis is the part of its runs where the diagnosis names it.
-- In some worlds, the facts cannot tell two causes apart. The record then gets these causes from `alikeCauses` as `alike`. The run is a hit when the truth and its alike causes are the first causes of the diagnosis.
+- In some worlds, the facts cannot tell two causes apart. The record then gets these causes from `alikeCauses` as `alike`. The run is a hit when each cause before the truth is alike to it.
 - When the truth is alike to each possible cause, the probes told no cause apart. The score then counts the predicted cause.
 - Two causes are alike when their likeliest variants give each value of each read feature the same probability. A tie of the evidence alone is not sufficient.
 - The distances of the standard catalog are 0, or 0.0123 and more. Thus the band from `ALIKE_EPSILON / ALIKE_MARGIN` to `ALIKE_EPSILON * ALIKE_MARGIN` is empty. A lab fails when a cause is in this band.

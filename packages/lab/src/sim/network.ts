@@ -58,6 +58,9 @@ export const SIM_ADDRESSES: SimAddresses = {
 /** The ranges of the grants of a visit of the simulated world. */
 export const SIM_RANGES: readonly string[] = ["192.168.1.0/24", "100.64.0.0/10", "10.0.0.0/8", "192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24", "2001:db8::/32"];
 
+/** The true time of each visit, so that two runs of one seed give the same facts. The clock of the client can be wrong. */
+export const SIM_WALL = "2026-11-17T00:00:00.000Z";
+
 /** One hop of a path: its place, its delay in one direction, and the router at its end. */
 export interface Hop {
   /** The place of the hop. A hop of the reference path after the provider has no place, so no fault of a term is on it. */
@@ -150,7 +153,7 @@ export const ARP_WAIT_MS = 3000;
 export const SERVER_TLS_MS = 2;
 export const SERVER_HTTP_MS = 10;
 
-/** The certificate problems of a TLS fault. */
+/** The certificate problems of a TLS fault. The clock of the client adds the problems of the dates. */
 export type CertFault = "expired" | "name" | "untrusted";
 
 /** The TLS proxy on the path of a connection: the index of the hop where it ends the connection. */
@@ -237,9 +240,31 @@ export class SimNetwork {
     return this.has("link/down", "link", "lan") !== undefined;
   }
 
+  /** The access point refused the client. The radio is on, and it has no link and no address. */
+  get refused(): boolean {
+    return this.has("wifi/refuse", "lan") !== undefined;
+  }
+
+  /** No DHCP server gave the client an IPv4 address. The router still gives it an IPv6 address, when the world has IPv6. */
+  get noLease(): boolean {
+    return this.has("ip/down", "lan", "gateway") !== undefined;
+  }
+
+  /** A second host of the local network has the IPv4 address of the client. */
+  get duplicate(): boolean {
+    return this.has("ip/duplicate", "lan") !== undefined;
+  }
+
+  /** The clock of the client less the true time, in ms. */
+  get skewMs(): number {
+    const skew = this.has("tls/skew", "host");
+    if (skew === undefined) return 0;
+    return (skew.values["ahead"] === true ? 1000 : -1000) * Math.round(Number(skew.values["skew-s"]));
+  }
+
   /** This method tells why the client cannot send to a family, or `undefined` when it can. */
   localError(family: Family): string | undefined {
-    if (this.adminDown) return "Network is unreachable";
+    if (this.adminDown || this.refused || (family === 4 && this.noLease)) return "Network is unreachable";
     if (family === 6 && !this.setup.ipv6) return "Network is unreachable";
     return undefined;
   }
@@ -322,6 +347,9 @@ export class SimNetwork {
         return { fate: "lost" };
       case "wifi/loss":
         return fault.values["kind"] === "multicast" ? undefined : this.act(fault) ? { fate: "lost" } : undefined;
+      case "ip/duplicate":
+        // The gateway has the second host in its ARP table, so that host gets each answer of the client. IPv6 has no ARP.
+        return packet.family === 4 && direction === "back" && fault.values["answers"] === "other" ? { fate: "lost" } : undefined;
       case "path/loss": {
         const way = fault.values["direction"];
         const applies = way === "both" || way === direction;
@@ -424,13 +452,29 @@ export class SimNetwork {
     return Math.round(weak.length > 0 ? this.random.range(-90, -76) : this.random.range(-58, -42));
   }
 
+  /** The use of the Wi-Fi channel in 255ths, as the access point tells it. A busy channel is an act of its fault. */
+  channelUse(): number {
+    const busy = this.faults.filter((each) => each.option === "wifi/loss" && each.values["signal"] === "strong" && each.values["kind"] === "all");
+    for (const fault of busy) this.record(fault, true);
+    return busy.length > 0 ? Math.round(this.random.range(190, 250)) : 38;
+  }
+
+  /** The extra time of each answer of the DNS server at a place, in ms. */
+  private dnsDelay(place: "gateway" | "resolver"): number {
+    const slow = this.has("dns/delay", place);
+    return slow === undefined ? 0 : Number(slow.values["delay-ms"]);
+  }
+
   /** The answer of the DNS of the world to one query of the client, with its time. */
   dns(name: string, record: "A" | "AAAA", eachMs: number, tries: number): DnsResult {
     if (this.localError(4) !== undefined) return { code: "ECONNREFUSED", addresses: [], ms: 0.1 };
     // As c-ares does, only a lost query or a lost answer starts the next try. An error answer ends the query.
     for (let done = 0; done < tries; done += 1) {
       const answer = this.dnsTry(name, record);
-      if (answer !== undefined) return { ...answer, ms: done * eachMs + answer.ms };
+      if (answer === undefined) continue;
+      // c-ares takes a late answer of an earlier try. After the time limit of the last try it takes none.
+      const ms = done * eachMs + answer.ms;
+      if (ms <= tries * eachMs) return { ...answer, ms };
     }
     return { code: "ETIMEOUT", addresses: [], ms: tries * eachMs };
   }
@@ -442,7 +486,7 @@ export class SimNetwork {
     const gatewayHops = pathOf("gateway", this.setup.medium);
     const first = this.roundTrip(query, answer, gatewayHops);
     if (first.fate !== "arrive") return undefined;
-    let ms = first.ms + 0.2;
+    let ms = first.ms + 0.2 + this.dnsDelay("gateway");
     const portal = this.portalAt();
     const refused = (place: "gateway" | "resolver"): boolean => {
       const fault = this.has("dns/refuse", place);
@@ -455,7 +499,7 @@ export class SimNetwork {
     const upstream = pathOf("resolver", this.setup.medium);
     const second = this.roundTrip({ ...query, end: "resolver" }, { ...answer, end: "resolver" }, upstream, upstream.length - 1);
     if (second.fate !== "arrive") return undefined;
-    ms += second.ms - first.ms + 0.5;
+    ms += second.ms - first.ms + 0.5 + this.dnsDelay("resolver");
     if (this.has("dns/down", "resolver") !== undefined) return undefined;
     if (refused("resolver")) return { code: "ESERVFAIL", addresses: [], ms };
     if (portal === "provider") return this.portalAnswer(record, ms);

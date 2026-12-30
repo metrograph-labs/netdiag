@@ -91,7 +91,7 @@ function nextProbe(role: VisitRole, probe: NextProbeKind): NextProbe {
  * The MTU search of the path to an address is a candidate of the target and of the reference hosts.
  *
  * - The HTTPS request is one candidate. It observes the features of the TCP connect, the TLS handshake and the HTTP
- *   answer together, 7 in all. Thus its gain counts what the three stages tell together.
+ *   answer together, 8 in all. Thus its gain counts what the three stages tell together.
  * - The TLS handshake is a second candidate. It costs less, so it comes first when the HTTP answer adds no gain.
  * - The lookup in the certificate logs is a candidate of the target only, after a handshake with a private root.
  * - The HTTP request is the candidate of the scheme `http`, and the HTTPS request is the candidate of the scheme `https`.
@@ -129,6 +129,7 @@ function openOrIs(evidence: readonly Evidence[], primary: boolean, feature: stri
  */
 const AFTER_STAGE: Readonly<Record<string, readonly [feature: string, value: string]>> = {
   "dns.address": ["dns.answer", "ok"],
+  "dns.time": ["dns.answer", "ok"],
 };
 
 /** This function tells if a new check can give a feature, from the stage before the feature. */

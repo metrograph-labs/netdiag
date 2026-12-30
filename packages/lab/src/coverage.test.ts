@@ -29,15 +29,16 @@ import {
   type LadderCell,
 } from "./coverage.ts";
 import { GRAMMAR_CLASSES, GRAMMAR_END, GRAMMAR_START, grammarPart } from "./grammar.ts";
-import { KERNEL_LATER } from "./kernel/cases.ts";
 import { LAB_LAYERS, LAYER_FACTS, LAYER_LIMITS, LAYER_STATE_TEXT, type LabLayer } from "./ladder.ts";
 import { CASES_PER_CLASS } from "./sim/cases.ts";
 import { GATE_FILE, README_FILE, ROADMAP_FILE, SITE_FILE, labWorlds, readBars } from "./worlds.ts";
 
 const WORLDS = labWorlds();
 const TODAY = coverage({ catalog: STANDARD_CATALOG, worlds: WORLDS, atlas: FAULT_ATLAS });
-/** The worlds on the layer E1. The tests of the query use them, because the simulated world has a case of each class. */
-const E1_WORLDS = WORLDS.filter((world) => world.layer === "E1");
+/** The worlds with no host case. The tests of the query need a class with no case on E1, and each class has one today. */
+const NO_HOST = WORLDS.filter((world) => world.id !== "host");
+/** The worlds on the layer E1 with no host case. The simulated world has a case of each class, so it is not here. */
+const E1_WORLDS = NO_HOST.filter((world) => world.layer === "E1");
 const E1 = coverage({ catalog: STANDARD_CATALOG, worlds: E1_WORLDS, atlas: FAULT_ATLAS });
 /** The ids of the cases of one class in the simulated world. */
 const simCases = (label: string): string[] => Array.from({ length: CASES_PER_CLASS }, (_, at) => `${label}#${at + 1}`);
@@ -67,17 +68,27 @@ describe("coverage", () => {
   it("gives the rows in the order of the layers, with a cell for each world", () => {
     const ranks = TODAY.rows.map((row) => LAYERS.indexOf(row.layer!));
     expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
-    for (const row of TODAY.rows) expect(row.worlds.map((cell) => cell.world)).toEqual(["sim", "loopback", "kernel", "where"]);
+    for (const row of TODAY.rows) expect(row.worlds.map((cell) => cell.world)).toEqual(["sim", "loopback", "kernel", "host", "where"]);
   });
 
-  it("gives the gaps of today: none, because the simulated world has a case and a bar of each class", () => {
+  it("gives the gaps of today: none, because the simulated world and the layer E1 have a case and a bar of each class", () => {
     expect(TODAY.gaps).toMatchObject({ noCase: [], noBar: [], layers: [] });
-    expect(TODAY.rows.filter((row) => row.state === "covered")).toHaveLength(21);
-    expect(E1.gaps.noCase).toEqual([
-      { hypothesis: "interface.down", layer: "link", needs: ["link"], able: [] },
-      { hypothesis: "wifi.weak", layer: "wifi", needs: ["wifi"], able: [] },
-      { hypothesis: "ipv6.broken", layer: "ip", needs: ["ipv6"], able: [] },
+    expect(TODAY.rows.filter((row) => row.state === "covered")).toHaveLength(27);
+    const labs = coverage({ catalog: STANDARD_CATALOG, worlds: WORLDS.filter((world) => world.layer === "E1") });
+    expect(labs.gaps).toMatchObject({ noCase: [], noBar: [], layers: [] });
+    // With no host case, the faults of the client computer and of its local network have no case on E1.
+    expect(E1.gaps.noCase.map((gap) => gap.hypothesis).sort()).toEqual([
+      "address.conflict",
+      "clock.wrong",
+      "dhcp.none",
+      "interface.down",
+      "ipv6.broken",
+      "resolver.slow",
+      "wifi.busy",
+      "wifi.refused",
+      "wifi.weak",
     ]);
+    expect(E1.gaps.noCase).toContainEqual({ hypothesis: "ipv6.broken", layer: "ip", needs: ["ipv6"], able: [] });
     expect(E1.gaps.noBar).toEqual([]);
     expect(E1.gaps.layers).toEqual(["link", "wifi"]);
     expect(E1.rows.filter((row) => row.state === "covered")).toHaveLength(18);
@@ -89,11 +100,12 @@ describe("coverage", () => {
       { world: "sim", cases: simCases("path.loss"), bar: true },
       { world: "loopback", cases: [], bar: false },
       { world: "kernel", cases: ["path.loss"], bar: true },
+      { world: "host", cases: [], bar: false },
       { world: "where", cases: ["loss.last-link", "loss.first-link"], bar: true },
     ]);
     const where = coverage({ catalog: STANDARD_CATALOG, worlds: labWorlds((name) => (name === "where" ? { "loss.last-link": 0.5 } : readBars(name))) });
-    expect(where.rows.find((row) => row.hypothesis === "path.loss")?.worlds[3]?.bar).toBe(false);
-    expect(TODAY.controls.map((cell) => cell.bar)).toEqual([true, true, true, true]);
+    expect(where.rows.find((row) => row.hypothesis === "path.loss")?.worlds[4]?.bar).toBe(false);
+    expect(TODAY.controls.map((cell) => cell.bar)).toEqual([true, true, true, true, true]);
   });
 
   it("gives no bar for a bar of 0, because a bar of 0 holds nothing", () => {
@@ -106,7 +118,8 @@ describe("coverage", () => {
   it("closes a gap with a fake world that has one more case", () => {
     const later = coverage({ catalog: STANDARD_CATALOG, worlds: [...E1_WORLDS, IPV6_WORLD] });
     expect(later.rows.find((row) => row.hypothesis === "ipv6.broken")?.state).toBe("covered");
-    expect(later.gaps.noCase.map((gap) => gap.hypothesis)).toEqual(["interface.down", "wifi.weak"]);
+    const closed = E1.gaps.noCase.map((gap) => gap.hypothesis).filter((id) => !later.gaps.noCase.some((gap) => gap.hypothesis === id));
+    expect(closed).toEqual(["ipv6.broken"]);
     expect(later.problems).toEqual([]);
     const noBar = coverage({ catalog: STANDARD_CATALOG, worlds: [...E1_WORLDS, { ...IPV6_WORLD, bars: {} }] });
     expect(noBar.rows.find((row) => row.hypothesis === "ipv6.broken")?.state).toBe("no-bar");
@@ -129,11 +142,6 @@ describe("coverage", () => {
       `The needs of dns.lame are not for a fault class of the catalog ${STANDARD_CATALOG.version}.`,
     ]);
     expect(result.rows.at(-1)).toMatchObject({ hypothesis: "wifi.weak", layer: undefined, state: "no-case" });
-  });
-
-  it("agrees with the list of the kernel classes for later", () => {
-    const gaps = new Set(E1.gaps.noCase.map((gap) => gap.hypothesis));
-    for (const later of KERNEL_LATER) expect(gaps.has(later.hypothesis), later.hypothesis).toBe(true);
   });
 });
 
@@ -179,9 +187,9 @@ describe("the ladder", () => {
   });
 
   it("gives the counts of today: each covered cell is on E0 or E1, and only link.duplex on E4 is impossible", () => {
-    expect(ladder.classes).toEqual({ cells: 147, covered: 39, noBar: 0, gap: 108, noClass: 0, impossible: 0, gaps: 108 });
-    expect(ladder.proposals).toEqual({ cells: 511, covered: 0, noBar: 0, gap: 0, noClass: 510, impossible: 1, gaps: 510 });
-    expect(ladder.total).toEqual({ cells: 658, covered: 39, noBar: 0, gap: 108, noClass: 510, impossible: 1, gaps: 618 });
+    expect(ladder.classes).toEqual({ cells: 189, covered: 54, noBar: 0, gap: 135, noClass: 0, impossible: 0, gaps: 135 });
+    expect(ladder.proposals).toEqual({ cells: 469, covered: 0, noBar: 0, gap: 0, noClass: 468, impossible: 1, gaps: 468 });
+    expect(ladder.total).toEqual({ cells: 658, covered: 54, noBar: 0, gap: 135, noClass: 468, impossible: 1, gaps: 603 });
     const impossible = ladder.rows.flatMap((row) => row.cells.filter((cell) => cell.state === "impossible").map((cell) => [row.id, cell.layer]));
     expect(impossible).toEqual([["link.duplex", "E4"]]);
     const covered = ladder.rows.flatMap((row) => row.cells).filter((cell) => cell.state === "covered");
@@ -201,13 +209,14 @@ describe("the ladder", () => {
   });
 
   it("counts a case only on the layer of its world, and a case with no bar as a gap", () => {
-    const later = coverage({ catalog: STANDARD_CATALOG, worlds: [...WORLDS, { ...IPV6_WORLD, layer: "E3" }] });
+    const before = coverage({ catalog: STANDARD_CATALOG, worlds: NO_HOST, atlas: FAULT_ATLAS });
+    const later = coverage({ catalog: STANDARD_CATALOG, worlds: [...NO_HOST, { ...IPV6_WORLD, layer: "E3" }] });
     expect(cellOf(later, "ipv6.broken", "E3")?.state).toBe("covered");
     expect(cellOf(later, "ipv6.broken", "E1")?.state).toBe("gap");
-    const noBar = coverage({ catalog: STANDARD_CATALOG, worlds: [...WORLDS, { ...IPV6_WORLD, bars: {} }] });
+    const noBar = coverage({ catalog: STANDARD_CATALOG, worlds: [...NO_HOST, { ...IPV6_WORLD, bars: {} }] });
     expect(cellOf(noBar, "ipv6.broken", "E1")?.state).toBe("no-bar");
-    expect(noBar.ladder.classes.gaps).toBe(TODAY.ladder.classes.gaps);
-    expect(later.ladder.classes.gaps).toBe(TODAY.ladder.classes.gaps - 1);
+    expect(noBar.ladder.classes.gaps).toBe(before.ladder.classes.gaps);
+    expect(later.ladder.classes.gaps).toBe(before.ladder.classes.gaps - 1);
   });
 
   it("makes a cell impossible only when the class needs a trait that the layer cannot have", () => {
@@ -291,12 +300,12 @@ describe("coverageMarkdown", () => {
 
   it("gives the line of the counts first, with the gaps of the classes and of the proposed classes", () => {
     expect(lines[0]).toBe(
-      "- **618 gaps** in 658 cells: 94 classes on 7 layers. The classes of the catalog have 108 gaps, and the proposed classes have 510 gaps. 39 cells covered, and 1 cell impossible. The work ends only at zero gaps.",
+      "- **603 gaps** in 658 cells: 94 classes on 7 layers. The classes of the catalog have 135 gaps, and the proposed classes have 468 gaps. 54 cells covered, and 1 cell impossible. The work ends only at zero gaps.",
     );
   });
 
   it("gives a line for each row of the ladder, with a column for each layer", () => {
-    expect(table).toHaveLength(2 + 21 + 2 + 73);
+    expect(table).toHaveLength(2 + 27 + 2 + 67);
     for (const line of table) expect(line.split("|").length - 2, line).toBe(2 + LAB_LAYERS.length);
     expect(table[0]).toBe("| Class | Layer | E0 | E1 | E2 | E3 | E4 | E5 | E6 |");
   });
@@ -308,7 +317,7 @@ describe("coverageMarkdown", () => {
       const cells = line!.split("|").slice(3, -1).map((each) => each.trim());
       row.cells.forEach((cell, at) => expect(cells[at]?.startsWith(STATE_KEYS[cell.state].mark), `${row.id} ${cell.layer}`).toBe(true));
     }
-    expect(table).toContain("| `ipv6.broken` | `ip` | ✓ 80 cases of `sim` | ○ | ○ | ○ | ○ | ○ | ○ |");
+    expect(table).toContain("| `ipv6.broken` | `ip` | ✓ 80 cases of `sim` | ✓ `ipv6.no-route`, `ipv6.false-router` | ○ | ○ | ○ | ○ | ○ |");
     expect(table).toContain("| `path.loss` | `path` | ✓ 80 cases of `sim` | ✓ `path.loss`, `loss.last-link`, `loss.first-link` | ○ | ○ | ○ | ○ | ○ |");
     expect(table).toContain("| `path.mtu` | `path` | ✓ 80 cases of `sim` | ✓ `path.mtu` | ○ | ○ | ○ | ○ | ○ |");
     expect(table).toContain("| `link.duplex` | `link` | ◌ | ◌ | ◌ | ◌ | ⊘ [1] | ◌ | ◌ |");

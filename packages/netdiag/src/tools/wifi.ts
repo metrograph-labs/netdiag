@@ -9,8 +9,10 @@ import { AVAILABILITY_TIMEOUT_MS, availabilityOf, runTool, TOOL_MARGIN_MS, type 
 // The adapter of the Wi-Fi tool of each operating system. Each tool reads the state of the radio. No tool sends a packet.
 //
 // - Linux: `iw dev` lists the Wi-Fi interfaces. `iw dev <name> link` gives the link of each interface of the type
-//   managed, and `iw dev <name> survey dump` gives the noise of the channel in use. The formats come from `link.c`,
-//   `interface.c` and `survey.c` of iw. Old versions of iw write `freq: 5180`, and new versions write `freq: 5180.0`.
+//   managed, and `iw dev <name> survey dump` gives the noise of the channel in use. `iw dev <name> scan dump` gives the
+//   beacons that the radio heard before, with the use of the channel that the access point tells. It starts no scan.
+//   The formats come from `link.c`, `interface.c`, `survey.c` and `scan.c` of iw. Old versions of iw write `freq: 5180`,
+//   and new versions write `freq: 5180.0`. `wpa_cli -i <name> list_networks` gives the networks that refused this computer.
 // - macOS: `system_profiler -json SPAirPortDataType` gives a JSON report. The tool `airport` is not on macOS 14.4 and later.
 // - Windows: `netsh wlan show interfaces`. Windows 11 gives `Rssi` in dBm. Older versions give only `Signal` as a quality.
 //   The language of the system sets the language of the output, so netdiag reads only English output.
@@ -101,7 +103,27 @@ function numberOf(text: string | undefined): number | undefined {
 function linkOf(fields: WifiLink): WifiLink {
   const entries = Object.entries(fields).filter(([, value]) => value !== undefined);
   const link = Object.fromEntries(entries) as unknown as WifiLink;
-  return link.state === "connected" ? link : { interface: link.interface, state: link.state };
+  if (link.state === "connected") return link;
+  return { interface: link.interface, state: link.state, ...(link.refused === undefined ? {} : { refused: link.refused }) };
+}
+
+/**
+ * This function gives the share of the time that a channel is in use, from the element BSS Load in the beacons of an access
+ * point. The text is the output of `iw dev <name> scan dump`. A line has `utilisation: 230/255`, or `utilization` in some versions.
+ */
+function busyOf(scan: string | undefined, bssid: string): number | undefined {
+  const heard = scan?.split(/^BSS /m).find((block) => macOf(/^([0-9a-f:]+)/i.exec(block)?.[1]) === bssid);
+  const use = /channel utili[sz]ation: (\d{1,3})\/255/.exec(heard ?? "")?.[1];
+  return use === undefined || Number(use) > 255 ? undefined : Number(use) / 255;
+}
+
+/**
+ * This function tells if a network refused this computer, from the output of `wpa_cli list_networks`. The supplicant marks a
+ * network with `[TEMP-DISABLED]` after a refusal. Output with no table of networks gives `undefined`.
+ */
+function refusedOf(networks: string | undefined): boolean | undefined {
+  if (networks === undefined || !/^network id \/ ssid/m.test(networks)) return undefined;
+  return networks.includes("[TEMP-DISABLED]");
 }
 
 /** This function gives the standard of the flags of a bitrate of iw, for example `VHT-MCS 9 80MHz`. */
@@ -153,8 +175,16 @@ function readIwDev(stdout: string): IwInterface[] {
   return interfaces;
 }
 
-function readIwLink(entry: IwInterface, link: string, survey: string | undefined): WifiLink {
-  if (/^Not connected\./m.test(link)) return { interface: entry.name, state: "disconnected" };
+/** The outputs of the commands of one interface that can fail. A command that failed gives no text. */
+interface IwTexts {
+  readonly survey?: string | undefined;
+  readonly scan?: string | undefined;
+  readonly networks?: string | undefined;
+}
+
+function readIwLink(entry: IwInterface, link: string, { survey, scan, networks }: IwTexts): WifiLink {
+  const refused = refusedOf(networks);
+  if (/^Not connected\./m.test(link)) return linkOf({ interface: entry.name, state: "disconnected", refused });
   const bssid = macOf(/^Connected to (\S+)/m.exec(link)?.[1]);
   if (bssid === undefined) throw new Error(`netdiag cannot read the output of iw dev ${entry.name} link: ${firstLine(link) ?? "no output"}`);
   const mhz = numberOf(/^\s*freq: (\d+(?:\.\d+)?)/m.exec(link)?.[1]) ?? entry.mhz;
@@ -181,6 +211,8 @@ function readIwLink(entry: IwInterface, link: string, survey: string | undefined
     txMbps: tx.mbps,
     rxMbps: rx.mbps,
     standard: standardOfIw(tx.flags) ?? standardOfIw(rx.flags),
+    busy: busyOf(scan, bssid),
+    refused,
   });
 }
 
@@ -197,16 +229,18 @@ function readIw(runs: readonly ToolRaw[]): WifiLink[] {
   checkRun(list);
   if (list.exitCode !== 0) throw new Error(`The command iw dev failed: ${firstLine(list.stderr) ?? firstLine(list.stdout) ?? `exit code ${list.exitCode}`}`);
   const find = (name: string, what: string): ToolRaw | undefined => rest.find((run) => run.args[1] === name && run.args[2] === what);
+  // A survey that fails gives no noise. Some drivers do not give a survey. A computer with no `wpa_cli` has no refusals.
+  const outputOf = (name: string, what: string): string | undefined => {
+    const run = find(name, what);
+    return run !== undefined && run.error === undefined && run.timedOut !== true && run.exitCode === 0 ? run.stdout : undefined;
+  };
   const links: WifiLink[] = [];
   for (const entry of readIwDev(list.stdout)) {
     const link = find(entry.name, "link");
     if (link === undefined) continue;
     checkRun(link);
     if (link.exitCode !== 0) throw new Error(`The command iw dev ${entry.name} link failed: ${firstLine(link.stderr) ?? `exit code ${link.exitCode}`}`);
-    // A survey that fails gives no noise. Some drivers do not give a survey.
-    const survey = find(entry.name, "survey");
-    const surveyText = survey !== undefined && survey.error === undefined && survey.timedOut !== true && survey.exitCode === 0 ? survey.stdout : undefined;
-    links.push(readIwLink(entry, link.stdout, surveyText));
+    links.push(readIwLink(entry, link.stdout, { survey: outputOf(entry.name, "survey"), scan: outputOf(entry.name, "scan"), networks: outputOf(entry.name, "list_networks") }));
   }
   return links;
 }
@@ -432,6 +466,8 @@ async function runWifi(host: ToolHost, input: WifiInput, context: ProbeContext):
           if (entry.type !== "managed" || (input.interface !== undefined && entry.name !== input.interface)) continue;
           runs.push(await runTool(host, iwCommand(["dev", entry.name, "link"]), context));
           runs.push(await runTool(host, iwCommand(["dev", entry.name, "survey", "dump"]), context));
+          runs.push(await runTool(host, iwCommand(["dev", entry.name, "scan", "dump"]), context));
+          runs.push(await runTool(host, { command: "wpa_cli", args: ["-i", entry.name, "list_networks"], timeoutMs: IW_TIMEOUT_MS + TOOL_MARGIN_MS, env: ENGLISH }, context));
         }
       }
       return { platform, runs };
@@ -452,8 +488,8 @@ async function runWifi(host: ToolHost, input: WifiInput, context: ProbeContext):
 export function wifiProbe(host: ToolHost): Probe<WifiInput, WifiRaw> {
   return defineProbe<WifiInput, WifiRaw>({
     id: "wifi.link",
-    version: "2",
-    summary: "The Wi-Fi link of each interface: the access point, the signal, the noise, the channel and the rates. A list of the interfaces, possibly empty.",
+    version: "3",
+    summary: "The Wi-Fi link of each interface: the access point, the signal, the noise, the channel, its use, the rates and a refusal. A list of the interfaces, possibly empty.",
     layer: "wifi",
     mode: "passive",
     kinds: [WIFI_LINK, WIFI_INTERFACES],

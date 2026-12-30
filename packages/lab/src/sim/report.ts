@@ -206,15 +206,18 @@ export function gapBarProblems(seeds: readonly number[], gaps: readonly SimGapRu
   });
 }
 
-/** This function visits each case of the plans of the seeds, and it gives the bars of the runs and the actions of the policy. */
-export async function simRuns(seeds: readonly number[] = SIM_SEEDS, policy: ActionPolicy = STANDARD_POLICY, catalog: Catalog = STANDARD_CATALOG): Promise<SimRuns> {
+/**
+ * This function visits each case of the plans of the seeds, and it gives the bars of the runs and the actions of the policy.
+ * With `classes`, it visits only the cases of these classes. The draws of a case do not depend on the other classes.
+ */
+export async function simRuns(seeds: readonly number[] = SIM_SEEDS, policy: ActionPolicy = STANDARD_POLICY, catalog: Catalog = STANDARD_CATALOG, classes?: ReadonlySet<string>): Promise<SimRuns> {
   const scores: LabRecalls[] = [];
   const gapScores = new Map<SimGap, LabRecalls[]>(SIM_GAPS.map((gap) => [gap, []]));
   const outcomes: SimOutcome[] = [];
   const problems: string[] = [];
   const records: LabRecord[] = [];
   for (const seed of seeds) {
-    const cases = simCases(seed);
+    const cases = simCases(seed).filter((each) => classes?.has(each.truth) ?? true);
     const byId = new Map(cases.map((each) => [each.id, each]));
     const visits = new Map<string, number>();
     // The round of the simulated world starts no process, so `close` has no work.
@@ -260,7 +263,8 @@ export async function simRuns(seeds: readonly number[] = SIM_SEEDS, policy: Acti
   const bars = labBars(scores);
   if (bars.tag === "err") problems.push(...bars.error);
   const gaps = [...gapScores].map(([gap, list]) => ({ gap, scores: list, bars: labBars(list) }));
-  problems.push(...gapBarProblems(seeds, gaps), ...closedGaps(bars, gaps));
+  // A run of some classes has no case of the other gaps, so it tells nothing about them.
+  if (classes === undefined) problems.push(...gapBarProblems(seeds, gaps), ...closedGaps(bars, gaps));
   return { seeds, outcomes, scores, bars, gaps, band: alikeBand(records), problems };
 }
 
@@ -483,6 +487,28 @@ export function actionLimits(set: string, sets: readonly (readonly number[])[], 
   const errors = Object.fromEntries(SIM_CALIBRATION_ERRORS.map((name) => [name, calibrations.map((each) => each[name])])) as Record<SimCalibrationError, number[]>;
   const errorLimits = Object.fromEntries(SIM_CALIBRATION_ERRORS.map((name) => [name, upper(errors[name])])) as Record<SimCalibrationError, number>;
   return { set, sets, lows, highs, limits, unsureCases: calibrations.map((each) => each.unsureCases), errors, errorLimits };
+}
+
+/** This function gives the classes of the rates that have no limit of the correct low end. */
+export function classesWithNoLimit(rates: Readonly<Record<string, SimActionRate>>, limits: ActionLimits): readonly string[] {
+  return Object.keys(rates).filter((label) => limits.limits[label] === undefined);
+}
+
+/**
+ * This function adds the first limits of new classes, from the rates of these classes on each limit set. It changes no
+ * limit that the file has, and no limit of a calibration error. Thus a refit cannot lower a limit.
+ */
+export function withNewLimits(limits: ActionLimits, rates: readonly Readonly<Record<string, SimActionRate>>[]): ActionLimits {
+  const { lows, highs, limits: added } = actionLimits(limits.set, limits.sets, rates, []);
+  const merged = <T>(old: Readonly<Record<string, T>>, next: Readonly<Record<string, T>>): Readonly<Record<string, T>> =>
+    Object.fromEntries(Object.entries({ ...next, ...old }).sort(([a], [b]) => (a < b ? -1 : 1)));
+  return { ...limits, lows: merged(limits.lows, lows), highs: merged(limits.highs, highs), limits: merged(limits.limits, added) };
+}
+
+/** This function gives one line for each new class with its first limit, because a person must give the reason for a low limit. */
+export function firstLimitsSummary(limits: ActionLimits, labels: Iterable<string>): string {
+  const lines = [...labels].map((label) => `- \`${label}\` has its first limit of the correct low end: ${String(limits.limits[label])}. Give the reason for a low limit in the pull request.`);
+  return lines.length === 0 ? "" : `### First limits\n\n${lines.join("\n")}\n`;
 }
 
 /** This function gives the text of the file `bars/action-limits.json`. */

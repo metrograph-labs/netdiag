@@ -1,172 +1,220 @@
 {
   "all": {
-    "cases": 1900,
-    "both": 372,
-    "found": 1861,
+    "cases": 3250,
+    "both": 783,
+    "found": 3210,
     "none": 0,
-    "wrong": 39,
-    "foundLow": 0.972
+    "wrong": 40,
+    "foundLow": 0.983
   },
   "classes": {
     "interface.down": {
-      "cases": 190,
-      "both": 0,
-      "found": 190,
+      "cases": 250,
+      "both": 10,
+      "found": 250,
       "none": 0,
       "wrong": 0,
-      "foundLow": 0.98
+      "foundLow": 0.984
     },
     "wifi.weak": {
-      "cases": 190,
-      "both": 32,
-      "found": 179,
-      "none": 0,
-      "wrong": 11,
-      "foundLow": 0.899
-    },
-    "gateway.down": {
-      "cases": 190,
-      "both": 20,
-      "found": 190,
-      "none": 0,
-      "wrong": 0,
-      "foundLow": 0.98
-    },
-    "captive.portal": {
-      "cases": 190,
-      "both": 12,
-      "found": 190,
-      "none": 0,
-      "wrong": 0,
-      "foundLow": 0.98
-    },
-    "resolver.down": {
-      "cases": 190,
-      "both": 10,
-      "found": 190,
-      "none": 0,
-      "wrong": 0,
-      "foundLow": 0.98
-    },
-    "resolver.failing": {
-      "cases": 190,
-      "both": 2,
-      "found": 181,
-      "none": 0,
-      "wrong": 9,
-      "foundLow": 0.912
-    },
-    "name.missing": {
-      "cases": 190,
-      "both": 22,
-      "found": 190,
-      "none": 0,
-      "wrong": 0,
-      "foundLow": 0.98
-    },
-    "port.closed": {
-      "cases": 190,
-      "both": 26,
-      "found": 180,
-      "none": 0,
-      "wrong": 10,
-      "foundLow": 0.905
-    },
-    "host.down": {
-      "cases": 190,
-      "both": 39,
-      "found": 182,
-      "none": 0,
-      "wrong": 8,
-      "foundLow": 0.919
-    },
-    "filter.drop": {
-      "cases": 190,
-      "both": 25,
-      "found": 188,
-      "none": 0,
-      "wrong": 2,
-      "foundLow": 0.962
-    },
-    "filter.icmp": {
-      "cases": 190,
-      "both": 90,
-      "found": 188,
-      "none": 0,
-      "wrong": 2,
-      "foundLow": 0.962
-    },
-    "filter.reset": {
-      "cases": 190,
+      "cases": 250,
       "both": 54,
-      "found": 190,
-      "none": 0,
-      "wrong": 0,
-      "foundLow": 0.98
-    },
-    "path.loss": {
-      "cases": 190,
-      "both": 84,
-      "found": 183,
-      "none": 0,
-      "wrong": 7,
-      "foundLow": 0.925
-    },
-    "ipv6.broken": {
-      "cases": 190,
-      "both": 80,
-      "found": 177,
-      "none": 0,
-      "wrong": 13,
-      "foundLow": 0.886
-    },
-    "tls.proxy": {
-      "cases": 190,
-      "both": 49,
-      "found": 180,
-      "none": 0,
-      "wrong": 10,
-      "foundLow": 0.905
-    },
-    "tls.cert-invalid": {
-      "cases": 190,
-      "both": 52,
-      "found": 190,
-      "none": 0,
-      "wrong": 0,
-      "foundLow": 0.98
-    },
-    "tls.mismatch": {
-      "cases": 190,
-      "both": 34,
-      "found": 189,
-      "none": 0,
-      "wrong": 1,
-      "foundLow": 0.97
-    },
-    "server.slow": {
-      "cases": 190,
-      "both": 44,
-      "found": 189,
-      "none": 0,
-      "wrong": 1,
-      "foundLow": 0.97
-    },
-    "server.error": {
-      "cases": 190,
-      "both": 47,
-      "found": 187,
+      "found": 247,
       "none": 0,
       "wrong": 3,
-      "foundLow": 0.954
+      "foundLow": 0.965
     },
-    "proxy.error": {
-      "cases": 190,
-      "both": 22,
-      "found": 189,
+    "wifi.busy": {
+      "cases": 250,
+      "both": 52,
+      "found": 243,
+      "none": 0,
+      "wrong": 7,
+      "foundLow": 0.943
+    },
+    "wifi.refused": {
+      "cases": 250,
+      "both": 10,
+      "found": 250,
+      "none": 0,
+      "wrong": 0,
+      "foundLow": 0.984
+    },
+    "dhcp.none": {
+      "cases": 250,
+      "both": 0,
+      "found": 250,
+      "none": 0,
+      "wrong": 0,
+      "foundLow": 0.984
+    },
+    "address.conflict": {
+      "cases": 250,
+      "both": 80,
+      "found": 248,
+      "none": 0,
+      "wrong": 2,
+      "foundLow": 0.971
+    },
+    "gateway.down": {
+      "cases": 250,
+      "both": 37,
+      "found": 250,
+      "none": 0,
+      "wrong": 0,
+      "foundLow": 0.984
+    },
+    "captive.portal": {
+      "cases": 250,
+      "both": 17,
+      "found": 249,
       "none": 0,
       "wrong": 1,
-      "foundLow": 0.97
+      "foundLow": 0.977
+    },
+    "resolver.down": {
+      "cases": 250,
+      "both": 26,
+      "found": 250,
+      "none": 0,
+      "wrong": 0,
+      "foundLow": 0.984
+    },
+    "resolver.slow": {
+      "cases": 250,
+      "both": 152,
+      "found": 250,
+      "none": 0,
+      "wrong": 0,
+      "foundLow": 0.984
+    },
+    "clock.wrong": {
+      "cases": 250,
+      "both": 158,
+      "found": 248,
+      "none": 0,
+      "wrong": 2,
+      "foundLow": 0.971
+    },
+    "resolver.failing": {
+      "cases": 250,
+      "both": 7,
+      "found": 245,
+      "none": 0,
+      "wrong": 5,
+      "foundLow": 0.954
+    },
+    "name.missing": {
+      "cases": 250,
+      "both": 45,
+      "found": 250,
+      "none": 0,
+      "wrong": 0,
+      "foundLow": 0.984
+    },
+    "port.closed": {
+      "cases": 250,
+      "both": 50,
+      "found": 240,
+      "none": 0,
+      "wrong": 10,
+      "foundLow": 0.927
+    },
+    "host.down": {
+      "cases": 250,
+      "both": 68,
+      "found": 241,
+      "none": 0,
+      "wrong": 9,
+      "foundLow": 0.933
+    },
+    "filter.drop": {
+      "cases": 250,
+      "both": 48,
+      "found": 244,
+      "none": 0,
+      "wrong": 6,
+      "foundLow": 0.948
+    },
+    "filter.icmp": {
+      "cases": 250,
+      "both": 110,
+      "found": 250,
+      "none": 0,
+      "wrong": 0,
+      "foundLow": 0.984
+    },
+    "filter.reset": {
+      "cases": 250,
+      "both": 85,
+      "found": 250,
+      "none": 0,
+      "wrong": 0,
+      "foundLow": 0.984
+    },
+    "path.loss": {
+      "cases": 250,
+      "both": 93,
+      "found": 246,
+      "none": 0,
+      "wrong": 4,
+      "foundLow": 0.959
+    },
+    "ipv6.broken": {
+      "cases": 250,
+      "both": 106,
+      "found": 235,
+      "none": 0,
+      "wrong": 15,
+      "foundLow": 0.903
+    },
+    "tls.proxy": {
+      "cases": 250,
+      "both": 74,
+      "found": 237,
+      "none": 0,
+      "wrong": 13,
+      "foundLow": 0.913
+    },
+    "tls.cert-invalid": {
+      "cases": 250,
+      "both": 50,
+      "found": 250,
+      "none": 0,
+      "wrong": 0,
+      "foundLow": 0.984
+    },
+    "tls.mismatch": {
+      "cases": 250,
+      "both": 54,
+      "found": 250,
+      "none": 0,
+      "wrong": 0,
+      "foundLow": 0.984
+    },
+    "server.slow": {
+      "cases": 250,
+      "both": 68,
+      "found": 250,
+      "none": 0,
+      "wrong": 0,
+      "foundLow": 0.984
+    },
+    "server.error": {
+      "cases": 250,
+      "both": 69,
+      "found": 248,
+      "none": 0,
+      "wrong": 2,
+      "foundLow": 0.971
+    },
+    "proxy.error": {
+      "cases": 250,
+      "both": 43,
+      "found": 249,
+      "none": 0,
+      "wrong": 1,
+      "foundLow": 0.977
     }
   },
   "weak": [
@@ -183,24 +231,80 @@
     },
     {
       "classes": [
-        "resolver.failing",
-        "wifi.weak"
+        "host.down",
+        "tls.proxy"
       ],
       "cases": 10,
-      "missed": 8,
+      "missed": 7,
       "causes": {
-        "unknown": 8
+        "path.mtu": 7
+      }
+    },
+    {
+      "classes": [
+        "filter.drop",
+        "ipv6.broken"
+      ],
+      "cases": 10,
+      "missed": 4,
+      "causes": {
+        "host.down": 4
+      }
+    },
+    {
+      "classes": [
+        "resolver.failing",
+        "wifi.busy"
+      ],
+      "cases": 10,
+      "missed": 3,
+      "causes": {
+        "unknown": 3
+      }
+    },
+    {
+      "classes": [
+        "clock.wrong",
+        "tls.proxy"
+      ],
+      "cases": 10,
+      "missed": 2,
+      "causes": {
+        "captive.portal": 2
+      }
+    },
+    {
+      "classes": [
+        "filter.drop",
+        "tls.proxy"
+      ],
+      "cases": 10,
+      "missed": 2,
+      "causes": {
+        "path.mtu": 2
       }
     },
     {
       "classes": [
         "host.down",
-        "tls.proxy"
+        "path.loss"
       ],
       "cases": 10,
-      "missed": 6,
+      "missed": 2,
       "causes": {
-        "path.mtu": 6
+        "filter.drop": 1,
+        "unknown": 1
+      }
+    },
+    {
+      "classes": [
+        "resolver.failing",
+        "wifi.weak"
+      ],
+      "cases": 10,
+      "missed": 2,
+      "causes": {
+        "unknown": 2
       }
     },
     {
@@ -209,31 +313,9 @@
         "tls.proxy"
       ],
       "cases": 10,
-      "missed": 3,
-      "causes": {
-        "proxy.error": 3
-      }
-    },
-    {
-      "classes": [
-        "filter.icmp",
-        "path.loss"
-      ],
-      "cases": 10,
       "missed": 2,
       "causes": {
-        "ipv6.broken": 2
-      }
-    },
-    {
-      "classes": [
-        "ipv6.broken",
-        "wifi.weak"
-      ],
-      "cases": 10,
-      "missed": 2,
-      "causes": {
-        "unknown": 2
+        "proxy.error": 2
       }
     }
   ]

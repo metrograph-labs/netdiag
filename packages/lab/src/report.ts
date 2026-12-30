@@ -100,7 +100,7 @@ export function reportMarkdown(report: LabReport, gate?: LabGate, options: Repor
       for (const record of alike) {
         const set = [record.truth, ...(record.alike ?? [])];
         const names = set.map((id) => `\`${id}\``).join(", ");
-        lines.push(`- \`${record.case}\`: \`${record.truth}\` got \`${record.predicted}\`. The causes ${names} have the same facts in this world, and they are the first ${set.length} causes.`);
+        lines.push(`- \`${record.case}\`: \`${record.truth}\` got \`${record.predicted}\`. The causes ${names} have the same facts in this world, and no other cause is before the truth.`);
       }
       lines.push("");
     }

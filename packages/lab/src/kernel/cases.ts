@@ -1,3 +1,4 @@
+import { addressBytes } from "@mark1russell7/netdiag";
 import type { FaultOptions, FaultPlace, HopPlace, Lab, NetworkFault } from "@mark1russell7/harness";
 import type { Sign, SignGroup } from "../cases.ts";
 import type { LaterClass } from "../report.ts";
@@ -60,14 +61,24 @@ export interface FaultPlan {
 export interface KernelPeers {
   readonly target: string;
   readonly reference: string;
+  /** The IPv6 addresses of the two hosts, in a world with IPv6. */
+  readonly ipv6?: { readonly target: string; readonly reference: string } | undefined;
 }
 
 /** The part of a lab of the harness that the steps of a plan use. */
 export type StepLab = Pick<Lab, "fault" | "lift" | "netem" | "targetSysctl" | "offload" | "forget">;
 
-/** This function gives the zone of the resolver of a kernel world: an A record for each name, and no AAAA record. */
+/** This function gives an IPv6 address as the 32 hexadecimal digits that the DNS server of the fixtures wants. */
+function ipv6Digits(address: string): string {
+  const bytes = addressBytes(address);
+  if (bytes?.length !== 16) throw new RangeError(`${address} is not an IPv6 address.`);
+  return Buffer.from(bytes).toString("hex");
+}
+
+/** This function gives the zone of the resolver of a kernel world. Each name has an A record, and an AAAA record in a world with IPv6. */
 export function kernelZone(peers: KernelPeers): KernelZone {
-  return { [KERNEL_TARGET_NAME]: { rcode: 0, a: [peers.target] }, [KERNEL_REFERENCE_NAME]: { rcode: 0, a: [peers.reference] } };
+  const entry = (a: string, aaaa: string | undefined): KernelZone[string] => ({ rcode: 0, a: [a], ...(aaaa === undefined ? {} : { aaaa: [ipv6Digits(aaaa)] }) });
+  return { [KERNEL_TARGET_NAME]: entry(peers.target, peers.ipv6?.target), [KERNEL_REFERENCE_NAME]: entry(peers.reference, peers.ipv6?.reference) };
 }
 
 const sign = (feature: string, value: string, primary = true): Sign => ({ feature, primary, value });
@@ -147,11 +158,6 @@ export const KERNEL_CASES: readonly KernelCase[] = [
 /** The kernel classes whose correct actions have no bar. The gate shows them, and it holds only their harm. */
 export const KERNEL_OPEN_ACTIONS: readonly LaterClass[] = [
   { hypothesis: "path.loss", reason: "A loss of 20 % is near the border of 22.5 %, where the action changes from `retry` to `change-copy`. A visit of 20 echo requests cannot tell the two sides apart." },
-];
-
-/** The kernel classes of the roadmap with no case yet. The gate shows them with no bar. */
-export const KERNEL_LATER: readonly LaterClass[] = [
-  { hypothesis: "ipv6.broken", reason: "The networks of the harness have no IPv6 (PR-E)." },
 ];
 
 /**

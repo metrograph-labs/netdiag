@@ -8,6 +8,9 @@
 
 ACTION_KINDS: .#ACTION_KINDS
 ADDRESS_CLASSES: .#ADDRESS_CLASSES
+ADDRESS_OWNER_VALUES: .#ADDRESS_OWNER_VALUES
+ADDRESS_STATES: .#ADDRESS_STATES
+ADDRESS_STATE_VALUES: .#ADDRESS_STATE_VALUES
 ALIKE_EPSILON: .#ALIKE_EPSILON
 ALIKE_MARGIN: .#ALIKE_MARGIN
 type Action: .#Action
@@ -18,6 +21,8 @@ type ActionPolicy: .#ActionPolicy
 type ActionRule: .#ActionRule
 AddressClass: .#AddressClass
 AddressFamily: .#AddressFamily
+AddressState: .#AddressState
+AddressedInterface: .#AddressedInterface
 type AlikeBand: .#AlikeBand
 type AlikeMargin: .#AlikeMargin
 type Availability: .#Availability
@@ -28,6 +33,7 @@ type Bin: .#Bin
 CAPTURE_OUTCOMES: .#CAPTURE_OUTCOMES
 CAPTURE_PROTOCOLS: .#CAPTURE_PROTOCOLS
 CERT_PROBLEMS: .#CERT_PROBLEMS
+CLOCK_TIME_BINS: .#CLOCK_TIME_BINS
 CONNECT_OUTCOMES: .#CONNECT_OUTCOMES
 CYMRU_ZONES: .#CYMRU_ZONES
 type Calibration: .#Calibration
@@ -67,8 +73,10 @@ DNS_ANSWER_VALUES: .#DNS_ANSWER_VALUES
 DNS_OUTCOMES: .#DNS_OUTCOMES
 DNS_PROBE: .#DNS_PROBE
 DNS_REGISTRATION: .#DNS_REGISTRATION
+DNS_TIME_BINS: .#DNS_TIME_BINS
 DNS_TRIES: .#DNS_TRIES
 DNS_ZONE: .#DNS_ZONE
+DUPLICATE_OUTCOMES: .#DUPLICATE_OUTCOMES
 type Degree: .#Degree
 type DegreeShare: .#DegreeShare
 type DelayMetrics: .#DelayMetrics
@@ -84,6 +92,7 @@ type DnsRaw: .#DnsRaw
 type DnsService: .#DnsService
 type DnsServiceMatch: .#DnsServiceMatch
 DomainRegistration: .#DomainRegistration
+DuplicateOutcome: .#DuplicateOutcome
 ECHO_OUTCOMES: .#ECHO_OUTCOMES
 ESTIMATE_METER: .#ESTIMATE_METER
 ESTIMATE_METRICS: .#ESTIMATE_METRICS
@@ -136,9 +145,13 @@ ICMP_ECHO: .#ICMP_ECHO
 ICMP_REPLY_VALUES: .#ICMP_REPLY_VALUES
 IPV4_MIN_MTU: .#IPV4_MIN_MTU
 IPV6_MIN_MTU: .#IPV6_MIN_MTU
+IP_ADDRESS: .#IP_ADDRESS
+IP_DUPLICATE: .#IP_DUPLICATE
 IcmpEcho: .#IcmpEcho
 type InterfaceAddress: .#InterfaceAddress
 type InterfaceTable: .#InterfaceTable
+IpAddresses: .#IpAddresses
+IpDuplicate: .#IpDuplicate
 JITTER_GAIN: .#JITTER_GAIN
 KEPT_FIELDS: .#KEPT_FIELDS
 type KindScale: .#KindScale
@@ -389,6 +402,7 @@ WHOIS_PROBE_ID: .#WHOIS_PROBE_ID
 WHOIS_SERVERS: .#WHOIS_SERVERS
 WIFI_BANDS: .#WIFI_BANDS
 WIFI_CHANGE_KINDS: .#WIFI_CHANGE_KINDS
+WIFI_CHANNEL_BINS: .#WIFI_CHANNEL_BINS
 WIFI_FLOOR_DBM: .#WIFI_FLOOR_DBM
 WIFI_INTERFACES: .#WIFI_INTERFACES
 WIFI_LINK: .#WIFI_LINK
@@ -450,6 +464,7 @@ chooseByCost: .#chooseByCost
 chooseStep: .#chooseStep
 cidrContains: .#cidrContains
 cidrSet: .#cidrSet
+clockOffsetOf: .#clockOffsetOf
 compileCatalog: .#compileCatalog
 connectOutcome: .#connectOutcome
 createRunner: .#createRunner
@@ -575,6 +590,9 @@ zoneProbe: .#zoneProbe
 
 ACTION_KINDS: .#ACTION_KINDS
 ADDRESS_CLASSES: .#ADDRESS_CLASSES
+ADDRESS_OWNER_VALUES: .#ADDRESS_OWNER_VALUES
+ADDRESS_STATES: .#ADDRESS_STATES
+ADDRESS_STATE_VALUES: .#ADDRESS_STATE_VALUES
 ALIKE_EPSILON: .#ALIKE_EPSILON
 ALIKE_MARGIN: .#ALIKE_MARGIN
 type Action: .#Action
@@ -585,6 +603,8 @@ type ActionPolicy: .#ActionPolicy
 type ActionRule: .#ActionRule
 AddressClass: .#AddressClass
 AddressFamily: .#AddressFamily
+AddressState: .#AddressState
+AddressedInterface: .#AddressedInterface
 type AlikeBand: .#AlikeBand
 type AlikeMargin: .#AlikeMargin
 type Availability: .#Availability
@@ -595,6 +615,7 @@ type Bin: .#Bin
 CAPTURE_OUTCOMES: .#CAPTURE_OUTCOMES
 CAPTURE_PROTOCOLS: .#CAPTURE_PROTOCOLS
 CERT_PROBLEMS: .#CERT_PROBLEMS
+CLOCK_TIME_BINS: .#CLOCK_TIME_BINS
 CONNECT_OUTCOMES: .#CONNECT_OUTCOMES
 CYMRU_ZONES: .#CYMRU_ZONES
 type Calibration: .#Calibration
@@ -623,7 +644,9 @@ DNS_ANSWER: .#DNS_ANSWER
 DNS_ANSWER_VALUES: .#DNS_ANSWER_VALUES
 DNS_OUTCOMES: .#DNS_OUTCOMES
 DNS_REGISTRATION: .#DNS_REGISTRATION
+DNS_TIME_BINS: .#DNS_TIME_BINS
 DNS_ZONE: .#DNS_ZONE
+DUPLICATE_OUTCOMES: .#DUPLICATE_OUTCOMES
 type Degree: .#Degree
 type DegreeShare: .#DegreeShare
 type DelayMetrics: .#DelayMetrics
@@ -635,6 +658,7 @@ DnsOutcome: .#DnsOutcome
 type DnsService: .#DnsService
 type DnsServiceMatch: .#DnsServiceMatch
 DomainRegistration: .#DomainRegistration
+DuplicateOutcome: .#DuplicateOutcome
 ECHO_OUTCOMES: .#ECHO_OUTCOMES
 ESTIMATE_METRICS: .#ESTIMATE_METRICS
 ETHERNET_MTU: .#ETHERNET_MTU
@@ -678,7 +702,11 @@ ICMP_ECHO: .#ICMP_ECHO
 ICMP_REPLY_VALUES: .#ICMP_REPLY_VALUES
 IPV4_MIN_MTU: .#IPV4_MIN_MTU
 IPV6_MIN_MTU: .#IPV6_MIN_MTU
+IP_ADDRESS: .#IP_ADDRESS
+IP_DUPLICATE: .#IP_DUPLICATE
 IcmpEcho: .#IcmpEcho
+IpAddresses: .#IpAddresses
+IpDuplicate: .#IpDuplicate
 JITTER_GAIN: .#JITTER_GAIN
 type KindScale: .#KindScale
 type KindShare: .#KindShare
@@ -858,6 +886,7 @@ WHOIS_PORT: .#WHOIS_PORT
 WHOIS_SERVERS: .#WHOIS_SERVERS
 WIFI_BANDS: .#WIFI_BANDS
 WIFI_CHANGE_KINDS: .#WIFI_CHANGE_KINDS
+WIFI_CHANNEL_BINS: .#WIFI_CHANNEL_BINS
 WIFI_FLOOR_DBM: .#WIFI_FLOOR_DBM
 WIFI_INTERFACES: .#WIFI_INTERFACES
 WIFI_LINK: .#WIFI_LINK
@@ -1126,7 +1155,10 @@ layerRank: .#layerRank
 
 ## ./tools (build/tools.d.ts): names
 
+ADDRESS_TIMEOUT_MS: ./tools#ADDRESS_TIMEOUT_MS
+ARPING_WAIT_S: ./tools#ARPING_WAIT_S
 AVAILABILITY_TIMEOUT_MS: ./tools#AVAILABILITY_TIMEOUT_MS
+type AddressInput: ./tools#AddressInput
 CAPTURE_FIELDS: ./tools#CAPTURE_FIELDS
 CAPTURE_SETUP_MS: ./tools#CAPTURE_SETUP_MS
 type CaptureInput: ./tools#CaptureInput
@@ -1144,6 +1176,7 @@ DEFAULT_PING_WAIT_MS: ./tools#DEFAULT_PING_WAIT_MS
 DEFAULT_TRACE_HOPS: ./tools#DEFAULT_TRACE_HOPS
 DEFAULT_TRACE_WAIT_MS: ./tools#DEFAULT_TRACE_WAIT_MS
 DEFAULT_UDP_BITS_PER_SECOND: ./tools#DEFAULT_UDP_BITS_PER_SECOND
+type DuplicateInput: ./tools#DuplicateInput
 ECHO_HEADER_BYTES: ./tools#ECHO_HEADER_BYTES
 IPERF3_MIN_VERSION: ./tools#IPERF3_MIN_VERSION
 IPERF3_SETUP_MS: ./tools#IPERF3_SETUP_MS
@@ -1183,12 +1216,15 @@ WIFI_TOOLS: ./tools#WIFI_TOOLS
 type WifiChannel: ./tools#WifiChannel
 type WifiInput: ./tools#WifiInput
 type WifiRaw: ./tools#WifiRaw
+addressProbe: ./tools#addressProbe
+arpingCommand: ./tools#arpingCommand
 availabilityOf: ./tools#availabilityOf
 captureAvailability: ./tools#captureAvailability
 captureCommand: ./tools#captureCommand
 captureFilter: ./tools#captureFilter
 captureProbe: ./tools#captureProbe
 commandHost: ./tools#commandHost
+duplicateProbe: ./tools#duplicateProbe
 iperf3Availability: ./tools#iperf3Availability
 iperf3Command: ./tools#iperf3Command
 iperf3Probe: ./tools#iperf3Probe
@@ -1197,9 +1233,12 @@ mtrCommand: ./tools#mtrCommand
 mtrProbe: ./tools#mtrProbe
 mtuCommand: ./tools#mtuCommand
 mtuProbe: ./tools#mtuProbe
+ownAddressOf: ./tools#ownAddressOf
 pingAvailability: ./tools#pingAvailability
 pingCommand: ./tools#pingCommand
 pingProbe: ./tools#pingProbe
+readAddresses: ./tools#readAddresses
+readArping: ./tools#readArping
 readCapture: ./tools#readCapture
 readIperf3: ./tools#readIperf3
 readMtr: ./tools#readMtr
@@ -1226,6 +1265,15 @@ export declare const ADDRESS_CLASSES: readonly {
   readonly cidr: string;
   readonly class: Exclude<AddressClass, "public">;
 }[];
+
+### .#ADDRESS_OWNER_VALUES
+export declare const ADDRESS_OWNER_VALUES: Readonly<Partial<Record<DuplicateOutcome, string>>>;
+
+### .#ADDRESS_STATES
+export declare const ADDRESS_STATES: readonly ["assigned", "missing", "no-link"];
+
+### .#ADDRESS_STATE_VALUES
+export declare const ADDRESS_STATE_VALUES: Readonly<Record<AddressState, string>>;
 
 ### .#ALIKE_EPSILON
 export declare const ALIKE_EPSILON = 1e-6;
@@ -1295,6 +1343,17 @@ export type AddressClass = "unspecified" | "loopback" | "private" | "shared" | "
 ### .#AddressFamily
 export type AddressFamily = "ipv4" | "ipv6";
 
+### .#AddressState
+export type AddressState = (typeof ADDRESS_STATES)[number];
+
+### .#AddressedInterface
+export interface AddressedInterface {
+  readonly name: string;
+  readonly link: boolean;
+  readonly addresses: readonly string[];
+  readonly inside?: boolean | undefined;
+}
+
 ### .#AlikeBand
 export interface AlikeBand {
   readonly alike: number;
@@ -1355,6 +1414,9 @@ export declare const CAPTURE_PROTOCOLS: readonly ["tcp", "udp", "icmp"];
 
 ### .#CERT_PROBLEMS
 export declare const CERT_PROBLEMS: readonly ["expired", "not-yet-valid", "name", "untrusted", "revoked", "other"];
+
+### .#CLOCK_TIME_BINS
+export declare const CLOCK_TIME_BINS: readonly Bin[];
 
 ### .#CONNECT_OUTCOMES
 export declare const CONNECT_OUTCOMES: readonly ["connected", "refused", "timeout", "unreachable", "reset", "error"];
@@ -1546,11 +1608,17 @@ export declare const DNS_PROBE: Probe<DnsInput, DnsRaw>;
 ### .#DNS_REGISTRATION
 export declare const DNS_REGISTRATION: FactKind<DomainRegistration>;
 
+### .#DNS_TIME_BINS
+export declare const DNS_TIME_BINS: readonly Bin[];
+
 ### .#DNS_TRIES
 export declare const DNS_TRIES = 3;
 
 ### .#DNS_ZONE
 export declare const DNS_ZONE: FactKind<NameZone>;
+
+### .#DUPLICATE_OUTCOMES
+export declare const DUPLICATE_OUTCOMES: readonly ["none", "found", "error"];
 
 ### .#Degree
 export interface Degree {
@@ -1677,6 +1745,9 @@ export interface DomainRegistration {
   readonly status?: readonly string[] | undefined;
   readonly detail?: string | undefined;
 }
+
+### .#DuplicateOutcome
+export type DuplicateOutcome = (typeof DUPLICATE_OUTCOMES)[number];
 
 ### .#ECHO_OUTCOMES
 export declare const ECHO_OUTCOMES: readonly ["reply", "none", "unreachable", "error"];
@@ -1938,6 +2009,7 @@ interface HttpPhase {
   readonly fields: Readonly<Record<string, string>>;
   readonly bytes: number;
   readonly truncated: boolean;
+  readonly clockOffsetMs?: number | undefined;
   readonly code?: string | undefined;
 }
 
@@ -1964,6 +2036,7 @@ export interface HttpResponse {
   readonly bytes: number;
   readonly truncated: boolean;
   readonly ttfbMs?: number | undefined;
+  readonly clockOffsetMs?: number | undefined;
   readonly ms: number;
   readonly code?: string | undefined;
 }
@@ -1992,6 +2065,12 @@ export declare const IPV4_MIN_MTU = 68;
 ### .#IPV6_MIN_MTU
 export declare const IPV6_MIN_MTU = 1280;
 
+### .#IP_ADDRESS
+export declare const IP_ADDRESS: FactKind<IpAddresses>;
+
+### .#IP_DUPLICATE
+export declare const IP_DUPLICATE: FactKind<IpDuplicate>;
+
 ### .#IcmpEcho
 export interface IcmpEcho {
   readonly address: string;
@@ -2013,6 +2092,22 @@ interface InterfaceAddress {
 
 ### .#InterfaceTable
 type InterfaceTable = Readonly<Record<string, readonly InterfaceAddress[] | undefined>>;
+
+### .#IpAddresses
+export interface IpAddresses {
+  readonly state: AddressState;
+  readonly interfaces: readonly AddressedInterface[];
+  readonly gateway?: string | undefined;
+}
+
+### .#IpDuplicate
+export interface IpDuplicate {
+  readonly address: string;
+  readonly interface: string;
+  readonly outcome: DuplicateOutcome;
+  readonly mac?: string | undefined;
+  readonly detail?: string | undefined;
+}
 
 ### .#JITTER_GAIN
 export declare const JITTER_GAIN: number;
@@ -2235,6 +2330,7 @@ export interface LossStep {
   readonly tries: number;
   readonly time?: string | undefined;
   readonly late?: Distribution | undefined;
+  readonly exchanges?: number | undefined;
 }
 
 ### .#MAX_DNS_TRIES
@@ -2522,7 +2618,7 @@ export declare const PACKET_PROTOCOLS: readonly ["tcp", "udp", "other"];
 export declare const PAIR_LEVEL = .95;
 
 ### .#PARTS
-export declare const PARTS: readonly ["interface", "wifi", "gateway", "resolver", "path", "service"];
+export declare const PARTS: readonly ["computer", "interface", "wifi", "gateway", "resolver", "path", "service"];
 
 ### .#PATH_CAPTURE
 export declare const PATH_CAPTURE: FactKind<PathCapture>;
@@ -3356,6 +3452,7 @@ interface VisitOptions {
   readonly probes?: Partial<VisitProbes> | undefined;
   readonly tools?: ToolHost | undefined;
   readonly wifi?: boolean | undefined;
+  readonly addresses?: boolean | undefined;
   readonly interfaces?: (() => InterfaceTable) | undefined;
   readonly pingCount?: number | undefined;
   readonly mtrCycles?: number | undefined;
@@ -3378,6 +3475,8 @@ interface VisitOptions {
 ### .#VisitProbes
 interface VisitProbes {
   readonly link: Probe<LinkInput, LinkRaw>;
+  readonly address: Probe<AddressInput, ToolRaw>;
+  readonly duplicate: Probe<DuplicateInput, ToolRaw>;
   readonly wifi: Probe<WifiInput, WifiRaw>;
   readonly dns: Probe<DnsInput, DnsRaw>;
   readonly ping: Probe<PingInput, ToolRaw>;
@@ -3432,6 +3531,9 @@ export declare const WIFI_BANDS: readonly ["2.4", "5", "6"];
 
 ### .#WIFI_CHANGE_KINDS
 export declare const WIFI_CHANGE_KINDS: readonly ["roam", "network", "channel", "drop", "join"];
+
+### .#WIFI_CHANNEL_BINS
+export declare const WIFI_CHANNEL_BINS: readonly Bin[];
 
 ### .#WIFI_FLOOR_DBM
 export declare const WIFI_FLOOR_DBM = -120;
@@ -3562,6 +3664,8 @@ export interface WifiLink {
   readonly txMbps?: number | undefined;
   readonly rxMbps?: number | undefined;
   readonly standard?: string | undefined;
+  readonly busy?: number | undefined;
+  readonly refused?: boolean | undefined;
 }
 
 ### .#WifiSignalSummary
@@ -3719,6 +3823,12 @@ export declare function cidrContains(cidr: Cidr, address: string): boolean;
 
 ### .#cidrSet
 export declare function cidrSet(ranges: readonly Cidr[]): CidrSet;
+
+### .#clockOffsetOf
+export declare function clockOffsetOf(fields: {
+  readonly date?: string | undefined;
+  readonly age?: string | undefined;
+}, wallMs: number): number | undefined;
 
 ### .#compileCatalog
 export declare function compileCatalog(spec: CatalogSpec): Result<Catalog, string[]>;
@@ -4084,8 +4194,19 @@ export declare function zoneName(text: string): string | undefined;
 ### .#zoneProbe
 export declare function zoneProbe(resolve: ZoneResolve): Probe<ZoneInput, ZoneRaw>;
 
+### ./tools#ADDRESS_TIMEOUT_MS
+export declare const ADDRESS_TIMEOUT_MS = 5e3;
+
+### ./tools#ARPING_WAIT_S
+export declare const ARPING_WAIT_S = 3;
+
 ### ./tools#AVAILABILITY_TIMEOUT_MS
 export declare const AVAILABILITY_TIMEOUT_MS = 5e3;
+
+### ./tools#AddressInput
+export interface AddressInput {
+  readonly gateway?: string | undefined;
+}
 
 ### ./tools#CAPTURE_FIELDS
 export declare const CAPTURE_FIELDS: readonly string[];
@@ -4143,6 +4264,12 @@ export declare const DEFAULT_TRACE_WAIT_MS = 1e3;
 
 ### ./tools#DEFAULT_UDP_BITS_PER_SECOND
 export declare const DEFAULT_UDP_BITS_PER_SECOND = 1e6;
+
+### ./tools#DuplicateInput
+export interface DuplicateInput {
+  readonly address: string;
+  readonly interface: string;
+}
 
 ### ./tools#ECHO_HEADER_BYTES
 export declare const ECHO_HEADER_BYTES: Readonly<Record<AddressFamily, number>>;
@@ -4326,6 +4453,12 @@ export interface WifiRaw {
   readonly runs: readonly ToolRaw[];
 }
 
+### ./tools#addressProbe
+export declare function addressProbe(host: ToolHost): Probe<AddressInput, ToolRaw>;
+
+### ./tools#arpingCommand
+export declare function arpingCommand(input: DuplicateInput): ToolCommand;
+
 ### ./tools#availabilityOf
 export declare function availabilityOf(tool: string, output: ToolOutput, version?: RegExp): Availability;
 
@@ -4343,6 +4476,9 @@ export declare function captureProbe(host: ToolHost): Probe<CaptureInput, ToolRa
 
 ### ./tools#commandHost
 export declare function commandHost(runner: CommandRunner, platform: string): ToolHost;
+
+### ./tools#duplicateProbe
+export declare function duplicateProbe(host: ToolHost): Probe<DuplicateInput, ToolRaw>;
 
 ### ./tools#iperf3Availability
 export declare function iperf3Availability(host: ToolHost, context: ProbeContext): Promise<Availability>;
@@ -4368,6 +4504,9 @@ export declare function mtuCommand(platform: string, input: MtuInput, size: numb
 ### ./tools#mtuProbe
 export declare function mtuProbe(host: ToolHost): Probe<MtuInput, MtuRaw>;
 
+### ./tools#ownAddressOf
+export declare function ownAddressOf(addresses: IpAddresses): DuplicateInput | undefined;
+
 ### ./tools#pingAvailability
 export declare function pingAvailability(host: ToolHost, context: ProbeContext): Promise<Availability>;
 
@@ -4376,6 +4515,12 @@ export declare function pingCommand(platform: string, input: PingInput): ToolCom
 
 ### ./tools#pingProbe
 export declare function pingProbe(host: ToolHost): Probe<PingInput, ToolRaw>;
+
+### ./tools#readAddresses
+export declare function readAddresses(raw: ToolRaw, input?: AddressInput): IpAddresses;
+
+### ./tools#readArping
+export declare function readArping(raw: ToolRaw, input: DuplicateInput): IpDuplicate;
 
 ### ./tools#readCapture
 export declare function readCapture(raw: ToolRaw, input: CaptureInput): PathCapture;

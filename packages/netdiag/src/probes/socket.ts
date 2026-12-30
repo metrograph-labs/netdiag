@@ -435,7 +435,19 @@ export interface HttpPhase {
   readonly fields: Readonly<Record<string, string>>;
   readonly bytes: number;
   readonly truncated: boolean;
+  /** The clock of the server less the wall clock of this computer, in milliseconds. */
+  readonly clockOffsetMs?: number | undefined;
   readonly code?: string | undefined;
+}
+
+/**
+ * This function gives the clock of a server less the wall clock `wallMs` of this computer, in milliseconds, from the
+ * fields of a response. A cache keeps the field `date` of the server and adds its `age`. It gives `undefined` with no valid date.
+ */
+export function clockOffsetOf(fields: { readonly date?: string | undefined; readonly age?: string | undefined }, wallMs: number): number | undefined {
+  const date = Date.parse(fields.date ?? "");
+  if (Number.isNaN(date)) return undefined;
+  return date + (/^\d{1,10}$/.test(fields.age ?? "") ? Number(fields.age) * 1000 : 0) - wallMs;
 }
 
 /** The input of an HTTP exchange. */
@@ -462,6 +474,7 @@ export function exchangePhase(socket: Socket, input: ExchangeInput, w: Watch, cl
     let fields: Record<string, string> = {};
     let bytes = 0;
     let truncated = false;
+    let clockOffsetMs: number | undefined;
     const start = clock.now();
     const finish = (outcome: HttpOutcome, code?: string): void => {
       if (done) return;
@@ -479,6 +492,7 @@ export function exchangePhase(socket: Socket, input: ExchangeInput, w: Watch, cl
         fields,
         bytes,
         truncated,
+        ...(clockOffsetMs === undefined ? {} : { clockOffsetMs }),
         ...(code === undefined ? {} : { code }),
       });
       socket.destroy();
@@ -495,6 +509,7 @@ export function exchangePhase(socket: Socket, input: ExchangeInput, w: Watch, cl
       head = clock.now();
       status = res.statusCode;
       version = res.httpVersion;
+      clockOffsetMs = clockOffsetOf(res.headers, Date.now());
       fields = Object.fromEntries(
         KEPT_FIELDS.flatMap((name) => {
           const value = res.headers[name];

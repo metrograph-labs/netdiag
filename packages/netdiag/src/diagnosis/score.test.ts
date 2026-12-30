@@ -135,7 +135,7 @@ describe("scoreLab", () => {
     expect(result.error.join(" ")).toContain("dns.slow");
   });
 
-  it("counts a record with alike causes as a hit only when the truth and the alike causes are the first causes", () => {
+  it("counts a record with alike causes as a hit only when each cause before the truth is alike", () => {
     const pair = (causes: readonly string[]): LabRecord => ({
       ...record("filter.drop", causes[0]),
       causes: causes.map((id, i) => ({ id, probability: [0.48, 0.47, 0.05][i] ?? 0 })),
@@ -144,12 +144,22 @@ describe("scoreLab", () => {
     });
     const tie = pair(["host.down", "filter.drop", "filter.icmp"]);
     const first = pair(["filter.drop", "host.down", "filter.icmp"]);
-    const apart = pair(["filter.drop", "filter.icmp", "host.down"]);
-    expect([tie, first, apart].map(scoredCause)).toEqual(["filter.drop", "filter.drop", "filter.icmp"]);
+    // An alike cause with a smaller prior stands behind a cause that is not alike. The truth is still the first cause.
+    const small = pair(["filter.drop", "filter.icmp", "host.down"]);
+    const before = pair(["filter.icmp", "filter.drop", "host.down"]);
+    const between = pair(["host.down", "filter.icmp", "filter.drop"]);
+    expect([tie, first, small, before, between].map(scoredCause)).toEqual(["filter.drop", "filter.drop", "filter.drop", "filter.icmp", "filter.icmp"]);
     expect(scoredCause(record("none", "host.down"))).toBe("host.down");
-    const score = scored([tie, first, apart]);
-    expect(score.correct).toBe(2);
+    const score = scored([tie, first, small, before, between]);
+    expect(score.correct).toBe(3);
     expect(score.classes.find((scores) => scores.label === "host.down")?.predicted).toBe(0);
+  });
+
+  it("counts no hit of a fault for a diagnosis with no fault, and no hit of `none` for a diagnosis with a fault", () => {
+    const pair = (truth: string, first: string): LabRecord => ({ ...record(truth, first), alike: [first], causes: [first, truth, "host.down"].map((id, i) => ({ id, probability: [0.5, 0.4, 0.1][i] ?? 0 })) });
+    expect(scoredCause(pair("wifi.busy", "none"))).toBe("none");
+    expect(scoredCause(pair("none", "wifi.busy"))).toBe("wifi.busy");
+    expect(scoredCause(pair("wifi.busy", "wifi.weak"))).toBe("wifi.busy");
   });
 
   it("counts the predicted cause when the truth is alike to each cause, because the probes told no cause apart", () => {

@@ -46,9 +46,9 @@ describe("the detection floor of a path loss", () => {
     expect(floorText(FILE.cells.map((each) => ({ ...each.cell, floor: each.floor ?? undefined, points: each.points })))).toBe(TEXT);
   });
 
-  it("has the values of the model at each floor and at the share below it", async () => {
+  it("has the values of the model at each floor and at the share below it, or at the two largest shares of a cell with no floor", async () => {
     for (const each of FILE.cells) {
-      const at = each.points.findIndex((one) => one.share === each.floor);
+      const at = each.floor === null ? each.points.length - 1 : each.points.findIndex((one) => one.share === each.floor);
       expect(at, JSON.stringify(each.cell)).toBeGreaterThan(0);
       for (const one of each.points.slice(at - 1, at + 1)) expect(await floorPoint(each.cell, one.share), JSON.stringify(each.cell)).toEqual(one);
     }

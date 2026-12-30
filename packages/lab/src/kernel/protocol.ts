@@ -25,6 +25,13 @@ export interface AgentPlan {
    * refuses each lookup that leaves the lab. The scope grants the hosts of the lookups by name.
    */
   readonly owners: boolean;
+  /** `true` reads the Wi-Fi link of the client. Only the world with a radio has one. */
+  readonly wifi: boolean;
+  /**
+   * The path of a file with the output of `wpa_cli list_networks`. The supplicant of the harness operates in a container
+   * of its own, so the agent cannot ask it. The agent then reads this file in place of the command.
+   */
+  readonly networks?: string | undefined;
   /** The path of the PEM file of the lab root in the client container. */
   readonly root: string;
   readonly dnsTimeoutMs: number;
@@ -57,6 +64,8 @@ export function agentArgs(plan: AgentPlan): string[] {
     "--mtr",
     String(plan.mtrCycles),
     ...(plan.owners ? ["--owners"] : []),
+    ...(plan.wifi ? ["--wifi"] : []),
+    ...(plan.networks === undefined ? [] : ["--networks", plan.networks]),
     "--root",
     plan.root,
     "--dns-timeout",
@@ -93,6 +102,8 @@ export function parseAgentArgs(args: readonly string[]): AgentPlan {
       ping: { type: "string" },
       mtr: { type: "string" },
       owners: { type: "boolean" },
+      wifi: { type: "boolean" },
+      networks: { type: "string" },
       root: { type: "string" },
       "dns-timeout": { type: "string" },
       "http-timeout": { type: "string" },
@@ -111,6 +122,8 @@ export function parseAgentArgs(args: readonly string[]): AgentPlan {
     pingCount: count(values.ping, "--ping"),
     mtrCycles: count(values.mtr, "--mtr"),
     owners: values.owners === true,
+    wifi: values.wifi === true,
+    ...(values.networks === undefined ? {} : { networks: required(values.networks, "--networks") }),
     root: required(values.root, "--root"),
     dnsTimeoutMs: count(values["dns-timeout"], "--dns-timeout"),
     httpTimeoutMs: count(values["http-timeout"], "--http-timeout"),

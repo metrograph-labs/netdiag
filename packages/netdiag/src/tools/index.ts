@@ -81,6 +81,18 @@ export {
   type CaptureInput,
 } from "./capture.ts";
 export {
+  ADDRESS_TIMEOUT_MS,
+  ARPING_WAIT_S,
+  addressProbe,
+  arpingCommand,
+  duplicateProbe,
+  ownAddressOf,
+  readAddresses,
+  readArping,
+  type AddressInput,
+  type DuplicateInput,
+} from "./address.ts";
+export {
   IW_TIMEOUT_MS,
   NETSH_TIMEOUT_MS,
   SYSTEM_PROFILER_TIMEOUT_MS,

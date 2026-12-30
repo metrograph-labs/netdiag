@@ -1,0 +1,399 @@
+{
+  "runs": [
+    {
+      "run": "52705803227",
+      "commit": "9df28d7ec5e4c205fb432f361f1ae3e9605fe272",
+      "catalog": "17",
+      "classes": {
+        "none": {
+          "cases": 10,
+          "hits": 10
+        },
+        "interface.down": {
+          "cases": 5,
+          "hits": 5
+        },
+        "wifi.weak": {
+          "cases": 5,
+          "hits": 5
+        },
+        "wifi.busy": {
+          "cases": 5,
+          "hits": 5
+        },
+        "wifi.refused": {
+          "cases": 5,
+          "hits": 5
+        },
+        "dhcp.none": {
+          "cases": 5,
+          "hits": 5
+        },
+        "address.conflict": {
+          "cases": 5,
+          "hits": 5
+        },
+        "gateway.down": {
+          "cases": 5,
+          "hits": 5
+        },
+        "resolver.down": {
+          "cases": 5,
+          "hits": 5
+        },
+        "resolver.slow": {
+          "cases": 5,
+          "hits": 5
+        },
+        "clock.wrong": {
+          "cases": 10,
+          "hits": 10
+        },
+        "host.down": {
+          "cases": 5,
+          "hits": 5
+        },
+        "filter.drop": {
+          "cases": 5,
+          "hits": 5
+        },
+        "filter.icmp": {
+          "cases": 5,
+          "hits": 5
+        },
+        "filter.reset": {
+          "cases": 5,
+          "hits": 5
+        },
+        "path.loss": {
+          "cases": 5,
+          "hits": 5
+        },
+        "path.mtu": {
+          "cases": 5,
+          "hits": 5
+        },
+        "ipv6.broken": {
+          "cases": 10,
+          "hits": 10
+        }
+      }
+    },
+    {
+      "run": "52709996210",
+      "commit": "2c959734499fc4250ab462f8b9969f8c38279a07",
+      "catalog": "17",
+      "classes": {
+        "none": {
+          "cases": 10,
+          "hits": 10
+        },
+        "interface.down": {
+          "cases": 5,
+          "hits": 5
+        },
+        "wifi.weak": {
+          "cases": 5,
+          "hits": 5
+        },
+        "wifi.busy": {
+          "cases": 5,
+          "hits": 5
+        },
+        "wifi.refused": {
+          "cases": 5,
+          "hits": 5
+        },
+        "dhcp.none": {
+          "cases": 5,
+          "hits": 5
+        },
+        "address.conflict": {
+          "cases": 5,
+          "hits": 5
+        },
+        "gateway.down": {
+          "cases": 5,
+          "hits": 5
+        },
+        "resolver.down": {
+          "cases": 5,
+          "hits": 5
+        },
+        "resolver.slow": {
+          "cases": 5,
+          "hits": 5
+        },
+        "clock.wrong": {
+          "cases": 10,
+          "hits": 10
+        },
+        "host.down": {
+          "cases": 5,
+          "hits": 5
+        },
+        "filter.drop": {
+          "cases": 5,
+          "hits": 5
+        },
+        "filter.icmp": {
+          "cases": 5,
+          "hits": 5
+        },
+        "filter.reset": {
+          "cases": 5,
+          "hits": 5
+        },
+        "path.loss": {
+          "cases": 5,
+          "hits": 5
+        },
+        "path.mtu": {
+          "cases": 5,
+          "hits": 5
+        },
+        "ipv6.broken": {
+          "cases": 10,
+          "hits": 10
+        }
+      }
+    },
+    {
+      "run": "52717438945",
+      "commit": "b736b2bf30736295366b5771c05f858909080e7e",
+      "catalog": "17",
+      "classes": {
+        "none": {
+          "cases": 15,
+          "hits": 15
+        },
+        "interface.down": {
+          "cases": 5,
+          "hits": 5
+        },
+        "wifi.weak": {
+          "cases": 5,
+          "hits": 5
+        },
+        "wifi.busy": {
+          "cases": 5,
+          "hits": 5
+        },
+        "wifi.refused": {
+          "cases": 5,
+          "hits": 5
+        },
+        "dhcp.none": {
+          "cases": 5,
+          "hits": 5
+        },
+        "address.conflict": {
+          "cases": 5,
+          "hits": 5
+        },
+        "gateway.down": {
+          "cases": 5,
+          "hits": 5
+        },
+        "resolver.down": {
+          "cases": 5,
+          "hits": 5
+        },
+        "resolver.slow": {
+          "cases": 5,
+          "hits": 5
+        },
+        "clock.wrong": {
+          "cases": 10,
+          "hits": 10
+        },
+        "host.down": {
+          "cases": 5,
+          "hits": 5
+        },
+        "filter.drop": {
+          "cases": 5,
+          "hits": 5
+        },
+        "filter.icmp": {
+          "cases": 5,
+          "hits": 5
+        },
+        "filter.reset": {
+          "cases": 5,
+          "hits": 5
+        },
+        "path.loss": {
+          "cases": 5,
+          "hits": 5
+        },
+        "path.mtu": {
+          "cases": 5,
+          "hits": 5
+        },
+        "ipv6.broken": {
+          "cases": 10,
+          "hits": 10
+        }
+      }
+    },
+    {
+      "run": "52723720214",
+      "commit": "ee00770399b1ea5deef5e23491873422fbfaa0fa",
+      "catalog": "17",
+      "classes": {
+        "none": {
+          "cases": 15,
+          "hits": 15
+        },
+        "interface.down": {
+          "cases": 5,
+          "hits": 5
+        },
+        "wifi.weak": {
+          "cases": 5,
+          "hits": 5
+        },
+        "wifi.busy": {
+          "cases": 5,
+          "hits": 5
+        },
+        "wifi.refused": {
+          "cases": 5,
+          "hits": 5
+        },
+        "dhcp.none": {
+          "cases": 5,
+          "hits": 5
+        },
+        "address.conflict": {
+          "cases": 5,
+          "hits": 5
+        },
+        "gateway.down": {
+          "cases": 5,
+          "hits": 5
+        },
+        "resolver.down": {
+          "cases": 5,
+          "hits": 5
+        },
+        "resolver.slow": {
+          "cases": 5,
+          "hits": 5
+        },
+        "clock.wrong": {
+          "cases": 10,
+          "hits": 10
+        },
+        "host.down": {
+          "cases": 5,
+          "hits": 5
+        },
+        "filter.drop": {
+          "cases": 5,
+          "hits": 5
+        },
+        "filter.icmp": {
+          "cases": 5,
+          "hits": 5
+        },
+        "filter.reset": {
+          "cases": 5,
+          "hits": 5
+        },
+        "path.loss": {
+          "cases": 5,
+          "hits": 5
+        },
+        "path.mtu": {
+          "cases": 5,
+          "hits": 5
+        },
+        "ipv6.broken": {
+          "cases": 10,
+          "hits": 10
+        }
+      }
+    },
+    {
+      "run": "52728508787",
+      "commit": "afb94ad48bbdfbe859b6a6de22eb2a71e9e4e9e6",
+      "catalog": "17",
+      "classes": {
+        "none": {
+          "cases": 15,
+          "hits": 15
+        },
+        "interface.down": {
+          "cases": 5,
+          "hits": 5
+        },
+        "wifi.weak": {
+          "cases": 5,
+          "hits": 5
+        },
+        "wifi.busy": {
+          "cases": 5,
+          "hits": 5
+        },
+        "wifi.refused": {
+          "cases": 5,
+          "hits": 5
+        },
+        "dhcp.none": {
+          "cases": 5,
+          "hits": 5
+        },
+        "address.conflict": {
+          "cases": 5,
+          "hits": 5
+        },
+        "gateway.down": {
+          "cases": 5,
+          "hits": 5
+        },
+        "resolver.down": {
+          "cases": 5,
+          "hits": 5
+        },
+        "resolver.slow": {
+          "cases": 5,
+          "hits": 5
+        },
+        "clock.wrong": {
+          "cases": 10,
+          "hits": 10
+        },
+        "host.down": {
+          "cases": 5,
+          "hits": 5
+        },
+        "filter.drop": {
+          "cases": 5,
+          "hits": 5
+        },
+        "filter.icmp": {
+          "cases": 5,
+          "hits": 5
+        },
+        "filter.reset": {
+          "cases": 5,
+          "hits": 5
+        },
+        "path.loss": {
+          "cases": 5,
+          "hits": 5
+        },
+        "path.mtu": {
+          "cases": 5,
+          "hits": 5
+        },
+        "ipv6.broken": {
+          "cases": 10,
+          "hits": 10
+        }
+      }
+    }
+  ]
+}

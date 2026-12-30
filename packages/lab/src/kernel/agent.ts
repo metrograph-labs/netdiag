@@ -20,6 +20,14 @@ export const refuseRdap: RdapGet = (request) => Promise.reject(new Error(`The ke
 /** The TXT port of the agent. It refuses each query, so no lookup of an origin leaves the lab. */
 export const refuseTxt: TxtResolve = () => Promise.resolve({ outcome: "refused", records: [] });
 
+/**
+ * This function gives a tool host that reads the output of `wpa_cli` from a file, with the program `cat`. Each other
+ * command goes to the host. A file that is not there gives a command that fails, as a computer with no `wpa_cli` does.
+ */
+export function networksHost(host: ToolHost, path: string): ToolHost {
+  return { platform: host.platform, run: (command, args, options) => (command === "wpa_cli" ? host.run("cat", [path], options) : host.run(command, args, options)) };
+}
+
 /** The parts of the agent that a test replaces. */
 export interface AgentDeps {
   readonly tools: ToolHost;
@@ -41,9 +49,8 @@ export async function startAgent(args: readonly string[], deps: AgentDeps): Prom
     const root = await readFile(plan.root, "utf8");
     const steps = visitTarget(visitInputOf(plan), {
       clock,
-      tools: deps.tools,
-      // The networks of the lab have no Wi-Fi.
-      wifi: false,
+      tools: plan.networks === undefined ? deps.tools : networksHost(deps.tools, plan.networks),
+      wifi: plan.wifi,
       pingCount: plan.pingCount,
       mtrCycles: plan.mtrCycles,
       // The lookups of a plan with owners give the outcome `special` for each hop of the lab. No lookup can leave the lab.

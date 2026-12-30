@@ -27,9 +27,9 @@ const ENTRY: AtlasEntry = {
 };
 
 describe("FAULT_ATLAS", () => {
-  it("has 30 to 50 entries with unique ids, and no id of a hypothesis of the catalog", () => {
+  it("has 30 to 60 entries with unique ids, and no id of a hypothesis of the catalog", () => {
     expect(FAULT_ATLAS.length).toBeGreaterThanOrEqual(30);
-    expect(FAULT_ATLAS.length).toBeLessThanOrEqual(50);
+    expect(FAULT_ATLAS.length).toBeLessThanOrEqual(60);
     const ids = FAULT_ATLAS.map((entry) => entry.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) expect(HYPOTHESES.has(id), id).toBe(false);
@@ -90,35 +90,31 @@ describe("the coverage of the atlas", () => {
   });
 
   it("gives the gap counts of today", () => {
-    expect(ATLAS.total).toEqual({ entries: 50, covered: 24, noBar: 0, noCase: 0, noClass: 26 });
+    expect(ATLAS.total).toEqual({ entries: 52, covered: 30, noBar: 0, noCase: 0, noClass: 22 });
     expect(ATLAS.layers).toEqual([
       { layer: "link", entries: 2, covered: 1, noBar: 0, noCase: 0, noClass: 1 },
-      { layer: "wifi", entries: 3, covered: 1, noBar: 0, noCase: 0, noClass: 2 },
-      { layer: "ip", entries: 6, covered: 3, noBar: 0, noCase: 0, noClass: 3 },
+      { layer: "wifi", entries: 4, covered: 3, noBar: 0, noCase: 0, noClass: 1 },
+      { layer: "ip", entries: 6, covered: 5, noBar: 0, noCase: 0, noClass: 1 },
       { layer: "route", entries: 5, covered: 1, noBar: 0, noCase: 0, noClass: 4 },
       { layer: "path", entries: 9, covered: 3, noBar: 0, noCase: 0, noClass: 6 },
-      { layer: "dns", entries: 9, covered: 3, noBar: 0, noCase: 0, noClass: 6 },
+      { layer: "dns", entries: 10, covered: 4, noBar: 0, noCase: 0, noClass: 6 },
       { layer: "tcp", entries: 5, covered: 3, noBar: 0, noCase: 0, noClass: 2 },
-      { layer: "tls", entries: 6, covered: 5, noBar: 0, noCase: 0, noClass: 1 },
+      { layer: "tls", entries: 6, covered: 6, noBar: 0, noCase: 0, noClass: 0 },
       { layer: "http", entries: 5, covered: 4, noBar: 0, noCase: 0, noClass: 1 },
     ]);
     expect(ATLAS.worlds).toEqual([
       { world: "loopback", entries: 14, covered: 13, noBar: 0, noCase: 0, noClass: 1 },
-      { world: "kernel", entries: 10, covered: 7, noBar: 0, noCase: 0, noClass: 3 },
-      { world: "containerlab", entries: 19, covered: 2, noBar: 0, noCase: 0, noClass: 17 },
-      { world: "vm", entries: 7, covered: 2, noBar: 0, noCase: 0, noClass: 5 },
+      { world: "kernel", entries: 19, covered: 16, noBar: 0, noCase: 0, noClass: 3 },
+      { world: "containerlab", entries: 16, covered: 1, noBar: 0, noCase: 0, noClass: 15 },
+      { world: "vm", entries: 3, covered: 0, noBar: 0, noCase: 0, noClass: 3 },
     ]);
   });
 
   it("gives the gaps of the labs: no entry of a class with no case, and no entry with no bar", () => {
     expect(ATLAS.rows.filter((row) => row.state === "no-case")).toEqual([]);
     expect(ATLAS.rows.filter((row) => row.state === "no-bar")).toEqual([]);
-    expect(E1_ATLAS.rows.filter((row) => row.state === "no-case").map((row) => [row.id, row.hypothesis])).toEqual([
-      ["link.no-carrier", "interface.down"],
-      ["wifi.weak-signal", "wifi.weak"],
-      ["ip.ipv6-no-route", "ipv6.broken"],
-      ["path.ipv6-too-big-filtered", "path.mtu"],
-    ]);
+    // The path faults of the kernel lab have IPv4 only.
+    expect(E1_ATLAS.rows.filter((row) => row.state === "no-case").map((row) => [row.id, row.hypothesis])).toEqual([["path.ipv6-too-big-filtered", "path.mtu"]]);
   });
 
   it("counts an entry with IPv6 only in a world with IPv6, while its class is covered in IPv4", () => {
@@ -130,7 +126,7 @@ describe("the coverage of the atlas", () => {
   });
 
   it("gives the classes that the atlas proposes, with their entries", () => {
-    expect(ATLAS.proposals).toHaveLength(25);
+    expect(ATLAS.proposals).toHaveLength(21);
     expect(ATLAS.proposals.find((each) => each.proposal === "dnssec.bogus")).toEqual({
       proposal: "dnssec.bogus",
       layer: "dns",
@@ -188,18 +184,18 @@ describe("atlasMarkdown", () => {
 
   it("gives a row for each layer and each world, with a line of the totals", () => {
     expect(lines).toContain("| `link` | 2 | 1 | 0 | 0 | 1 |");
-    expect(lines).toContain("| All | 50 | 24 | 0 | 0 | 26 |");
-    expect(lines).toContain("| containerlab | 19 | 2 | 0 | 0 | 17 |");
+    expect(lines).toContain("| All | 52 | 30 | 0 | 0 | 22 |");
+    expect(lines).toContain("| containerlab | 16 | 1 | 0 | 0 | 15 |");
     const table = lines.filter((line) => line.startsWith("|"));
     for (const line of table) expect(line.split("|").length - 2, line).toBe(6);
     expect(table).toHaveLength(2 + LAYERS.length + 1 + 2 + ATLAS_WORLDS.length);
   });
 
   it("names the gaps of the bars and the classes that the atlas proposes", () => {
-    expect(lines).toContain("- The atlas has 50 entries. 24 name a class of the catalog, and 26 have no class.");
+    expect(lines).toContain("- The atlas has 52 entries. 30 name a class of the catalog, and 22 have no class.");
     expect(lines.find((line) => line.startsWith("- The gaps of the labs"))).toBeUndefined();
     expect(lines.find((line) => line.startsWith("- The gaps of the bars"))).toBeUndefined();
-    expect(lines).toContain("- The gaps of the catalog. The atlas proposes 25 classes:");
+    expect(lines).toContain("- The gaps of the catalog. The atlas proposes 21 classes:");
     expect(lines).toContain("  - `dnssec.bogus` (`dns`, containerlab): `dns.dnssec-bogus`, `dns.dnssec-expired`.");
   });
 });

@@ -391,8 +391,12 @@ describe("the probe wifi.link", () => {
       "iw dev",
       "iw dev wlan0 link",
       "iw dev wlan0 survey dump",
+      "iw dev wlan0 scan dump",
+      "wpa_cli -i wlan0 list_networks",
       "iw dev wlan1 link",
       "iw dev wlan1 survey dump",
+      "iw dev wlan1 scan dump",
+      "wpa_cli -i wlan1 list_networks",
     ]);
     expect(host.calls.every((call) => call.options.env?.["LC_ALL"] === "C")).toBe(true);
   });
@@ -408,7 +412,34 @@ describe("the probe wifi.link", () => {
     expect(outcome).toMatchObject({ status: "done" });
     // The probe read one interface, so it gives no list of the interfaces.
     expect(outcome.status === "done" && outcome.facts.map((fact) => [fact.kind, (fact.value as WifiLink).interface])).toEqual([["wifi.link", "wlan1"]]);
-    expect(host.calls.map((call) => call.args.join(" "))).toEqual(["--version", "dev", "dev wlan1 link", "dev wlan1 survey dump"]);
+    expect(host.calls.map((call) => call.args.join(" "))).toEqual(["--version", "dev", "dev wlan1 link", "dev wlan1 survey dump", "dev wlan1 scan dump", "-i wlan1 list_networks"]);
+  });
+
+  it("reads the use of the channel of its own access point, and a refusal of the supplicant", async () => {
+    const heard = [
+      "BSS 02:00:00:00:00:bb(on wlan0)\n\tSSID: other\n\tBSS Load:\n\t\t * station count: 1\n\t\t * channel utilisation: 26/255\n",
+      "BSS 00:11:22:33:44:55(on wlan0) -- associated\n\tSSID: lab\n\tBSS Load:\n\t\t * station count: 9\n\t\t * channel utilisation: 230/255\n",
+    ].join("");
+    const read = async (link: string, scan: string, networks: FakeRule[1]): Promise<WifiLink> => {
+      const host = fakeToolHost<ToolRunOptions>("linux", [
+        [(args) => args[0] === "--version", ok("iw version 6.9\n")],
+        [(args) => args.length === 1, ok(IW_DEV)],
+        [(args) => args[2] === "link", ok(link)],
+        [(args) => args[2] === "scan", ok(scan)],
+        [(_args, command) => command === "wpa_cli", networks],
+      ]);
+      const outcome = await createRunner({ scope: scope.value, clock: fakeClock() }).run(wifiProbe(host), { interface: "wlan0" });
+      if (outcome.status !== "done") throw new Error(JSON.stringify(outcome));
+      return (outcome.facts[0] as Fact<WifiLink>).value;
+    };
+    const table = (flags: string): FakeRule[1] => ok(`network id / ssid / bssid / flags\n0\tlab\tany\t${flags}\n`);
+    const joined = "Connected to 00:11:22:33:44:55 (on wlan0)\n\tSSID: lab\n\tfreq: 2412\n\tsignal: -50 dBm\n";
+    expect(await read(joined, heard, table("[CURRENT]"))).toMatchObject({ state: "connected", busy: 230 / 255, refused: false });
+    expect(await read("Not connected.\n", heard, table("[TEMP-DISABLED]"))).toEqual({ interface: "wlan0", state: "disconnected", refused: true });
+    // An access point that does not tell its load gives no use. A supplicant that does not answer gives no refusal.
+    const plain = await read(joined, heard.replaceAll(/channel utilisation.*/g, ""), { exitCode: 255, stdout: "Failed to connect to non-global ctrl_ifname: wlan0\n", stderr: "" });
+    expect(plain.busy).toBeUndefined();
+    expect(plain.refused).toBeUndefined();
   });
 
   it("runs one command on Windows and on macOS", async () => {

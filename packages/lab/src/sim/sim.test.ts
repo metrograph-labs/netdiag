@@ -4,7 +4,7 @@ import { isGoodCheck } from "@mark1russell7/netdiag-cli";
 import { random } from "@mark1russell7/rigor-generators";
 import { reliabilityTest } from "@mark1russell7/rigor-statistics";
 import { describe, expect, it } from "vitest";
-import { fault, faults, faultsOf, faultValues, GRAMMAR_ENGINE, NO_FAULT, OPTION_DEGREES, termClasses, termNeeds, type FaultTerm } from "../grammar.ts";
+import { degreeExample, fault, faults, faultsOf, faultValues, GRAMMAR_ENGINE, NO_FAULT, OPTION_DEGREES, termClasses, termNeeds, type FaultTerm } from "../grammar.ts";
 import { REFERENCE_NAME, TARGET_NAME } from "../cases.ts";
 import { DNS_TIMEOUT_MS, evidenceOfLabel, readVisit, type Visit } from "../run.ts";
 import { BARS_FOLDER } from "../worlds.ts";
@@ -18,6 +18,9 @@ import { concentrationCatalog, concentrationRecord, concentrationsSource, repeat
 import {
   actionCalibration,
   actionLimits,
+  classesWithNoLimit,
+  firstLimitsSummary,
+  withNewLimits,
   actionRates,
   actionsText,
   barsText,
@@ -116,10 +119,10 @@ describe("the visits of the simulated world", () => {
   it("show the degree of each fault with a degree: it is the most probable degree of its hypothesis", async () => {
     for (const entry of OPTION_DEGREES) {
       for (const place of entry.when?.["place"] ?? [undefined]) {
-        const kind = entry.when?.["kind"]?.[0];
-        const labCase = simCase(fault(entry.option, { ...(place === undefined ? {} : { place }), ...(kind === undefined ? {} : { kind }) }));
+        const params = { ...degreeExample(entry), ...(place === undefined ? {} : { place }) };
+        const labCase = simCase(fault(entry.option, params), entry.option.startsWith("wifi/") ? "wifi" : undefined);
         const visit = await visitSim(labCase);
-        const name = `${entry.option} at ${String(place)} ${String(kind)}`;
+        const name = `${entry.option} ${JSON.stringify(params)}`;
         if (visit.status !== "visited") throw new Error(`The case ${name} has no visit.`);
         const variant = caseVariant(labCase);
         expect(variant?.degree, name).toBe(entry.degree);
@@ -177,7 +180,7 @@ describe("the plan of the simulated world", () => {
   it("has the cases of each class of the catalog that a fault gives, and of none", () => {
     expect(SIM_CLASSES).toContain(NO_FAULT);
     expect(SIM_CLASSES).not.toContain("unknown");
-    expect(SIM_CLASSES).toHaveLength(22);
+    expect(SIM_CLASSES).toHaveLength(28);
     expect(plan).toHaveLength(SIM_CLASSES.length * CASES_PER_CLASS);
     expect(new Set(plan.map((each) => each.id)).size).toBe(plan.length);
   });
@@ -267,7 +270,8 @@ describe("the bars of the simulated world", () => {
     expect(fit.problems).toEqual([]);
     expect(policyText(fit)).toBe(readFileSync(new URL("policy.json", BARS_FOLDER), "utf8"));
     expect(STANDARD_POLICY).toEqual(fit.policy);
-  }, 600_000);
+    // The CI run 52723720214 took 617 s. On main, the coverage job took 1.45 times the time of the checks job, thus 895 s.
+  }, 1_200_000);
 
   it("are in bars/sim.json. To change them, start pnpm --filter @netdiag/lab sim --write, and tell the reason", async () => {
     const runs = await simRuns();
@@ -459,6 +463,23 @@ describe("the limits of the actions", () => {
       "The class a has the correct low end 0.59, under its limit 0.6.",
       "The class b has no limit of the correct low end in bars/action-limits.json.",
     ]);
+  });
+
+  it("give a new class its first limit, and change no limit of the other classes", () => {
+    const limits = actionLimits("test", [[1], [2]], [{ b: rate(0.7, 0.02) }, { b: rate(0.65, 0.03) }], [calibration(0.01, 0.002), calibration(0.015, 0.003)]);
+    expect(classesWithNoLimit({ a: rate(1, 0), b: rate(1, 0) }, limits)).toEqual(["a"]);
+    const later = withNewLimits(limits, [{ a: rate(0.9, 0.01), b: rate(0.1, 0.9) }, { a: rate(0.8, 0.02), b: rate(0.1, 0.9) }]);
+    expect(later).toEqual({ ...limits, lows: { a: [0.9, 0.8], b: [0.7, 0.65] }, highs: { a: [0.01, 0.02], b: [0.02, 0.03] }, limits: { a: 0.7, b: 0.6 } });
+    expect(Object.keys(later.limits)).toEqual(["a", "b"]);
+    expect(classesWithNoLimit({ a: rate(1, 0), b: rate(1, 0) }, later)).toEqual([]);
+    expect(firstLimitsSummary(later, ["a"])).toContain("- `a` has its first limit of the correct low end: 0.7.");
+    expect(firstLimitsSummary(later, [])).toBe("");
+  });
+
+  it("visit the same cases of a class when a run has only that class", async () => {
+    const some = await simRuns([1], undefined, undefined, new Set(["dhcp.none"]));
+    expect(some.outcomes.map((each) => each.case.id)).toEqual(simCases(1).filter((each) => each.truth === "dhcp.none").map((each) => each.id));
+    expect(some.outcomes.map((each) => each.predicted)).toEqual(some.outcomes.map(() => "dhcp.none"));
   });
 
   it("hold the false actions of the healthy cell of each rotation, and the harm of the rotated cases", () => {

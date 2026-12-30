@@ -157,7 +157,7 @@ export function checkPolicy(policy: ActionPolicy): string[] {
 }
 
 /** The parts of a fault that leave the copy of the target healthy: the host and its local network. */
-const HOST_PARTS: ReadonlySet<string> = new Set(["interface", "wifi", "gateway", "resolver"]);
+const HOST_PARTS: ReadonlySet<string> = new Set(["interface", "wifi", "gateway", "resolver", "computer"]);
 
 /**
  * This function gives the kinds of action that are harmful for the variants of a rule, when the rule names none.
@@ -209,9 +209,22 @@ export const STANDARD_ACTIONS: readonly ActionRule[] = [
   { cause: "wifi.weak", degrees: SMALL_LOSS, action: { kind: "retry" }, why: "A small loss stops few calls. A second try usually succeeds." },
   { cause: "wifi.weak", degrees: MEDIUM_LOSS, action: { kind: "back-off", leastMs: SECOND }, why: "A large loss stops many calls. Fewer tries keep the load of the weak link low." },
   { cause: "wifi.weak", degrees: LARGE_LOSS, action: { kind: "wait-network", on: "network" }, why: "Almost each packet is lost. Each call fails until the link is better." },
+  { cause: "wifi.weak", degrees: ["steady"], action: { kind: "none" }, why: "The weak link loses no packet. The usual backoff applies." },
+  { cause: "wifi.busy", degrees: ["steady"], action: { kind: "none" }, why: "The busy channel loses no packet. The usual backoff applies." },
+  { cause: "wifi.busy", degrees: SMALL_LOSS, action: { kind: "retry" }, why: "A small loss stops few calls. A second try usually succeeds." },
+  { cause: "wifi.busy", degrees: MEDIUM_LOSS, action: { kind: "back-off", leastMs: SECOND }, why: "The channel has too much load. Fewer tries keep its load low." },
+  { cause: "wifi.busy", degrees: LARGE_LOSS, action: { kind: "wait-network", on: "network" }, why: "Almost each packet is lost. Each call fails until the channel has less load." },
+  { cause: "wifi.refused", degrees: ["only-link"], action: { kind: "wait-network", on: "network" }, why: "The host has no other link. Each call fails until it joins a network." },
+  { cause: "wifi.refused", degrees: ["other-link"], action: { kind: "none" }, why: "A different link of the host operates. The usual backoff applies." },
+  { cause: "dhcp.none", action: { kind: "wait-network", on: "network" }, why: "The host has no address. Each call fails until a DHCP server gives it one." },
+  { cause: "address.conflict", degrees: ["lost"], action: { kind: "wait-network", on: "network" }, why: "A second host gets the answers. Each call fails until one of the two hosts has a different address." },
+  { cause: "address.conflict", degrees: ["answered"], action: { kind: "retry" }, why: "The host gets its answers at this time. A second try usually succeeds." },
   { cause: "gateway.down", action: { kind: "wait-network", on: "network" }, why: "The router does not forward packets. Each call past the router fails until it operates again." },
   { cause: "captive.portal", action: { kind: "wait-network", on: "network" }, why: "The network holds each connection until a person accepts its terms. A probe sees the end of the portal." },
   { cause: "resolver.down", action: { kind: "wait-network", on: "resolver" }, why: "The resolver does not answer. Each name fails until the resolver operates again." },
+  { cause: "resolver.slow", action: { kind: "back-off", leastMs: SECOND }, why: "The resolver has too much load, or its own resolver is slow. Fewer tries keep its load low." },
+  { cause: "clock.wrong", degrees: ["in-dates"], action: { kind: "none" }, why: "The network operates, and each certificate is in its dates. The usual backoff applies." },
+  { cause: "clock.wrong", degrees: ["out-of-dates"], action: { kind: "stop", forMs: 5 * MINUTE }, why: "Each certificate is out of its dates on this clock. Each call fails until the clock is correct." },
   { cause: "resolver.failing", action: { kind: "back-off", leastMs: 2 * SECOND }, why: "The resolver gives errors for some names. A later try can succeed when the resolver recovers." },
   { cause: "name.missing", action: { kind: "stop", forMs: 5 * MINUTE }, why: "The name has no DNS record. Resolvers keep that answer for some minutes. Only a change of the zone repairs it." },
   { cause: "port.closed", action: { kind: "change-copy" }, why: "No program listens on the port of this copy. A different copy can listen." },

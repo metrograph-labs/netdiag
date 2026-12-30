@@ -9,9 +9,10 @@ import { fault, faults, type FaultTerm } from "./grammar.ts";
  * A world that can make a fault for a case.
  *
  * - `loopback`: the loopback lab of today, with fake servers on 127.0.0.0/8.
- * - `kernel`: the kernel lab of today, with Docker networks of the harness and faults of `iptables` and `tc`.
- * - `containerlab`: routers, VLAN switches, the NAT and the DHCP server of a home router, and BGP between two providers.
- * - `vm`: virtual machines with a kernel each: Wi-Fi with `mac80211_hwsim`, a link that goes down, IPv6 router adverts.
+ * - `kernel`: the kernel lab of today, with Docker networks of the harness and faults of `iptables` and `tc`. Its host
+ *   cases have IPv6, a DHCP server, a false clock, a link that goes down, and Wi-Fi with `mac80211_hwsim`.
+ * - `containerlab`: routers, VLAN switches, the NAT of a home router, and BGP between two providers.
+ * - `vm`: virtual machines with a kernel each.
  */
 export type AtlasWorld = "loopback" | "kernel" | "containerlab" | "vm";
 
@@ -103,7 +104,7 @@ const SLACK_DNSSEC: ReportSource = {
 };
 
 /**
- * The fault atlas: 49 faults of real networks, with their sources. An entry with a class shows where the catalog
+ * The fault atlas: 52 faults of real networks, with their sources. An entry with a class shows where the catalog
  * names the fault. An entry with no class is a gap of the catalog, and it proposes a class.
  */
 export const FAULT_ATLAS: readonly AtlasEntry[] = [
@@ -115,7 +116,7 @@ export const FAULT_ATLAS: readonly AtlasEntry[] = [
     hypothesis: "interface.down",
     term: fault("link/down", { place: "link" }),
     signs: ["The interface has no link (`link.state` down).", "Each probe past the interface fails at once."],
-    world: "vm",
+    world: "kernel",
     sources: [
       { rfc: 2863, section: "3.1.13", title: RFC_2863 },
       { rfc: 2863, section: "3.1.15", title: RFC_2863 },
@@ -145,7 +146,7 @@ export const FAULT_ATLAS: readonly AtlasEntry[] = [
     hypothesis: "wifi.weak",
     term: fault("wifi/loss", { place: "link", kind: "all", signal: "weak" }),
     signs: ["The signal is below -75 dBm (`wifi.signal` weak).", "The loss to the gateway is some or high, and TCP is slow."],
-    world: "vm",
+    world: "kernel",
     sources: [
       { rfc: 3819, section: "8.5.3", title: RFC_3819 },
       { rfc: 3155, section: "2", title: RFC_3155 },
@@ -155,12 +156,21 @@ export const FAULT_ATLAS: readonly AtlasEntry[] = [
     id: "wifi.interference",
     summary: "Other radios on the same channel interfere, so the link loses frames while the signal is strong.",
     layer: "wifi",
-    hypothesis: null,
-    proposal: "wifi.busy",
+    hypothesis: "wifi.busy",
     term: fault("wifi/loss", { place: "link", kind: "all", signal: "strong" }),
     signs: ["The signal is strong, and the loss to the gateway is some or high.", "The time to the gateway changes much from one ping to the next."],
-    world: "vm",
+    world: "kernel",
     sources: [{ rfc: 3819, section: "8.5.3", title: RFC_3819 }],
+  },
+  {
+    id: "wifi.sign-in-refused",
+    summary: "The access point refuses the sign-in of the client, for example for a wrong password.",
+    layer: "wifi",
+    hypothesis: "wifi.refused",
+    term: fault("wifi/refuse", { place: "lan" }),
+    signs: ["The Wi-Fi interface has no link, and the access point is in reach.", "The supplicant marks the network as refused (`wifi.join` refused)."],
+    world: "kernel",
+    sources: [{ rfc: 3748, section: "2", title: "Extensible Authentication Protocol (EAP)" }],
   },
   {
     id: "wifi.multicast-loss",
@@ -182,14 +192,13 @@ export const FAULT_ATLAS: readonly AtlasEntry[] = [
     id: "ip.dhcp-no-lease",
     summary: "No DHCP server answers, so the interface gets no IPv4 address from a server.",
     layer: "ip",
-    hypothesis: null,
-    proposal: "dhcp.none",
+    hypothesis: "dhcp.none",
     term: fault("ip/down", { place: "gateway" }),
     signs: [
       "The link is up, and the interface has no IPv4 address, or only a link-local address of 169.254.0.0/16.",
       "The client sends DHCPDISCOVER again, with a longer wait each time.",
     ],
-    world: "containerlab",
+    world: "kernel",
     sources: [
       { rfc: 2131, section: "3.1", title: RFC_2131 },
       { rfc: 2131, section: "4.1", title: RFC_2131 },
@@ -211,11 +220,10 @@ export const FAULT_ATLAS: readonly AtlasEntry[] = [
     id: "ip.address-conflict",
     summary: "Two hosts on the link have the same IPv4 address.",
     layer: "ip",
-    hypothesis: null,
-    proposal: "address.conflict",
+    hypothesis: "address.conflict",
     term: fault("ip/duplicate", { place: "lan" }),
     signs: ["An ARP packet for the address of the interface comes from a different hardware address.", "Connections stop or reset at random."],
-    world: "containerlab",
+    world: "kernel",
     sources: [
       { rfc: 5227, section: "2.4", title: "IPv4 Address Conflict Detection" },
       { rfc: 5227, section: "4", title: "IPv4 Address Conflict Detection" },
@@ -229,7 +237,7 @@ export const FAULT_ATLAS: readonly AtlasEntry[] = [
     hypothesis: "ipv6.broken",
     term: fault("ip/missing", { place: "provider" }),
     signs: ["IPv4 connects, and IPv6 does not (`ip.family` ipv4-only).", "A client that tries IPv6 first waits many seconds before it uses IPv4."],
-    world: "containerlab",
+    world: "kernel",
     sources: [
       { rfc: 6555, section: "3", title: "Happy Eyeballs: Success with Dual-Stack Hosts" },
       { rfc: 6555, section: "3.2", title: "Happy Eyeballs: Success with Dual-Stack Hosts" },
@@ -474,6 +482,19 @@ export const FAULT_ATLAS: readonly AtlasEntry[] = [
     ],
   },
   {
+    id: "dns.resolver-slow",
+    summary: "The resolver is slow, for example because an authoritative server does not answer it, so each lookup waits.",
+    layer: "dns",
+    hypothesis: "resolver.slow",
+    term: fault("dns/delay", { place: "resolver" }),
+    signs: ["The answer of the resolver comes late (`dns.time` long).", "A connect to an address with no name keeps its time."],
+    world: "kernel",
+    sources: [
+      { rfc: 8767, section: "5", title: "Serving Stale Data to Improve DNS Resiliency" },
+      { rfc: 8767, section: "6", title: "Serving Stale Data to Improve DNS Resiliency" },
+    ],
+  },
+  {
     id: "dns.no-such-name",
     summary: "The name does not exist, for example after a typing error or a deleted record.",
     layer: "dns",
@@ -696,11 +717,10 @@ export const FAULT_ATLAS: readonly AtlasEntry[] = [
     id: "tls.wrong-clock",
     summary: "The clock of the client is wrong, so valid certificates seem not yet valid or expired.",
     layer: "tls",
-    hypothesis: null,
-    proposal: "clock.wrong",
+    hypothesis: "clock.wrong",
     term: fault("tls/skew", { place: "host" }),
     signs: ["The handshake fails with a certificate error for each server.", "The time of the client is far from the time in the Date header of a server."],
-    world: "vm",
+    world: "kernel",
     sources: [{ rfc: 5280, section: "6.1.3", title: RFC_5280 }],
   },
 

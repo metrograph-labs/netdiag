@@ -1,8 +1,8 @@
 import { STANDARD_CATALOG } from "@mark1russell7/netdiag";
 import { random } from "@mark1russell7/rigor-generators";
 import { enumerateSpace, type SpaceParam, type StageOption, type StrategySpace } from "@mark1russell7/strategy-space";
-import { faultsOf, faultValues, GRAMMAR_ENGINE, GRAMMAR_OPTIONS, NO_FAULT, optionClasses, optionId, optionParams, PAIR_RULES, termClasses, termNeeds, type FaultTerm } from "../grammar.ts";
-import { HTTP_TIMEOUT_MS, type CaseBase } from "../run.ts";
+import { DAY_S, faultsOf, faultValues, GRAMMAR_ENGINE, GRAMMAR_OPTIONS, NO_FAULT, optionClasses, optionId, optionParams, PAIR_RULES, termClasses, termNeeds, type FaultTerm } from "../grammar.ts";
+import { DNS_TIMEOUT_MS, HTTP_TIMEOUT_MS, type CaseBase } from "../run.ts";
 import { baseRtt, type Medium } from "./network.ts";
 
 // The cases of the simulated world (ND-17, the layer E0). For each class of the catalog and for the class `none`, a
@@ -107,6 +107,20 @@ export const SIM_BANDS: readonly SimBand[] = [
     min: Math.ceil(20 * 1.25 * baseRtt("target", "wifi")),
     max: 0.9 * HTTP_TIMEOUT_MS,
     reason: "The bin high of http.ttfb starts at 20 round trips. A delay longer than the time limit gives a timeout, not a slow server.",
+  },
+  {
+    option: "dns/delay",
+    param: "delay-ms",
+    min: 300,
+    max: 0.9 * DNS_TIMEOUT_MS,
+    reason: "The bin long of dns.time starts at 300 ms. A delay longer than the time limit gives a timeout, not a slow resolver.",
+  },
+  {
+    option: "tls/skew",
+    param: "skew-s",
+    min: 60,
+    max: 400 * DAY_S,
+    reason: "Each certificate is valid for 365 days. A larger skew gives the same facts as a skew of 400 days.",
   },
 ];
 

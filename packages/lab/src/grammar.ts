@@ -182,7 +182,7 @@ export const GRAMMAR_OPTIONS: readonly GrammarOption[] = [
   // The addresses of the interfaces.
   { layer: "ip", mode: "down", summary: "The part stops: the DHCP server gives no address, or the target host is off.", places: ["lan", "gateway", "server"], labels: [{ when: { place: ["server"] }, label: "host.down" }, { label: "dhcp.none" }] },
   { layer: "ip", mode: "rogue", summary: "A second device answers for the real one: a second DHCP server, or false ARP answers for the address of the gateway.", places: ["lan"], params: [kinds("dhcp", "arp")], labels: [{ when: { kind: ["arp"] }, label: "arp.spoof" }, { label: "dhcp.rogue" }] },
-  { layer: "ip", mode: "duplicate", summary: "Two hosts of the link have the same IPv4 address.", places: ["lan"], labels: one("address.conflict") },
+  { layer: "ip", mode: "duplicate", summary: "Two hosts of the link have the same IPv4 address. One of the two gets the answers.", places: ["lan"], params: [{ name: "answers", kind: "enum", values: ["other", "client"], default: "other" }], labels: one("address.conflict") },
   { layer: "ip", mode: "exhaust", summary: "The address pool of the DHCP server is full, so new clients get no address.", places: ["lan", "gateway"], labels: one("dhcp.full") },
   { layer: "ip", mode: "wrong", summary: "The host has a wrong address or a wrong mask, from its own settings or from wrong DHCP options.", places: ["host", "gateway"], labels: one("address.wrong") },
   { layer: "ip", mode: "filter", summary: "A filter drops ICMP echo, and the host is up.", places: ["gateway", "provider", "transit", "remote", "server"], labels: one("filter.icmp") },
@@ -408,11 +408,29 @@ export type ReachOf = (option: string, place: FaultPlace) => Reach;
 /** The options whose param `share` is a loss of packets. The degree of such a fault is a degree of `LOSS_DEGREES`. */
 const LOSS_OPTIONS: ReadonlySet<string> = new Set(["path/loss", "wifi/loss"]);
 
+/** The number of seconds of a day. */
+export const DAY_S = 86_400;
+
+/**
+ * The days that each certificate of the worlds is valid before a visit and after it. A clock that is wrong by more days
+ * is not in the dates of the certificate.
+ */
+export const CERT_DAYS: { readonly before: number; readonly after: number } = { before: 77, after: 288 };
+
+/** One entry of `OPTION_DEGREES`: an option, the values of its params that match, and the degree of the catalog. */
+export interface OptionDegree {
+  readonly option: string;
+  readonly when?: Readonly<Record<string, readonly ParamValue[]>> | undefined;
+  /** For each named param of a number, the limit of the values that match. Each value below the limit matches. */
+  readonly below?: Readonly<Record<string, number>> | undefined;
+  readonly degree: string;
+}
+
 /**
  * The degrees of the faults that are not a loss: the option, the values of its params that match, and the degree of the
  * catalog. A fault that is not a loss and matches no entry has no degree.
  */
-export const OPTION_DEGREES: readonly { readonly option: string; readonly when?: Readonly<Record<string, readonly ParamValue[]>>; readonly degree: string }[] = [
+export const OPTION_DEGREES: readonly OptionDegree[] = [
   // An expired certificate, or a certificate for a different name, keeps the root of the chain.
   { option: "tls/expire", degree: "kept-root" },
   { option: "tls/wrong", when: { kind: ["name"] }, degree: "kept-root" },
@@ -432,6 +450,15 @@ export const OPTION_DEGREES: readonly { readonly option: string; readonly when?:
   { option: "ip/down", when: { place: ["server"] }, degree: "unreachable" },
   // The filter drops the packets to the port, and the ping passes.
   { option: "tcp/filter", when: { kind: ["port"] }, degree: "port" },
+  // The gateway sends the answers to the host that is in its ARP table.
+  { option: "ip/duplicate", when: { answers: ["other"] }, degree: "lost" },
+  { option: "ip/duplicate", when: { answers: ["client"] }, degree: "answered" },
+  // The client of each world of the grammar has one link. A radio with no network leaves it with no route.
+  { option: "wifi/refuse", degree: "only-link" },
+  // A small error of the clock keeps each certificate in its dates.
+  { option: "tls/skew", when: { ahead: [false] }, below: { "skew-s": CERT_DAYS.before * DAY_S }, degree: "in-dates" },
+  { option: "tls/skew", when: { ahead: [true] }, below: { "skew-s": CERT_DAYS.after * DAY_S }, degree: "in-dates" },
+  { option: "tls/skew", degree: "out-of-dates" },
 ];
 
 /**
@@ -443,6 +470,9 @@ export const DEGREE_REASONS: Readonly<Record<string, string>> = {
   "resolver.down/absent": "The fault dns/down is a server whose host drops the queries. The grammar has no host that runs with no DNS service.",
   "host.down/silent": "The last router of each world of the grammar answers for a host that is off. The grammar has no router that keeps silent.",
   "filter.drop/all": "The fault tcp/filter drops the packets to the port. A filter that also drops the ping needs the two faults tcp/filter and ip/filter.",
+  "wifi.weak/steady": "The fault wifi/loss loses frames. The grammar has no weak radio that sends each lost frame again.",
+  "wifi.busy/steady": "The fault wifi/loss loses frames. The grammar has no busy channel that only makes the frames wait.",
+  "wifi.refused/other-link": "The client of each world of the grammar has one link. The radio labs have a client with a cable and a radio.",
 };
 
 /** The variant of one fault: the reach of its place, and its degree. */
@@ -465,7 +495,7 @@ export function faultVariant(choice: StageChoice, reachOf: ReachOf): FaultVarian
   const reach = typeof place === "string" && (FAULT_PLACES as readonly string[]).includes(place) ? reachOf(choice.option, place as FaultPlace) : undefined;
   const share = values["share"];
   if (!LOSS_OPTIONS.has(choice.option) || typeof share !== "number") {
-    const rule = OPTION_DEGREES.find((each) => each.option === choice.option && matches(values, each.when));
+    const rule = OPTION_DEGREES.find((each) => each.option === choice.option && matches(values, each.when) && under(values, each.below));
     return rule === undefined ? { reach } : { reach, degree: rule.degree };
   }
   const q = values["direction"] === "out" || values["direction"] === "back" ? share : 1 - (1 - share) ** 2;
@@ -488,6 +518,17 @@ function matches(values: Readonly<Record<string, ParamValue>>, when: Readonly<Re
     const value = values[param];
     return value !== undefined && accepted.includes(value);
   });
+}
+
+/** This function tells if each named value of a fault is below its limit. */
+function under(values: Readonly<Record<string, ParamValue>>, below: Readonly<Record<string, number>> | undefined): boolean {
+  return Object.entries(below ?? {}).every(([param, limit]) => Number(values[param]) < limit);
+}
+
+/** This function gives the params of one fault that matches an entry of `OPTION_DEGREES`: the first value of each list, and half of each limit. */
+export function degreeExample(entry: OptionDegree): Readonly<Record<string, ParamValue>> {
+  const listed = Object.entries(entry.when ?? {}).flatMap(([param, values]): [string, ParamValue][] => (values[0] === undefined ? [] : [[param, values[0]]]));
+  return Object.fromEntries([...listed, ...Object.entries(entry.below ?? {}).map(([param, limit]): [string, ParamValue] => [param, limit / 2])]);
 }
 
 /** This function tells if a fault is of the option, and if its values match each condition of `when`. */

@@ -5,14 +5,14 @@
  * the repeated observations of the held-out seeds of the sim. A feature with no entry has independent repeats.
  */
 export const STANDARD_CONCENTRATIONS: Readonly<Record<string, number>> = {
-  "path.loss": 0.124,
+  "path.loss": 0.151,
   "path.mtu": 0.000001,
   "icmp.reply": 0.000001,
   "tcp.connect": 0.000001,
-  "tcp.time": 0.136,
-  "tls.ratio": 0.0733,
+  "tcp.time": 0.166,
+  "tls.ratio": 0.0892,
   "tls.trust": 0.000001,
   "tls.root": 0.000001,
-  "http.status": 0.106,
-  "http.ttfb": 0.0534,
+  "http.status": 0.0933,
+  "http.ttfb": 0.0613,
 };

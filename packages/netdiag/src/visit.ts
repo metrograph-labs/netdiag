@@ -1,7 +1,7 @@
 import type { Clock } from "@mark1russell7/algebra/clock";
 import { recordEstimates } from "./estimate-metrics.ts";
 import { factsOf, type Fact } from "./fact.ts";
-import { DNS_ANSWER, HTTP_RESPONSE, PATH_REPORT, TCP_CONNECT, TLS_HANDSHAKE, type RecordType } from "./kinds.ts";
+import { DNS_ANSWER, HTTP_RESPONSE, IP_ADDRESS, PATH_REPORT, TCP_CONNECT, TLS_HANDSHAKE, type RecordType } from "./kinds.ts";
 import { originProbe, type OriginInput, type OriginRaw, type TxtResolve } from "./lookups/origin.ts";
 import { MAX_OWNER_ADDRESSES, ownerProbe, type OwnerInput, type OwnerProbeOptions, type OwnerRaw, type RdapGet } from "./lookups/owner.ts";
 import { HISTORY_PROBE, type HistoryInput, type HistoryRaw } from "./probes/history.ts";
@@ -13,6 +13,7 @@ import { createRunner, type ProbeOutcome } from "./run.ts";
 import { decideScope, resolvedGrant, scopeOf } from "./scope.ts";
 import { hostKind, target } from "./target.ts";
 import { transparencyProbe, type TransparencyInput, type TransparencyRaw } from "./lookups/transparency.ts";
+import { addressProbe, duplicateProbe, ownAddressOf, type AddressInput, type DuplicateInput } from "./tools/address.ts";
 import type { ToolHost, ToolRaw } from "./tools/host.ts";
 import { mtrProbe, type MtrInput } from "./tools/mtr.ts";
 import { mtuProbe, type MtuInput, type MtuRaw } from "./tools/mtu.ts";
@@ -39,6 +40,8 @@ export {
  */
 export interface VisitProbes {
   readonly link: Probe<LinkInput, LinkRaw>;
+  readonly address: Probe<AddressInput, ToolRaw>;
+  readonly duplicate: Probe<DuplicateInput, ToolRaw>;
   readonly wifi: Probe<WifiInput, WifiRaw>;
   readonly dns: Probe<DnsInput, DnsRaw>;
   readonly ping: Probe<PingInput, ToolRaw>;
@@ -56,16 +59,21 @@ export interface VisitOptions {
   readonly clock: Clock;
   /**
    * The probes that replace the real probes of the visit. A probe here needs no port: for example, `ping` needs no
-   * `tools`. The options `pingCount`, `mtrCycles`, `mtu` and `wifi` still start or stop each probe.
+   * `tools`. The options `pingCount`, `mtrCycles`, `mtu`, `addresses` and `wifi` still start or stop each probe.
    */
   readonly probes?: Partial<VisitProbes> | undefined;
-  /** The host of the outside tools. Without a host, the visit starts no `ping`, no `mtr`, no MTU search and no read of the Wi-Fi link. */
+  /** The host of the outside tools. Without a host, the visit starts no `ping`, no `mtr`, no MTU search and no read of the addresses or of the Wi-Fi link. */
   readonly tools?: ToolHost | undefined;
   /**
    * The visit reads the Wi-Fi link of this computer with the tool of the operating system. The default is `true`. The
    * read needs `tools`. A lab with no Wi-Fi sets `false`.
    */
   readonly wifi?: boolean | undefined;
+  /**
+   * The visit reads the addresses of this computer with the tool `ip`, and searches a second host with its address with
+   * the tool `arping`. The default is `true`. The two reads need `tools` on Linux, and the search also needs a grant of the address.
+   */
+  readonly addresses?: boolean | undefined;
   /** The source of the interfaces of the link probe. The default is `os.networkInterfaces()`. A test gives a table. */
   readonly interfaces?: (() => InterfaceTable) | undefined;
   /** The number of echo requests to each address. The default is `DEFAULT_PING_COUNT`. 0 sends none. The option `mtu` controls the MTU search. */
@@ -162,6 +170,9 @@ function stepsOf(role: VisitRole, host: string, what: string, outcome: ProbeOutc
  * This function starts the probes of a visit, and gives each fact and each problem when it occurs.
  *
  * - First, it reads the state of the link of this computer, to the gateway when the input has it. This read sends no packet.
+ * - On Linux, it reads the addresses of the interfaces with `addressProbe`, when the options have `tools`. This read sends no packet.
+ * - Then it searches a second host with the address of this computer. It does this only when the scope has that address,
+ *   because the search goes to each host of the local network.
  * - Then it reads the Wi-Fi link of this computer with `wifiProbe`, when the options have `tools`. This read also sends no packet.
  * - For each host with a history, it reads the history with the history probe first. This read sends no packet.
  * - For each name, it asks the resolver for the A records and then the AAAA records.
@@ -207,7 +218,20 @@ export async function* visitTarget(input: VisitInput, options: VisitOptions): As
   const link = given.link ?? linkProbe(options.interfaces);
   const history = given.history ?? HISTORY_PROBE;
   const wifi = options.wifi === false ? undefined : (given.wifi ?? (tools === undefined ? undefined : wifiProbe(tools)));
+  // The two tools of the addresses are of Linux. On another system the visit starts none of them, so it gives no problem.
+  const linux = tools?.platform === "linux" ? tools : undefined;
+  const address = options.addresses === false ? undefined : given.address ?? (linux === undefined ? undefined : addressProbe(linux));
+  const duplicate = given.duplicate ?? (linux === undefined ? undefined : duplicateProbe(linux));
   yield* stepsOf("local", input.gateway ?? LINK_SUBJECT, "read of the link", await run(link, { gateway: input.gateway }));
+  if (address !== undefined) {
+    const read = await run(address, { gateway: input.gateway });
+    yield* stepsOf("local", input.gateway ?? LINK_SUBJECT, "read of the addresses", read);
+    const [fact] = read.status === "done" ? factsOf(IP_ADDRESS, read.facts) : [];
+    const own = fact === undefined ? undefined : ownAddressOf(fact.value);
+    if (duplicate !== undefined && own !== undefined && decideScope(runner.scope(), target(own.address)).allowed) {
+      yield* stepsOf("local", own.address, `search for a second host with the address ${own.address}`, await run(duplicate, own));
+    }
+  }
   if (wifi !== undefined) yield* stepsOf("local", LINK_SUBJECT, "read of the Wi-Fi link", await run(wifi, {}));
   const hosts: readonly { readonly role: VisitRole; readonly host: VisitHost }[] = [
     { role: "target", host: input.target },

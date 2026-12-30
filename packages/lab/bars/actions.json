@@ -1,5 +1,56 @@
 {
+  "address.conflict": {
+    "cases": 400,
+    "counted": 400,
+    "correct": 400,
+    "harmful": 0,
+    "wilson": {
+      "correctLow": 0.99,
+      "harmHigh": 0.01
+    },
+    "bootstrap": {
+      "correctLow": 1,
+      "harmHigh": 0
+    },
+    "correctLow": 0.99,
+    "harmHigh": 0.01,
+    "brier": 0
+  },
   "captive.portal": {
+    "cases": 400,
+    "counted": 400,
+    "correct": 400,
+    "harmful": 0,
+    "wilson": {
+      "correctLow": 0.99,
+      "harmHigh": 0.01
+    },
+    "bootstrap": {
+      "correctLow": 1,
+      "harmHigh": 0
+    },
+    "correctLow": 0.99,
+    "harmHigh": 0.01,
+    "brier": 0
+  },
+  "clock.wrong": {
+    "cases": 400,
+    "counted": 400,
+    "correct": 397,
+    "harmful": 0,
+    "wilson": {
+      "correctLow": 0.978,
+      "harmHigh": 0.01
+    },
+    "bootstrap": {
+      "correctLow": 0.983,
+      "harmHigh": 0
+    },
+    "correctLow": 0.978,
+    "harmHigh": 0.01,
+    "brier": 0.0007
+  },
+  "dhcp.none": {
     "cases": 400,
     "counted": 400,
     "correct": 400,
@@ -167,24 +218,24 @@
     },
     "correctLow": 0.99,
     "harmHigh": 0.01,
-    "brier": 0.0073
+    "brier": 0.0072
   },
   "path.loss": {
     "cases": 400,
     "counted": 400,
-    "correct": 261,
-    "harmful": 1,
+    "correct": 288,
+    "harmful": 3,
     "wilson": {
-      "correctLow": 0.605,
-      "harmHigh": 0.014
+      "correctLow": 0.674,
+      "harmHigh": 0.022
     },
     "bootstrap": {
-      "correctLow": 0.605,
-      "harmHigh": 0.008
+      "correctLow": 0.675,
+      "harmHigh": 0.018
     },
-    "correctLow": 0.605,
-    "harmHigh": 0.014,
-    "brier": 0.0475
+    "correctLow": 0.674,
+    "harmHigh": 0.022,
+    "brier": 0.0469
   },
   "path.mtu": {
     "cases": 400,
@@ -271,6 +322,23 @@
     "harmHigh": 0.01,
     "brier": 0
   },
+  "resolver.slow": {
+    "cases": 400,
+    "counted": 400,
+    "correct": 400,
+    "harmful": 0,
+    "wilson": {
+      "correctLow": 0.99,
+      "harmHigh": 0.01
+    },
+    "bootstrap": {
+      "correctLow": 1,
+      "harmHigh": 0
+    },
+    "correctLow": 0.99,
+    "harmHigh": 0.01,
+    "brier": 0
+  },
   "server.error": {
     "cases": 400,
     "counted": 400,
@@ -303,7 +371,7 @@
     },
     "correctLow": 0.99,
     "harmHigh": 0.01,
-    "brier": 0
+    "brier": 0.0001
   },
   "tls.cert-invalid": {
     "cases": 400,
@@ -354,23 +422,57 @@
     },
     "correctLow": 0.368,
     "harmHigh": 0.01,
-    "brier": 0.0007
+    "brier": 0.0006
+  },
+  "wifi.busy": {
+    "cases": 400,
+    "counted": 400,
+    "correct": 281,
+    "harmful": 3,
+    "wilson": {
+      "correctLow": 0.656,
+      "harmHigh": 0.022
+    },
+    "bootstrap": {
+      "correctLow": 0.655,
+      "harmHigh": 0.018
+    },
+    "correctLow": 0.655,
+    "harmHigh": 0.022,
+    "brier": 0.0402
+  },
+  "wifi.refused": {
+    "cases": 400,
+    "counted": 400,
+    "correct": 400,
+    "harmful": 0,
+    "wilson": {
+      "correctLow": 0.99,
+      "harmHigh": 0.01
+    },
+    "bootstrap": {
+      "correctLow": 1,
+      "harmHigh": 0
+    },
+    "correctLow": 0.99,
+    "harmHigh": 0.01,
+    "brier": 0
   },
   "wifi.weak": {
     "cases": 400,
     "counted": 400,
-    "correct": 233,
-    "harmful": 0,
+    "correct": 288,
+    "harmful": 2,
     "wilson": {
-      "correctLow": 0.534,
-      "harmHigh": 0.01
+      "correctLow": 0.674,
+      "harmHigh": 0.018
     },
     "bootstrap": {
-      "correctLow": 0.535,
-      "harmHigh": 0
+      "correctLow": 0.675,
+      "harmHigh": 0.013
     },
-    "correctLow": 0.534,
-    "harmHigh": 0.01,
-    "brier": 0.043
+    "correctLow": 0.674,
+    "harmHigh": 0.018,
+    "brier": 0.042
   }
 }

@@ -69,24 +69,30 @@ The ladder of the coverage comes from the data of the labs. `coverage` of `@netd
 
 <!-- coverage:start. The command `pnpm --filter @netdiag/lab roadmap` writes this part. Do not edit it. -->
 
-- **618 gaps** in 658 cells: 94 classes on 7 layers. The classes of the catalog have 108 gaps, and the proposed classes have 510 gaps. 39 cells covered, and 1 cell impossible. The work ends only at zero gaps.
+- **603 gaps** in 658 cells: 94 classes on 7 layers. The classes of the catalog have 135 gaps, and the proposed classes have 468 gaps. 54 cells covered, and 1 cell impossible. The work ends only at zero gaps.
 
 | Class | Layer | E0 | E1 | E2 | E3 | E4 | E5 | E6 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `interface.down` | `link` | ✓ 80 cases of `sim` | ○ | ○ | ○ | ○ | ○ | ○ |
-| `wifi.weak` | `wifi` | ✓ 80 cases of `sim` | ○ | ○ | ○ | ○ | ○ | ○ |
+| `interface.down` | `link` | ✓ 80 cases of `sim` | ✓ `interface.down` | ○ | ○ | ○ | ○ | ○ |
+| `wifi.weak` | `wifi` | ✓ 80 cases of `sim` | ✓ `wifi.weak` | ○ | ○ | ○ | ○ | ○ |
+| `wifi.busy` | `wifi` | ✓ 80 cases of `sim` | ✓ `wifi.busy` | ○ | ○ | ○ | ○ | ○ |
+| `wifi.refused` | `wifi` | ✓ 80 cases of `sim` | ✓ `wifi.refused` | ○ | ○ | ○ | ○ | ○ |
+| `dhcp.none` | `ip` | ✓ 80 cases of `sim` | ✓ `dhcp.none` | ○ | ○ | ○ | ○ | ○ |
+| `address.conflict` | `ip` | ✓ 80 cases of `sim` | ✓ `address.conflict` | ○ | ○ | ○ | ○ | ○ |
 | `host.down` | `ip` | ✓ 80 cases of `sim` | ✓ `host.down` | ○ | ○ | ○ | ○ | ○ |
 | `filter.icmp` | `ip` | ✓ 80 cases of `sim` | ✓ `filter.icmp` | ○ | ○ | ○ | ○ | ○ |
-| `ipv6.broken` | `ip` | ✓ 80 cases of `sim` | ○ | ○ | ○ | ○ | ○ | ○ |
+| `ipv6.broken` | `ip` | ✓ 80 cases of `sim` | ✓ `ipv6.no-route`, `ipv6.false-router` | ○ | ○ | ○ | ○ | ○ |
 | `gateway.down` | `route` | ✓ 80 cases of `sim` | ✓ `gateway.down` | ○ | ○ | ○ | ○ | ○ |
 | `path.loss` | `path` | ✓ 80 cases of `sim` | ✓ `path.loss`, `loss.last-link`, `loss.first-link` | ○ | ○ | ○ | ○ | ○ |
 | `path.mtu` | `path` | ✓ 80 cases of `sim` | ✓ `path.mtu` | ○ | ○ | ○ | ○ | ○ |
-| `resolver.down` | `dns` | ✓ 80 cases of `sim` | ✓ `resolver.down/silent`, `resolver.down/absent` | ○ | ○ | ○ | ○ | ○ |
+| `resolver.down` | `dns` | ✓ 80 cases of `sim` | ✓ `resolver.down/silent`, `resolver.down/absent`, `resolver.down` | ○ | ○ | ○ | ○ | ○ |
+| `resolver.slow` | `dns` | ✓ 80 cases of `sim` | ✓ `resolver.slow` | ○ | ○ | ○ | ○ | ○ |
 | `resolver.failing` | `dns` | ✓ 80 cases of `sim` | ✓ `resolver.failing` | ○ | ○ | ○ | ○ | ○ |
 | `name.missing` | `dns` | ✓ 80 cases of `sim` | ✓ `name.missing` | ○ | ○ | ○ | ○ | ○ |
 | `port.closed` | `tcp` | ✓ 80 cases of `sim` | ✓ `port.closed` | ○ | ○ | ○ | ○ | ○ |
 | `filter.drop` | `tcp` | ✓ 80 cases of `sim` | ✓ `filter.drop` | ○ | ○ | ○ | ○ | ○ |
 | `filter.reset` | `tcp` | ✓ 80 cases of `sim` | ✓ `filter.reset` | ○ | ○ | ○ | ○ | ○ |
+| `clock.wrong` | `tls` | ✓ 80 cases of `sim` | ✓ `clock.in-dates`, `clock.out-of-dates` | ○ | ○ | ○ | ○ | ○ |
 | `tls.proxy` | `tls` | ✓ 80 cases of `sim` | ✓ `tls.proxy` | ○ | ○ | ○ | ○ | ○ |
 | `tls.cert-invalid` | `tls` | ✓ 80 cases of `sim` | ✓ `tls.cert-invalid/expired`, `tls.cert-invalid/wrong-name` | ○ | ○ | ○ | ○ | ○ |
 | `tls.mismatch` | `tls` | ✓ 80 cases of `sim` | ✓ `tls.mismatch` | ○ | ○ | ○ | ○ | ○ |
@@ -108,15 +114,11 @@ The ladder of the coverage comes from the data of the labs. `coverage` of `@netd
 | `link.port-blocked` | `link` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `wifi.down` | `wifi` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `wifi.flap` | `wifi` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
-| `wifi.busy` | `wifi` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `wifi.multicast` | `wifi` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `wifi.power-save` | `wifi` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
-| `wifi.refused` | `wifi` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `wifi.rogue` | `wifi` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
-| `dhcp.none` | `ip` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `dhcp.rogue` | `ip` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `arp.spoof` | `ip` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
-| `address.conflict` | `ip` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `dhcp.full` | `ip` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `address.wrong` | `ip` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `arp.stale` | `ip` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
@@ -149,7 +151,6 @@ The ladder of the coverage comes from the data of the labs. `coverage` of `@netd
 | `dnssec.bogus` | `dns` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `dns.blocked` | `dns` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `dns.tcp-blocked` | `dns` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
-| `resolver.slow` | `dns` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `resolver.lossy` | `dns` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `resolver.limit` | `dns` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `resolver.clock` | `dns` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
@@ -161,7 +162,6 @@ The ladder of the coverage comes from the data of the labs. `coverage` of `@netd
 | `server.stall` | `tcp` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `tcp.options` | `tcp` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `tcp.proxy` | `tcp` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
-| `clock.wrong` | `tls` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `tls.blocked` | `tls` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `tls.large-hello` | `tls` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `proxy.auth` | `http` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
@@ -182,8 +182,8 @@ The ladder of the coverage comes from the data of the labs. `coverage` of `@netd
   - E6: Real hardware and clouds. State: Waits on the owner. It cannot prove: nothing that the plan covers.
 - The reasons of the impossible cells:
   1. E4 cannot prove "A physical NIC". Thus it cannot have a physical NIC or its firmware. Source: S7, the table "The layers", row E4, column "What it cannot prove".
-- The worlds: Simulated network (E0), Loopback (E1), Kernel (E1), Kernel, where cases (E1).
-- The control `none`. Simulated network: 80 cases, a bar. Loopback: 1 case, a bar. Kernel: 1 case, a bar. Kernel, where cases: 1 case, a bar.
+- The worlds: Simulated network (E0), Loopback (E1), Kernel (E1), Kernel, host cases (E1), Kernel, where cases (E1).
+- The control `none`. Simulated network: 80 cases, a bar. Loopback: 1 case, a bar. Kernel: 1 case, a bar. Kernel, host cases: 2 cases, a bar. Kernel, where cases: 1 case, a bar.
 
 <!-- coverage:end -->
 
@@ -205,19 +205,19 @@ The order is a judgement, and not a count of real faults. Its rules are, from th
 
 | Place | Class | Why a person meets it | The bar on E1 |
 | ---: | --- | --- | --- |
-| 1 | `wifi.weak` | Most devices use Wi-Fi, and distance and walls make each radio link weaker. | Waits for the harness. The networks of the harness have no radio. The module `mac80211_hwsim` can make one, and nobody verified it on a hosted runner. |
-| 2 | `wifi.busy` | The networks of the neighbors use the same channels, most of all in the evening. | Waits for the harness. The networks of the harness have no radio. The module `mac80211_hwsim` can make one, and nobody verified it on a hosted runner. |
-| 3 | `resolver.slow` | Each new page needs a resolver, and the resolver is often the small router of the home. | Waits for a fact of netdiag. The catalog has no feature for the time of a DNS answer. The harness also has no step that delays only the resolver. |
+| 1 | `wifi.weak` | Most devices use Wi-Fi, and distance and walls make each radio link weaker. | A bar: `wifi.weak`. |
+| 2 | `wifi.busy` | The networks of the neighbors use the same channels, most of all in the evening. | A bar: `wifi.busy`. |
+| 3 | `resolver.slow` | Each new page needs a resolver, and the resolver is often the small router of the home. | A bar: `resolver.slow`. |
 | 4 | `path.queue` | One large upload fills the queue of the access link, and each other device then waits. | Waits for a fact of netdiag. `tc netem` can make the queue. But netdiag sends no load, so it cannot compare the delay with a load and without one. |
-| 5 | `interface.down` | A person pulls a cable, or sets a device to flight mode. | Waits for the harness. The Docker lab of the harness has no step that takes the link of the client down. Only its fabric for the layer E3 has one. |
-| 6 | `wifi.refused` | A person types a wrong passphrase, or the passphrase of the network changes. | Waits for the harness. The networks of the harness have no radio. The module `mac80211_hwsim` can make one, and nobody verified it on a hosted runner. |
-| 7 | `dhcp.none` | A router that starts again gives no address for some minutes. | Waits for the harness. Docker sets the address of each container, so no client of the harness asks a DHCP server. |
+| 5 | `interface.down` | A person pulls a cable, or sets a device to flight mode. | A bar: `interface.down`. |
+| 6 | `wifi.refused` | A person types a wrong passphrase, or the passphrase of the network changes. | A bar: `wifi.refused`. |
+| 7 | `dhcp.none` | A router that starts again gives no address for some minutes. | A bar: `dhcp.none`. |
 | 8 | `path.delay` | Satellite links, mobile links and far servers have a long delay on each visit. | Waits for a fact of netdiag. `tc netem` can make the delay. But netdiag does not know the normal delay of a path, so it cannot tell a fault from a far server. |
-| 9 | `ipv6.broken` | Many providers give IPv6, and a wrong router setting breaks it with no sign, because IPv4 still works. | Waits for the harness. The networks of the harness have no IPv6. |
+| 9 | `ipv6.broken` | Many providers give IPv6, and a wrong router setting breaks it with no sign, because IPv4 still works. | A bar: `ipv6.no-route`, `ipv6.false-router`. |
 | 10 | `server.limit` | Many persons of one office have one public address, so a server counts them as one client. | Waits for a fact of netdiag. The feature `http.status` does not tell the status 429 from the other client errors. |
 | 11 | `proxy.error` | Some offices send each request through a proxy, and the proxy can fail. | A bar: `proxy.error`. |
-| 12 | `clock.wrong` | A device with an empty battery starts with a wrong date, and each certificate then looks wrong. | Waits for the harness. All containers of one host have the one clock of its kernel. A library can give one process a different time, and the harness has no step for it. |
-| 13 | `address.conflict` | Two devices get the same address when a person sets one by hand. | Waits for the harness. Docker does not give one address to two containers of one network. |
+| 12 | `clock.wrong` | A device with an empty battery starts with a wrong date, and each certificate then looks wrong. | A bar: `clock.in-dates`, `clock.out-of-dates`. |
+| 13 | `address.conflict` | Two devices get the same address when a person sets one by hand. | A bar: `address.conflict`. |
 | 14 | `proxy.auth` | Some offices have a proxy that asks for a sign-in. | Waits for a fact of netdiag. netdiag sends no request through the proxy that the system names, so it does not see the status 407. |
 | 15 | `dns.blocked` | Some networks let DNS queries go only to their own resolver. | Waits for a fact of netdiag. netdiag asks one resolver in each visit. The fault shows only against a second resolver. |
 
@@ -236,31 +236,28 @@ The fault atlas is data: `FAULT_ATLAS` in `packages/lab/src/atlas.ts` (ND-17). E
 | Layer | Entries | Covered | Gap: no bar | Gap: no case | Gap: no class |
 | --- | --- | --- | --- | --- | --- |
 | `link` | 2 | 1 | 0 | 0 | 1 |
-| `wifi` | 3 | 1 | 0 | 0 | 2 |
-| `ip` | 6 | 3 | 0 | 0 | 3 |
+| `wifi` | 4 | 3 | 0 | 0 | 1 |
+| `ip` | 6 | 5 | 0 | 0 | 1 |
 | `route` | 5 | 1 | 0 | 0 | 4 |
 | `path` | 9 | 3 | 0 | 0 | 6 |
-| `dns` | 9 | 3 | 0 | 0 | 6 |
+| `dns` | 10 | 4 | 0 | 0 | 6 |
 | `tcp` | 5 | 3 | 0 | 0 | 2 |
-| `tls` | 6 | 5 | 0 | 0 | 1 |
+| `tls` | 6 | 6 | 0 | 0 | 0 |
 | `http` | 5 | 4 | 0 | 0 | 1 |
-| All | 50 | 24 | 0 | 0 | 26 |
+| All | 52 | 30 | 0 | 0 | 22 |
 
 | World | Entries | Covered | Gap: no bar | Gap: no case | Gap: no class |
 | --- | --- | --- | --- | --- | --- |
 | Loopback | 14 | 13 | 0 | 0 | 1 |
-| Kernel | 10 | 7 | 0 | 0 | 3 |
-| containerlab | 19 | 2 | 0 | 0 | 17 |
-| VMs | 7 | 2 | 0 | 0 | 5 |
+| Kernel | 19 | 16 | 0 | 0 | 3 |
+| containerlab | 16 | 1 | 0 | 0 | 15 |
+| VMs | 3 | 0 | 0 | 0 | 3 |
 
-- The atlas has 50 entries. 24 name a class of the catalog, and 26 have no class.
-- The gaps of the catalog. The atlas proposes 25 classes:
+- The atlas has 52 entries. 30 name a class of the catalog, and 22 have no class.
+- The gaps of the catalog. The atlas proposes 21 classes:
   - `link.storm` (`link`, containerlab): `link.switching-loop`.
-  - `wifi.busy` (`wifi`, VMs): `wifi.interference`.
   - `wifi.multicast` (`wifi`, VMs): `wifi.multicast-loss`.
-  - `dhcp.none` (`ip`, containerlab): `ip.dhcp-no-lease`.
   - `dhcp.rogue` (`ip`, containerlab): `ip.dhcp-rogue`.
-  - `address.conflict` (`ip`, containerlab): `ip.address-conflict`.
   - `ipv6.no-router` (`route`, VMs): `route.ipv6-no-advert`.
   - `ipv6.rogue-router` (`route`, VMs): `route.ipv6-rogue-advert`.
   - `nat.full` (`route`, containerlab): `route.nat-exhaustion`.
@@ -278,7 +275,6 @@ The fault atlas is data: `FAULT_ATLAS` in `packages/lab/src/atlas.ts` (ND-17). E
   - `dns.fragments` (`dns`, Kernel): `dns.fragments-dropped`.
   - `filter.ecn` (`tcp`, Kernel): `tcp.ecn-blocked`.
   - `nat.timeout` (`tcp`, containerlab): `tcp.nat-idle-timeout`.
-  - `clock.wrong` (`tls`, VMs): `tls.wrong-clock`.
   - `proxy.auth` (`http`, Loopback): `http.proxy-authentication`.
 
 <!-- atlas:end -->
@@ -295,7 +291,7 @@ The fault grammar is data: `FAULT_GRAMMAR` in `packages/lab/src/grammar.ts` (ND-
 
 <!-- grammar:start. The command `pnpm --filter @netdiag/lab roadmap` writes this part. Do not edit it. -->
 
-- The grammar has 24 modes, 10 places and 87 options. Of the 216 pairs of a layer and a mode, 87 are options, 119 are aliases of an option, and 10 have a reason. The grammar gives 94 classes. The grid with 3 levels has 544 terms of one fault and 295,936 terms of two faults.
+- The grammar has 24 modes, 10 places and 87 options. Of the 216 pairs of a layer and a mode, 87 are options, 119 are aliases of an option, and 10 have a reason. The grammar gives 94 classes. The grid with 3 levels has 545 terms of one fault and 297,025 terms of two faults.
 
 | Mode | link | wifi | ip | route | path | dns | tcp | tls | http |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -390,7 +386,7 @@ The status words are `active`, `waiting`, `blocked`, `later`, `done` and `droppe
 | ND-17 | netdiag learns on simulated networks | active | P2 | L | ground truth | ND-15 | The labs make each fault class of real networks in seeded worlds. A gap is not a pass. Each class must have a test on each layer E0 to E6 of the lab. The item is done only at zero gaps. Step 1: the coverage query, the fault atlas and the fault grammar. Step 2: the simulated world on E0, with 80 seeded cases of each class and their bars. Step 3: the weak points that the simulated world found, with its bars as the measure. The reaches of a fault as a set, the evidence of a broken family, the signs of a loss on a connect, the DNS tries, the evidence of a wired link, the DNS errors of a down interface, the MTU search below the floor of IPv6, the degrees of a loss, the class `proxy.error`, the silent visits of the simulated world, the healthy rest of a prediction, the loss to the gateway, the signs of a loss, the tries of each step, the modes of a fault and the grid of a loss are done. The class `resolver.slow`, with the feature `dns.time`, is next. One `dns.answer` for each DNS query comes after it. Most other misses of `path.loss` lost 1 ping of 20, or lost each DNS query. Step 6 sends more probes for them. It also reads the sample of a silent resolver on the site, which reads as `gateway.down` with no gateway to ping. Step 4: one PR for each new class, with its features, its case and its bar. Step 5: seeded worlds of 3, 30 and 300 nodes in containerlab and in VMs of the harness (SYS-77), with fault plans of `rigor-chaos`. The harness gets three parts of it. SYS-92 puts fault plans on the fabric of E3, and SYS-137 then gives a kind world for E2. SYS-136 operates any command in a VM guest for E4, and netdiag builds it. Step 6: a gate on the recall, the precision and the count of next probes, with a demo of each world on the site. The score of two independent faults on E0, in review: the first cause is one of the two faults in 1,861 of 1,900 cases. Its weak pairs are in `packages/lab/bars/pairs.json`. The pair `ipv6.broken` and `port.closed` reads as `host.down` and is first to correct. |
 | ND-18 | The recovery action of a service | active | P1 | L | diagnosis | ND-17 | netdiag fills the diagnosis port of `@mark1russell7/service` as an add-on. `chooseAction` takes the kind of action with the least expected cost over the variants. The costs and the calibration map are data in `STANDARD_POLICY`. The simulated world fits them on five seed sets that its gate does not use. The harmful cost keeps the harm of each class at 0.05 or under it on each set. The gate holds the harm and the correct low end of each class. The limits of the correct low end come from five other seed sets: the gate seeds and four more. A test holds that the fit seeds and these seeds are apart. The harm high end is the worse of a Wilson interval and a bootstrap over the terms. Step 1: the choice by cost, the calibration map and the limits, done (0.11.1). Step 2: a reliability table and the calibration errors of the actions over all cases, with a gate, in review. The forecasts of one class are not calibrated by design, because the class is a part of the truth. Step 3a, in review: the repeats of one feature and role follow a fitted Dirichlet-multinomial law. A needless cost keeps the false actions on healthy targets under the limit. The baseline stage, done (0.13.0): netdiag keeps a keyed hash of the root of each host from its good checks. A root that a good check saw explains the trust of the handshake. A new root is a sign of an interception. A public trust is not, because a public authority cannot give a certificate for an interception. The correct share of the gate counts only the cases outside the known gaps, as the bars do. A second gate holds the false actions on healthy targets at 0.05, with the cases of the gaps. The bin test, done (#85): each bin of the top label with 30 cases or more gets an exact test of its hits against the sum of its probabilities, with the Holm correction over the bins. The gate fails on a bin that fails, unless a list has the bin with its cause and its end. The three calibration errors stay as trend numbers, with their limits. The fix of the calibration map, in work: after the two temperatures, each kind of action gets a slope and a bias (vector scaling, `vectorScaling` of `rigor-statistics` 0.2.16). At each pair of temperatures, the fit takes the scales by maximum likelihood, and the pair with the least log loss wins. The fix must remove the two known bins, with a prediction before the run. Step 3b: a probe is an action of the same choice, with its cost in time and load. Its expected cost adds the expected cost of the best action after its outcomes. The choice stops when no probe pays for itself. The function `chooseStep` makes this choice for one probe ahead, done. The price of a probe is an input, because no lab fits it yet. The gate is done: `bars/steps.json` has the cost, the harm and the probes of each group of cases at each price. In the plan of all classes and for a private root, the probes pay for themselves. At the border of two degrees of a loss they do not, because more echo requests do not move the case to one degree. Step 4: the action gates of the loopback and kernel worlds, done. Each class has the bar of its diagnoses for its correct actions, and a test holds the harm at 0.05. The where cases score the place of a loss, so they need a case with an action first. Step 5: the estimators go out as OpenTelemetry metrics through `otel-ts`, done. Step 6: `diagnosisPort` fills the port of the service (its entry `/diagnosis`) by structure, with the budget of the service, in review. Next: a lab cell that runs the service with the port and counts its correct actions. |
 | ND-19 | One catalog of the layers of the network | done | P2 | S | core | ND-18 | One catalog of layers gets its home in the core of `system-stack`: link, Wi-Fi, IP and routes, DNS, TCP, TLS, HTTP, the provider path and the physical layers that netdiag does not probe. Each fault of netdiag refers to the layer ids. Thus a diagnosed fault maps to the parts of a stack that it touches. `packages/netdiag/src/diagnosis/layers.test.ts` compares the layer of each fault with the list `NETWORK_LAYERS` of `system-stack`. |
-| ND-20 | The detection floor of a path loss | done | P2 | M | diagnosis | ND-18 | A sweep of the share, the link type, the direction and the address family gives the smallest loss that one check names. The floor is 10 % in the two directions. It is 15 % for a loss in one direction to a host with IPv4 only. Wi-Fi has the floor of a wired link. The misses of the gate were on hosts with one address, because they get half the echo requests. The README of netdiag states the floor. The file `bars/loss-floor.json` has the points, and a test holds them. A lower floor needs more probes after a first lost request, in step 6 of ND-17. |
+| ND-20 | The detection floor of a path loss | done | P2 | M | diagnosis | ND-18 | A sweep of the share, the link type, the direction and the address family gives the smallest loss that one check names. The floor is 10 % or less in the two directions, and 10 % to 15 % in one direction. A wired host with IPv4 only and a loss of 50 % in one direction is a little under the limit, because a fast DNS answer is a sign against it. The misses of the gate were on hosts with one address, because they get half the echo requests. The README of netdiag states the floor. The file `bars/loss-floor.json` has the points, and a test holds them. A lower floor needs more probes after a first lost request, in step 6 of ND-17. |
 | ND-21 | The command keeps the history of the good checks | done | P2 | S | cli | ND-18, ND-26 | `netdiag check` keeps the root of each host of a good check in the data folder of the user, and compares the next check with it. A file of the history holds only keyed hashes, and its name is a keyed hash of the host and the port. Tests show that the files hold no raw value, and that no interception of the simulated world is a good check. `--no-history` turns it off. |
 | ND-22 | The sim gives the degree of each fault | done | P2 | S | ground truth | ND-18 | The sim gives the degree of `interface.down`, `gateway.down`, `resolver.down`, `resolver.failing`, `host.down` and `filter.drop`. Thus it scores the actions of these cases against the degree of the fault. A test holds that each option of a fault with degrees gives its degree, or a reason in `DEGREE_REASONS`. |
 | ND-23 | A probe of the logs of Certificate Transparency | done | P2 | M | probes | ND-18 | With no history of a good check, a healthy host with a private root has the facts of an interception at a remote hop. This is the known gap `none/private-root` of the sim. A name with public certificates in the logs and a private root at the check is an interception. The query sends the name to a log service, so the probe needs a grant of the user: `--cert-logs`. In half of the cases of the sim, the user permits the lookup. These cases are out of the gap, and the limits of the false actions hold them. With no permission, the gap stays. A site with a private root that also has a public certificate stays a limit: the logs then tell of an interception. |

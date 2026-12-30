@@ -38,7 +38,28 @@
     ]
   ],
   "lows": {
+    "address.conflict": [
+      0.99,
+      0.99,
+      0.99,
+      0.99,
+      0.99
+    ],
     "captive.portal": [
+      0.99,
+      0.99,
+      0.99,
+      0.99,
+      0.99
+    ],
+    "clock.wrong": [
+      0.978,
+      0.982,
+      0.982,
+      0.975,
+      0.982
+    ],
+    "dhcp.none": [
       0.99,
       0.99,
       0.99,
@@ -150,6 +171,13 @@
       0.99,
       0.99
     ],
+    "resolver.slow": [
+      0.99,
+      0.99,
+      0.99,
+      0.99,
+      0.99
+    ],
     "server.error": [
       0.99,
       0.99,
@@ -185,6 +213,20 @@
       0.434,
       0.491
     ],
+    "wifi.busy": [
+      0.655,
+      0.677,
+      0.703,
+      0.684,
+      0.679
+    ],
+    "wifi.refused": [
+      0.99,
+      0.99,
+      0.99,
+      0.99,
+      0.99
+    ],
     "wifi.weak": [
       0.534,
       0.569,
@@ -194,7 +236,28 @@
     ]
   },
   "highs": {
+    "address.conflict": [
+      0.01,
+      0.01,
+      0.01,
+      0.01,
+      0.01
+    ],
     "captive.portal": [
+      0.01,
+      0.01,
+      0.01,
+      0.01,
+      0.01
+    ],
+    "clock.wrong": [
+      0.01,
+      0.01,
+      0.01,
+      0.01,
+      0.01
+    ],
+    "dhcp.none": [
       0.01,
       0.01,
       0.01,
@@ -306,6 +369,13 @@
       0.01,
       0.01
     ],
+    "resolver.slow": [
+      0.01,
+      0.01,
+      0.01,
+      0.01,
+      0.01
+    ],
     "server.error": [
       0.01,
       0.01,
@@ -341,6 +411,20 @@
       0.01,
       0.01
     ],
+    "wifi.busy": [
+      0.022,
+      0.036,
+      0.025,
+      0.014,
+      0.018
+    ],
+    "wifi.refused": [
+      0.01,
+      0.01,
+      0.01,
+      0.01,
+      0.01
+    ],
     "wifi.weak": [
       0.01,
       0.01,
@@ -350,7 +434,10 @@
     ]
   },
   "limits": {
+    "address.conflict": 0.99,
     "captive.portal": 0.99,
+    "clock.wrong": 0.968,
+    "dhcp.none": 0.99,
     "filter.drop": 0.99,
     "filter.icmp": 0.99,
     "filter.reset": 0.99,
@@ -366,11 +453,14 @@
     "proxy.error": 0.99,
     "resolver.down": 0.99,
     "resolver.failing": 0.982,
+    "resolver.slow": 0.99,
     "server.error": 0.99,
     "server.slow": 0.99,
     "tls.cert-invalid": 0.99,
     "tls.mismatch": 0.99,
     "tls.proxy": 0.228,
+    "wifi.busy": 0.607,
+    "wifi.refused": 0.99,
     "wifi.weak": 0.482
   },
   "unsureCases": [
