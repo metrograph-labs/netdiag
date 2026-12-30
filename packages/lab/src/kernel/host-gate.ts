@@ -14,8 +14,8 @@ export function hostClasses(cases: readonly HostCase[] = HOST_CASES): readonly s
 }
 
 /**
- * This function gives the bars of the classes that the cases have. A run with `--no-hosts` has no read of a host class,
- * and a bar of that class then fails the gate for a case that nobody started.
+ * This function gives the bars of the classes that the cases have. A run with `--no-hosts` has no read of a host class.
+ * Without this function, the bar of that class fails the gate for a case that nobody started.
  */
 export function barsOfCases(bars: LabBars, cases: readonly CaseBase[]): LabBars {
   const truths = new Set(cases.map((each) => each.truth));
