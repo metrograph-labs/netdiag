@@ -111,6 +111,12 @@ describe("recordedRun", () => {
     expect(recordedRun("7", log([SILENT, ABSENT]))).toEqual({ tag: "ok", value: { run: "7", commit: COMMIT, catalog: "16", classes: { "resolver.down": { cases: 2, hits: 2, alike: 1 } } } });
   });
 
+  it("reads the commit of the kernel lab from the name of its outputs", () => {
+    const kernel = log([SILENT, ABSENT]).replace(`  COMMIT: ${COMMIT}`, `Kernel lab (1)\tUpload\t2026-12-30T07:42:26.69Z   name: lab-kernel-${COMMIT}-1`);
+    expect(recordedRun("7", kernel)).toMatchObject({ tag: "ok", value: { commit: COMMIT, classes: { "resolver.down": { cases: 2, hits: 2 } } } });
+    expect(recordedRun("7", kernel.replace("lab-kernel", "lab-where")).tag).toBe("err");
+  });
+
   it("refuses a log with a lost read, with a miss, or with no table", () => {
     expect(recordedRun("7", log([SILENT])).tag).toBe("err");
     expect(recordedRun("7", log([SILENT, "resolver.down/absent: resolver.down -> filter.drop"], 1)).tag).toBe("err");
