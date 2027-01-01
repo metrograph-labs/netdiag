@@ -1,5 +1,6 @@
 ---
 "@mark1russell7/netdiag": patch
+"@mark1russell7/netdiag-cli": patch
 ---
 
 netdiag finds four more faults of one service. `zone.unreachable` tells that no name server of the zone of a name answers. `server.stall` tells that the server accepts a connection and its program reads nothing. `server.limit` tells that the server limits the count of the requests (status 429). `http.redirect-loop` tells that a URL redirects to itself. The new feature `http.answer` reads the last two, and an HTTP response has the new optional field `setsCookie`. Each of the four faults has a recovery action.
