@@ -4,6 +4,11 @@
 //   gh run view 52438751687 --log > logs/52438751687.log
 //   node packages/lab/src/record-main.ts --out packages/lab/bars/loopback.runs.json logs/*.log
 //
+// A run of `lab-kernel.yml` has more than one lab job, so take the log of one job. For the guest, that is the job `e4`:
+//
+//   gh run view --job 163849684120 --log > logs/52923706072.log
+//   node packages/lab/src/record-main.ts --out packages/lab/bars/guest.runs.json logs/*.log
+//
 // The name of each log is the id of its run. The exit code is 2 when a log does not have all counts.
 
 import { readFile, writeFile } from "node:fs/promises";

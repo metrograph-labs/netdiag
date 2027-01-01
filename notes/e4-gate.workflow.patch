@@ -1,19 +1,25 @@
 diff --git a/.github/workflows/lab-kernel.yml b/.github/workflows/lab-kernel.yml
-index 034ef4b..31fd234 100644
+index 034ef4b..c8554c4 100644
 --- a/.github/workflows/lab-kernel.yml
 +++ b/.github/workflows/lab-kernel.yml
-@@ -142,8 +142,8 @@ jobs:
+@@ -142,12 +142,13 @@ jobs:
    # The kernel lab on layer E4: the command of the job `lab`, in the guest of a VM with its own kernel.
    # The workflow vm-run.yml of systems makes the guest. The commit of the uses line is also the input
    # harness. The guest installs this checkout from its lockfile. A runner with no KVM gives a void run with no record.
 -  # E4 has no bars yet, so the job is not in the check `Kernel lab OK`. It starts on a push to main and on a dispatch
 -  # with e4 true. A dispatch with 5 runs gives the bars of E4. Then the job goes into the check of each pull request.
 +  # With 5 rounds, the command reads the bars of E4 itself (packages/lab/bars/guest.json), and a recall below its bar
-+  # fails the job. The job starts on a push to main and on a dispatch with e4 true. It is not in the check `Kernel lab OK`.
++  # fails the job. The job starts on a push to main, on each pull request and on a dispatch with e4 true. The check
++  # `Kernel lab OK` reads it and the job e4-read.
    # The option --no-hosts leaves the host cases out: no run showed that the kernel of the guest has the false radios.
    e4:
      name: Kernel lab in a VM guest (E4)
-@@ -160,11 +160,28 @@ jobs:
+-    if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.e4) }}
++    if: ${{ github.event_name != 'workflow_dispatch' || (github.event_name == 'workflow_dispatch' && inputs.e4) }}
+     strategy:
+       fail-fast: false
+       max-parallel: 3
+@@ -160,11 +161,28 @@ jobs:
        limit: 120
        artifact: lab-e4-${{ github.sha }}-${{ matrix.run }}
  
@@ -43,3 +49,21 @@ index 034ef4b..31fd234 100644
      if: ${{ !cancelled() && needs.e4.result != 'skipped' }}
      runs-on: ubuntu-latest
      timeout-minutes: 10
+@@ -253,7 +271,7 @@ jobs:
+   kernel-lab-ok:
+     name: ${{ github.event_name == 'workflow_dispatch' && inputs.rounds != '5' && 'Kernel lab part' || 'Kernel lab OK' }}
+     if: ${{ !cancelled() }}
+-    needs: [lab, where, bars]
++    needs: [lab, where, e4, e4-read, bars]
+     runs-on: ubuntu-latest
+     timeout-minutes: 10
+     permissions: {}
+@@ -262,7 +280,7 @@ jobs:
+         env:
+           NEEDS: ${{ toJSON(needs) }}
+           # The jobs that their own if may skip, separated by spaces. Each other job must pass.
+-          ALLOW_SKIP: "bars"
++          ALLOW_SKIP: ${{ github.event_name == 'workflow_dispatch' && 'bars e4 e4-read' || 'bars' }}
+         run: |
+           echo "$NEEDS" | jq -r 'to_entries[] | "\(.key) \(.value.result)"' > results
+           cat results

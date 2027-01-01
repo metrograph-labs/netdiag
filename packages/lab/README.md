@@ -245,7 +245,8 @@ A test computes the bars of each lab again from these counts. It fails when the 
 
 The field `alike` counts the hits where the first cause is a different cause with the same facts. For `resolver.down` it is 5 of 10 in each run. The loopback lab has no gateway, so a silent resolver and a silent gateway give the same facts there. The score then accepts the two causes, and the bar of 0.722 holds that rule. The kernel lab has a gateway, and its case `resolver.down` tells the two apart.
 
-- Each lab job passes its file with `--bars`. A recall below its bar fails the job, and thus the pull request.
+- The jobs of the loopback lab and of the kernel lab pass their file with `--bars`. A recall below its bar fails the job, and thus the pull request.
+- The job `e4` starts on a push to `main`, and it is not in the check of a pull request. Thus a lost read on E4 shows only after the merge. The patch `notes/e4-gate.workflow.patch` puts the job into that check. It also starts the loopback lab in the guest, for the next bars of E4. A maintainer applies it.
 - The bars hold for 5 rounds. A job with a different number of rounds gets no file, and thus no gate.
 - The where gate gives a case below its bar more rounds. The gates of the two labs have one look only.
 - To change the bars, start a new dispatch with `bars` set to `true`. Then commit its files in a pull request.
@@ -294,7 +295,7 @@ The states come from `rigMatrix` of `@mark1russell7/rigor-testkit/rigs`. `ladder
 - The classes of a world with no bar are a second rig, for example `where/no-bar`. That rig is not gated.
 - The cases, the bars and the fault atlas stay in this package.
 
-The field `ladder` of the result has one cell for each class and each layer. The simulated world is on E0, and the other worlds of today are on E1. A cell has one of these states:
+The field `ladder` of the result has one cell for each class and each layer. The simulated world is on E0, and the kernel lab in the guest of a VM is on E4. The other worlds of today are on E1. A cell has one of these states:
 
 | State | Mark | What it tells |
 | --- | --- | --- |
