@@ -1,0 +1,45 @@
+diff --git a/.github/workflows/lab-kernel.yml b/.github/workflows/lab-kernel.yml
+index 034ef4b..31fd234 100644
+--- a/.github/workflows/lab-kernel.yml
++++ b/.github/workflows/lab-kernel.yml
+@@ -142,8 +142,8 @@ jobs:
+   # The kernel lab on layer E4: the command of the job `lab`, in the guest of a VM with its own kernel.
+   # The workflow vm-run.yml of systems makes the guest. The commit of the uses line is also the input
+   # harness. The guest installs this checkout from its lockfile. A runner with no KVM gives a void run with no record.
+-  # E4 has no bars yet, so the job is not in the check `Kernel lab OK`. It starts on a push to main and on a dispatch
+-  # with e4 true. A dispatch with 5 runs gives the bars of E4. Then the job goes into the check of each pull request.
++  # With 5 rounds, the command reads the bars of E4 itself (packages/lab/bars/guest.json), and a recall below its bar
++  # fails the job. The job starts on a push to main and on a dispatch with e4 true. It is not in the check `Kernel lab OK`.
+   # The option --no-hosts leaves the host cases out: no run showed that the kernel of the guest has the false radios.
+   e4:
+     name: Kernel lab in a VM guest (E4)
+@@ -160,11 +160,28 @@ jobs:
+       limit: 120
+       artifact: lab-e4-${{ github.sha }}-${{ matrix.run }}
+ 
++  # The loopback lab on layer E4: the addresses and the delay of lab.yml, on the lo of the guest. The job has no bars yet.
++  # Five runs of main with one catalog give them, through packages/lab/src/record-main.ts.
++  e4-loopback:
++    name: Loopback lab in a VM guest (E4)
++    if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.e4) }}
++    strategy:
++      fail-fast: false
++      max-parallel: 3
++      matrix:
++        run: ${{ fromJSON(inputs.runs || '[1]') }}
++    uses: metrograph-labs/systems/.github/workflows/vm-run.yml@e28ef1d31f40430691e037f4676e62d1ad35ea4f # main
++    with:
++      harness: e28ef1d31f40430691e037f4676e62d1ad35ea4f
++      argv: ${{ format('["sh", "-c", "set -e; for a in 203.0.113.10 203.0.113.20 203.0.113.53 192.168.250.80; do ip addr add $a/32 dev lo; done; tc qdisc add dev lo root netem delay 10ms; exec node packages/lab/src/main.ts --hosts ci --rounds {0} --out /out/lab"]', fromJSON(inputs.rounds || '5')) }}
++      limit: 40
++      artifact: lab-e4-${{ github.sha }}-loopback-${{ matrix.run }}
++
+   # The read of the E4 runs. Each guest writes run.json: why the run ended, its exit code and the kernel of the guest.
+   # A run with no record has no read, and a missing read is not a pass. Thus the job fails on a void run.
+   e4-read:
+     name: Read of the E4 runs
+-    needs: [e4]
++    needs: [e4, e4-loopback]
+     if: ${{ !cancelled() && needs.e4.result != 'skipped' }}
+     runs-on: ubuntu-latest
+     timeout-minutes: 10

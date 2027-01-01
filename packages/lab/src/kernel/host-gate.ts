@@ -22,6 +22,20 @@ export function barsOfCases(bars: LabBars, cases: readonly CaseBase[]): LabBars 
   return Object.fromEntries(Object.entries(bars).filter(([label]) => truths.has(label)));
 }
 
+/** The rounds of a run that the bars hold for. */
+export const BAR_ROUNDS = 5;
+
+/** The file of the bars of the runs with no host case: the kernel lab in the guest of a VM, on the layer E4. */
+export const GUEST_BARS: URL = new URL("../../bars/guest.json", import.meta.url);
+
+/**
+ * This function gives the file of the bars of a run. A file of the caller always wins. A run of 5 rounds with no host
+ * case takes the bars of the guest. Thus the job of the layer E4 has a gate with no option. Each other run has no gate.
+ */
+export function barsFile(given: string | undefined, rounds: number, hosts: boolean): string | URL | undefined {
+  return given ?? (!hosts && rounds === BAR_ROUNDS ? GUEST_BARS : undefined);
+}
+
 /**
  * This function tells if a run found its host fault with the probe of the class. The diagnosis must name the class, and
  * the evidence must have the sign `own` of the case, at the target or at a reference host.
