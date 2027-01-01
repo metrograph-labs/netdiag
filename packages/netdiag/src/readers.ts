@@ -314,7 +314,7 @@ const READ_KINDS: readonly [keyof Facts, FactKind<unknown>][] = [
  * - A fact `ip.duplicate` gives `address.owner`, one for each address of this computer.
  * - The offset of the clock of each server gives `clock.time`. One server that agrees with this computer decides.
  * - An HTTP response gives `http.answer`: `limit` for the status 429, and `loop` for a redirect to the URL of its request.
- *   Such a redirect that sets a cookie gives no value, because the next request is then different.
+ *   Such a redirect that sets a cookie gives `other`, because the next request is then different.
  * - An ICMP echo fact with replies to `LOSS_MIN_SENT` requests or more gives `path.loss`. A report of `mtr` gives it from
  *   the last hop, when the address answered there.
  * - A fact `path.mtu` with the outcome `measured` gives `path.mtu` for its address. `PATH_MTU_VALUES` gives the value.
@@ -593,14 +593,13 @@ function statusValue(response: HttpResponse): string | undefined {
  * This function gives the feature `http.answer` for a response.
  *
  * A redirect to the URL of its own request has no end, because the next request is the same. A response that sets a
- * cookie changes the next request, so its redirect gives no evidence. A loop over two or more URLs does not show here,
- * because the probe sends one request.
+ * cookie changes the next request, so its redirect is `other`. The probe sends one request. Thus a loop over two or
+ * more URLs does not show here, and a loop that sets a cookie each time does not show.
  */
 function httpAnswer(response: HttpResponse): string | undefined {
   if (response.outcome !== "response" || response.status === undefined) return undefined;
   if (response.status === 429) return "limit";
-  if (!REDIRECTS.has(response.status) || !backToItself(response)) return "other";
-  return response.setsCookie === true ? undefined : "loop";
+  return REDIRECTS.has(response.status) && response.setsCookie !== true && backToItself(response) ? "loop" : "other";
 }
 
 /** This function tells if the field `location` of a response gives the URL of its own request. The fragment does not count. */

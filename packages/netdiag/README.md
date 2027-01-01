@@ -434,7 +434,7 @@ Each question has the span `netdiag recovery` with the cause, the action and the
 | `address.state` | The addresses of the interfaces: `assigned`, `missing` for an interface with a link and no address, or `no-link`. With a gateway, only an address of its family counts. |
 | `address.owner` | The answers of other hosts to a search for the address of this computer: `alone` or `conflict`. |
 | `clock.time` | The field `date` of the HTTP responses against the clock of this computer. An offset of 30 s or more from each server gives `wrong`. |
-| `http.answer` | `limit` for the status 429, `loop` for a redirect to the URL of its own request, or `other`. A redirect to itself that sets a cookie gives no value. A loop over two URLs gives `other`, because the probe sends one request. |
+| `http.answer` | `limit` for the status 429, `loop` for a redirect to the URL of its own request, or `other`. A redirect to itself that sets a cookie gives `other`, because the next request is different. A loop over two URLs also gives `other`, because the probe sends one request. |
 | `dns.time` | The time of the fastest answer of the resolver for the name of the target: `long` at 300 ms or more. |
 
 **The detection floor of a loss.** A check with 20 echo requests to each address cannot find a small loss. The lab swept the share of lost packets on the simulated network. The floor is the smallest share that 9 of 10 checks or more name as `path.loss`.

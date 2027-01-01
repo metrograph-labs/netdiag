@@ -1,11 +1,12 @@
-import { median } from "@mark1russell7/rigor-statistics";
+import { firstArm, limitVerdict, type PairedTime } from "@mark1russell7/rigor-bench";
 import { describe, expect, it } from "vitest";
 import { HTTP_PROBE, STANDARD_CATALOG, STANDARD_FEATURES, featuresOf } from "../index.ts";
 import { repeatedLikelihood } from "./model.ts";
 import { tableOf, type RowVariant } from "./next.ts";
 
 // The gate of the joint table of a probe. The table must equal the plain product of each joint value, bit for bit. It
-// must also take less than 0.4 of the time of that product. The flat loops take from 0.17 to 0.3, with and without the
+// must also take less than 0.4 of the time of that product. Only CI examines the time, with the paired rounds of
+// `rigor-bench`. The flat loops take from 0.17 to 0.3, with and without the
 // coverage of the tests. The recursive walk before them took from 0.47 to 0.79.
 
 const observes = featuresOf(HTTP_PROBE.kinds.map((kind) => kind.kind)).map((feature) => ({ feature, primary: true }));
@@ -47,13 +48,16 @@ describe("the joint table of the HTTPS request", () => {
     expect(fast.reduce((count, row, at) => count + row.filter((p, index) => p !== plain[at]?.[index]).length, 0)).toBe(0);
   });
 
-  it("takes less than 0.4 of the time of the plain product", () => {
-    // The two arms take turns in one process, so a slow machine slows them together. The first 5 rounds warm the code, and the median drops a single pause.
-    const ratios = Array.from({ length: 30 }, (_, round) => {
-      if (round % 2 === 0) return timeOf(fastTable) / timeOf(plainTable);
-      const plain = timeOf(plainTable);
-      return timeOf(fastTable) / plain;
-    });
-    expect(median(ratios.slice(5))).toBeLessThan(0.4);
+  it.runIf(process.env["CI"] !== undefined)("takes less than 0.4 of the time of the plain product", () => {
+    // Arm `a` is the plain product. The A/A arm runs the plain product two times, so a noisy computer widens the bound. The first 5 rounds warm the code.
+    const rounds = (arm: () => unknown): PairedTime[] =>
+      Array.from({ length: 30 }, (_, round): PairedTime => {
+        const first = firstArm(round, 0);
+        const early = timeOf(first === "a" ? plainTable : arm);
+        const late = timeOf(first === "a" ? arm : plainTable);
+        return { case: "https", round, first, a: first === "a" ? early : late, b: first === "a" ? late : early };
+      }).slice(5);
+    const verdict = limitVerdict(rounds(fastTable), rounds(plainTable), { limit: 0.4, aaFrom: "rounds" });
+    expect(verdict.outcome, verdict.reason).toBe("within");
   });
 });

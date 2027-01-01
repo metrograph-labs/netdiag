@@ -443,10 +443,17 @@ describe("readEvidence", () => {
       expect(to("/", { host: "a b" })).toEqual(["other"]);
     });
 
-    it("no value for a redirect to itself that sets a cookie, because the next request is different", () => {
-      expect(to("/", { setsCookie: true })).toEqual([]);
+    it("other for a redirect to itself that sets a cookie, because the next request is different", () => {
+      expect(to("/", { setsCookie: true })).toEqual(["other"]);
       expect(to("/", { setsCookie: false })).toEqual(["loop"]);
       expect(to("/login", { setsCookie: true })).toEqual(["other"]);
+    });
+
+    it("other for a cookie check, which leaves no fault first and no tie with a limit or a loop", () => {
+      const [kind, value] = http("192.0.2.1", "response", 302);
+      const fact: Entry = [kind, { ...(value as HttpResponse), fields: { location: "/" }, setsCookie: true }];
+      const chance = new Map(diagnose(STANDARD_CATALOG, readEvidence(factsOf([fact])).evidence).causes.map((cause) => [cause.id, cause.probability]));
+      for (const id of ["server.limit", "http.redirect-loop"]) expect(chance.get(id) ?? 1, id).toBeLessThan((chance.get("none") ?? 0) / 5);
     });
   });
 
