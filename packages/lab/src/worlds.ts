@@ -8,8 +8,8 @@ import { WHERE_CASES } from "./kernel/where.ts";
 import { simWorld } from "./sim/world.ts";
 
 // The worlds of the lab, as data for the coverage query (ND-17). A new world, for example a world of containerlab
-// on the layer E3, is one more entry of `labWorlds`. The simulated world is on the layer E0. The other worlds of today
-// are on the layer E1: processes and containers on one kernel.
+// on the layer E3, is one more entry of `labWorlds`. The simulated world is on the layer E0. The kernel
+// lab in the guest of a VM is on the layer E4. The other worlds of today are on the layer E1: processes and containers on one kernel.
 
 /** The folder of the files of the bars. */
 export const BARS_FOLDER: URL = new URL("../bars/", import.meta.url);
@@ -33,8 +33,8 @@ export function readBars(name: string, folder: URL = BARS_FOLDER): LabBars {
 }
 
 /**
- * This function gives the worlds of the lab of today. They are the simulated network, the loopback lab, the kernel lab,
- * and the host cases and the where cases of the kernel lab. `bars` gives the bars of each world from the name of its file. The default reads `bars/`.
+ * This function gives the worlds of the lab of today. They are the simulated network, the loopback lab and the kernel lab.
+ * The kernel lab also gives its host cases, its where cases and its runs in the guest of a VM. `bars` gives the bars of each world from the name of its file. The default reads `bars/`.
  */
 export function labWorlds(bars: (name: string) => LabBars = readBars): readonly CoverageWorld[] {
   return [
@@ -45,5 +45,7 @@ export function labWorlds(bars: (name: string) => LabBars = readBars): readonly 
     // networks have IPv6, a radio and a link that goes down. A path fault of the kernel lab has no case with IPv6.
     { id: "host", name: "Kernel, host cases", layer: "E1", scores: "class", traits: ["ipv6", "wifi", "link"], cases: HOST_CASES, bars: bars("kernel") },
     { id: "where", name: "Kernel, where cases", layer: "E1", scores: "loss-start", traits: [], cases: WHERE_CASES, bars: bars("where") },
+    // All containers of the guest are on the one kernel of the guest, so this world does not have the trait `kernel`.
+    { id: "guest", name: "Kernel, VM guest", layer: "E4", scores: "class", traits: [], cases: KERNEL_CASES, bars: bars("guest") },
   ];
 }

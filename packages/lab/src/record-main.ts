@@ -1,8 +1,13 @@
 // The command of the recorded runs of a lab. It reads the job logs of the runs, and writes the counts of each class.
-// The bars of the loopback lab and of the kernel lab are a result of such files, and a unit test computes them again.
+// The bars of the loopback lab, of the kernel lab and of its runs in the guest of a VM are a result of such files, and a unit test computes them again.
 //
 //   gh run view 52438751687 --log > logs/52438751687.log
 //   node packages/lab/src/record-main.ts --out packages/lab/bars/loopback.runs.json logs/*.log
+//
+// A run of `lab-kernel.yml` has more than one lab job, so take the log of one job. For the guest, that is the job `e4`:
+//
+//   gh run view --job 163849684120 --log > logs/52923706072.log
+//   node packages/lab/src/record-main.ts --out packages/lab/bars/guest.runs.json logs/*.log
 //
 // The name of each log is the id of its run. The exit code is 2 when a log does not have all counts.
 

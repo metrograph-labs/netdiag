@@ -45,6 +45,8 @@ export interface RecordedRun {
   readonly commit: string;
   /** The version of the catalog of the run. */
   readonly catalog: string;
+  /** The release of the kernel of the guest, for a run in the guest of a VM. A run with no guest does not have it. */
+  readonly guest?: string | undefined;
   readonly classes: Readonly<Record<string, ClassReads>>;
 }
 
@@ -57,13 +59,17 @@ export interface RecordedRuns {
  * This function reads the counts of one run from the log of its job. The log has the commit, the version of the catalog,
  * the line of each read, and the table of the classes. A read with a different first cause must be a hit with an alike
  * cause in the report. Otherwise the run has a miss, or the log is not complete, and the function gives an error.
+ * The log of a run in the guest of a VM must also have the kernel of the guest, and the exit code 0.
  */
 export function recordedRun(run: string, log: string): Result<RecordedRun, string> {
-  // The log of `lab-kernel.yml` tells the commit only in the name of its outputs.
-  const commit = (/COMMIT: ([0-9a-f]{40})/.exec(log) ?? /name: lab-kernel-([0-9a-f]{40})-\d+/.exec(log))?.[1];
+  // The logs of `lab-kernel.yml` tell the commit only in the name of their outputs. The name `lab-e4` is for a run in a guest.
+  const output = /name: lab-(kernel|e4)-([0-9a-f]{40})-(?:loopback-)?\d+/.exec(log);
+  const commit = /COMMIT: ([0-9a-f]{40})/.exec(log)?.[1] ?? output?.[2];
   const catalog = /Catalog (\S+)\. Accuracy/.exec(log)?.[1];
+  const guest = /run: exit, status 0, kernel (\S+)/.exec(log)?.[1];
   const start = log.indexOf("| Hypothesis | Cases | Hits |");
   if (commit === undefined || catalog === undefined || start < 0) return err(`The log of the run ${run} has no commit, no catalog or no table of the classes.`);
+  if (output?.[1] === "e4" && guest === undefined) return err(`The log of the run ${run} does not show a guest that ended with the exit code 0.`);
   const end = log.indexOf("###", start);
   const table = log.slice(start, end < 0 ? undefined : end);
   const reads = [...log.matchAll(/round \d+ \S+: (\S+) -> (\S+)/g)];
@@ -75,7 +81,7 @@ export function recordedRun(run: string, log: string): Result<RecordedRun, strin
     if (mine.length !== Number(cases) || alike !== told) return err(`The log of the run ${run} has ${mine.length} reads of ${label!}, ${alike} with a different first cause. Its report has ${cases!} reads and ${told} alike causes.`);
     classes[label!] = { cases: Number(cases), hits: Number(hits), ...(alike > 0 ? { alike } : {}) };
   }
-  return ok({ run, commit, catalog, classes });
+  return ok({ run, commit, catalog, ...(output?.[1] === "e4" ? { guest } : {}), classes });
 }
 
 /**

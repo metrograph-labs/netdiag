@@ -68,7 +68,7 @@ describe("coverage", () => {
   it("gives the rows in the order of the layers, with a cell for each world", () => {
     const ranks = TODAY.rows.map((row) => LAYERS.indexOf(row.layer!));
     expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
-    for (const row of TODAY.rows) expect(row.worlds.map((cell) => cell.world)).toEqual(["sim", "loopback", "kernel", "host", "where"]);
+    for (const row of TODAY.rows) expect(row.worlds.map((cell) => cell.world)).toEqual(["sim", "loopback", "kernel", "host", "where", "guest"]);
   });
 
   it("gives the gaps of today: none, because the simulated world and the layer E1 have a case and a bar of each class", () => {
@@ -102,10 +102,11 @@ describe("coverage", () => {
       { world: "kernel", cases: ["path.loss"], bar: true },
       { world: "host", cases: [], bar: false },
       { world: "where", cases: ["loss.last-link", "loss.first-link"], bar: true },
+      { world: "guest", cases: ["path.loss"], bar: true },
     ]);
     const where = coverage({ catalog: STANDARD_CATALOG, worlds: labWorlds((name) => (name === "where" ? { "loss.last-link": 0.5 } : readBars(name))) });
     expect(where.rows.find((row) => row.hypothesis === "path.loss")?.worlds[4]?.bar).toBe(false);
-    expect(TODAY.controls.map((cell) => cell.bar)).toEqual([true, true, true, true, true]);
+    expect(TODAY.controls.map((cell) => cell.bar)).toEqual([true, true, true, true, true, true]);
   });
 
   it("gives no bar for a bar of 0, because a bar of 0 holds nothing", () => {
@@ -186,14 +187,20 @@ describe("the ladder", () => {
     expect(coverage({ catalog: STANDARD_CATALOG, worlds: WORLDS, classes: [] }).ladder.rows.every((row) => row.kind === "class")).toBe(true);
   });
 
-  it("gives the counts of today: each covered cell is on E0 or E1, and only link.duplex on E4 is impossible", () => {
-    expect(ladder.classes).toEqual({ cells: 189, covered: 54, noBar: 0, gap: 135, noClass: 0, impossible: 0, gaps: 135 });
+  it("gives the counts of today: each covered cell is on E0, E1 or E4, and only link.duplex on E4 is impossible", () => {
+    expect(ladder.classes).toEqual({ cells: 189, covered: 61, noBar: 0, gap: 128, noClass: 0, impossible: 0, gaps: 128 });
     expect(ladder.proposals).toEqual({ cells: 469, covered: 0, noBar: 0, gap: 0, noClass: 468, impossible: 1, gaps: 468 });
-    expect(ladder.total).toEqual({ cells: 658, covered: 54, noBar: 0, gap: 135, noClass: 468, impossible: 1, gaps: 603 });
+    expect(ladder.total).toEqual({ cells: 658, covered: 61, noBar: 0, gap: 128, noClass: 468, impossible: 1, gaps: 596 });
     const impossible = ladder.rows.flatMap((row) => row.cells.filter((cell) => cell.state === "impossible").map((cell) => [row.id, cell.layer]));
     expect(impossible).toEqual([["link.duplex", "E4"]]);
     const covered = ladder.rows.flatMap((row) => row.cells).filter((cell) => cell.state === "covered");
-    expect(new Set(covered.map((cell) => cell.layer))).toEqual(new Set(["E0", "E1"]));
+    expect(new Set(covered.map((cell) => cell.layer))).toEqual(new Set(["E0", "E1", "E4"]));
+    // The kernel lab in the guest of a VM has each of its classes on E4. With no bar of these runs, each cell is a gap again.
+    const onGuest = (result: Coverage): string[] => result.ladder.rows.filter((row) => row.cells.some((cell) => cell.layer === "E4" && cell.state === "covered")).map((row) => row.id);
+    expect(onGuest(TODAY).sort()).toEqual(["filter.drop", "filter.icmp", "filter.reset", "gateway.down", "host.down", "path.loss", "path.mtu"]);
+    const noGuest = coverage({ catalog: STANDARD_CATALOG, worlds: labWorlds((name) => (name === "guest" ? {} : readBars(name))), atlas: FAULT_ATLAS });
+    expect(onGuest(noGuest)).toEqual([]);
+    expect(noGuest.ladder.total.gaps).toBe(ladder.total.gaps + 7);
     expect(cellOf(TODAY, "path.mtu", "E0")).toEqual({ layer: "E0", state: "covered", worlds: [{ world: "sim", cases: simCases("path.mtu"), bar: true }], limits: [] });
     expect(cellOf(TODAY, "path.loss", "E1")).toEqual({
       layer: "E1",
@@ -300,7 +307,7 @@ describe("coverageMarkdown", () => {
 
   it("gives the line of the counts first, with the gaps of the classes and of the proposed classes", () => {
     expect(lines[0]).toBe(
-      "- **603 gaps** in 658 cells: 94 classes on 7 layers. The classes of the catalog have 135 gaps, and the proposed classes have 468 gaps. 54 cells covered, and 1 cell impossible. The work ends only at zero gaps.",
+      "- **596 gaps** in 658 cells: 94 classes on 7 layers. The classes of the catalog have 128 gaps, and the proposed classes have 468 gaps. 61 cells covered, and 1 cell impossible. The work ends only at zero gaps.",
     );
   });
 
@@ -318,8 +325,8 @@ describe("coverageMarkdown", () => {
       row.cells.forEach((cell, at) => expect(cells[at]?.startsWith(STATE_KEYS[cell.state].mark), `${row.id} ${cell.layer}`).toBe(true));
     }
     expect(table).toContain("| `ipv6.broken` | `ip` | ✓ 80 cases of `sim` | ✓ `ipv6.no-route`, `ipv6.false-router` | ○ | ○ | ○ | ○ | ○ |");
-    expect(table).toContain("| `path.loss` | `path` | ✓ 80 cases of `sim` | ✓ `path.loss`, `loss.last-link`, `loss.first-link` | ○ | ○ | ○ | ○ | ○ |");
-    expect(table).toContain("| `path.mtu` | `path` | ✓ 80 cases of `sim` | ✓ `path.mtu` | ○ | ○ | ○ | ○ | ○ |");
+    expect(table).toContain("| `path.loss` | `path` | ✓ 80 cases of `sim` | ✓ `path.loss`, `loss.last-link`, `loss.first-link` | ○ | ○ | ✓ `path.loss` | ○ | ○ |");
+    expect(table).toContain("| `path.mtu` | `path` | ✓ 80 cases of `sim` | ✓ `path.mtu` | ○ | ○ | ✓ `path.mtu` | ○ | ○ |");
     expect(table).toContain("| `link.duplex` | `link` | ◌ | ◌ | ◌ | ◌ | ⊘ [1] | ◌ | ◌ |");
     expect(lines).toContain(`  1. E4 cannot prove "A physical NIC". Thus it cannot have a physical NIC or its firmware. Source: ${LAYER_LIMITS.E4[0]!.source}.`);
   });

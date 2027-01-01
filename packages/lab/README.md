@@ -211,7 +211,7 @@ node packages/lab/src/bars-main.ts --out bars-out/kernel.json runs/*
 
 ### The bars in the repository
 
-The files `bars/loopback.json` and `bars/kernel.json` keep the bars of the two labs. Each file comes from 5 runs in CI.
+The files `bars/loopback.json` and `bars/kernel.json` keep the bars of the two labs. The file `bars/guest.json` keeps the bars of the kernel lab in the guest of a VM (layer E4). Each file comes from 5 runs in CI.
 
 The bars of the kernel lab come from 5 runs of one pull request. The file `bars/kernel.runs.json` keeps the run, the commit and the counts of each class:
 
@@ -222,6 +222,16 @@ The bars of the kernel lab come from 5 runs of one pull request. The file `bars/
 - [52728508787](https://github.com/metrograph-labs/netdiag/actions/runs/52728508787)
 
 Each class had a hit in each read, so the bar of 5 reads is 0.565 and the bar of 10 reads is 0.722. The first two runs have 10 reads of `none`, and the other runs have 15. The spread of these lower ends puts the bar of `none` at 0.641. The first two runs also used earlier concentrations of the repeats, with the same catalog version.
+
+The bars of the guest come from the job `e4` of 5 runs on `main`. The file `bars/guest.runs.json` also keeps the kernel of each guest:
+
+- [52752104187](https://github.com/metrograph-labs/netdiag/actions/runs/52752104187)
+- [52760841908](https://github.com/metrograph-labs/netdiag/actions/runs/52760841908)
+- [52865930173](https://github.com/metrograph-labs/netdiag/actions/runs/52865930173)
+- [52877813398](https://github.com/metrograph-labs/netdiag/actions/runs/52877813398)
+- [52923706072](https://github.com/metrograph-labs/netdiag/actions/runs/52923706072)
+
+The job `e4` gives no file. A run of 5 rounds with `--no-hosts` and no `--bars` reads `bars/guest.json` itself. Thus a recall below its bar fails the job.
 
 The bars of the loopback lab come from 5 runs on `main`. The file `bars/loopback.runs.json` keeps the run, the commit and the counts of each class:
 
@@ -235,11 +245,12 @@ A test computes the bars of each lab again from these counts. It fails when the 
 
 The field `alike` counts the hits where the first cause is a different cause with the same facts. For `resolver.down` it is 5 of 10 in each run. The loopback lab has no gateway, so a silent resolver and a silent gateway give the same facts there. The score then accepts the two causes, and the bar of 0.722 holds that rule. The kernel lab has a gateway, and its case `resolver.down` tells the two apart.
 
-- Each lab job passes its file with `--bars`. A recall below its bar fails the job, and thus the pull request.
+- The jobs of the loopback lab and of the kernel lab pass their file with `--bars`. A recall below its bar fails the job, and thus the pull request.
+- The job `e4` starts on a push to `main`, and it is not in the check of a pull request. Thus a lost read on E4 shows only after the merge. The patch `notes/e4-gate.workflow.patch` puts the job into that check. It also starts the loopback lab in the guest, for the next bars of E4. A maintainer applies it.
 - The bars hold for 5 rounds. A job with a different number of rounds gets no file, and thus no gate.
 - The where gate gives a case below its bar more rounds. The gates of the two labs have one look only.
 - To change the bars, start a new dispatch with `bars` set to `true`. Then commit its files in a pull request.
-- The bars can also come from 5 runs of the check with one catalog. `src/record-main.ts` reads their job logs and writes `bars/loopback.runs.json` or `bars/kernel.runs.json`. New bars always need this file.
+- The bars can also come from 5 runs of the check with one catalog. `src/record-main.ts` reads their job logs and writes `bars/loopback.runs.json`, `bars/kernel.runs.json` or `bars/guest.runs.json`. New bars always need this file.
 
 ### The gate of the actions
 
@@ -257,7 +268,7 @@ The loopback lab and the kernel lab also give the action of a service for each r
 The coverage query tells which fault classes of the catalog have a case in which world, on each layer of the lab (ND-17). A gap is not a pass.
 
 - `coverage` of `src/coverage.ts` joins the classes of the catalog with the cases of each world. It imports no `node:` module itself, but its ladder imports the harness.
-- `labWorlds` of `src/worlds.ts` gives the worlds of today: the simulated world, the loopback lab, the kernel lab, its host cases and its where cases. It reads the bars of each world from `bars/`.
+- `labWorlds` of `src/worlds.ts` gives the worlds of today: the simulated world, the loopback lab and the kernel lab. The kernel lab also gives its host cases, its where cases and its runs in the guest of a VM. The function reads the bars of each world from `bars/`.
 - A world is data: its layer, its cases, the bars of its gate, its traits, and the thing that its gate holds. A new world is one more entry.
 - The catalog of netdiag gives the layer of each fault class. `STANDARD_CLASS_NEEDS` gives the traits that a world needs for a case of a class. The fault grammar gives them.
 
@@ -284,7 +295,7 @@ The states come from `rigMatrix` of `@mark1russell7/rigor-testkit/rigs`. `ladder
 - The classes of a world with no bar are a second rig, for example `where/no-bar`. That rig is not gated.
 - The cases, the bars and the fault atlas stay in this package.
 
-The field `ladder` of the result has one cell for each class and each layer. The simulated world is on E0, and the other worlds of today are on E1. A cell has one of these states:
+The field `ladder` of the result has one cell for each class and each layer. The simulated world is on E0, and the kernel lab in the guest of a VM is on E4. The other worlds of today are on E1. A cell has one of these states:
 
 | State | Mark | What it tells |
 | --- | --- | --- |

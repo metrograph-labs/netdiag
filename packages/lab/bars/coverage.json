@@ -1,9 +1,9 @@
 {
-  "gaps": 603,
-  "classGaps": 135,
+  "gaps": 596,
+  "classGaps": 128,
   "proposalGaps": 468,
   "cells": 658,
-  "covered": 54,
+  "covered": 61,
   "impossible": 1,
-  "note": "Six proposed classes are now classes of the catalog, and the host cases of the kernel lab have a bar for ten classes on E1. So the gaps fall from 618 to 603. The gaps of the classes go up, because the six new classes have gaps on the layers E2 to E6. The class link.duplex needs a physical NIC, so E4 cannot have it."
+  "note": "The kernel lab in the guest of a VM has a bar for seven classes on E4, from five runs of main. So the gaps fall from 603 to 596. The class link.duplex needs a physical NIC, so E4 cannot have it."
 }

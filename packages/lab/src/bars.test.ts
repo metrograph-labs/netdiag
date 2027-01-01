@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { STANDARD_CATALOG, diagnose, labBars, labRecordOf, scoreLab, type LabRecord, type LabScore } from "@mark1russell7/netdiag";
+import { STANDARD_CATALOG, diagnose, labBars, labGate, labRecordOf, scoreLab, type LabRecord, type LabScore } from "@mark1russell7/netdiag";
 import { describe, expect, it } from "vitest";
 import { barsMarkdown, recordedRecalls, recordedRun, runScore, type RecordedRuns } from "./bars.ts";
 import { LOOPBACK_CASES } from "./cases.ts";
@@ -126,6 +126,37 @@ describe("the bars of the kernel lab", () => {
   });
 });
 
+describe("the bars of the kernel lab in the guest of a VM", () => {
+  const file = JSON.parse(readFileSync(new URL("guest.runs.json", BARS_FOLDER), "utf8")) as RecordedRuns;
+
+  it("are the result of labBars on the recorded runs, with a bar for each class of the kernel cases", () => {
+    expect(labBars(recordedRecalls(file))).toEqual({ tag: "ok", value: readBars("guest") });
+    expect(Object.keys(readBars("guest")).sort()).toEqual([...new Set(KERNEL_CASES.map((each) => each.truth))].sort());
+  });
+
+  it("come from five different runs or more, each with the kernel of the guest and 5 reads of each case", () => {
+    expect(new Set(file.runs.map((run) => run.run)).size).toBe(file.runs.length);
+    expect(file.runs.length).toBeGreaterThanOrEqual(5);
+    for (const run of file.runs) {
+      expect(run.commit).toMatch(/^[0-9a-f]{40}$/);
+      // The kernel of a runner has the word azure in its release. The guest has the pinned kernel of the lab.
+      expect(run.guest, run.run).toMatch(/^\d+\.\d+\.\d+$/);
+      for (const [label, reads] of Object.entries(run.classes)) expect(reads.cases, `${run.run} ${label}`).toBe(5 * KERNEL_CASES.filter((each) => each.truth === label).length);
+    }
+  });
+
+  it("fall when one run loses a read", () => {
+    const [first, ...rest] = file.runs;
+    const worse = { runs: [{ ...first!, classes: { ...first!.classes, "path.mtu": { cases: 5, hits: 4 } } }, ...rest] };
+    const bars = labBars(recordedRecalls(worse));
+    expect(bars.tag === "ok" ? bars.value["path.mtu"] : undefined).toBeLessThan(readBars("guest")["path.mtu"]!);
+    // The gate of the job passes each recorded run, and it fails a run that loses one read.
+    const passes = (runs: RecordedRuns): boolean[] => recordedRecalls(runs).map((each) => { const gate = labGate(each, readBars("guest")); return gate.tag === "ok" && gate.value.pass; });
+    expect(passes(file)).toEqual(file.runs.map(() => true));
+    expect(passes(worse)).toEqual([false, ...rest.map(() => true)]);
+  });
+});
+
 describe("recordedRun", () => {
   const COMMIT = "0859f07381eb4c728eaf0909fc9d913ab7be3ef5";
   const log = (reads: readonly string[], hits = 2): string =>
@@ -152,6 +183,15 @@ describe("recordedRun", () => {
     const kernel = log([SILENT, ABSENT]).replace(`  COMMIT: ${COMMIT}`, `Kernel lab (1)\tUpload\t2026-12-30T07:42:26.69Z   name: lab-kernel-${COMMIT}-1`);
     expect(recordedRun("7", kernel)).toMatchObject({ tag: "ok", value: { commit: COMMIT, classes: { "resolver.down": { cases: 2, hits: 2 } } } });
     expect(recordedRun("7", kernel.replace("lab-kernel", "lab-where")).tag).toBe("err");
+  });
+
+  it("reads a run in a guest with the kernel of the guest, and refuses a guest that did not end with the exit code 0", () => {
+    const guest = (end: string): string => log([SILENT, ABSENT]).replace(`  COMMIT: ${COMMIT}`, `${end}\n  name: lab-e4-${COMMIT}-1`);
+    expect(recordedRun("7", guest("run: exit, status 0, kernel 6.18.60"))).toMatchObject({ tag: "ok", value: { commit: COMMIT, guest: "6.18.60" } });
+    expect(recordedRun("7", guest("run: exit, status 0, kernel 6.18.60").replace(`${COMMIT}-1`, `${COMMIT}-loopback-1`))).toMatchObject({ tag: "ok", value: { guest: "6.18.60" } });
+    for (const end of ["run: exit, status 1, kernel 6.18.60", "run: limit, status 0, kernel 6.18.60", ""]) {
+      expect(recordedRun("7", guest(end)), end).toEqual({ tag: "err", error: "The log of the run 7 does not show a guest that ended with the exit code 0." });
+    }
   });
 
   it("refuses a log with a lost read, with a miss, or with no table", () => {

@@ -3,21 +3,21 @@
   "counts": {
     "total": {
       "cells": 658,
-      "covered": 54,
+      "covered": 61,
       "noBar": 0,
-      "gap": 135,
+      "gap": 128,
       "noClass": 468,
       "impossible": 1,
-      "gaps": 603
+      "gaps": 596
     },
     "classes": {
       "cells": 189,
-      "covered": 54,
+      "covered": 61,
       "noBar": 0,
-      "gap": 135,
+      "gap": 128,
       "noClass": 0,
       "impossible": 0,
-      "gaps": 135
+      "gaps": 128
     },
     "proposals": {
       "cells": 469,
@@ -275,6 +275,12 @@
       "name": "Kernel, where cases",
       "layer": "E1",
       "scores": "loss-start"
+    },
+    {
+      "id": "guest",
+      "name": "Kernel, VM guest",
+      "layer": "E4",
+      "scores": "class"
     }
   ],
   "rows": [
@@ -1311,8 +1317,16 @@
         },
         {
           "layer": "E4",
-          "state": "gap",
-          "worlds": [],
+          "state": "covered",
+          "worlds": [
+            {
+              "world": "guest",
+              "cases": [
+                "host.down"
+              ],
+              "bar": true
+            }
+          ],
           "limits": []
         },
         {
@@ -1460,8 +1474,16 @@
         },
         {
           "layer": "E4",
-          "state": "gap",
-          "worlds": [],
+          "state": "covered",
+          "worlds": [
+            {
+              "world": "guest",
+              "cases": [
+                "filter.icmp"
+              ],
+              "bar": true
+            }
+          ],
           "limits": []
         },
         {
@@ -1761,8 +1783,16 @@
         },
         {
           "layer": "E4",
-          "state": "gap",
-          "worlds": [],
+          "state": "covered",
+          "worlds": [
+            {
+              "world": "guest",
+              "cases": [
+                "gateway.down"
+              ],
+              "bar": true
+            }
+          ],
           "limits": []
         },
         {
@@ -1918,8 +1948,16 @@
         },
         {
           "layer": "E4",
-          "state": "gap",
-          "worlds": [],
+          "state": "covered",
+          "worlds": [
+            {
+              "world": "guest",
+              "cases": [
+                "path.loss"
+              ],
+              "bar": true
+            }
+          ],
           "limits": []
         },
         {
@@ -2067,8 +2105,16 @@
         },
         {
           "layer": "E4",
-          "state": "gap",
-          "worlds": [],
+          "state": "covered",
+          "worlds": [
+            {
+              "world": "guest",
+              "cases": [
+                "path.mtu"
+              ],
+              "bar": true
+            }
+          ],
           "limits": []
         },
         {
@@ -2969,8 +3015,16 @@
         },
         {
           "layer": "E4",
-          "state": "gap",
-          "worlds": [],
+          "state": "covered",
+          "worlds": [
+            {
+              "world": "guest",
+              "cases": [
+                "filter.drop"
+              ],
+              "bar": true
+            }
+          ],
           "limits": []
         },
         {
@@ -3118,8 +3172,16 @@
         },
         {
           "layer": "E4",
-          "state": "gap",
-          "worlds": [],
+          "state": "covered",
+          "worlds": [
+            {
+              "world": "guest",
+              "cases": [
+                "filter.reset"
+              ],
+              "bar": true
+            }
+          ],
           "limits": []
         },
         {
