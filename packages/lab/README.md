@@ -233,7 +233,7 @@ The bars of the guest come from the job `e4` of 5 runs on `main`. The file `bars
 
 The job `e4` gives no file. A run of 5 rounds with `--no-hosts` and no `--bars` reads `bars/guest.json` itself. Thus a recall below its bar fails the job.
 
-The bars of the loopback lab come from 5 runs of the check of one pull request, all with catalog 18. The file `bars/loopback.runs.json` keeps the run, the merge commit and the counts of each class:
+The bars of the loopback lab come from 5 runs of the check of one pull request, all with catalog 18. The file `bars/loopback.runs.json` keeps the run, the head commit and the counts of each class:
 
 - [53097090319](https://github.com/metrograph-labs/netdiag/actions/runs/53097090319)
 - [53097937750](https://github.com/metrograph-labs/netdiag/actions/runs/53097937750)
