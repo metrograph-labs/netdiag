@@ -75,7 +75,6 @@ export const HOME_ORDER: readonly HomeClass[] = [
   {
     id: "server.limit",
     why: "Many persons of one office have one public address, so a server counts them as one client.",
-    wait: { step: "dispatch", reason: "The loopback lab has the case `server.limit`. Five runs of it give the bar." },
   },
   { id: "proxy.error", why: "Some offices send each request through a proxy, and the proxy can fail." },
   {
@@ -99,17 +98,14 @@ export const HOME_ORDER: readonly HomeClass[] = [
   {
     id: "zone.unreachable",
     why: "The name servers of one site fail, and each other site works.",
-    wait: { step: "dispatch", reason: "The loopback lab has the case `zone.unreachable`. Five runs of it give the bar." },
   },
   {
     id: "server.stall",
     why: "The program of one server stops its work, and its port stays open.",
-    wait: { step: "dispatch", reason: "The loopback lab has the case `server.stall`. Five runs of it give the bar." },
   },
   {
     id: "http.redirect-loop",
     why: "One server has two redirect rules that oppose each other.",
-    wait: { step: "dispatch", reason: "The loopback lab has the case `http.redirect-loop`. Five runs of it give the bar." },
   },
 ];
 

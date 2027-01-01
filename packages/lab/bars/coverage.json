@@ -1,9 +1,9 @@
 {
-  "gaps": 592,
-  "classGaps": 152,
+  "gaps": 588,
+  "classGaps": 148,
   "proposalGaps": 440,
   "cells": 658,
-  "covered": 65,
+  "covered": 69,
   "impossible": 1,
-  "note": "The catalog has four classes that were proposals: zone.unreachable, server.stall, server.limit and http.redirect-loop. Each has a bar on E0, so the gaps fall from 596 to 592. Each also has a case on E1, and its bar there waits for five runs. The class link.duplex needs a physical NIC, so E4 cannot have it."
+  "note": "The catalog has four classes that were proposals: zone.unreachable, server.stall, server.limit and http.redirect-loop. Each has a bar on E0 and a bar on E1, so the gaps fall from 596 to 588. The bars on E1 come from five runs of the loopback lab. The class link.duplex needs a physical NIC, so E4 cannot have it."
 }

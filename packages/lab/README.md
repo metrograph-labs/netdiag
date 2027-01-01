@@ -233,13 +233,13 @@ The bars of the guest come from the job `e4` of 5 runs on `main`. The file `bars
 
 The job `e4` gives no file. A run of 5 rounds with `--no-hosts` and no `--bars` reads `bars/guest.json` itself. Thus a recall below its bar fails the job.
 
-The bars of the loopback lab come from 5 runs on `main`. The file `bars/loopback.runs.json` keeps the run, the commit and the counts of each class:
+The bars of the loopback lab come from 5 runs of the check of one pull request, all with catalog 18. The file `bars/loopback.runs.json` keeps the run, the merge commit and the counts of each class:
 
-- [52438751687](https://github.com/metrograph-labs/netdiag/actions/runs/52438751687)
-- [52445946771](https://github.com/metrograph-labs/netdiag/actions/runs/52445946771)
-- [52466986294](https://github.com/metrograph-labs/netdiag/actions/runs/52466986294)
-- [52557440768](https://github.com/metrograph-labs/netdiag/actions/runs/52557440768)
-- [52568493959](https://github.com/metrograph-labs/netdiag/actions/runs/52568493959)
+- [53097090319](https://github.com/metrograph-labs/netdiag/actions/runs/53097090319)
+- [53097937750](https://github.com/metrograph-labs/netdiag/actions/runs/53097937750)
+- [53105570009](https://github.com/metrograph-labs/netdiag/actions/runs/53105570009)
+- [53107493625](https://github.com/metrograph-labs/netdiag/actions/runs/53107493625)
+- [53110471975](https://github.com/metrograph-labs/netdiag/actions/runs/53110471975)
 
 A test computes the bars of each lab again from these counts. It fails when the file of the bars has a different value. The bars stay valid when the version of the catalog goes up, because each lab job then compares the new catalog with them.
 

@@ -3,21 +3,21 @@
   "counts": {
     "total": {
       "cells": 658,
-      "covered": 65,
-      "noBar": 4,
+      "covered": 69,
+      "noBar": 0,
       "gap": 148,
       "noClass": 440,
       "impossible": 1,
-      "gaps": 592
+      "gaps": 588
     },
     "classes": {
       "cells": 217,
-      "covered": 65,
-      "noBar": 4,
+      "covered": 69,
+      "noBar": 0,
       "gap": 148,
       "noClass": 0,
       "impossible": 0,
-      "gaps": 152
+      "gaps": 148
     },
     "proposals": {
       "cells": 441,
@@ -2840,14 +2840,14 @@
         },
         {
           "layer": "E1",
-          "state": "no-bar",
+          "state": "covered",
           "worlds": [
             {
               "world": "loopback",
               "cases": [
                 "zone.unreachable"
               ],
-              "bar": false
+              "bar": true
             }
           ],
           "limits": []
@@ -3452,14 +3452,14 @@
         },
         {
           "layer": "E1",
-          "state": "no-bar",
+          "state": "covered",
           "worlds": [
             {
               "world": "loopback",
               "cases": [
                 "server.stall"
               ],
-              "bar": false
+              "bar": true
             }
           ],
           "limits": []
@@ -4647,14 +4647,14 @@
         },
         {
           "layer": "E1",
-          "state": "no-bar",
+          "state": "covered",
           "worlds": [
             {
               "world": "loopback",
               "cases": [
                 "server.limit"
               ],
-              "bar": false
+              "bar": true
             }
           ],
           "limits": []
@@ -4796,14 +4796,14 @@
         },
         {
           "layer": "E1",
-          "state": "no-bar",
+          "state": "covered",
           "worlds": [
             {
               "world": "loopback",
               "cases": [
                 "http.redirect-loop"
               ],
-              "bar": false
+              "bar": true
             }
           ],
           "limits": []
