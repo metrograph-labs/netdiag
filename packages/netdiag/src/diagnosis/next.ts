@@ -81,10 +81,9 @@ function rowsOf(groups: readonly (readonly Cause[])[]): readonly (readonly RowVa
  *   concentration depends on the earlier observations of its feature and role: in the evidence, and earlier in the joint value.
  * - The first feature is the most significant digit of the index of a column, and the last feature is the least
  *   significant digit.
- * - A walk over the features computes each product of a prefix one time for each variant. A value with the probability
- *   0 stops its branch, because each joint value under it has the probability 0.
+ * - The function adds one feature at a time. Thus it computes each product of a prefix one time for each variant.
  * - The probabilities of a value depend only on the count of the earlier columns with the same value. Thus the function
- *   computes them one time for each count, before the walk.
+ *   computes them one time for each count, before the products.
  */
 export function tableOf(catalog: Catalog, rows: readonly (readonly RowVariant[])[], observes: readonly Observable[], earlier: ReadonlyMap<string, Tally>): number[][] {
   const columns = observes.map((item, index) => {
@@ -97,6 +96,10 @@ export function tableOf(catalog: Catalog, rows: readonly (readonly RowVariant[])
   });
   const joint = columns.reduce((count, column) => count * column.values.length, 1);
   if (joint > MAX_JOINT_VALUES) throw new RangeError(`The features of a candidate have ${joint} joint values. The limit is ${MAX_JOINT_VALUES}.`);
+  // The index of a prefix has one digit for each earlier column. A stride is the place value of such a digit.
+  const strides = columns.map((_, depth) => columns.slice(0, depth).map((_, at) => columns.slice(at + 1, depth).reduce((count, column) => count * column.values.length, 1)));
+  const sameBefore = (before: readonly number[], index: number, value: number, depth: number): number =>
+    before.filter((at) => Math.floor(index / (strides[depth]?.[at] ?? 1)) % (columns[at]?.values.length ?? 1) === value).length;
   return rows.map((variants) => {
     const row = new Array<number>(joint).fill(0);
     for (const variant of variants) {
@@ -110,25 +113,22 @@ export function tableOf(catalog: Catalog, rows: readonly (readonly RowVariant[])
           return Array.from({ length: column.before.length + 1 }, (_, count) => repeatedLikelihood(column.known, base, same + count, total));
         }),
       );
-      // The index of the value of each column on the path of the walk.
-      const chosen: number[] = [];
-      const walk = (depth: number, index: number, p: number): void => {
-        const column = columns[depth];
-        const values = likelihoods[depth];
-        if (column === undefined || values === undefined) {
-          row[index] = (row[index] ?? 0) + p;
-          return;
+      // The probability of each joint value of the columns until now. Each column multiplies the length by its count of values.
+      let level = Float64Array.of(variant.weight);
+      columns.forEach((column, depth) => {
+        const values = likelihoods[depth] ?? [];
+        const size = values.length;
+        const next = new Float64Array(level.length * size);
+        for (let value = 0; value < size; value += 1) {
+          const first = values[value]?.[0] ?? 0;
+          for (let index = 0; index < level.length; index += 1) {
+            const q = column.before.length === 0 ? first : (values[value]?.[sameBefore(column.before, index, value, depth)] ?? 0);
+            next[index * size + value] = (level[index] ?? 0) * q;
+          }
         }
-        for (let value = 0; value < values.length; value += 1) {
-          let count = 0;
-          for (const at of column.before) if (chosen[at] === value) count += 1;
-          const q = values[value]?.[count] ?? 0;
-          if (q <= 0) continue;
-          chosen[depth] = value;
-          walk(depth + 1, index * values.length + value, p * q);
-        }
-      };
-      walk(0, 0, variant.weight);
+        level = next;
+      });
+      for (let index = 0; index < joint; index += 1) row[index] = (row[index] ?? 0) + (level[index] ?? 0);
     }
     return row;
   });
