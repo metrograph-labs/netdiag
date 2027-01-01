@@ -856,15 +856,17 @@ describe("the kept likelihoods of a catalog", () => {
   if (compiled.tag === "err") throw new Error(compiled.error.join(" "));
   const own = compiled.value;
   const evidence: Evidence[] = [
-    { feature: "tcp.connect", value: "ok", primary: true },
+    { feature: "tcp.connect", value: "connected", primary: true },
     { feature: "tls.handshake", value: "timeout", primary: true },
-    { feature: "tcp.connect", value: "ok", primary: false },
-    { feature: "tcp.connect", value: "ok", primary: true },
+    { feature: "tcp.connect", value: "connected", primary: false },
+    { feature: "tcp.connect", value: "connected", primary: true },
   ];
 
   it("make a second diagnosis of the same evidence read no distribution, with the same result", () => {
     const before = reads;
     const first = diagnose(own, evidence);
+    // The evidence has a repeat and an item of a reference host, and the diagnosis uses each of them.
+    expect(first.ignored).toEqual([]);
     const after = reads;
     expect(after).toBeGreaterThan(before);
     expect(diagnose(own, evidence)).toEqual(first);
