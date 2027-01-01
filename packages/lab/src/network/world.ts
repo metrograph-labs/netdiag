@@ -96,17 +96,17 @@ export function agentEvents(stdout: string): { readonly ev: string }[] {
 }
 
 /**
- * This function makes the fault of a case, starts the agent and removes the fault. It removes only the changes that it
- * made, in the opposite sequence, and it removes each one also after an error. A change that stays is an error, because
- * the next case then has two faults.
+ * This function makes the fault of a case, starts the agent and removes the fault. It removes the changes in the opposite
+ * sequence, also after an error. It also removes a change whose command failed, because the command can make a part of it.
+ * `onLeft` gets the text of each change that stays, because the next case then has two faults.
  */
-export async function visitNetwork(lab: CaseLab, labCase: Pick<NetworkCase, "fault" | "name" | "resolver">): Promise<Visit> {
+export async function visitNetwork(lab: CaseLab, labCase: Pick<NetworkCase, "fault" | "name" | "resolver">, onLeft?: (left: string) => void): Promise<Visit> {
   const undo: (readonly [node: string, argv: readonly string[]])[] = TCP_HOSTS.map((node) => [node, ["ip", "tcp_metrics", "flush", "all"]] as const);
   let visit: Visit;
   try {
     for (const step of faultSteps(labCase.fault)) {
-      await lab.tool(step.node, step.on);
       undo.push([step.node, step.off]);
+      await lab.tool(step.node, step.on);
     }
     const output = await lab.run("client", ["node", "packages/lab/src/kernel/agent.ts", ...agentArgs(networkPlan(labCase))], AGENT_LIMIT_MS);
     visit = visitOf(agentEvents(output.stdout), `its exit code is ${output.code}. ${output.stderr.trim()}`, GATEWAY_ADDRESS);
@@ -121,11 +121,16 @@ export async function visitNetwork(lab: CaseLab, labCase: Pick<NetworkCase, "fau
       left.push(`${argv.join(" ")} at ${node}: ${errorMessage(thrown)}`);
     }
   }
-  if (left.length > 0) return { status: "no-visit", reason: `The lab did not remove each change. ${left.join(" ")}` };
-  return visit;
+  if (left.length === 0) return visit;
+  onLeft?.(left.join(" "));
+  const first = visit.status === "no-visit" ? `${visit.reason} ` : "";
+  return { status: "no-visit", reason: `${first}The lab did not remove each change. ${left.join(" ")}` };
 }
 
-/** This function opens the network of a round. Each case of the round uses it, and the round closes it. `tag` is the tag of the netdiag image. */
+/**
+ * This function opens the network of a round. Each case of the round uses it, and the round closes it. After a change that
+ * stays, each later case of the round gives no visit. `tag` is the tag of the netdiag image.
+ */
 export async function startNetworkRound(open: OpenNetwork, trust: KernelTrust, tag: string, commit: string): Promise<LabRound<NetworkCase>> {
   const lab = await open({ network: networkWith(tag, hostCommandsOf(trust)), code: { commit, dirty: false } });
   try {
@@ -135,7 +140,12 @@ export async function startNetworkRound(open: OpenNetwork, trust: KernelTrust, t
     await lab.close();
     throw thrown;
   }
-  return { visit: (labCase) => visitNetwork(lab, labCase), close: () => lab.close() };
+  let stays: string | undefined;
+  const visit = (labCase: NetworkCase): Promise<Visit> =>
+    stays === undefined
+      ? visitNetwork(lab, labCase, (left) => (stays = left))
+      : Promise.resolve({ status: "no-visit", reason: `A case before this one left a change in the network. ${stays}` });
+  return { visit, close: () => lab.close() };
 }
 
 /** This function builds the netdiag image and gives its tag. */
@@ -143,20 +153,38 @@ export function networkImage(): Promise<string> {
   return imageOf(labImage());
 }
 
+/** The openers of the two layers, and the function that gets the text of a clean-up that failed. A test gives its own. */
+export interface LayerParts {
+  readonly openE3: OpenNetwork;
+  /** This function makes the kind cluster of the layer E2. `folder` holds its kubeconfig. */
+  readonly startE2: (folder: string) => Promise<{ readonly open: OpenNetwork; readonly stop: () => Promise<unknown> }>;
+  readonly warn: (text: string) => void;
+}
+
+const LAYER_PARTS: LayerParts = {
+  openE3: openNetworkLab,
+  startE2: async (folder) => {
+    const cluster = await createCluster(scenario("netdiag-network", "iptables", 0), folder);
+    return { open: (options) => openKindNetwork(cluster, options), stop: () => cluster.delete() };
+  },
+  warn: (text) => void process.stderr.write(`${text}\n`),
+};
+
 /**
  * This function gives the opener of a layer to some work, and closes what the rounds share after it. The layer E3 opens
- * each network under containerlab. The layer E2 makes one kind cluster of one node, and deletes it after the work.
+ * each network under containerlab. The layer E2 makes one kind cluster of one node, and deletes it after the work. A
+ * cluster that it cannot delete gives a warning, and the result of the work stays.
  */
-export async function withLayer<T>(layer: NetworkLayer, work: (open: OpenNetwork) => Promise<T>): Promise<T> {
-  if (layer === "E3") return work(openNetworkLab);
+export async function withLayer<T>(layer: NetworkLayer, work: (open: OpenNetwork) => Promise<T>, parts: LayerParts = LAYER_PARTS): Promise<T> {
+  if (layer === "E3") return work(parts.openE3);
   // the folder holds the kubeconfig, which is a credential
   const folder = await mkdtemp(join(tmpdir(), "netdiag-network-"));
   try {
-    const cluster = await createCluster(scenario("netdiag-network", "iptables", 0), folder);
+    const cluster = await parts.startE2(folder);
     try {
-      return await work((options) => openKindNetwork(cluster, options));
+      return await work(cluster.open);
     } finally {
-      await cluster.delete();
+      await cluster.stop().catch((thrown: unknown) => parts.warn(`The lab did not delete its kind cluster: ${errorMessage(thrown)}`));
     }
   } finally {
     await rm(folder, { recursive: true, force: true });

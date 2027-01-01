@@ -204,7 +204,7 @@ The two openers give the same lab, so the two layers have one list of cases: `NE
 - Each host starts a program of the kernel lab from the netdiag image. The agent in the client is also the agent of the kernel lab.
 - Some cases make their fault in the network, with the injector of the harness.
 - The other cases ask for a name with a fault of its own. For example, the target replies to one name with the status 503.
-- After each case, the lab removes each change that it made. A change that stays gives no read.
+- After each case, the lab removes each change that it made. After a change that stays, the rest of the round gives no read.
 
 A command starts the lab. It needs Docker, and the layer E3 also needs containerlab and `sudo`:
 

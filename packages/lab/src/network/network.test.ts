@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { get } from "node:https";
 import type { NetworkLab, NetworkLabOptions } from "@mark1russell7/harness";
 import { hostAddresses, networkProblems } from "@mark1russell7/harness";
@@ -11,7 +12,7 @@ import { parseAgentArgs } from "../kernel/protocol.ts";
 import { parseZoneArg } from "../kernel/resolver.ts";
 import type { KernelTrust } from "../kernel/world.ts";
 import { FAILING_HOST, GATEWAY_ADDRESS, LAB_NETWORK, NETWORK_CASES, SITE_NAMES, TARGET_SITES, addressOfHost, faultSteps, networkPlan, networkWith, networkZone, type NetworkCase } from "./cases.ts";
-import { agentEvents, hostCommandsOf, listensOn, networkTrust, startNetworkRound, visitNetwork, type CaseLab } from "./world.ts";
+import { agentEvents, hostCommandsOf, listensOn, networkTrust, startNetworkRound, visitNetwork, withLayer, type CaseLab, type LayerParts, type OpenNetwork } from "./world.ts";
 
 // The parts of the network lab that operate with no Docker. CI opens the networks. No assertion examines a time.
 
@@ -134,21 +135,23 @@ describe("visitNetwork", () => {
     }
   });
 
-  it("removes the fault after an agent that does not end, and removes only the changes that it made", async () => {
+  it("removes the fault after an agent that does not end, and also a change whose command failed", async () => {
     const late = fakeLab(DONE, (argv) => argv[0] === "node");
     expect(await visitNetwork(late.lab, caseOf("filter.drop"))).toEqual({ status: "no-visit", reason: "The case did not end: the agent did not end" });
     expect(late.calls).toContain("target: /opt/harness/inject clear 198.18.1.1");
     const broken = fakeLab(DONE, (argv) => argv[1] === "mtu");
     expect((await visitNetwork(broken.lab, caseOf("path.mtu"))).status).toBe("no-visit");
-    expect(broken.calls.some((call) => call.includes("clear-mtu"))).toBe(false);
+    expect(broken.calls.some((call) => call.includes("clear-mtu"))).toBe(true);
     expect(broken.calls.filter((call) => call.endsWith(" on"))).toHaveLength(6);
     expect(broken.calls).not.toContain("client: agent");
   });
 
   it("gives no visit when a change stays, and still removes the other changes", async () => {
     const { lab, calls } = fakeLab(DONE, (argv) => argv[1] === "clear-mtu");
-    const visit = await visitNetwork(lab, caseOf("path.mtu"));
+    const left: string[] = [];
+    const visit = await visitNetwork(lab, caseOf("path.mtu"), (text) => left.push(text));
     expect(visit).toMatchObject({ status: "no-visit", reason: expect.stringContaining("clear-mtu") as string });
+    expect(left).toEqual([expect.stringContaining("clear-mtu")]);
     expect(calls.filter((call) => call.endsWith(" on"))).toHaveLength(6);
   });
 
@@ -187,15 +190,15 @@ describe("startNetworkRound", () => {
     expect(listensOn("", "udp", 53)).toBe(false);
   });
 
-  const roundOf = (code: number): { readonly open: (options: NetworkLabOptions) => Promise<NetworkLab>; readonly events: string[] } => {
+  const roundOf = (code: number, fails: (argv: readonly string[]) => boolean = () => false): { readonly open: (options: NetworkLabOptions) => Promise<NetworkLab>; readonly events: string[] } => {
     const events: string[] = [];
     return {
       events,
       open: (options) => {
         events.push(`open ${options.network.name} at ${options.code.commit}`);
         const lab: Pick<NetworkLab, "run" | "tool" | "close"> = {
-          tool: (node, argv) => (events.push(`${node} ${argv.at(-1)}`), Promise.resolve(argv.at(-1) === "/proc/net/udp" ? UDP : TCP)),
-          run: (node, argv) => (events.push(`${node} writes ${argv[3]}`), Promise.resolve({ argv, stdout: "", stderr: "no space", code })),
+          tool: (node, argv) => (events.push(`${node} ${argv.at(-1)}`), fails(argv) ? Promise.reject(new Error("the command failed")) : Promise.resolve(argv.at(-1) === "/proc/net/udp" ? UDP : TCP)),
+          run: (node, argv) => (events.push(`${node} writes ${argv[3]}`), Promise.resolve({ argv, stdout: DONE, stderr: "no space", code })),
           close: () => (events.push("close"), Promise.resolve()),
         };
         return Promise.resolve(lab as NetworkLab);
@@ -210,10 +213,54 @@ describe("startNetworkRound", () => {
     expect(events).toEqual(["open diagnosis at abc", "target /proc/net/tcp", "reference /proc/net/tcp", "resolver /proc/net/udp", "failing /proc/net/udp", "client writes /tmp/netdiag-lab-root.pem", "close"]);
   });
 
+  it("gives no visit for each later case of the round after a change that stays", async () => {
+    const { open, events } = roundOf(0, (argv) => argv[1] === "clear");
+    const round = await startNetworkRound(open, trust, "netdiag-lab:test", "abc");
+    expect((await round.visit(caseOf("none"))).status).toBe("visited");
+    expect(await round.visit(caseOf("filter.drop"))).toMatchObject({ status: "no-visit", reason: expect.stringContaining("did not remove each change") as string });
+    const before = events.length;
+    expect(await round.visit(caseOf("none"))).toMatchObject({ status: "no-visit", reason: expect.stringContaining("A case before this one left a change") as string });
+    expect(events).toHaveLength(before);
+  });
+
   it("closes the network when its start fails", async () => {
     const { open, events } = roundOf(1);
     await expect(startNetworkRound(open, trust, "netdiag-lab:test", "abc")).rejects.toThrow("did not write the lab root: no space");
     expect(events.at(-1)).toBe("close");
+  });
+});
+
+describe("withLayer", () => {
+  const openE3: OpenNetwork = () => Promise.reject(new Error("E3"));
+  const openE2: OpenNetwork = () => Promise.reject(new Error("E2"));
+  const partsOf = (stop: () => Promise<void>): { readonly parts: LayerParts; readonly folders: string[]; readonly warnings: string[] } => {
+    const folders: string[] = [];
+    const warnings: string[] = [];
+    const startE2: LayerParts["startE2"] = (folder) => (folders.push(folder), Promise.resolve({ open: openE2, stop }));
+    return { parts: { openE3, startE2, warn: (text) => warnings.push(text) }, folders, warnings };
+  };
+
+  it("gives the work the opener of its layer, and makes a cluster only for E2", async () => {
+    const { parts, folders } = partsOf(() => Promise.resolve());
+    expect(await withLayer("E3", (open) => Promise.resolve(open === openE3), parts)).toBe(true);
+    expect(folders).toEqual([]);
+    expect(await withLayer("E2", (open) => Promise.resolve(open === openE2), parts)).toBe(true);
+    expect(folders).toHaveLength(1);
+  });
+
+  it("deletes the cluster and the folder of its kubeconfig after work that fails", async () => {
+    let stops = 0;
+    const { parts, folders } = partsOf(() => ((stops += 1), Promise.resolve()));
+    const work = (): Promise<never> => (expect(existsSync(folders[0]!)).toBe(true), Promise.reject(new Error("the work failed")));
+    await expect(withLayer("E2", work, parts)).rejects.toThrow("the work failed");
+    expect([stops, existsSync(folders[0]!)]).toEqual([1, false]);
+  });
+
+  it("keeps the result of the work when the cluster stays, and gives a warning", async () => {
+    const { parts, folders, warnings } = partsOf(() => Promise.reject(new Error("no reply of Docker")));
+    expect(await withLayer("E2", () => Promise.resolve("the reads"), parts)).toBe("the reads");
+    expect(warnings).toEqual(["The lab did not delete its kind cluster: no reply of Docker"]);
+    expect(existsSync(folders[0]!)).toBe(false);
   });
 });
 
@@ -238,6 +285,8 @@ describe("the programs of the hosts", () => {
 
   it("give each site its fault, and the healthy name the status 200", async () => {
     expect(await ask(KERNEL_TARGET_NAME)).toBe("200 -");
+    // the slow site replies, but not before a limit that is shorter than its delay
+    expect(await ask(SITE_NAMES.slow, 300)).toBe("TIMEOUT");
     expect(await ask(SITE_NAMES.slow)).toBe("200 -");
     expect(await ask(SITE_NAMES.error)).toBe("503 -");
     expect(await ask(SITE_NAMES.limit)).toBe("429 -");
