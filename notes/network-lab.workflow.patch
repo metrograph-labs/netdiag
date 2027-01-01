@@ -1,0 +1,103 @@
+diff --git a/.github/workflows/lab-network.yml b/.github/workflows/lab-network.yml
+new file mode 100644
+--- /dev/null
++++ b/.github/workflows/lab-network.yml
+@@ -0,0 +1,98 @@
++# The network lab of netdiag. Each case makes one network fault in a network of three routers. The lab opens that
++# network on two layers: as pods of a kind cluster (E2), and as containers under containerlab (E3). The agent of the lab
++# visits the target from the client. The lab diagnoses each case and scores the diagnosis against the true fault.
++#
++# The command is packages/lab/src/network/main.ts. The job fails when a case gives no read, and when the recall of a
++# class is below its bar. The layers have no bars yet, so the workflow is not a required check. It starts on a push to
++# main and on a dispatch. Five runs of main with one catalog give the bars, through packages/lab/src/record-main.ts.
++# Then the files packages/lab/bars/network-e2.json and network-e3.json start the gate with no change of this file.
++name: Lab (network)
++
++on:
++  push:
++    branches: [main]
++  workflow_dispatch:
++    inputs:
++      rounds:
++        description: The number of rounds. Each round opens a new network and operates each case once.
++        required: false
++        default: "5"
++      runs:
++        description: The runs, as a JSON list of numbers, for example [1,2,3,4,5]. Each run is one job for each layer.
++        required: false
++        default: "[1]"
++
++permissions:
++  contents: read
++
++concurrency:
++  group: lab-network-${{ github.sha }}
++  cancel-in-progress: false
++
++defaults:
++  run:
++    shell: bash
++
++jobs:
++  lab:
++    name: Network lab on ${{ matrix.layer }} (${{ matrix.run }})
++    strategy:
++      fail-fast: false
++      max-parallel: 4
++      matrix:
++        layer: [E2, E3]
++        run: ${{ fromJSON(inputs.runs || '[1]') }}
++    runs-on: ubuntu-24.04
++    timeout-minutes: 150
++    env:
++      ROUNDS: ${{ inputs.rounds || '5' }}
++      LAYER: ${{ matrix.layer }}
++      # record-main.ts reads the commit of the run from this line of the log
++      COMMIT: ${{ github.sha }}
++    steps:
++      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++        with:
++          persist-credentials: false
++      - uses: mark1russell7/template/.github/actions/setup-pnpm@ca945514a1cbabebc74d5382ae0dcc376ce54aee # main
++      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
++        with:
++          node-version: 26
++          cache: pnpm
++      - uses: mark1russell7/template/.github/actions/pnpm-install@ca945514a1cbabebc74d5382ae0dcc376ce54aee # main
++      - name: The pinned containerlab
++        if: ${{ matrix.layer == 'E3' }}
++        run: |
++          deb=containerlab_0.82.0_linux_amd64.deb
++          curl --max-time 120 -fsSL --retry 5 --retry-delay 10 --retry-all-errors \
++            -o "$RUNNER_TEMP/$deb" "https://github.com/srl-labs/containerlab/releases/download/v0.82.0/$deb"
++          echo "770e18f19ef75732eb9f4e362541f509abb2b6eeadde2d5c98140190b19b519a  $RUNNER_TEMP/$deb" | sha256sum -c -
++      - name: The install of containerlab
++        if: ${{ matrix.layer == 'E3' }}
++        uses: mark1russell7/template/.github/actions/apt-install@ca945514a1cbabebc74d5382ae0dcc376ce54aee # main
++        timeout-minutes: 10
++        with:
++          packages: ${{ runner.temp }}/containerlab_0.82.0_linux_amd64.deb
++      - name: The runner, beside the records
++        run: |
++          mkdir -p lab-network-out
++          {
++            echo "kernel: $(uname -r)"
++            echo "docker: $(docker version --format '{{.Server.Version}}')"
++            echo "cpus: $(nproc)"
++            echo "memory: $(free -m | awk '/^Mem:/ {print $2}') MiB"
++            echo "image: $ImageOS $ImageVersion"
++            if [ "$LAYER" = E3 ]; then containerlab version; else kind version; fi
++          } | tee lab-network-out/runner.txt
++      - name: Start the network lab
++        run: |
++          bars=()
++          file="packages/lab/bars/network-${LAYER,,}.json"
++          if [ "$ROUNDS" = 5 ] && [ -f "$file" ]; then bars=(--bars "$file"); fi
++          node packages/lab/src/network/main.ts --layer "$LAYER" --rounds "$ROUNDS" --out lab-network-out "${bars[@]}"
++      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
++        if: always()
++        with:
++          name: lab-network-${{ matrix.layer }}-${{ github.sha }}-${{ matrix.run }}
++          path: lab-network-out/
++          if-no-files-found: error
++          retention-days: 30
