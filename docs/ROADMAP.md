@@ -69,7 +69,7 @@ The ladder of the coverage comes from the data of the labs. `coverage` of `@netd
 
 <!-- coverage:start. The command `pnpm --filter @netdiag/lab roadmap` writes this part. Do not edit it. -->
 
-- **596 gaps** in 658 cells: 94 classes on 7 layers. The classes of the catalog have 128 gaps, and the proposed classes have 468 gaps. 61 cells covered, and 1 cell impossible. The work ends only at zero gaps.
+- **592 gaps** in 658 cells: 94 classes on 7 layers. The classes of the catalog have 152 gaps, and the proposed classes have 440 gaps. 65 cells covered, and 1 cell impossible. The work ends only at zero gaps.
 
 | Class | Layer | E0 | E1 | E2 | E3 | E4 | E5 | E6 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -89,9 +89,11 @@ The ladder of the coverage comes from the data of the labs. `coverage` of `@netd
 | `resolver.slow` | `dns` | ✓ 80 cases of `sim` | ✓ `resolver.slow` | ○ | ○ | ○ | ○ | ○ |
 | `resolver.failing` | `dns` | ✓ 80 cases of `sim` | ✓ `resolver.failing` | ○ | ○ | ○ | ○ | ○ |
 | `name.missing` | `dns` | ✓ 80 cases of `sim` | ✓ `name.missing` | ○ | ○ | ○ | ○ | ○ |
+| `zone.unreachable` | `dns` | ✓ 80 cases of `sim` | ◐ `zone.unreachable` | ○ | ○ | ○ | ○ | ○ |
 | `port.closed` | `tcp` | ✓ 80 cases of `sim` | ✓ `port.closed` | ○ | ○ | ○ | ○ | ○ |
 | `filter.drop` | `tcp` | ✓ 80 cases of `sim` | ✓ `filter.drop` | ○ | ○ | ✓ `filter.drop` | ○ | ○ |
 | `filter.reset` | `tcp` | ✓ 80 cases of `sim` | ✓ `filter.reset` | ○ | ○ | ✓ `filter.reset` | ○ | ○ |
+| `server.stall` | `tcp` | ✓ 80 cases of `sim` | ◐ `server.stall` | ○ | ○ | ○ | ○ | ○ |
 | `clock.wrong` | `tls` | ✓ 80 cases of `sim` | ✓ `clock.in-dates`, `clock.out-of-dates` | ○ | ○ | ○ | ○ | ○ |
 | `tls.proxy` | `tls` | ✓ 80 cases of `sim` | ✓ `tls.proxy` | ○ | ○ | ○ | ○ | ○ |
 | `tls.cert-invalid` | `tls` | ✓ 80 cases of `sim` | ✓ `tls.cert-invalid/expired`, `tls.cert-invalid/wrong-name` | ○ | ○ | ○ | ○ | ○ |
@@ -99,6 +101,8 @@ The ladder of the coverage comes from the data of the labs. `coverage` of `@netd
 | `captive.portal` | `http` | ✓ 80 cases of `sim` | ✓ `captive.portal` | ○ | ○ | ○ | ○ | ○ |
 | `server.slow` | `http` | ✓ 80 cases of `sim` | ✓ `server.slow` | ○ | ○ | ○ | ○ | ○ |
 | `server.error` | `http` | ✓ 80 cases of `sim` | ✓ `server.error` | ○ | ○ | ○ | ○ | ○ |
+| `server.limit` | `http` | ✓ 80 cases of `sim` | ◐ `server.limit` | ○ | ○ | ○ | ○ | ○ |
+| `http.redirect-loop` | `http` | ✓ 80 cases of `sim` | ◐ `http.redirect-loop` | ○ | ○ | ○ | ○ | ○ |
 | `proxy.error` | `http` | ✓ 80 cases of `sim` | ✓ `proxy.error` | ○ | ○ | ○ | ○ | ○ |
 
 | Proposed class | Layer | E0 | E1 | E2 | E3 | E4 | E5 | E6 |
@@ -142,7 +146,6 @@ The ladder of the coverage comes from the data of the labs. `coverage` of `@netd
 | `path.leak` | `path` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `path.flap` | `path` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `path.no-route` | `path` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
-| `zone.unreachable` | `dns` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `zone.lame` | `dns` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `dns.wrong-record` | `dns` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `dns.intercept` | `dns` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
@@ -159,15 +162,12 @@ The ladder of the coverage comes from the data of the labs. `coverage` of `@netd
 | `filter.ecn` | `tcp` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `nat.timeout` | `tcp` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `server.backlog` | `tcp` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
-| `server.stall` | `tcp` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `tcp.options` | `tcp` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `tcp.proxy` | `tcp` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `tls.blocked` | `tls` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `tls.large-hello` | `tls` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `proxy.auth` | `http` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `cdn.stale` | `http` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
-| `http.redirect-loop` | `http` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
-| `server.limit` | `http` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `http.version` | `http` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | `cdn.wrong-content` | `http` | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 
@@ -214,12 +214,15 @@ The order is a judgement, and not a count of real faults. Its rules are, from th
 | 7 | `dhcp.none` | A router that starts again gives no address for some minutes. | A bar: `dhcp.none`. |
 | 8 | `path.delay` | Satellite links, mobile links and far servers have a long delay on each visit. | Waits for a fact of netdiag. `tc netem` can make the delay. But netdiag does not know the normal delay of a path, so it cannot tell a fault from a far server. |
 | 9 | `ipv6.broken` | Many providers give IPv6, and a wrong router setting breaks it with no sign, because IPv4 still works. | A bar: `ipv6.no-route`, `ipv6.false-router`. |
-| 10 | `server.limit` | Many persons of one office have one public address, so a server counts them as one client. | Waits for a fact of netdiag. The feature `http.status` does not tell the status 429 from the other client errors. |
+| 10 | `server.limit` | Many persons of one office have one public address, so a server counts them as one client. | Waits for a dispatch. The loopback lab has the case `server.limit`. Five runs of it give the bar. |
 | 11 | `proxy.error` | Some offices send each request through a proxy, and the proxy can fail. | A bar: `proxy.error`. |
 | 12 | `clock.wrong` | A device with an empty battery starts with a wrong date, and each certificate then looks wrong. | A bar: `clock.in-dates`, `clock.out-of-dates`. |
 | 13 | `address.conflict` | Two devices get the same address when a person sets one by hand. | A bar: `address.conflict`. |
 | 14 | `proxy.auth` | Some offices have a proxy that asks for a sign-in. | Waits for a fact of netdiag. netdiag sends no request through the proxy that the system names, so it does not see the status 407. |
 | 15 | `dns.blocked` | Some networks let DNS queries go only to their own resolver. | Waits for a fact of netdiag. netdiag asks one resolver in each visit. The fault shows only against a second resolver. |
+| 16 | `zone.unreachable` | The name servers of one site fail, and each other site works. | Waits for a dispatch. The loopback lab has the case `zone.unreachable`. Five runs of it give the bar. |
+| 17 | `server.stall` | The program of one server stops its work, and its port stays open. | Waits for a dispatch. The loopback lab has the case `server.stall`. Five runs of it give the bar. |
+| 18 | `http.redirect-loop` | One server has two redirect rules that oppose each other. | Waits for a dispatch. The loopback lab has the case `http.redirect-loop`. Five runs of it give the bar. |
 
 <!-- home:end -->
 
@@ -240,21 +243,21 @@ The fault atlas is data: `FAULT_ATLAS` in `packages/lab/src/atlas.ts` (ND-17). E
 | `ip` | 6 | 5 | 0 | 0 | 1 |
 | `route` | 5 | 1 | 0 | 0 | 4 |
 | `path` | 9 | 3 | 0 | 0 | 6 |
-| `dns` | 10 | 4 | 0 | 0 | 6 |
-| `tcp` | 5 | 3 | 0 | 0 | 2 |
+| `dns` | 10 | 5 | 0 | 0 | 5 |
+| `tcp` | 6 | 4 | 0 | 0 | 2 |
 | `tls` | 6 | 6 | 0 | 0 | 0 |
-| `http` | 5 | 4 | 0 | 0 | 1 |
-| All | 52 | 30 | 0 | 0 | 22 |
+| `http` | 7 | 6 | 0 | 0 | 1 |
+| All | 55 | 34 | 0 | 0 | 21 |
 
 | World | Entries | Covered | Gap: no bar | Gap: no case | Gap: no class |
 | --- | --- | --- | --- | --- | --- |
-| Loopback | 14 | 13 | 0 | 0 | 1 |
+| Loopback | 18 | 17 | 0 | 0 | 1 |
 | Kernel | 19 | 16 | 0 | 0 | 3 |
-| containerlab | 16 | 1 | 0 | 0 | 15 |
+| containerlab | 15 | 1 | 0 | 0 | 14 |
 | VMs | 3 | 0 | 0 | 0 | 3 |
 
-- The atlas has 52 entries. 30 name a class of the catalog, and 22 have no class.
-- The gaps of the catalog. The atlas proposes 21 classes:
+- The atlas has 55 entries. 34 name a class of the catalog, and 21 have no class.
+- The gaps of the catalog. The atlas proposes 20 classes:
   - `link.storm` (`link`, containerlab): `link.switching-loop`.
   - `wifi.multicast` (`wifi`, VMs): `wifi.multicast-loss`.
   - `dhcp.rogue` (`ip`, containerlab): `ip.dhcp-rogue`.
@@ -271,7 +274,6 @@ The fault atlas is data: `FAULT_ATLAS` in `packages/lab/src/atlas.ts` (ND-17). E
   - `zone.lame` (`dns`, containerlab): `dns.lame-delegation`.
   - `dnssec.bogus` (`dns`, containerlab): `dns.dnssec-bogus`, `dns.dnssec-expired`.
   - `cache.stale` (`dns`, containerlab): `dns.stale-cache`.
-  - `zone.unreachable` (`dns`, containerlab): `dns.authority-unreachable`.
   - `dns.fragments` (`dns`, Kernel): `dns.fragments-dropped`.
   - `filter.ecn` (`tcp`, Kernel): `tcp.ecn-blocked`.
   - `nat.timeout` (`tcp`, containerlab): `tcp.nat-idle-timeout`.

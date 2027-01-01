@@ -90,34 +90,29 @@ describe("the coverage of the atlas", () => {
   });
 
   it("gives the gap counts of today", () => {
-    expect(ATLAS.total).toEqual({ entries: 55, covered: 30, noBar: 4, noCase: 0, noClass: 21 });
+    expect(ATLAS.total).toEqual({ entries: 55, covered: 34, noBar: 0, noCase: 0, noClass: 21 });
     expect(ATLAS.layers).toEqual([
       { layer: "link", entries: 2, covered: 1, noBar: 0, noCase: 0, noClass: 1 },
       { layer: "wifi", entries: 4, covered: 3, noBar: 0, noCase: 0, noClass: 1 },
       { layer: "ip", entries: 6, covered: 5, noBar: 0, noCase: 0, noClass: 1 },
       { layer: "route", entries: 5, covered: 1, noBar: 0, noCase: 0, noClass: 4 },
       { layer: "path", entries: 9, covered: 3, noBar: 0, noCase: 0, noClass: 6 },
-      { layer: "dns", entries: 10, covered: 4, noBar: 1, noCase: 0, noClass: 5 },
-      { layer: "tcp", entries: 6, covered: 3, noBar: 1, noCase: 0, noClass: 2 },
+      { layer: "dns", entries: 10, covered: 5, noBar: 0, noCase: 0, noClass: 5 },
+      { layer: "tcp", entries: 6, covered: 4, noBar: 0, noCase: 0, noClass: 2 },
       { layer: "tls", entries: 6, covered: 6, noBar: 0, noCase: 0, noClass: 0 },
-      { layer: "http", entries: 7, covered: 4, noBar: 2, noCase: 0, noClass: 1 },
+      { layer: "http", entries: 7, covered: 6, noBar: 0, noCase: 0, noClass: 1 },
     ]);
     expect(ATLAS.worlds).toEqual([
-      { world: "loopback", entries: 18, covered: 13, noBar: 4, noCase: 0, noClass: 1 },
+      { world: "loopback", entries: 18, covered: 17, noBar: 0, noCase: 0, noClass: 1 },
       { world: "kernel", entries: 19, covered: 16, noBar: 0, noCase: 0, noClass: 3 },
       { world: "containerlab", entries: 15, covered: 1, noBar: 0, noCase: 0, noClass: 14 },
       { world: "vm", entries: 3, covered: 0, noBar: 0, noCase: 0, noClass: 3 },
     ]);
   });
 
-  it("gives the gaps of the labs: no entry of a class with no case, and the entries that wait for a bar of the loopback lab", () => {
+  it("gives the gaps of the labs: no entry of a class with no case, and no entry with no bar", () => {
     expect(ATLAS.rows.filter((row) => row.state === "no-case")).toEqual([]);
-    expect(ATLAS.rows.filter((row) => row.state === "no-bar").map((row) => [row.id, row.hypothesis])).toEqual([
-      ["dns.authority-unreachable", "zone.unreachable"],
-      ["tcp.stalled-program", "server.stall"],
-      ["http.rate-limit", "server.limit"],
-      ["http.cyclic-redirect", "http.redirect-loop"],
-    ]);
+    expect(ATLAS.rows.filter((row) => row.state === "no-bar")).toEqual([]);
     // The path faults of the kernel lab have IPv4 only.
     expect(E1_ATLAS.rows.filter((row) => row.state === "no-case").map((row) => [row.id, row.hypothesis])).toEqual([["path.ipv6-too-big-filtered", "path.mtu"]]);
   });
@@ -189,7 +184,7 @@ describe("atlasMarkdown", () => {
 
   it("gives a row for each layer and each world, with a line of the totals", () => {
     expect(lines).toContain("| `link` | 2 | 1 | 0 | 0 | 1 |");
-    expect(lines).toContain("| All | 55 | 30 | 4 | 0 | 21 |");
+    expect(lines).toContain("| All | 55 | 34 | 0 | 0 | 21 |");
     expect(lines).toContain("| containerlab | 15 | 1 | 0 | 0 | 14 |");
     const table = lines.filter((line) => line.startsWith("|"));
     for (const line of table) expect(line.split("|").length - 2, line).toBe(6);
@@ -199,7 +194,7 @@ describe("atlasMarkdown", () => {
   it("names the gaps of the bars and the classes that the atlas proposes", () => {
     expect(lines).toContain("- The atlas has 55 entries. 34 name a class of the catalog, and 21 have no class.");
     expect(lines.find((line) => line.startsWith("- The gaps of the labs"))).toBeUndefined();
-    expect(lines.find((line) => line.startsWith("- The gaps of the bars"))).toContain("`tcp.stalled-program` (`server.stall`, Loopback)");
+    expect(lines.find((line) => line.startsWith("- The gaps of the bars"))).toBeUndefined();
     expect(lines).toContain("- The gaps of the catalog. The atlas proposes 20 classes:");
     expect(lines).toContain("  - `dnssec.bogus` (`dns`, containerlab): `dns.dnssec-bogus`, `dns.dnssec-expired`.");
   });

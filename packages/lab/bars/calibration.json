@@ -1,45 +1,45 @@
 {
-  "cases": 11189,
-  "top": 0.0034,
+  "cases": 12789,
+  "top": 0.0029,
   "kinds": 0.0007,
-  "unsureCases": 865,
-  "unsure": 0.033,
+  "unsureCases": 846,
+  "unsure": 0.0366,
   "bins": [
     {
       "low": 0,
       "high": 0.1,
-      "n": 114,
-      "stated": 0.0369,
+      "n": 106,
+      "stated": 0.035,
       "hits": 5,
-      "rate": 0.0439,
+      "rate": 0.0472,
       "interval": {
-        "low": 0.0189,
-        "high": 0.0986
+        "low": 0.0203,
+        "high": 0.1057
       },
       "reject": false,
-      "p": 0.8253,
+      "p": 0.6276,
       "adjusted": 1
     },
     {
       "low": 0.1,
       "high": 0.2,
-      "n": 42,
-      "stated": 0.1638,
-      "hits": 8,
-      "rate": 0.1905,
+      "n": 41,
+      "stated": 0.1616,
+      "hits": 7,
+      "rate": 0.1707,
       "interval": {
-        "low": 0.0998,
-        "high": 0.333
+        "low": 0.0853,
+        "high": 0.3126
       },
       "reject": false,
-      "p": 0.7616,
+      "p": 1,
       "adjusted": 1
     },
     {
       "low": 0.2,
       "high": 0.3,
       "n": 24,
-      "stated": 0.2478,
+      "stated": 0.2475,
       "hits": 4,
       "rate": 0.1667,
       "interval": {
@@ -51,105 +51,103 @@
     {
       "low": 0.3,
       "high": 0.4,
-      "n": 30,
-      "stated": 0.3392,
-      "hits": 7,
-      "rate": 0.2333,
+      "n": 27,
+      "stated": 0.3417,
+      "hits": 8,
+      "rate": 0.2963,
       "interval": {
-        "low": 0.1179,
-        "high": 0.4093
+        "low": 0.1585,
+        "high": 0.4848
       },
-      "reject": false,
-      "p": 0.3002,
-      "adjusted": 1
+      "reject": false
     },
     {
       "low": 0.4,
       "high": 0.5,
-      "n": 23,
-      "stated": 0.4603,
-      "hits": 10,
-      "rate": 0.4348,
+      "n": 22,
+      "stated": 0.4647,
+      "hits": 8,
+      "rate": 0.3636,
       "interval": {
-        "low": 0.2563,
-        "high": 0.6319
+        "low": 0.1973,
+        "high": 0.5705
       },
       "reject": false
     },
     {
       "low": 0.5,
       "high": 0.6,
-      "n": 203,
-      "stated": 0.5503,
-      "hits": 115,
-      "rate": 0.5665,
+      "n": 208,
+      "stated": 0.5517,
+      "hits": 119,
+      "rate": 0.5721,
       "interval": {
-        "low": 0.4977,
-        "high": 0.6328
+        "low": 0.5042,
+        "high": 0.6374
       },
       "reject": false,
-      "p": 0.6943,
+      "p": 0.6019,
       "adjusted": 1
     },
     {
       "low": 0.6,
       "high": 0.7,
-      "n": 187,
-      "stated": 0.6497,
-      "hits": 114,
-      "rate": 0.6096,
+      "n": 178,
+      "stated": 0.6519,
+      "hits": 105,
+      "rate": 0.5899,
       "interval": {
-        "low": 0.5382,
-        "high": 0.6767
+        "low": 0.5165,
+        "high": 0.6595
       },
       "reject": false,
-      "p": 0.2836,
-      "adjusted": 1
+      "p": 0.09925,
+      "adjusted": 0.6947
     },
     {
       "low": 0.7,
       "high": 0.8,
-      "n": 104,
-      "stated": 0.7559,
-      "hits": 81,
-      "rate": 0.7788,
+      "n": 107,
+      "stated": 0.753,
+      "hits": 84,
+      "rate": 0.785,
       "interval": {
-        "low": 0.69,
-        "high": 0.8479
+        "low": 0.6981,
+        "high": 0.8523
       },
       "reject": false,
-      "p": 0.6777,
+      "p": 0.5177,
       "adjusted": 1
     },
     {
       "low": 0.8,
       "high": 0.9,
-      "n": 138,
-      "stated": 0.8535,
-      "hits": 110,
-      "rate": 0.7971,
+      "n": 133,
+      "stated": 0.851,
+      "hits": 108,
+      "rate": 0.812,
       "interval": {
-        "low": 0.7224,
-        "high": 0.8557
+        "low": 0.7372,
+        "high": 0.8693
       },
       "reject": false,
-      "p": 0.08735,
-      "adjusted": 0.6114
+      "p": 0.2554,
+      "adjusted": 1
     },
     {
       "low": 0.9,
       "high": 1,
-      "n": 10324,
-      "stated": 0.9973,
-      "hits": 10306,
-      "rate": 0.9983,
+      "n": 11943,
+      "stated": 0.9975,
+      "hits": 11919,
+      "rate": 0.998,
       "interval": {
-        "low": 0.9972,
-        "high": 0.9989
+        "low": 0.997,
+        "high": 0.9986
       },
       "reject": false,
-      "p": 0.06979,
-      "adjusted": 0.5583
+      "p": 0.3137,
+      "adjusted": 1
     }
   ]
 }

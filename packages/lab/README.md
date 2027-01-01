@@ -419,7 +419,7 @@ The simulated world is the layer E0 of the ladder (ND-17). It is a model of a ne
 - `SimNetwork` of `src/sim/network.ts` is the model. It has the hops from the client to each end, the faults of a term at their places, and a seeded random source.
 - The tools of `src/sim/tools.ts` give the output of `ping` and `iw`. The real readers of netdiag read that output.
 - The probes of `src/sim/probes.ts` give the DNS, TCP, TLS and HTTP outcomes, with the error codes of Node.js and Linux.
-- The visit uses `fakeClock` of `@mark1russell7/algebra/clock`. Thus a plan of 1,680 cases takes approximately 3 seconds, and it needs no lab.
+- The visit uses `fakeClock` of `@mark1russell7/algebra/clock`. Thus a plan of 2,560 cases takes approximately 10 seconds, and it needs no lab.
 - The visit starts no `mtr`. The model of `mtr` is a later step.
 
 ### The cases
@@ -464,11 +464,11 @@ A class with a bar above 0 is covered on E0. Each class has a bar above 0 today.
 A bar is from cases with one fault. `pairRuns` of `src/sim/pairs.ts` visits cases with two independent faults of different classes. The catalog has no hypothesis for two faults, so the score examines the ranking.
 
 - The first cause must be one of the two faults. After the repair of that fault, the next check has one fault.
-- The seeds 201 to 205 give 10 cases of each of the 325 pairs of classes. No bar and no fit uses these seeds.
-- The first cause is correct in 3,210 of 3,250 cases. The first two causes are the two faults in 783 cases. One fault frequently hides the other.
+- The seeds 201 to 205 give 10 cases of each of the 435 pairs of classes. No bar and no fit uses these seeds.
+- The first cause is correct in 4,296 of 4,350 cases. The first two causes are the two faults in 1,000 cases. One fault frequently hides the other.
 - The file `bars/pairs.json` keeps the counts of each class and the weak pairs. The sim command writes it with `--write`.
 - The gate fails when the low end of a class is under `PAIR_FOUND_LIMIT` (0.85), or when a count changes.
-- The weakest pair is `ipv6.broken` and `port.closed`. The diagnosis reads it as `host.down` in 10 of 10 cases.
+- Two pairs are the weakest, with 10 misses in 10 cases. The diagnosis reads `ipv6.broken` and `port.closed` as `host.down`. It reads `host.down` and `tls.proxy` as `server.stall`, because the proxy accepts the connection and then waits for a host that is down.
 
 The world also has the logs of Certificate Transparency (`src/sim/logs.ts`). They have each name with a public certificate, and an interception does not change them. In half of the cases, the user permits the lookup of a name. A private root of such a case then has the feature `tls.logged`. With no permission and no history, the known gap `none/private-root` stays.
 
@@ -476,7 +476,7 @@ A silent visit is a visit where a fault passed each of its draws, for example a 
 
 - The world then visits the case again with a new seed, `SIM_VISITS` (10) times or fewer.
 - A fault that is silent in each of these visits gives no read.
-- The summary gives the silent visits of each class. A unit test holds their count, 20 of 11,200 today.
+- The summary gives the silent visits of each class. A unit test holds their count, 20 of 12,800 today.
 
 ### The detection floor of a path loss
 

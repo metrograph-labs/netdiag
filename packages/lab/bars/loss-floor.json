@@ -10,10 +10,10 @@
         {"share":0.1,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
         {"share":0.15,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
         {"share":0.2,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
-        {"share":0.25,"cases":400,"hits":397,"low":0.978,"silent":0,"others":{"resolver.down":3}},
-        {"share":0.3,"cases":400,"hits":397,"low":0.978,"silent":0,"others":{"resolver.down":3}},
-        {"share":0.4,"cases":400,"hits":398,"low":0.981,"silent":0,"others":{"resolver.down":2}},
-        {"share":0.5,"cases":400,"hits":396,"low":0.974,"silent":0,"others":{"resolver.down":4}}
+        {"share":0.25,"cases":400,"hits":396,"low":0.974,"silent":0,"others":{"zone.unreachable":1,"resolver.down":3}},
+        {"share":0.3,"cases":400,"hits":396,"low":0.974,"silent":0,"others":{"server.stall":1,"resolver.down":3}},
+        {"share":0.4,"cases":400,"hits":397,"low":0.978,"silent":0,"others":{"resolver.down":2,"zone.unreachable":1}},
+        {"share":0.5,"cases":400,"hits":393,"low":0.964,"silent":0,"others":{"server.stall":2,"resolver.down":4,"zone.unreachable":1}}
       ]
     },
     {
@@ -23,12 +23,12 @@
         {"share":0.02,"cases":400,"hits":159,"low":0.35,"silent":45,"others":{"none":184,"ipv6.broken":12}},
         {"share":0.05,"cases":400,"hits":309,"low":0.728,"silent":7,"others":{"none":74,"ipv6.broken":10}},
         {"share":0.1,"cases":400,"hits":391,"low":0.957,"silent":0,"others":{"none":5,"ipv6.broken":3,"filter.drop":1}},
-        {"share":0.15,"cases":400,"hits":394,"low":0.967,"silent":0,"others":{"resolver.slow":2,"filter.drop":4}},
+        {"share":0.15,"cases":400,"hits":393,"low":0.964,"silent":0,"others":{"resolver.slow":2,"filter.drop":4,"zone.unreachable":1}},
         {"share":0.2,"cases":400,"hits":397,"low":0.978,"silent":0,"others":{"resolver.slow":2,"filter.drop":1}},
-        {"share":0.25,"cases":400,"hits":383,"low":0.932,"silent":0,"others":{"filter.drop":11,"resolver.slow":3,"resolver.down":3}},
-        {"share":0.3,"cases":400,"hits":380,"low":0.924,"silent":0,"others":{"resolver.slow":6,"filter.drop":11,"resolver.down":3}},
-        {"share":0.4,"cases":400,"hits":385,"low":0.939,"silent":0,"others":{"resolver.slow":9,"filter.drop":3,"none":1,"resolver.down":2}},
-        {"share":0.5,"cases":400,"hits":379,"low":0.921,"silent":0,"others":{"resolver.slow":14,"resolver.down":6,"none":1}}
+        {"share":0.25,"cases":400,"hits":379,"low":0.921,"silent":0,"others":{"filter.drop":11,"resolver.slow":3,"zone.unreachable":4,"resolver.down":3}},
+        {"share":0.3,"cases":400,"hits":376,"low":0.912,"silent":0,"others":{"resolver.slow":6,"server.stall":2,"filter.drop":11,"resolver.down":3,"zone.unreachable":2}},
+        {"share":0.4,"cases":400,"hits":382,"low":0.929,"silent":0,"others":{"resolver.slow":8,"zone.unreachable":4,"filter.drop":3,"none":1,"resolver.down":2}},
+        {"share":0.5,"cases":400,"hits":375,"low":0.909,"silent":0,"others":{"zone.unreachable":10,"resolver.slow":8,"resolver.down":6,"none":1}}
       ]
     },
     {
@@ -38,12 +38,12 @@
         {"share":0.02,"cases":400,"hits":237,"low":0.543,"silent":17,"others":{"none":133,"ipv6.broken":12,"resolver.slow":1}},
         {"share":0.05,"cases":400,"hits":362,"low":0.872,"silent":1,"others":{"none":35,"ipv6.broken":2}},
         {"share":0.1,"cases":400,"hits":399,"low":0.985,"silent":0,"others":{"ipv6.broken":1}},
-        {"share":0.15,"cases":400,"hits":395,"low":0.971,"silent":0,"others":{"filter.drop":4,"resolver.slow":1}},
-        {"share":0.2,"cases":400,"hits":392,"low":0.961,"silent":0,"others":{"filter.drop":6,"resolver.slow":2}},
-        {"share":0.25,"cases":400,"hits":382,"low":0.929,"silent":0,"others":{"filter.drop":11,"resolver.slow":4,"resolver.down":3}},
-        {"share":0.3,"cases":400,"hits":384,"low":0.936,"silent":0,"others":{"resolver.slow":6,"filter.drop":6,"resolver.down":3,"none":1}},
-        {"share":0.4,"cases":400,"hits":388,"low":0.948,"silent":0,"others":{"filter.drop":3,"resolver.slow":8,"resolver.down":1}},
-        {"share":0.5,"cases":400,"hits":381,"low":0.927,"silent":0,"others":{"resolver.slow":12,"resolver.down":6,"none":1}}
+        {"share":0.15,"cases":400,"hits":394,"low":0.967,"silent":0,"others":{"filter.drop":4,"resolver.slow":1,"zone.unreachable":1}},
+        {"share":0.2,"cases":400,"hits":391,"low":0.957,"silent":0,"others":{"filter.drop":6,"resolver.slow":2,"server.stall":1}},
+        {"share":0.25,"cases":400,"hits":377,"low":0.915,"silent":0,"others":{"filter.drop":11,"server.stall":2,"resolver.slow":4,"resolver.down":3,"zone.unreachable":3}},
+        {"share":0.3,"cases":400,"hits":381,"low":0.927,"silent":0,"others":{"resolver.slow":6,"filter.drop":6,"resolver.down":3,"zone.unreachable":2,"server.stall":1,"none":1}},
+        {"share":0.4,"cases":400,"hits":385,"low":0.939,"silent":0,"others":{"filter.drop":3,"resolver.slow":7,"zone.unreachable":4,"resolver.down":1}},
+        {"share":0.5,"cases":400,"hits":377,"low":0.915,"silent":0,"others":{"zone.unreachable":10,"resolver.slow":6,"resolver.down":6,"none":1}}
       ]
     },
     {
@@ -58,7 +58,7 @@
         {"share":0.25,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
         {"share":0.3,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
         {"share":0.4,"cases":400,"hits":399,"low":0.985,"silent":0,"others":{"resolver.down":1}},
-        {"share":0.5,"cases":400,"hits":396,"low":0.974,"silent":0,"others":{"path.mtu":1,"resolver.down":3}}
+        {"share":0.5,"cases":400,"hits":396,"low":0.974,"silent":0,"others":{"server.stall":1,"resolver.down":3}}
       ]
     },
     {
@@ -72,8 +72,8 @@
         {"share":0.2,"cases":400,"hits":383,"low":0.932,"silent":0,"others":{"ipv6.broken":4,"none":13}},
         {"share":0.25,"cases":400,"hits":390,"low":0.954,"silent":0,"others":{"none":5,"filter.drop":2,"resolver.slow":2,"ipv6.broken":1}},
         {"share":0.3,"cases":400,"hits":395,"low":0.971,"silent":0,"others":{"filter.drop":5}},
-        {"share":0.4,"cases":400,"hits":381,"low":0.927,"silent":0,"others":{"filter.drop":16,"resolver.slow":2,"resolver.down":1}},
-        {"share":0.5,"cases":400,"hits":368,"low":0.889,"silent":0,"others":{"filter.drop":22,"resolver.slow":6,"resolver.down":3,"none":1}}
+        {"share":0.4,"cases":400,"hits":379,"low":0.921,"silent":0,"others":{"server.stall":1,"filter.drop":16,"resolver.slow":2,"zone.unreachable":1,"resolver.down":1}},
+        {"share":0.5,"cases":400,"hits":366,"low":0.883,"silent":0,"others":{"filter.drop":22,"server.stall":1,"resolver.slow":6,"resolver.down":3,"zone.unreachable":1,"none":1}}
       ]
     },
     {
@@ -86,9 +86,9 @@
         {"share":0.15,"cases":400,"hits":394,"low":0.967,"silent":0,"others":{"none":4,"ipv6.broken":1,"filter.drop":1}},
         {"share":0.2,"cases":400,"hits":396,"low":0.974,"silent":0,"others":{"filter.drop":2,"none":1,"resolver.slow":1}},
         {"share":0.25,"cases":400,"hits":396,"low":0.974,"silent":0,"others":{"filter.drop":2,"resolver.slow":2}},
-        {"share":0.3,"cases":400,"hits":397,"low":0.978,"silent":0,"others":{"filter.drop":3}},
-        {"share":0.4,"cases":400,"hits":386,"low":0.942,"silent":0,"others":{"filter.drop":11,"resolver.slow":2,"resolver.down":1}},
-        {"share":0.5,"cases":400,"hits":378,"low":0.918,"silent":0,"others":{"resolver.slow":6,"filter.drop":13,"resolver.down":2,"none":1}}
+        {"share":0.3,"cases":400,"hits":396,"low":0.974,"silent":0,"others":{"filter.drop":3,"server.stall":1}},
+        {"share":0.4,"cases":400,"hits":385,"low":0.939,"silent":0,"others":{"filter.drop":11,"resolver.slow":2,"zone.unreachable":1,"resolver.down":1}},
+        {"share":0.5,"cases":400,"hits":376,"low":0.912,"silent":0,"others":{"resolver.slow":6,"filter.drop":13,"resolver.down":2,"server.stall":1,"zone.unreachable":1,"none":1}}
       ]
     },
     {
@@ -101,9 +101,9 @@
         {"share":0.15,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
         {"share":0.2,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
         {"share":0.25,"cases":400,"hits":399,"low":0.985,"silent":0,"others":{"resolver.down":1}},
-        {"share":0.3,"cases":400,"hits":399,"low":0.985,"silent":0,"others":{"resolver.down":1}},
-        {"share":0.4,"cases":400,"hits":396,"low":0.974,"silent":0,"others":{"resolver.down":4}},
-        {"share":0.5,"cases":400,"hits":398,"low":0.981,"silent":0,"others":{"resolver.down":2}}
+        {"share":0.3,"cases":400,"hits":398,"low":0.981,"silent":0,"others":{"resolver.down":1,"server.stall":1}},
+        {"share":0.4,"cases":400,"hits":395,"low":0.971,"silent":0,"others":{"resolver.down":4,"server.stall":1}},
+        {"share":0.5,"cases":400,"hits":397,"low":0.978,"silent":0,"others":{"resolver.down":2,"server.stall":1}}
       ]
     },
     {
@@ -114,11 +114,11 @@
         {"share":0.05,"cases":400,"hits":315,"low":0.744,"silent":6,"others":{"none":69,"ipv6.broken":10}},
         {"share":0.1,"cases":400,"hits":388,"low":0.948,"silent":0,"others":{"none":9,"resolver.slow":2,"ipv6.broken":1}},
         {"share":0.15,"cases":400,"hits":392,"low":0.961,"silent":0,"others":{"filter.drop":6,"resolver.slow":1,"none":1}},
-        {"share":0.2,"cases":400,"hits":395,"low":0.971,"silent":0,"others":{"filter.drop":5}},
+        {"share":0.2,"cases":400,"hits":394,"low":0.967,"silent":0,"others":{"filter.drop":5,"zone.unreachable":1}},
         {"share":0.25,"cases":400,"hits":389,"low":0.951,"silent":0,"others":{"filter.drop":5,"resolver.slow":4,"server.slow":1,"resolver.down":1}},
-        {"share":0.3,"cases":400,"hits":394,"low":0.967,"silent":0,"others":{"resolver.slow":1,"resolver.down":1,"filter.drop":3,"none":1}},
-        {"share":0.4,"cases":400,"hits":386,"low":0.942,"silent":0,"others":{"resolver.slow":5,"filter.drop":3,"resolver.down":6}},
-        {"share":0.5,"cases":400,"hits":386,"low":0.942,"silent":0,"others":{"resolver.slow":12,"resolver.down":2}}
+        {"share":0.3,"cases":400,"hits":390,"low":0.954,"silent":0,"others":{"resolver.slow":1,"resolver.down":1,"filter.drop":3,"server.stall":4,"none":1}},
+        {"share":0.4,"cases":400,"hits":385,"low":0.939,"silent":0,"others":{"resolver.slow":5,"filter.drop":3,"resolver.down":6,"zone.unreachable":1}},
+        {"share":0.5,"cases":400,"hits":385,"low":0.939,"silent":0,"others":{"resolver.slow":9,"zone.unreachable":4,"resolver.down":2}}
       ]
     },
     {
@@ -129,11 +129,11 @@
         {"share":0.05,"cases":400,"hits":364,"low":0.877,"silent":0,"others":{"ipv6.broken":4,"none":31,"server.slow":1}},
         {"share":0.1,"cases":400,"hits":399,"low":0.985,"silent":0,"others":{"filter.drop":1}},
         {"share":0.15,"cases":400,"hits":396,"low":0.974,"silent":0,"others":{"filter.drop":3,"resolver.slow":1}},
-        {"share":0.2,"cases":400,"hits":394,"low":0.967,"silent":0,"others":{"filter.drop":6}},
-        {"share":0.25,"cases":400,"hits":388,"low":0.948,"silent":0,"others":{"filter.drop":7,"resolver.slow":4,"resolver.down":1}},
-        {"share":0.3,"cases":400,"hits":387,"low":0.945,"silent":0,"others":{"filter.drop":9,"resolver.slow":1,"resolver.down":2,"none":1}},
-        {"share":0.4,"cases":400,"hits":390,"low":0.954,"silent":0,"others":{"resolver.slow":6,"resolver.down":3,"filter.drop":1}},
-        {"share":0.5,"cases":400,"hits":386,"low":0.942,"silent":0,"others":{"resolver.slow":12,"resolver.down":2}}
+        {"share":0.2,"cases":400,"hits":392,"low":0.961,"silent":0,"others":{"server.stall":1,"filter.drop":6,"zone.unreachable":1}},
+        {"share":0.25,"cases":400,"hits":384,"low":0.936,"silent":0,"others":{"filter.drop":7,"server.stall":3,"resolver.slow":4,"resolver.down":1,"zone.unreachable":1}},
+        {"share":0.3,"cases":400,"hits":386,"low":0.942,"silent":0,"others":{"filter.drop":9,"resolver.slow":1,"resolver.down":2,"none":1,"server.stall":1}},
+        {"share":0.4,"cases":400,"hits":389,"low":0.951,"silent":0,"others":{"resolver.slow":6,"resolver.down":3,"zone.unreachable":1,"filter.drop":1}},
+        {"share":0.5,"cases":400,"hits":385,"low":0.939,"silent":0,"others":{"resolver.slow":9,"zone.unreachable":4,"resolver.down":2}}
       ]
     },
     {
@@ -148,7 +148,7 @@
         {"share":0.25,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
         {"share":0.3,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
         {"share":0.4,"cases":400,"hits":400,"low":0.99,"silent":0,"others":{}},
-        {"share":0.5,"cases":400,"hits":393,"low":0.964,"silent":0,"others":{"resolver.down":7}}
+        {"share":0.5,"cases":400,"hits":391,"low":0.957,"silent":0,"others":{"server.stall":2,"resolver.down":7}}
       ]
     },
     {
@@ -161,9 +161,9 @@
         {"share":0.15,"cases":400,"hits":372,"low":0.9,"silent":1,"others":{"ipv6.broken":9,"none":17,"filter.drop":1}},
         {"share":0.2,"cases":400,"hits":388,"low":0.948,"silent":0,"others":{"none":9,"filter.drop":2,"ipv6.broken":1}},
         {"share":0.25,"cases":400,"hits":395,"low":0.971,"silent":0,"others":{"filter.drop":2,"ipv6.broken":1,"none":2}},
-        {"share":0.3,"cases":400,"hits":398,"low":0.981,"silent":0,"others":{"filter.drop":2}},
+        {"share":0.3,"cases":400,"hits":397,"low":0.978,"silent":0,"others":{"server.stall":1,"filter.drop":2}},
         {"share":0.4,"cases":400,"hits":389,"low":0.951,"silent":0,"others":{"filter.drop":7,"resolver.slow":4}},
-        {"share":0.5,"cases":400,"hits":375,"low":0.909,"silent":0,"others":{"resolver.slow":3,"filter.drop":15,"resolver.down":7}}
+        {"share":0.5,"cases":400,"hits":372,"low":0.9,"silent":0,"others":{"resolver.slow":3,"filter.drop":15,"resolver.down":7,"zone.unreachable":1,"server.stall":2}}
       ]
     },
     {
@@ -176,9 +176,9 @@
         {"share":0.15,"cases":400,"hits":396,"low":0.974,"silent":0,"others":{"none":3,"ipv6.broken":1}},
         {"share":0.2,"cases":400,"hits":398,"low":0.981,"silent":0,"others":{"none":1,"filter.drop":1}},
         {"share":0.25,"cases":400,"hits":398,"low":0.981,"silent":0,"others":{"filter.drop":2}},
-        {"share":0.3,"cases":400,"hits":391,"low":0.957,"silent":0,"others":{"filter.drop":9}},
-        {"share":0.4,"cases":400,"hits":389,"low":0.951,"silent":0,"others":{"filter.drop":7,"resolver.slow":4}},
-        {"share":0.5,"cases":400,"hits":380,"low":0.924,"silent":0,"others":{"resolver.slow":3,"filter.drop":12,"resolver.down":5}}
+        {"share":0.3,"cases":400,"hits":390,"low":0.954,"silent":0,"others":{"filter.drop":9,"server.stall":1}},
+        {"share":0.4,"cases":400,"hits":388,"low":0.948,"silent":0,"others":{"filter.drop":7,"resolver.slow":4,"server.stall":1}},
+        {"share":0.5,"cases":400,"hits":379,"low":0.921,"silent":0,"others":{"resolver.slow":3,"filter.drop":12,"resolver.down":5,"server.stall":1}}
       ]
     }
   ]

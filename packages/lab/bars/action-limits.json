@@ -101,6 +101,13 @@
       0.99,
       0.99
     ],
+    "http.redirect-loop": [
+      0.99,
+      0.99,
+      0.99,
+      0.99,
+      0.99
+    ],
     "interface.down": [
       0.99,
       0.99,
@@ -185,7 +192,21 @@
       0.99,
       0.99
     ],
+    "server.limit": [
+      0.99,
+      0.99,
+      0.99,
+      0.99,
+      0.99
+    ],
     "server.slow": [
+      0.99,
+      0.99,
+      0.99,
+      0.99,
+      0.99
+    ],
+    "server.stall": [
       0.99,
       0.99,
       0.99,
@@ -233,6 +254,13 @@
       0.566,
       0.58,
       0.531
+    ],
+    "zone.unreachable": [
+      0.99,
+      0.99,
+      0.99,
+      0.99,
+      0.99
     ]
   },
   "highs": {
@@ -293,6 +321,13 @@
       0.01
     ],
     "host.down": [
+      0.01,
+      0.01,
+      0.01,
+      0.01,
+      0.01
+    ],
+    "http.redirect-loop": [
       0.01,
       0.01,
       0.01,
@@ -383,7 +418,21 @@
       0.01,
       0.01
     ],
+    "server.limit": [
+      0.01,
+      0.01,
+      0.01,
+      0.01,
+      0.01
+    ],
     "server.slow": [
+      0.01,
+      0.01,
+      0.01,
+      0.01,
+      0.01
+    ],
+    "server.stall": [
       0.01,
       0.01,
       0.01,
@@ -431,6 +480,13 @@
       0.01,
       0.01,
       0.01
+    ],
+    "zone.unreachable": [
+      0.01,
+      0.01,
+      0.01,
+      0.01,
+      0.01
     ]
   },
   "limits": {
@@ -443,6 +499,7 @@
     "filter.reset": 0.99,
     "gateway.down": 0.99,
     "host.down": 0.99,
+    "http.redirect-loop": 0.99,
     "interface.down": 0.99,
     "ipv6.broken": 0.99,
     "name.missing": 0.99,
@@ -455,13 +512,16 @@
     "resolver.failing": 0.982,
     "resolver.slow": 0.99,
     "server.error": 0.99,
+    "server.limit": 0.99,
     "server.slow": 0.99,
+    "server.stall": 0.99,
     "tls.cert-invalid": 0.99,
     "tls.mismatch": 0.99,
     "tls.proxy": 0.228,
     "wifi.busy": 0.607,
     "wifi.refused": 0.99,
-    "wifi.weak": 0.482
+    "wifi.weak": 0.482,
+    "zone.unreachable": 0.99
   },
   "unsureCases": [
     708,
