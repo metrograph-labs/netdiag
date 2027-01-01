@@ -160,6 +160,47 @@ describe("the visits of the simulated world", () => {
   });
 });
 
+describe("the faults of one service in the simulated world", () => {
+  const REFERENCE = "198.51.100.20";
+
+  it("give the status 429 for a limit, and a redirect to the URL of the request for a loop, at the target only", async () => {
+    const limit = await visitAndRead(simCase(fault("http/exhaust", { place: "server" })));
+    expect(values(limit.visit, "http.response", TARGET)[0]).toMatchObject({ outcome: "response", status: 429 });
+    expect(limit.predicted).toBe("server.limit");
+    const loop = await visitAndRead(simCase(fault("http/loop", { place: "remote" })));
+    expect(values(loop.visit, "http.response", TARGET)[0]).toMatchObject({ status: 302, fields: { location: "https://www.shop-lab.net/" } });
+    expect(loop.predicted).toBe("http.redirect-loop");
+    for (const { visit } of [limit, loop]) expect(values(visit, "http.response", REFERENCE)[0]).toMatchObject({ status: 200, fields: { server: "sim" } });
+  });
+
+  it("give a connect, a handshake with no answer and a full MTU for a stalled server, at the target only", async () => {
+    const { visit, predicted } = await visitAndRead(simCase(fault("tcp/stall", { place: "server" })));
+    expect(values(visit, "tcp.connect", TARGET)[0]).toMatchObject({ outcome: "connected" });
+    expect(values(visit, "tls.handshake", TARGET)[0]).toMatchObject({ outcome: "timeout" });
+    const [mtu] = values(visit, "path.mtu", TARGET);
+    expect(mtu).toMatchObject({ outcome: "measured", mtu: 1500 });
+    expect(mtu!["stop"]).toBeUndefined();
+    expect(values(visit, "tls.handshake", REFERENCE)[0]).toMatchObject({ outcome: "ok" });
+    expect(predicted).toBe("server.stall");
+  });
+
+  it("give SERVFAIL or no answer for the names of an unreachable zone, and the address of each other name", async () => {
+    const seen = new Set<unknown>();
+    for (let seed = 0; seed < 12; seed += 1) {
+      const labCase = { ...simCase(fault("dns/down", { place: "authority" })), seed: `sim-test:${seed}` };
+      const { visit, predicted } = await visitAndRead(labCase);
+      const answers = values(visit, "dns.answer");
+      const own = new Set(answers.filter((each) => each["name"] === "www.shop-lab.net").map((each) => each["outcome"]));
+      // The two records of one visit meet the same cache.
+      expect(own.size).toBe(1);
+      for (const outcome of own) seen.add(outcome);
+      expect(answers.filter((each) => each["name"] !== "www.shop-lab.net").map((each) => each["outcome"])).not.toContain("servfail");
+      expect(predicted).toBe("zone.unreachable");
+    }
+    expect(seen).toEqual(new Set(["servfail", "timeout"]));
+  });
+});
+
 describe("the loss model of the catalog", () => {
   it("has the tries of the probes of the simulated world", () => {
     const tries = (feature: string): number | undefined => LOSS_STEPS.find((step) => step.feature === feature)?.tries;
@@ -180,7 +221,7 @@ describe("the plan of the simulated world", () => {
   it("has the cases of each class of the catalog that a fault gives, and of none", () => {
     expect(SIM_CLASSES).toContain(NO_FAULT);
     expect(SIM_CLASSES).not.toContain("unknown");
-    expect(SIM_CLASSES).toHaveLength(28);
+    expect(SIM_CLASSES).toHaveLength(32);
     expect(plan).toHaveLength(SIM_CLASSES.length * CASES_PER_CLASS);
     expect(new Set(plan.map((each) => each.id)).size).toBe(plan.length);
   });

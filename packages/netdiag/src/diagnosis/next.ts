@@ -38,7 +38,7 @@ export interface RankOptions {
  *
  * - The likelihood table of a candidate has one row of this length for each group of causes. With 22 groups, the
  *   table has 1.4 million numbers, or 11.5 MB.
- * - The largest probe of a visit is one HTTPS request. Its 7 features have 5400 joint values in `STANDARD_CATALOG`.
+ * - The largest probe of a visit is one HTTPS request. Its 9 features have 32,400 joint values in `STANDARD_CATALOG`.
  */
 export const MAX_JOINT_VALUES = 65536;
 

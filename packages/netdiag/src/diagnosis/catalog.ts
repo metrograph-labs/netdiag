@@ -201,6 +201,13 @@ const FEATURES: readonly Feature[] = [
     healthy: { ok: 0.95, "client-error": 0.03, "server-error": 0.01, none: 0.01 },
   },
   {
+    id: "http.answer",
+    layer: "http",
+    summary: "What the response asks of the client: fewer requests (limit, the status 429), the same request again (loop, a redirect to its own URL), or other.",
+    values: ["other", "limit", "loop"],
+    healthy: { other: 0.98, limit: 0.01, loop: 0.01 },
+  },
+  {
     id: "http.ttfb",
     layer: "http",
     summary: "The time to the first byte divided by the time of the TCP connect: low (below 4), mid, or high (20 or more).",
@@ -670,6 +677,19 @@ export const STANDARD_FAULTS: readonly Fault[] = [
     },
   },
   {
+    id: "zone.unreachable",
+    part: "service",
+    layer: "dns",
+    reach: "target",
+    summary: "The DNS servers of the zone of the name do not answer the resolver, or the resolver refuses their answers.",
+    step: "Compare the name at a different resolver, and examine the name servers and the DNSSEC records of its zone.",
+    predicts: {
+      // A resolver that keeps the failure answers SERVFAIL at once. A resolver that still tries the servers of the zone
+      // takes longer than the query waits.
+      "dns.answer": { expect: ["servfail", "timeout"], strength: "strong" },
+    },
+  },
+  {
     id: "port.closed",
     part: "service",
     layer: "tcp",
@@ -849,6 +869,20 @@ export const STANDARD_FAULTS: readonly Fault[] = [
     },
   },
   {
+    id: "server.stall",
+    part: "service",
+    layer: "tcp",
+    reach: "target",
+    summary: "The server accepts the connection, and then it sends nothing.",
+    step: "Examine the program behind the port: its worker processes, its queue, and the proxy before it.",
+    predicts: {
+      // A black hole of the MTU gives the same two facts, with the same strengths. Only `path.mtu` and the reference
+      // tell the two causes apart.
+      "tls.handshake": { expect: "timeout", strength: "strong" },
+      "http.status": { expect: "none", strength: "usual" },
+    },
+  },
+  {
     id: "server.slow",
     part: "service",
     layer: "http",
@@ -872,6 +906,30 @@ export const STANDARD_FAULTS: readonly Fault[] = [
     },
   },
   {
+    id: "server.limit",
+    part: "service",
+    layer: "http",
+    reach: "target",
+    summary: "The server limits the number of requests of this client.",
+    step: "Send fewer requests, and ask the owner of the server for a larger limit.",
+    predicts: {
+      // The status 429 also gives `http.status` client-error. That is the same fact, so the model counts it one time here.
+      // With a prediction of it, each other client error, for example 403 or 404, was read as a limit.
+      "http.answer": { expect: "limit", strength: "strong" },
+    },
+  },
+  {
+    id: "http.redirect-loop",
+    part: "service",
+    layer: "http",
+    reach: "target",
+    summary: "The server redirects a request to the same URL, so the client never gets a page.",
+    step: "Correct the redirect rules of the server and of the proxy before it, for example a rule from HTTP to HTTPS.",
+    predicts: {
+      "http.answer": { expect: "loop", strength: "strong" },
+    },
+  },
+  {
     id: "proxy.error",
     part: "path",
     layer: "http",
@@ -892,7 +950,7 @@ export const STANDARD_FAULTS: readonly Fault[] = [
 
 /** The standard catalog: the rules of practice as the first likelihoods. A hypothesis with no `prior` has the prior weight 1. */
 export const STANDARD_CATALOG_SPEC: CatalogSpec = {
-  version: "17",
+  version: "18",
   features: STANDARD_FEATURES,
   faults: STANDARD_FAULTS,
 };

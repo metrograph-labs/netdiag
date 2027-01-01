@@ -67,6 +67,10 @@ describe("STANDARD_ACTIONS", () => {
     expect(kind("ipv6.broken", "target")).toBe("change-path");
     expect(kind("server.slow", "target")).toBe("back-off");
     expect(kind("server.error", "target")).toBe("change-copy");
+    expect(kind("server.stall", "target")).toBe("change-copy");
+    expect(kind("server.limit", "target")).toBe("back-off");
+    expect(kind("http.redirect-loop", "target")).toBe("stop");
+    expect(kind("zone.unreachable", "target")).toBe("back-off");
     expect(kind("path.loss", "upstream", "loss-5")).toBe("retry");
     expect(kind("path.loss", "upstream", "loss-90")).toBe("wait-network");
     expect(kind("path.loss", "target", "loss-90")).toBe("change-copy");
@@ -134,8 +138,8 @@ describe("harmOf", () => {
     expect(harm("server.slow", "target")).toEqual(["retry", "change-copy", "wait-network", "stop"].filter((kind) => kind !== "change-copy"));
   });
 
-  it("finds a retry harmful only for a target with too much load", () => {
-    expect(STANDARD_ACTIONS.filter((rule) => harmfulOf(catalog, rule).includes("retry")).map((rule) => rule.cause)).toEqual(["server.slow"]);
+  it("finds a retry harmful only for a target with too much load, or with a limit for the client", () => {
+    expect(STANDARD_ACTIONS.filter((rule) => harmfulOf(catalog, rule).includes("retry")).map((rule) => rule.cause)).toEqual(["server.slow", "server.limit"]);
   });
 
   it("gives the harm of a proxy error to each copy, because each copy goes through the proxy", () => {

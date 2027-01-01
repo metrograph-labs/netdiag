@@ -58,6 +58,10 @@ export interface HostSpec {
   readonly status?: number | undefined;
   /** The time from the request to the reply, in milliseconds. */
   readonly responseDelayMs?: number | undefined;
+  /** The value `true` makes a server that accepts each connection and then sends nothing. */
+  readonly stalled?: boolean | undefined;
+  /** The field `location` of the reply. */
+  readonly location?: string | undefined;
 }
 
 /** The DNS resolver of the lab. */
@@ -71,6 +75,8 @@ export interface DnsSpec {
   readonly mode: "answer" | "silent" | "servfail" | "absent";
   /** The value `true` removes the target name from the zone. */
   readonly missing?: boolean | undefined;
+  /** The value `true` makes the servers of the zone of the target unreachable, so the resolver answers `SERVFAIL` for that name. */
+  readonly zoneDown?: boolean | undefined;
   /** The value `true` gives the address of the captive portal for each name. */
   readonly portal?: boolean | undefined;
 }
@@ -175,6 +181,15 @@ export const LOOPBACK_CASES: readonly LabCase[] = [
     signs: [sign("dns.answer", "nxdomain"), sign("dns.answer", "ok", false)],
   },
   {
+    id: "zone.unreachable",
+    truth: "zone.unreachable",
+    summary: "The resolver reaches no server of the zone of the target, and it answers SERVFAIL for that name only.",
+    dns: { mode: "answer", zoneDown: true },
+    target: HEALTHY,
+    reference: HEALTHY,
+    signs: [sign("dns.answer", "servfail"), sign("dns.answer", "ok", false)],
+  },
+  {
     id: "port.closed",
     truth: "port.closed",
     summary: "No program listens on the port of the target.",
@@ -221,6 +236,15 @@ export const LOOPBACK_CASES: readonly LabCase[] = [
     signs: [sign("tls.trust", "private"), sign("tls.handshake", "ok"), sign("tls.trust", "private", false)],
   },
   {
+    id: "server.stall",
+    truth: "server.stall",
+    summary: "The target accepts the connection, and then it sends nothing.",
+    dns: ANSWER,
+    target: { stalled: true },
+    reference: HEALTHY,
+    signs: [sign("tcp.connect", "connected"), sign("tls.handshake", "timeout"), sign("http.status", "ok", false)],
+  },
+  {
     id: "server.slow",
     truth: "server.slow",
     summary: "The target replies after a long time.",
@@ -237,6 +261,24 @@ export const LOOPBACK_CASES: readonly LabCase[] = [
     target: { status: 503 },
     reference: HEALTHY,
     signs: [sign("http.status", "server-error"), sign("http.status", "ok", false)],
+  },
+  {
+    id: "server.limit",
+    truth: "server.limit",
+    summary: "The target replies with the status 429.",
+    dns: ANSWER,
+    target: { status: 429 },
+    reference: HEALTHY,
+    signs: [sign("http.answer", "limit"), sign("http.status", "ok", false)],
+  },
+  {
+    id: "http.redirect-loop",
+    truth: "http.redirect-loop",
+    summary: "The target redirects each request to the URL of that request.",
+    dns: ANSWER,
+    target: { status: 302, location: "/" },
+    reference: HEALTHY,
+    signs: [sign("http.answer", "loop"), sign("http.answer", "other", false)],
   },
   {
     id: "proxy.error",

@@ -8,8 +8,8 @@ The labs of netdiag: the simulated world, the loopback lab and the kernel lab. E
 
 | Host | Address in CI | What it does |
 | --- | --- | --- |
-| Resolver | `203.0.113.53` | It answers from the zone of the case, keeps silent, answers `SERVFAIL`, or is absent. |
-| Target | `203.0.113.10` | `www.shop-lab.net` on HTTPS. The case can close its port, change its certificate, slow it or make it fail. |
+| Resolver | `203.0.113.53` | It answers from the zone of the case, keeps silent, answers `SERVFAIL`, or is absent. It can also fail for the zone of the target only. |
+| Target | `203.0.113.10` | `www.shop-lab.net` on HTTPS. The case can close its port, change its certificate, slow it or make it fail. It can also accept a connection and send nothing, limit the client, or redirect a URL to itself. |
 | Reference | `203.0.113.20` | `www.ref-lab.org` on HTTPS, a second site for the comparison. |
 | Captive portal | `192.168.250.80` | It gets each name in the portal case, with a self-signed certificate. |
 

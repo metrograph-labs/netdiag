@@ -165,7 +165,7 @@ const HOST_PARTS: ReadonlySet<string> = new Set(["interface", "wifi", "gateway",
  * - A `stop` is harmful unless the fault stays until a person repairs it.
  * - A `wait-network` stops each loop on its key. It is harmful unless the correct action is a wait or a stop.
  * - A `change-copy` is harmful when the copy is healthy: no fault, or a fault of the host, of its network or upstream.
- * - A `retry` at once is harmful when the target has too much load.
+ * - A `retry` at once is harmful when the target has too much load, or when it limits the requests of the client.
  * - `none`, `back-off` and `change-path` are not harmful at any time. They try again later or by a different address.
  */
 export function harmOf(catalog: Catalog, rule: ActionRule): readonly ActionKind[] {
@@ -177,7 +177,7 @@ export function harmOf(catalog: Catalog, rule: ActionRule): readonly ActionKind[
   const reaches = rule.reaches ?? h?.reach ?? [];
   const healthyCopy = h === undefined || h.kind !== "fault" || HOST_PARTS.has(h.part ?? "") || !reaches.includes("target");
   if (kind !== "change-copy" && healthyCopy) harmful.add("change-copy");
-  if (rule.cause === "server.slow" && kind !== "retry") harmful.add("retry");
+  if ((rule.cause === "server.slow" || rule.cause === "server.limit") && kind !== "retry") harmful.add("retry");
   return ACTION_KINDS.filter((each) => harmful.has(each));
 }
 
@@ -227,6 +227,7 @@ export const STANDARD_ACTIONS: readonly ActionRule[] = [
   { cause: "clock.wrong", degrees: ["out-of-dates"], action: { kind: "stop", forMs: 5 * MINUTE }, why: "Each certificate is out of its dates on this clock. Each call fails until the clock is correct." },
   { cause: "resolver.failing", action: { kind: "back-off", leastMs: 2 * SECOND }, why: "The resolver gives errors for some names. A later try can succeed when the resolver recovers." },
   { cause: "name.missing", action: { kind: "stop", forMs: 5 * MINUTE }, why: "The name has no DNS record. Resolvers keep that answer for some minutes. Only a change of the zone repairs it." },
+  { cause: "zone.unreachable", action: { kind: "back-off", leastMs: 5 * SECOND }, why: "The servers of the zone do not answer. Resolvers keep that failure for some seconds. A later try can succeed." },
   { cause: "port.closed", action: { kind: "change-copy" }, why: "No program listens on the port of this copy. A different copy can listen." },
   { cause: "host.down", action: { kind: "change-copy" }, why: "This copy does not answer. A different copy can answer." },
   { cause: "filter.drop", action: { kind: "change-copy" }, why: "A firewall drops the packets to this copy. A different copy can be behind a different firewall." },
@@ -245,8 +246,11 @@ export const STANDARD_ACTIONS: readonly ActionRule[] = [
   { cause: "tls.proxy", reaches: ["target"], action: { kind: "stop", forMs: null }, why: "A proxy on the path to this target replaces its certificate. No call goes through it." },
   { cause: "tls.cert-invalid", action: { kind: "stop", forMs: null }, why: "The certificate of the server is not valid. Only a new certificate repairs it. Do not skip the check." },
   { cause: "tls.mismatch", action: { kind: "stop", forMs: null }, why: "The server and the client have no TLS version or cipher in common. Only a change of configuration repairs it." },
+  { cause: "server.stall", action: { kind: "change-copy" }, why: "The program of this copy does not answer. A different copy can operate correctly." },
   { cause: "server.slow", action: { kind: "back-off", leastMs: 2 * SECOND }, why: "The server has too much load. A longer time between tries decreases its load." },
   { cause: "server.error", action: { kind: "change-copy" }, why: "This copy gives errors. A different copy can operate correctly." },
+  { cause: "server.limit", action: { kind: "back-off", leastMs: 5 * SECOND }, why: "The server got too many requests of this client. Each more request can make the limit longer." },
+  { cause: "http.redirect-loop", action: { kind: "stop", forMs: 5 * MINUTE }, why: "Each try gets the same redirect. Only a change of the server repairs it." },
   {
     cause: "proxy.error",
     action: { kind: "back-off", leastMs: 5 * SECOND },

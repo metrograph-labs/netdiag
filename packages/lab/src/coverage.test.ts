@@ -44,6 +44,9 @@ const E1 = coverage({ catalog: STANDARD_CATALOG, worlds: E1_WORLDS, atlas: FAULT
 const simCases = (label: string): string[] => Array.from({ length: CASES_PER_CLASS }, (_, at) => `${label}#${at + 1}`);
 const FAULTS = STANDARD_CATALOG.hypotheses.filter((each) => each.kind === "fault").map((each) => each.id);
 
+/** The classes with a case on E1 and no bar. A bar needs five runs of CI. Remove a class here when `bars/loopback.json` has its bar. */
+const NO_BAR_ON_E1 = ["zone.unreachable", "server.stall", "server.limit", "http.redirect-loop"];
+
 /** A world of a later step: it has IPv6, and one case of `ipv6.broken`. */
 const IPV6_WORLD: CoverageWorld = {
   id: "ipv6",
@@ -71,11 +74,11 @@ describe("coverage", () => {
     for (const row of TODAY.rows) expect(row.worlds.map((cell) => cell.world)).toEqual(["sim", "loopback", "kernel", "host", "where", "guest"]);
   });
 
-  it("gives the gaps of today: none, because the simulated world and the layer E1 have a case and a bar of each class", () => {
+  it("gives the gaps of today: none, because each class has a case and a bar. On E1, only four classes wait for a bar", () => {
     expect(TODAY.gaps).toMatchObject({ noCase: [], noBar: [], layers: [] });
-    expect(TODAY.rows.filter((row) => row.state === "covered")).toHaveLength(27);
+    expect(TODAY.rows.filter((row) => row.state === "covered")).toHaveLength(31);
     const labs = coverage({ catalog: STANDARD_CATALOG, worlds: WORLDS.filter((world) => world.layer === "E1") });
-    expect(labs.gaps).toMatchObject({ noCase: [], noBar: [], layers: [] });
+    expect(labs.gaps).toMatchObject({ noCase: [], noBar: NO_BAR_ON_E1, layers: [] });
     // With no host case, the faults of the client computer and of its local network have no case on E1.
     expect(E1.gaps.noCase.map((gap) => gap.hypothesis).sort()).toEqual([
       "address.conflict",
@@ -89,7 +92,7 @@ describe("coverage", () => {
       "wifi.weak",
     ]);
     expect(E1.gaps.noCase).toContainEqual({ hypothesis: "ipv6.broken", layer: "ip", needs: ["ipv6"], able: [] });
-    expect(E1.gaps.noBar).toEqual([]);
+    expect(E1.gaps.noBar).toEqual(NO_BAR_ON_E1);
     expect(E1.gaps.layers).toEqual(["link", "wifi"]);
     expect(E1.rows.filter((row) => row.state === "covered")).toHaveLength(18);
   });
@@ -124,7 +127,7 @@ describe("coverage", () => {
     expect(later.problems).toEqual([]);
     const noBar = coverage({ catalog: STANDARD_CATALOG, worlds: [...E1_WORLDS, { ...IPV6_WORLD, bars: {} }] });
     expect(noBar.rows.find((row) => row.hypothesis === "ipv6.broken")?.state).toBe("no-bar");
-    expect(noBar.gaps.noBar).toEqual(["ipv6.broken"]);
+    expect(noBar.gaps.noBar).toEqual(["ipv6.broken", ...NO_BAR_ON_E1]);
     expect(coverage({ catalog: STANDARD_CATALOG, worlds: [{ ...IPV6_WORLD, cases: [] }] }).gaps.noCase.find((gap) => gap.hypothesis === "ipv6.broken")?.able).toEqual(["ipv6"]);
   });
 
@@ -188,9 +191,9 @@ describe("the ladder", () => {
   });
 
   it("gives the counts of today: each covered cell is on E0, E1 or E4, and only link.duplex on E4 is impossible", () => {
-    expect(ladder.classes).toEqual({ cells: 189, covered: 61, noBar: 0, gap: 128, noClass: 0, impossible: 0, gaps: 128 });
-    expect(ladder.proposals).toEqual({ cells: 469, covered: 0, noBar: 0, gap: 0, noClass: 468, impossible: 1, gaps: 468 });
-    expect(ladder.total).toEqual({ cells: 658, covered: 61, noBar: 0, gap: 128, noClass: 468, impossible: 1, gaps: 596 });
+    expect(ladder.classes).toEqual({ cells: 217, covered: 65, noBar: 4, gap: 148, noClass: 0, impossible: 0, gaps: 152 });
+    expect(ladder.proposals).toEqual({ cells: 441, covered: 0, noBar: 0, gap: 0, noClass: 440, impossible: 1, gaps: 440 });
+    expect(ladder.total).toEqual({ cells: 658, covered: 65, noBar: 4, gap: 148, noClass: 440, impossible: 1, gaps: 592 });
     const impossible = ladder.rows.flatMap((row) => row.cells.filter((cell) => cell.state === "impossible").map((cell) => [row.id, cell.layer]));
     expect(impossible).toEqual([["link.duplex", "E4"]]);
     const covered = ladder.rows.flatMap((row) => row.cells).filter((cell) => cell.state === "covered");
@@ -307,12 +310,12 @@ describe("coverageMarkdown", () => {
 
   it("gives the line of the counts first, with the gaps of the classes and of the proposed classes", () => {
     expect(lines[0]).toBe(
-      "- **596 gaps** in 658 cells: 94 classes on 7 layers. The classes of the catalog have 128 gaps, and the proposed classes have 468 gaps. 61 cells covered, and 1 cell impossible. The work ends only at zero gaps.",
+      "- **592 gaps** in 658 cells: 94 classes on 7 layers. The classes of the catalog have 152 gaps, and the proposed classes have 440 gaps. 65 cells covered, and 1 cell impossible. The work ends only at zero gaps.",
     );
   });
 
   it("gives a line for each row of the ladder, with a column for each layer", () => {
-    expect(table).toHaveLength(2 + 27 + 2 + 67);
+    expect(table).toHaveLength(2 + 31 + 2 + 63);
     for (const line of table) expect(line.split("|").length - 2, line).toBe(2 + LAB_LAYERS.length);
     expect(table[0]).toBe("| Class | Layer | E0 | E1 | E2 | E3 | E4 | E5 | E6 |");
   });

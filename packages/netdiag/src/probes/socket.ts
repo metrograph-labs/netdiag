@@ -433,6 +433,8 @@ export interface HttpPhase {
   readonly status?: number | undefined;
   readonly version?: string | undefined;
   readonly fields: Readonly<Record<string, string>>;
+  /** The response sets a cookie. */
+  readonly setsCookie?: boolean | undefined;
   readonly bytes: number;
   readonly truncated: boolean;
   /** The clock of the server less the wall clock of this computer, in milliseconds. */
@@ -472,6 +474,7 @@ export function exchangePhase(socket: Socket, input: ExchangeInput, w: Watch, cl
     let status: number | undefined;
     let version: string | undefined;
     let fields: Record<string, string> = {};
+    let setsCookie = false;
     let bytes = 0;
     let truncated = false;
     let clockOffsetMs: number | undefined;
@@ -490,6 +493,7 @@ export function exchangePhase(socket: Socket, input: ExchangeInput, w: Watch, cl
         ...(status === undefined ? {} : { status }),
         ...(version === undefined ? {} : { version }),
         fields,
+        ...(setsCookie ? { setsCookie } : {}),
         bytes,
         truncated,
         ...(clockOffsetMs === undefined ? {} : { clockOffsetMs }),
@@ -516,6 +520,8 @@ export function exchangePhase(socket: Socket, input: ExchangeInput, w: Watch, cl
           return value === undefined ? [] : [[name, Array.isArray(value) ? value.join(", ") : value]];
         }),
       );
+      // A cookie can hold a secret, so the phase keeps only that there is one.
+      setsCookie = res.headers["set-cookie"] !== undefined;
       res.on("data", (chunk: Buffer) => {
         bytes += chunk.length;
         if (bytes >= input.maxBytes) {

@@ -1,9 +1,9 @@
 {
-  "gaps": 596,
-  "classGaps": 128,
-  "proposalGaps": 468,
+  "gaps": 592,
+  "classGaps": 152,
+  "proposalGaps": 440,
   "cells": 658,
-  "covered": 61,
+  "covered": 65,
   "impossible": 1,
-  "note": "The kernel lab in the guest of a VM has a bar for seven classes on E4, from five runs of main. So the gaps fall from 603 to 596. The class link.duplex needs a physical NIC, so E4 cannot have it."
+  "note": "The catalog has four classes that were proposals: zone.unreachable, server.stall, server.limit and http.redirect-loop. Each has a bar on E0, so the gaps fall from 596 to 592. Each also has a case on E1, and its bar there waits for five runs. The class link.duplex needs a physical NIC, so E4 cannot have it."
 }

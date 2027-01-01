@@ -324,8 +324,36 @@ describe("the rules of practice", () => {
     expect(of("retry")).toBeGreaterThan(of("long"));
   });
 
-  it("names an MTU black hole when TCP connects and the TLS handshake times out", () => {
-    expect(top([e("tcp.connect", "connected"), e("tls.handshake", "timeout"), e("http.status", "none")])).toBe("path.mtu");
+  it("names an MTU black hole or a stalled server when TCP connects and the TLS handshake times out, and the MTU or the reference tells which", () => {
+    const silent = [e("tcp.connect", "connected"), e("tls.handshake", "timeout"), e("http.status", "none")];
+    const [first, second] = diagnose(STANDARD_CATALOG, silent).causes;
+    expect([first?.id, second?.id].sort()).toEqual(["path.mtu", "server.stall"]);
+    expect(first?.probability).toBeCloseTo(second?.probability ?? 0, 9);
+    expect(top([...silent, e("path.mtu", "silent")])).toBe("path.mtu");
+    expect(top([...silent, e("path.mtu", "full")])).toBe("server.stall");
+    // A server cannot make the handshake of a different host fail.
+    expect(top([...silent, e("tcp.connect", "connected", false), e("tls.handshake", "timeout", false)])).toBe("path.mtu");
+    expect(top([...silent, e("tcp.connect", "connected", false), e("tls.handshake", "ok", false)])).toBe("server.stall");
+  });
+
+  it("names a server that limits the client for the status 429, and no cause for a different client error", () => {
+    const passed = [e("tcp.connect", "connected"), e("tls.handshake", "ok"), e("http.status", "client-error")];
+    expect(top([...passed, e("http.answer", "limit")])).toBe("server.limit");
+    expect(top([...passed, e("http.answer", "other")])).toBe(NONE);
+  });
+
+  it("names a redirect loop for a redirect to the URL of its own request", () => {
+    const passed = [e("tcp.connect", "connected"), e("tls.handshake", "ok"), e("http.status", "ok")];
+    expect(top([...passed, e("http.answer", "loop")])).toBe("http.redirect-loop");
+    expect(top([...passed, e("http.answer", "other")])).toBe(NONE);
+  });
+
+  it("names the zone of the target when only its name fails, and the resolver when each name fails", () => {
+    for (const value of ["servfail", "timeout"]) {
+      const near = [e("link.state", "up"), e("gateway.reply", "reply"), e("dns.answer", value)];
+      expect(top([...near, e("dns.answer", "ok", false)]), value).toBe("zone.unreachable");
+      expect(top([...near, e("dns.answer", value, false)]), value).toBe(value === "servfail" ? "resolver.failing" : "resolver.down");
+    }
   });
 
   it("names no fault when each observation is healthy", () => {

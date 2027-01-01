@@ -103,11 +103,16 @@ async function freeUdpPort(address: string): Promise<number> {
  */
 async function startHost(address: string, name: string, spec: HostSpec, trust: LabTrust, closers: Closer[], port = 0): Promise<number> {
   if (spec.listening === false) return port === 0 ? freePort(address) : port;
+  if (spec.stalled === true) {
+    const listening = await listen(createNetServer((socket) => socket.resume()), address, port);
+    closers.push(() => listening.close());
+    return listening.port;
+  }
   const pems = await trust.pems(spec.certificate ?? "valid", name);
   const options: ServerOptions = spec.legacy === true ? { ...pems, ciphers: LEGACY_CIPHER, maxVersion: "TLSv1.2" } : { ...pems };
   const server = createHttpsServer(options, (request, response) => {
     const reply = (): void => {
-      response.writeHead(spec.status ?? 200, { "content-type": "text/plain" });
+      response.writeHead(spec.status ?? 200, { "content-type": "text/plain", ...(spec.location === undefined ? {} : { location: spec.location }) });
       response.end("lab\n");
     };
     const delay = spec.responseDelayMs ?? 0;
@@ -139,6 +144,7 @@ export function zoneOf(hosts: LabHosts, dns: DnsSpec): (name: string) => ZoneEnt
     if (dns.mode === "silent") return "silent";
     if (dns.mode === "servfail") return { rcode: 2 };
     if (dns.portal === true) return { rcode: 0, a: [hosts.portal] };
+    if (name === TARGET_NAME && dns.zoneDown === true) return { rcode: 2 };
     if (name === TARGET_NAME && dns.missing !== true) return { rcode: 0, a: [hosts.target] };
     if (name === REFERENCE_NAME) return { rcode: 0, a: [hosts.reference] };
     return MISSING;
