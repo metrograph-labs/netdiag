@@ -6,4 +6,4 @@ netdiag finds four more faults of one service. `zone.unreachable` tells that no 
 
 A TCP connect with no TLS answer now has two causes: `path.mtu` and `server.stall`. An MTU search or a reference host with the same failure tells them apart. Without them, the two causes tie, and before the change `path.mtu` was first.
 
-`STANDARD_POLICY` and `STANDARD_CONCENTRATIONS` have the values of a new fit with the four faults. The cost of a needless action goes from 3 to 2. `rankProbes` and `chooseStep` compute the joint values of a probe in less time. The types of the API change only by optional fields.
+`STANDARD_POLICY` and `STANDARD_CONCENTRATIONS` have the values of a new fit with the four faults. The cost of a needless action goes from 3 to 2. `rankProbes` and `chooseStep` compute the joint values of a probe in less time. `diagnose` keeps the likelihoods of the catalog, so it takes less than half of the time. The types of the API change only by optional fields.

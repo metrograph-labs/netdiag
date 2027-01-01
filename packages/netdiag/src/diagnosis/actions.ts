@@ -316,8 +316,13 @@ export function checkActions(catalog: Catalog, rules: readonly ActionRule[]): st
  * that is not harmful and not `none` costs `costs.needless` when the action of the rule is `none`, and `costs.useless` for other rules.
  */
 export function actionCost(catalog: Catalog, rule: ActionRule, kind: ActionKind, costs: ActionCosts): number {
+  return costIn(rule, harmfulOf(catalog, rule), kind, costs);
+}
+
+/** This function gives the cost of `actionCost` from the harmful kinds of the rule. */
+function costIn(rule: ActionRule, harmful: readonly ActionKind[], kind: ActionKind, costs: ActionCosts): number {
   if (kind === rule.action.kind) return 0;
-  if (harmfulOf(catalog, rule).includes(kind)) return costs.harmful;
+  if (harmful.includes(kind)) return costs.harmful;
   if (kind === "none") return costs.none;
   return rule.action.kind === "none" ? costs.needless : costs.useless;
 }
@@ -484,8 +489,15 @@ export function chooseByCost(catalog: Catalog, variants: readonly RuledVariant[]
     if (known === undefined || probability > known.probability) best.set(rule.action.kind, { action: rule.action, probability });
   }
   const rank = (kind: ActionKind): number => ACTION_KINDS.indexOf(kind);
-  const kinds: KindShare[] = [...best.keys()]
-    .map((kind) => ({ kind, probability: probabilities[kind] ?? 0, cost: variants.reduce((sum, each) => sum + each.probability * actionCost(catalog, each.rule, kind, costs), 0) }))
+  // The function reads the harmful kinds of a rule one time for each variant, because a sweep of costs comes here many times.
+  const candidates = [...best.keys()];
+  const sums = candidates.map(() => 0);
+  for (const { rule, probability } of variants) {
+    const harmful = harmfulOf(catalog, rule);
+    for (let i = 0; i < candidates.length; i += 1) sums[i] = (sums[i] ?? 0) + probability * costIn(rule, harmful, candidates[i] as ActionKind, costs);
+  }
+  const kinds: KindShare[] = candidates
+    .map((kind, i) => ({ kind, probability: probabilities[kind] ?? 0, cost: sums[i] ?? 0 }))
     .sort((a, b) => a.cost - b.cost || rank(a.kind) - rank(b.kind));
   const [chosen = { kind: "none" as const, probability: 0, cost: 0 }] = kinds;
   return { action: best.get(chosen.kind)?.action ?? { kind: "none" }, confidence: chosen.probability, cost: chosen.cost, kinds };

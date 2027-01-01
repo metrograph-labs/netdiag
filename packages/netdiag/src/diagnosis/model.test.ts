@@ -842,3 +842,44 @@ describe("alikeCauses", () => {
     );
   });
 });
+
+describe("the kept likelihoods of a catalog", () => {
+  let reads = 0;
+  const counted = <T extends object>(table: T): T =>
+    new Proxy(table, {
+      get(target, key, receiver) {
+        reads += 1;
+        return Reflect.get(target, key, receiver) as unknown;
+      },
+    });
+  const compiled = compileCatalog({ ...STANDARD_CATALOG_SPEC, features: STANDARD_FEATURES.map((feature) => ({ ...feature, healthy: counted(feature.healthy) })) });
+  if (compiled.tag === "err") throw new Error(compiled.error.join(" "));
+  const own = compiled.value;
+  const evidence: Evidence[] = [
+    { feature: "tcp.connect", value: "ok", primary: true },
+    { feature: "tls.handshake", value: "timeout", primary: true },
+    { feature: "tcp.connect", value: "ok", primary: false },
+    { feature: "tcp.connect", value: "ok", primary: true },
+  ];
+
+  it("make a second diagnosis of the same evidence read no distribution, with the same result", () => {
+    const before = reads;
+    const first = diagnose(own, evidence);
+    const after = reads;
+    expect(after).toBeGreaterThan(before);
+    expect(diagnose(own, evidence)).toEqual(first);
+    expect(reads).toBe(after);
+    expect(first).toEqual(diagnose(STANDARD_CATALOG, evidence));
+  });
+
+  it("keep the two roles, the reaches and the degrees apart, and keep no unknown id", () => {
+    for (let round = 0; round < 2; round += 1) {
+      const of = (primary: boolean, reach?: Reach, degree?: string): number => own.likelihood("server.slow", "http.ttfb", "high", primary, reach, degree);
+      expect(of(true)).toBeGreaterThan(of(false));
+      expect(of(true, "shared")).toBeNaN();
+      expect(of(true, "target", "no-such")).toBeNaN();
+      expect(own.likelihood("server.slow", "http.ttfb", "no-such", true)).toBeNaN();
+      expect(own.likelihood("no-such", "http.ttfb", "high", true)).toBe(own.likelihood(NONE, "http.ttfb", "high", true));
+    }
+  });
+});

@@ -444,7 +444,7 @@ pnpm --filter @netdiag/lab sim [--out <folder>] [--write] [--base <commit>] [--f
 - The command prints the hits of each class, the hits of each option at each place, and the bands.
 - The command also prints the alike band of the records of all seeds. A cause in the band around the alike bound is a problem of the runs.
 - Without `--write`, the exit code is 1 when `bars/sim.json` does not have the bars of the runs.
-- A unit test of `src/sim/sim.test.ts` does the same check. Thus the job `ci / checks` stops a fall of a bar.
+- The unit test `src/sim/sim-bars.test.ts` does the same check, and `src/sim/sim.test.ts` holds the fitted values. Thus the job `ci / checks` stops a fall of a bar.
 - To change the bars, start the command with `--write`. Tell the reason in the pull request.
 - The workflow `sim.yml` starts the command with `--write` on each pull request. Its summary gives the diff of each file of the bars, and its artifact has the files.
 - With `--out`, the command also writes `summary.md` and the outcome of each case into the folder. Each outcome has the number of its visits.
