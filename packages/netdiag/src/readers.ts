@@ -4,6 +4,7 @@ import type { Evidence } from "./diagnosis/model.ts";
 import { isFactOf, type Fact, type FactKind } from "./fact.ts";
 import { wifiSignalOf } from "./metrics/wifi.ts";
 import { HISTORY_KEYS, type HistoryHasher } from "./history.ts";
+import { REDIRECTS } from "./lookups/exchange.ts";
 import { formatTarget, target } from "./target.ts";
 import {
   DNS_ANSWER,
@@ -587,9 +588,6 @@ function statusValue(response: HttpResponse): string | undefined {
   if (status >= 500 && status < 600) return "server-error";
   return undefined;
 }
-
-/** The statuses that send the client to the address of the field `location` (RFC 9110, section 15.4). */
-const REDIRECTS: ReadonlySet<number> = new Set([301, 302, 303, 307, 308]);
 
 /**
  * This function gives the feature `http.answer` for a response.
