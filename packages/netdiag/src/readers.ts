@@ -494,7 +494,7 @@ export function readEvidence(facts: readonly Fact[], options: ReadOptions = {}):
       continue;
     }
     note("http.status", group, fact, status);
-    const answer = answerValue(response);
+    const answer = httpAnswer(response);
     if (answer !== undefined) note("http.answer", group, fact, answer);
     const tcp = response.ttfbMs === undefined ? undefined : roundTrip(connectBefore(fact, response));
     if (tcp !== undefined && response.ttfbMs !== undefined) note("http.ttfb", group, fact, binOf(HTTP_TTFB_BINS, ratio(response.ttfbMs, tcp)));
@@ -596,7 +596,7 @@ function statusValue(response: HttpResponse): string | undefined {
  * cookie changes the next request, so its redirect gives no evidence. A loop over two or more URLs does not show here,
  * because the probe sends one request.
  */
-function answerValue(response: HttpResponse): string | undefined {
+function httpAnswer(response: HttpResponse): string | undefined {
   if (response.outcome !== "response" || response.status === undefined) return undefined;
   if (response.status === 429) return "limit";
   if (!REDIRECTS.has(response.status) || !backToItself(response)) return "other";

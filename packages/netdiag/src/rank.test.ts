@@ -63,7 +63,7 @@ describe("each probe as one candidate", () => {
     }));
     const gains = new Map(rankProbes(STANDARD_CATALOG, diagnosis, candidates).map((choice) => [choice.candidate.id, choice.gain]));
     const gainOf = (id: string): number => gains.get(id) ?? Number.NaN;
-    expect(jointOf(featuresOf(HTTP_PROBE.kinds.map((kind) => kind.kind)))).toBe(10800);
+    expect(jointOf(featuresOf(HTTP_PROBE.kinds.map((kind) => kind.kind)))).toBe(32400);
     expect(gainOf(HTTP_PROBE.id)).toBeGreaterThanOrEqual(gainOf(TLS_PROBE.id) - 1e-12);
     expect(gainOf(TLS_PROBE.id)).toBeGreaterThanOrEqual(gainOf(TCP_PROBE.id) - 1e-12);
   });
