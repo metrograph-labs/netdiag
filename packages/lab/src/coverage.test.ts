@@ -30,6 +30,7 @@ import {
 } from "./coverage.ts";
 import { GRAMMAR_CLASSES, GRAMMAR_END, GRAMMAR_START, grammarPart } from "./grammar.ts";
 import { LAB_LAYERS, LAYER_FACTS, LAYER_LIMITS, LAYER_STATE_TEXT, type LabLayer } from "./ladder.ts";
+import { NETWORK_CASES } from "./network/cases.ts";
 import { CASES_PER_CLASS } from "./sim/cases.ts";
 import { GATE_FILE, README_FILE, ROADMAP_FILE, SITE_FILE, labWorlds, readBars } from "./worlds.ts";
 
@@ -68,7 +69,7 @@ describe("coverage", () => {
   it("gives the rows in the order of the layers, with a cell for each world", () => {
     const ranks = TODAY.rows.map((row) => LAYERS.indexOf(row.layer!));
     expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
-    for (const row of TODAY.rows) expect(row.worlds.map((cell) => cell.world)).toEqual(["sim", "loopback", "kernel", "host", "where", "guest"]);
+    for (const row of TODAY.rows) expect(row.worlds.map((cell) => cell.world)).toEqual(["sim", "loopback", "kernel", "host", "where", "network-e2", "network-e3", "guest"]);
   });
 
   it("gives the gaps of today: none, because each class has a case and a bar. On E1, no case waits for a bar", () => {
@@ -102,11 +103,13 @@ describe("coverage", () => {
       { world: "kernel", cases: ["path.loss"], bar: true },
       { world: "host", cases: [], bar: false },
       { world: "where", cases: ["loss.last-link", "loss.first-link"], bar: true },
+      { world: "network-e2", cases: ["path.loss"], bar: false },
+      { world: "network-e3", cases: ["path.loss"], bar: false },
       { world: "guest", cases: ["path.loss"], bar: true },
     ]);
     const where = coverage({ catalog: STANDARD_CATALOG, worlds: labWorlds((name) => (name === "where" ? { "loss.last-link": 0.5 } : readBars(name))) });
     expect(where.rows.find((row) => row.hypothesis === "path.loss")?.worlds[4]?.bar).toBe(false);
-    expect(TODAY.controls.map((cell) => cell.bar)).toEqual([true, true, true, true, true, true]);
+    expect(TODAY.controls.map((cell) => cell.bar)).toEqual([true, true, true, true, true, false, false, true]);
   });
 
   it("gives no bar for a bar of 0, because a bar of 0 holds nothing", () => {
@@ -188,9 +191,9 @@ describe("the ladder", () => {
   });
 
   it("gives the counts of today: each covered cell is on E0, E1 or E4, and only link.duplex on E4 is impossible", () => {
-    expect(ladder.classes).toEqual({ cells: 217, covered: 69, noBar: 0, gap: 148, noClass: 0, impossible: 0, gaps: 148 });
+    expect(ladder.classes).toEqual({ cells: 217, covered: 69, noBar: 38, gap: 110, noClass: 0, impossible: 0, gaps: 148 });
     expect(ladder.proposals).toEqual({ cells: 441, covered: 0, noBar: 0, gap: 0, noClass: 440, impossible: 1, gaps: 440 });
-    expect(ladder.total).toEqual({ cells: 658, covered: 69, noBar: 0, gap: 148, noClass: 440, impossible: 1, gaps: 588 });
+    expect(ladder.total).toEqual({ cells: 658, covered: 69, noBar: 38, gap: 110, noClass: 440, impossible: 1, gaps: 588 });
     const impossible = ladder.rows.flatMap((row) => row.cells.filter((cell) => cell.state === "impossible").map((cell) => [row.id, cell.layer]));
     expect(impossible).toEqual([["link.duplex", "E4"]]);
     const covered = ladder.rows.flatMap((row) => row.cells).filter((cell) => cell.state === "covered");
@@ -211,8 +214,24 @@ describe("the ladder", () => {
       ],
       limits: [],
     });
-    expect(cellOf(TODAY, "path.loss", "E3")).toEqual({ layer: "E3", state: "gap", worlds: [], limits: [] });
+    expect(cellOf(TODAY, "path.loss", "E3")).toEqual({ layer: "E3", state: "no-bar", worlds: [{ world: "network-e3", cases: ["path.loss"], bar: false }], limits: [] });
+    expect(cellOf(TODAY, "path.loss", "E5")).toEqual({ layer: "E5", state: "gap", worlds: [], limits: [] });
     expect(ladder.rows.find((row) => row.id === "path.leak")).toMatchObject({ kind: "proposal", layer: "path", needs: ["routing"], entries: ["path.bgp-leak"] });
+  });
+
+  it("has a case of 19 classes on E2 and on E3, and the bars of a run on a layer cover the cells of that layer only", () => {
+    const truths = [...new Set(NETWORK_CASES.map((each) => each.truth))].filter((truth) => truth !== "none").sort();
+    expect(truths).toHaveLength(19);
+    const withState = (result: Coverage, layer: LabLayer, state: LadderCell["state"]): string[] => result.ladder.rows.filter((row) => row.cells.some((cell) => cell.layer === layer && cell.state === state)).map((row) => row.id).sort();
+    for (const layer of ["E2", "E3"] as const) {
+      const file = `network-${layer.toLowerCase()}`;
+      const without = coverage({ catalog: STANDARD_CATALOG, worlds: labWorlds((name) => (name === file ? {} : readBars(name))), atlas: FAULT_ATLAS });
+      expect(withState(without, layer, "no-bar")).toEqual(truths);
+      const bars = Object.fromEntries(truths.map((truth) => [truth, 0.8]));
+      const measured = coverage({ catalog: STANDARD_CATALOG, worlds: labWorlds((name) => (name === file ? bars : readBars(name))), atlas: FAULT_ATLAS });
+      expect(withState(measured, layer, "covered")).toEqual(truths);
+      expect(measured.ladder.total.gaps).toBe(without.ladder.total.gaps - truths.length);
+    }
   });
 
   it("counts a case only on the layer of its world, and a case with no bar as a gap", () => {
@@ -325,8 +344,8 @@ describe("coverageMarkdown", () => {
       row.cells.forEach((cell, at) => expect(cells[at]?.startsWith(STATE_KEYS[cell.state].mark), `${row.id} ${cell.layer}`).toBe(true));
     }
     expect(table).toContain("| `ipv6.broken` | `ip` | ✓ 80 cases of `sim` | ✓ `ipv6.no-route`, `ipv6.false-router` | ○ | ○ | ○ | ○ | ○ |");
-    expect(table).toContain("| `path.loss` | `path` | ✓ 80 cases of `sim` | ✓ `path.loss`, `loss.last-link`, `loss.first-link` | ○ | ○ | ✓ `path.loss` | ○ | ○ |");
-    expect(table).toContain("| `path.mtu` | `path` | ✓ 80 cases of `sim` | ✓ `path.mtu` | ○ | ○ | ✓ `path.mtu` | ○ | ○ |");
+    expect(table).toContain("| `path.loss` | `path` | ✓ 80 cases of `sim` | ✓ `path.loss`, `loss.last-link`, `loss.first-link` | ◐ `path.loss` | ◐ `path.loss` | ✓ `path.loss` | ○ | ○ |");
+    expect(table).toContain("| `path.mtu` | `path` | ✓ 80 cases of `sim` | ✓ `path.mtu` | ◐ `path.mtu` | ◐ `path.mtu` | ✓ `path.mtu` | ○ | ○ |");
     expect(table).toContain("| `link.duplex` | `link` | ◌ | ◌ | ◌ | ◌ | ⊘ [1] | ◌ | ◌ |");
     expect(lines).toContain(`  1. E4 cannot prove "A physical NIC". Thus it cannot have a physical NIC or its firmware. Source: ${LAYER_LIMITS.E4[0]!.source}.`);
   });

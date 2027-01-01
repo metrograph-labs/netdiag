@@ -1,6 +1,6 @@
 # @netdiag/lab
 
-The labs of netdiag: the simulated world, the loopback lab and the kernel lab. Each case of a lab makes one network fault with real servers. The simulated world makes it in a model. The lab diagnoses each case and scores the diagnosis against the true fault. This package is private.
+The labs of netdiag: the simulated world, the loopback lab, the kernel lab and the network lab. Each case of a lab makes one network fault with real servers. The simulated world makes it in a model. The lab diagnoses each case and scores the diagnosis against the true fault. This package is private.
 
 ## The loopback lab
 
@@ -189,6 +189,31 @@ The lookups of the owners and the origins send no packet out of the lab.
 - Each hop of the lab has a private address. Thus each lookup gives the outcome `special`, and the probes do not use the ports.
 - The plan grants the hosts of RDAP and the zones of Team Cymru by name, as `planCheck` of the CLI does. `lookupGrants` of netdiag gives the grants to the lab and to the CLI.
 
+## The network lab
+
+The network lab makes the faults on a network of three routers, and it opens that network on two layers of the lab:
+
+| Layer | The network | The opener |
+| --- | --- | --- |
+| E2 | The pods of a kind cluster | `openKindNetwork` of `@mark1russell7/kind` |
+| E3 | Containers under containerlab | `openNetworkLab` of `@mark1russell7/harness` |
+
+The two openers give the same lab, so the two layers have one list of cases: `NETWORK_CASES` of `src/network/cases.ts`.
+
+- The client is behind the router `r1`. The target, the reference host and two resolvers are behind the router `r3`.
+- Each host starts a program of the kernel lab from the netdiag image. The agent in the client is also the agent of the kernel lab.
+- Some cases make their fault in the network, with the injector of the harness.
+- The other cases ask for a name with a fault of its own. For example, the target replies to one name with the status 503.
+- After each case, the lab removes each change that it made. After a change that stays, the rest of the round gives no read.
+
+A command starts the lab. It needs Docker, and the layer E3 also needs containerlab and `sudo`:
+
+```sh
+node packages/lab/src/network/main.ts --layer E3 --rounds 5 --out lab-network-out
+```
+
+The outputs, the option `--bars` and the exit codes are the same as those of the kernel lab. No run in CI gave the bars of these layers yet, so each of their cells is still a gap. The workflow of the lab is the patch `notes/network-lab.workflow.patch`. Five runs of it give the files `bars/network-e2.json` and `bars/network-e3.json`.
+
 ## The bars of the gate
 
 The bar of each hypothesis comes from 5 or more runs of one lab in CI. Each run is one job on its own runner.
@@ -268,7 +293,7 @@ The loopback lab and the kernel lab also give the action of a service for each r
 The coverage query tells which fault classes of the catalog have a case in which world, on each layer of the lab (ND-17). A gap is not a pass.
 
 - `coverage` of `src/coverage.ts` joins the classes of the catalog with the cases of each world. It imports no `node:` module itself, but its ladder imports the harness.
-- `labWorlds` of `src/worlds.ts` gives the worlds of today: the simulated world, the loopback lab and the kernel lab. The kernel lab also gives its host cases, its where cases and its runs in the guest of a VM. The function reads the bars of each world from `bars/`.
+- `labWorlds` of `src/worlds.ts` gives the worlds of today: the simulated world, the loopback lab, the kernel lab and the network lab on E2 and E3. The kernel lab also gives its host cases, its where cases and its runs in the guest of a VM. The function reads the bars of each world from `bars/`.
 - A world is data: its layer, its cases, the bars of its gate, its traits, and the thing that its gate holds. A new world is one more entry.
 - The catalog of netdiag gives the layer of each fault class. `STANDARD_CLASS_NEEDS` gives the traits that a world needs for a case of a class. The fault grammar gives them.
 
@@ -295,7 +320,7 @@ The states come from `rigMatrix` of `@mark1russell7/rigor-testkit/rigs`. `ladder
 - The classes of a world with no bar are a second rig, for example `where/no-bar`. That rig is not gated.
 - The cases, the bars and the fault atlas stay in this package.
 
-The field `ladder` of the result has one cell for each class and each layer. The simulated world is on E0, and the kernel lab in the guest of a VM is on E4. The other worlds of today are on E1. A cell has one of these states:
+The field `ladder` of the result has one cell for each class and each layer. The simulated world is on E0. The network lab is on E2 and E3. The kernel lab in the guest of a VM is on E4. The other worlds of today are on E1. A cell has one of these states:
 
 | State | Mark | What it tells |
 | --- | --- | --- |

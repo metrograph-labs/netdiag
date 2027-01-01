@@ -4,8 +4,8 @@
     "total": {
       "cells": 658,
       "covered": 69,
-      "noBar": 0,
-      "gap": 148,
+      "noBar": 38,
+      "gap": 110,
       "noClass": 440,
       "impossible": 1,
       "gaps": 588
@@ -13,8 +13,8 @@
     "classes": {
       "cells": 217,
       "covered": 69,
-      "noBar": 0,
-      "gap": 148,
+      "noBar": 38,
+      "gap": 110,
       "noClass": 0,
       "impossible": 0,
       "gaps": 148
@@ -275,6 +275,18 @@
       "name": "Kernel, where cases",
       "layer": "E1",
       "scores": "loss-start"
+    },
+    {
+      "id": "network-e2",
+      "name": "Network, kind",
+      "layer": "E2",
+      "scores": "class"
+    },
+    {
+      "id": "network-e3",
+      "name": "Network, containerlab",
+      "layer": "E3",
+      "scores": "class"
     },
     {
       "id": "guest",
@@ -1305,14 +1317,30 @@
         },
         {
           "layer": "E2",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e2",
+              "cases": [
+                "host.down"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
           "layer": "E3",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e3",
+              "cases": [
+                "host.down"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
@@ -1462,14 +1490,30 @@
         },
         {
           "layer": "E2",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e2",
+              "cases": [
+                "filter.icmp"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
           "layer": "E3",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e3",
+              "cases": [
+                "filter.icmp"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
@@ -1771,14 +1815,30 @@
         },
         {
           "layer": "E2",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e2",
+              "cases": [
+                "gateway.down"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
           "layer": "E3",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e3",
+              "cases": [
+                "gateway.down"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
@@ -1936,14 +1996,30 @@
         },
         {
           "layer": "E2",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e2",
+              "cases": [
+                "path.loss"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
           "layer": "E3",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e3",
+              "cases": [
+                "path.loss"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
@@ -2093,14 +2169,30 @@
         },
         {
           "layer": "E2",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e2",
+              "cases": [
+                "path.mtu"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
           "layer": "E3",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e3",
+              "cases": [
+                "path.mtu"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
@@ -2258,14 +2350,30 @@
         },
         {
           "layer": "E2",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e2",
+              "cases": [
+                "resolver.down"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
           "layer": "E3",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e3",
+              "cases": [
+                "resolver.down"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
@@ -2407,14 +2515,30 @@
         },
         {
           "layer": "E2",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e2",
+              "cases": [
+                "resolver.slow"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
           "layer": "E3",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e3",
+              "cases": [
+                "resolver.slow"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
@@ -2556,14 +2680,30 @@
         },
         {
           "layer": "E2",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e2",
+              "cases": [
+                "resolver.failing"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
           "layer": "E3",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e3",
+              "cases": [
+                "resolver.failing"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
@@ -2705,14 +2845,30 @@
         },
         {
           "layer": "E2",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e2",
+              "cases": [
+                "name.missing"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
           "layer": "E3",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e3",
+              "cases": [
+                "name.missing"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
@@ -2854,14 +3010,30 @@
         },
         {
           "layer": "E2",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e2",
+              "cases": [
+                "zone.unreachable"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
           "layer": "E3",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e3",
+              "cases": [
+                "zone.unreachable"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
@@ -3003,14 +3175,30 @@
         },
         {
           "layer": "E2",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e2",
+              "cases": [
+                "port.closed"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
           "layer": "E3",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e3",
+              "cases": [
+                "port.closed"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
@@ -3152,14 +3340,30 @@
         },
         {
           "layer": "E2",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e2",
+              "cases": [
+                "filter.drop"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
           "layer": "E3",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e3",
+              "cases": [
+                "filter.drop"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
@@ -3309,14 +3513,30 @@
         },
         {
           "layer": "E2",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e2",
+              "cases": [
+                "filter.reset"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
           "layer": "E3",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e3",
+              "cases": [
+                "filter.reset"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
@@ -3466,14 +3686,30 @@
         },
         {
           "layer": "E2",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e2",
+              "cases": [
+                "server.stall"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
           "layer": "E3",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e3",
+              "cases": [
+                "server.stall"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
@@ -3916,14 +4152,30 @@
         },
         {
           "layer": "E2",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e2",
+              "cases": [
+                "tls.cert-invalid"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
           "layer": "E3",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e3",
+              "cases": [
+                "tls.cert-invalid"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
@@ -4363,14 +4615,30 @@
         },
         {
           "layer": "E2",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e2",
+              "cases": [
+                "server.slow"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
           "layer": "E3",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e3",
+              "cases": [
+                "server.slow"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
@@ -4512,14 +4780,30 @@
         },
         {
           "layer": "E2",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e2",
+              "cases": [
+                "server.error"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
           "layer": "E3",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e3",
+              "cases": [
+                "server.error"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
@@ -4661,14 +4945,30 @@
         },
         {
           "layer": "E2",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e2",
+              "cases": [
+                "server.limit"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
           "layer": "E3",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e3",
+              "cases": [
+                "server.limit"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
@@ -4810,14 +5110,30 @@
         },
         {
           "layer": "E2",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e2",
+              "cases": [
+                "http.redirect-loop"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
           "layer": "E3",
-          "state": "gap",
-          "worlds": [],
+          "state": "no-bar",
+          "worlds": [
+            {
+              "world": "network-e3",
+              "cases": [
+                "http.redirect-loop"
+              ],
+              "bar": false
+            }
+          ],
           "limits": []
         },
         {
