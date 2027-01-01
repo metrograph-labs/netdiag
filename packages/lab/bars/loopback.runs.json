@@ -1,9 +1,9 @@
 {
   "runs": [
     {
-      "run": "52438751687",
-      "commit": "955cb7f82f03c81e2fc9b008a3046daecf464c93",
-      "catalog": "16",
+      "run": "53097090319",
+      "commit": "3c979e8b54be5ddb1e74fa83b102621d6c3906ac",
+      "catalog": "18",
       "classes": {
         "none": {
           "cases": 5,
@@ -26,6 +26,10 @@
           "cases": 5,
           "hits": 5
         },
+        "zone.unreachable": {
+          "cases": 5,
+          "hits": 5
+        },
         "port.closed": {
           "cases": 5,
           "hits": 5
@@ -42,11 +46,23 @@
           "cases": 5,
           "hits": 5
         },
+        "server.stall": {
+          "cases": 5,
+          "hits": 5
+        },
         "server.slow": {
           "cases": 5,
           "hits": 5
         },
         "server.error": {
+          "cases": 5,
+          "hits": 5
+        },
+        "server.limit": {
+          "cases": 5,
+          "hits": 5
+        },
+        "http.redirect-loop": {
           "cases": 5,
           "hits": 5
         },
@@ -57,9 +73,9 @@
       }
     },
     {
-      "run": "52445946771",
-      "commit": "32f85c301611d8b2edc70a85d780da7905c6c614",
-      "catalog": "16",
+      "run": "53097937750",
+      "commit": "63a0da9f0d9e2eafb8b62b48f32d5381bd4a4848",
+      "catalog": "18",
       "classes": {
         "none": {
           "cases": 5,
@@ -82,6 +98,10 @@
           "cases": 5,
           "hits": 5
         },
+        "zone.unreachable": {
+          "cases": 5,
+          "hits": 5
+        },
         "port.closed": {
           "cases": 5,
           "hits": 5
@@ -98,11 +118,23 @@
           "cases": 5,
           "hits": 5
         },
+        "server.stall": {
+          "cases": 5,
+          "hits": 5
+        },
         "server.slow": {
           "cases": 5,
           "hits": 5
         },
         "server.error": {
+          "cases": 5,
+          "hits": 5
+        },
+        "server.limit": {
+          "cases": 5,
+          "hits": 5
+        },
+        "http.redirect-loop": {
           "cases": 5,
           "hits": 5
         },
@@ -113,9 +145,9 @@
       }
     },
     {
-      "run": "52466986294",
-      "commit": "4824b75963f91479e1964d059933bd2309527677",
-      "catalog": "16",
+      "run": "53105570009",
+      "commit": "2ec56c7d2121084d42f8025b6c5187705770b027",
+      "catalog": "18",
       "classes": {
         "none": {
           "cases": 5,
@@ -138,6 +170,10 @@
           "cases": 5,
           "hits": 5
         },
+        "zone.unreachable": {
+          "cases": 5,
+          "hits": 5
+        },
         "port.closed": {
           "cases": 5,
           "hits": 5
@@ -154,11 +190,23 @@
           "cases": 5,
           "hits": 5
         },
+        "server.stall": {
+          "cases": 5,
+          "hits": 5
+        },
         "server.slow": {
           "cases": 5,
           "hits": 5
         },
         "server.error": {
+          "cases": 5,
+          "hits": 5
+        },
+        "server.limit": {
+          "cases": 5,
+          "hits": 5
+        },
+        "http.redirect-loop": {
           "cases": 5,
           "hits": 5
         },
@@ -169,9 +217,9 @@
       }
     },
     {
-      "run": "52557440768",
-      "commit": "ed13d0fe73c31c93c7dc6538bce81cc492ecf080",
-      "catalog": "16",
+      "run": "53107493625",
+      "commit": "e3338c1ba875721cc338c348814da8b9b09316dc",
+      "catalog": "18",
       "classes": {
         "none": {
           "cases": 5,
@@ -194,6 +242,10 @@
           "cases": 5,
           "hits": 5
         },
+        "zone.unreachable": {
+          "cases": 5,
+          "hits": 5
+        },
         "port.closed": {
           "cases": 5,
           "hits": 5
@@ -210,11 +262,23 @@
           "cases": 5,
           "hits": 5
         },
+        "server.stall": {
+          "cases": 5,
+          "hits": 5
+        },
         "server.slow": {
           "cases": 5,
           "hits": 5
         },
         "server.error": {
+          "cases": 5,
+          "hits": 5
+        },
+        "server.limit": {
+          "cases": 5,
+          "hits": 5
+        },
+        "http.redirect-loop": {
           "cases": 5,
           "hits": 5
         },
@@ -225,9 +289,9 @@
       }
     },
     {
-      "run": "52568493959",
-      "commit": "0859f07381eb4c728eaf0909fc9d913ab7be3ef5",
-      "catalog": "16",
+      "run": "53110471975",
+      "commit": "7a5a6e603969ae7145c253576b163548a9a8527b",
+      "catalog": "18",
       "classes": {
         "none": {
           "cases": 5,
@@ -250,6 +314,10 @@
           "cases": 5,
           "hits": 5
         },
+        "zone.unreachable": {
+          "cases": 5,
+          "hits": 5
+        },
         "port.closed": {
           "cases": 5,
           "hits": 5
@@ -266,11 +334,23 @@
           "cases": 5,
           "hits": 5
         },
+        "server.stall": {
+          "cases": 5,
+          "hits": 5
+        },
         "server.slow": {
           "cases": 5,
           "hits": 5
         },
         "server.error": {
+          "cases": 5,
+          "hits": 5
+        },
+        "server.limit": {
+          "cases": 5,
+          "hits": 5
+        },
+        "http.redirect-loop": {
           "cases": 5,
           "hits": 5
         },

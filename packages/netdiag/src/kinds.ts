@@ -265,6 +265,8 @@ export interface HttpResponse {
   readonly version?: string | undefined;
   /** Some fields of the response head, with lower-case names: `server`, `via`, `location` and others. */
   readonly fields: Readonly<Record<string, string>>;
+  /** The value `true` tells that the response sets a cookie. The fact does not keep the cookie. */
+  readonly setsCookie?: boolean | undefined;
   /** The bytes of the body that the probe read. */
   readonly bytes: number;
   /** The probe stopped the read of the body at its limit. */
@@ -300,6 +302,7 @@ export const HTTP_RESPONSE: FactKind<HttpResponse> = defineFactKind<HttpResponse
     optional(value["version"], isText) &&
     isRecord(value["fields"]) &&
     Object.values(value["fields"]).every((field) => typeof field === "string") &&
+    optional(value["setsCookie"], (set) => typeof set === "boolean") &&
     typeof value["bytes"] === "number" &&
     Number.isInteger(value["bytes"]) &&
     value["bytes"] >= 0 &&

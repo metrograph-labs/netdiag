@@ -41,7 +41,7 @@ export interface ClassReads {
 export interface RecordedRun {
   /** The id of the run in GitHub Actions. */
   readonly run: string;
-  /** The commit that the run read. For a run of a pull request it is the merge commit of the request. */
+  /** The commit in the log. For a pull request, the loopback lab gives its head commit, and the kernel lab gives its merge commit. */
   readonly commit: string;
   /** The version of the catalog of the run. */
   readonly catalog: string;

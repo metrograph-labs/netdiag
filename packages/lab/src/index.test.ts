@@ -31,7 +31,7 @@ describe("the cases", () => {
 
   it("cover each fault of the loopback column of the roadmap", () => {
     const truths = new Set(LOOPBACK_CASES.map((c) => c.truth));
-    const loopback = ["none", "resolver.down", "resolver.failing", "name.missing", "port.closed", "tls.cert-invalid", "tls.mismatch", "tls.proxy", "server.slow", "server.error", "proxy.error", "captive.portal"];
+    const loopback = ["none", "resolver.down", "resolver.failing", "name.missing", "port.closed", "tls.cert-invalid", "tls.mismatch", "tls.proxy", "server.slow", "server.error", "proxy.error", "captive.portal", "zone.unreachable", "server.stall", "server.limit", "http.redirect-loop"];
     expect([...truths].sort()).toEqual([...loopback].sort());
   });
 });
@@ -49,6 +49,8 @@ describe("zoneOf", () => {
     expect(zoneOf(CI_HOSTS, { mode: "answer", portal: true })(REFERENCE_NAME)).toEqual({ rcode: 0, a: [CI_HOSTS.portal] });
     expect(zoneOf(CI_HOSTS, { mode: "servfail" })(TARGET_NAME)).toEqual({ rcode: 2 });
     expect(zoneOf(CI_HOSTS, { mode: "silent" })(TARGET_NAME)).toBe("silent");
+    const down = zoneOf(CI_HOSTS, { mode: "answer", zoneDown: true });
+    expect([down(TARGET_NAME), down(REFERENCE_NAME)]).toEqual([{ rcode: 2 }, { rcode: 0, a: [CI_HOSTS.reference] }]);
   });
 });
 

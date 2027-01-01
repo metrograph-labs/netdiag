@@ -324,8 +324,36 @@ describe("the rules of practice", () => {
     expect(of("retry")).toBeGreaterThan(of("long"));
   });
 
-  it("names an MTU black hole when TCP connects and the TLS handshake times out", () => {
-    expect(top([e("tcp.connect", "connected"), e("tls.handshake", "timeout"), e("http.status", "none")])).toBe("path.mtu");
+  it("names an MTU black hole or a stalled server when TCP connects and the TLS handshake times out, and the MTU or the reference tells which", () => {
+    const silent = [e("tcp.connect", "connected"), e("tls.handshake", "timeout"), e("http.status", "none")];
+    const [first, second] = diagnose(STANDARD_CATALOG, silent).causes;
+    expect([first?.id, second?.id].sort()).toEqual(["path.mtu", "server.stall"]);
+    expect(first?.probability).toBeCloseTo(second?.probability ?? 0, 9);
+    expect(top([...silent, e("path.mtu", "silent")])).toBe("path.mtu");
+    expect(top([...silent, e("path.mtu", "full")])).toBe("server.stall");
+    // A server cannot make the handshake of a different host fail.
+    expect(top([...silent, e("tcp.connect", "connected", false), e("tls.handshake", "timeout", false)])).toBe("path.mtu");
+    expect(top([...silent, e("tcp.connect", "connected", false), e("tls.handshake", "ok", false)])).toBe("server.stall");
+  });
+
+  it("names a server that limits the client for the status 429, and no cause for a different client error", () => {
+    const passed = [e("tcp.connect", "connected"), e("tls.handshake", "ok"), e("http.status", "client-error")];
+    expect(top([...passed, e("http.answer", "limit")])).toBe("server.limit");
+    expect(top([...passed, e("http.answer", "other")])).toBe(NONE);
+  });
+
+  it("names a redirect loop for a redirect to the URL of its own request", () => {
+    const passed = [e("tcp.connect", "connected"), e("tls.handshake", "ok"), e("http.status", "ok")];
+    expect(top([...passed, e("http.answer", "loop")])).toBe("http.redirect-loop");
+    expect(top([...passed, e("http.answer", "other")])).toBe(NONE);
+  });
+
+  it("names the zone of the target when only its name fails, and the resolver when each name fails", () => {
+    for (const value of ["servfail", "timeout"]) {
+      const near = [e("link.state", "up"), e("gateway.reply", "reply"), e("dns.answer", value)];
+      expect(top([...near, e("dns.answer", "ok", false)]), value).toBe("zone.unreachable");
+      expect(top([...near, e("dns.answer", value, false)]), value).toBe(value === "servfail" ? "resolver.failing" : "resolver.down");
+    }
   });
 
   it("names no fault when each observation is healthy", () => {
@@ -812,5 +840,48 @@ describe("alikeCauses", () => {
       }),
       { seed: 20261118, numRuns: 200 },
     );
+  });
+});
+
+describe("the kept likelihoods of a catalog", () => {
+  let reads = 0;
+  const counted = <T extends object>(table: T): T =>
+    new Proxy(table, {
+      get(target, key, receiver) {
+        reads += 1;
+        return Reflect.get(target, key, receiver) as unknown;
+      },
+    });
+  const compiled = compileCatalog({ ...STANDARD_CATALOG_SPEC, features: STANDARD_FEATURES.map((feature) => ({ ...feature, healthy: counted(feature.healthy) })) });
+  if (compiled.tag === "err") throw new Error(compiled.error.join(" "));
+  const own = compiled.value;
+  const evidence: Evidence[] = [
+    { feature: "tcp.connect", value: "connected", primary: true },
+    { feature: "tls.handshake", value: "timeout", primary: true },
+    { feature: "tcp.connect", value: "connected", primary: false },
+    { feature: "tcp.connect", value: "connected", primary: true },
+  ];
+
+  it("make a second diagnosis of the same evidence read no distribution, with the same result", () => {
+    const before = reads;
+    const first = diagnose(own, evidence);
+    // The evidence has a repeat and an item of a reference host, and the diagnosis uses each of them.
+    expect(first.ignored).toEqual([]);
+    const after = reads;
+    expect(after).toBeGreaterThan(before);
+    expect(diagnose(own, evidence)).toEqual(first);
+    expect(reads).toBe(after);
+    expect(first).toEqual(diagnose(STANDARD_CATALOG, evidence));
+  });
+
+  it("keep the two roles, the reaches and the degrees apart, and keep no unknown id", () => {
+    for (let round = 0; round < 2; round += 1) {
+      const of = (primary: boolean, reach?: Reach, degree?: string): number => own.likelihood("server.slow", "http.ttfb", "high", primary, reach, degree);
+      expect(of(true)).toBeGreaterThan(of(false));
+      expect(of(true, "shared")).toBeNaN();
+      expect(of(true, "target", "no-such")).toBeNaN();
+      expect(own.likelihood("server.slow", "http.ttfb", "no-such", true)).toBeNaN();
+      expect(own.likelihood("no-such", "http.ttfb", "high", true)).toBe(own.likelihood(NONE, "http.ttfb", "high", true));
+    }
   });
 });

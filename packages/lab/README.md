@@ -8,8 +8,8 @@ The labs of netdiag: the simulated world, the loopback lab and the kernel lab. E
 
 | Host | Address in CI | What it does |
 | --- | --- | --- |
-| Resolver | `203.0.113.53` | It answers from the zone of the case, keeps silent, answers `SERVFAIL`, or is absent. |
-| Target | `203.0.113.10` | `www.shop-lab.net` on HTTPS. The case can close its port, change its certificate, slow it or make it fail. |
+| Resolver | `203.0.113.53` | It answers from the zone of the case, keeps silent, answers `SERVFAIL`, or is absent. It can also fail for the zone of the target only. |
+| Target | `203.0.113.10` | `www.shop-lab.net` on HTTPS. The case can close its port, change its certificate, slow it or make it fail. It can also accept a connection and send nothing, limit the client, or redirect a URL to itself. |
 | Reference | `203.0.113.20` | `www.ref-lab.org` on HTTPS, a second site for the comparison. |
 | Captive portal | `192.168.250.80` | It gets each name in the portal case, with a self-signed certificate. |
 
@@ -233,13 +233,13 @@ The bars of the guest come from the job `e4` of 5 runs on `main`. The file `bars
 
 The job `e4` gives no file. A run of 5 rounds with `--no-hosts` and no `--bars` reads `bars/guest.json` itself. Thus a recall below its bar fails the job.
 
-The bars of the loopback lab come from 5 runs on `main`. The file `bars/loopback.runs.json` keeps the run, the commit and the counts of each class:
+The bars of the loopback lab come from 5 runs of the check of one pull request, all with catalog 18. The file `bars/loopback.runs.json` keeps the run, the head commit and the counts of each class:
 
-- [52438751687](https://github.com/metrograph-labs/netdiag/actions/runs/52438751687)
-- [52445946771](https://github.com/metrograph-labs/netdiag/actions/runs/52445946771)
-- [52466986294](https://github.com/metrograph-labs/netdiag/actions/runs/52466986294)
-- [52557440768](https://github.com/metrograph-labs/netdiag/actions/runs/52557440768)
-- [52568493959](https://github.com/metrograph-labs/netdiag/actions/runs/52568493959)
+- [53097090319](https://github.com/metrograph-labs/netdiag/actions/runs/53097090319)
+- [53097937750](https://github.com/metrograph-labs/netdiag/actions/runs/53097937750)
+- [53105570009](https://github.com/metrograph-labs/netdiag/actions/runs/53105570009)
+- [53107493625](https://github.com/metrograph-labs/netdiag/actions/runs/53107493625)
+- [53110471975](https://github.com/metrograph-labs/netdiag/actions/runs/53110471975)
 
 A test computes the bars of each lab again from these counts. It fails when the file of the bars has a different value. The bars stay valid when the version of the catalog goes up, because each lab job then compares the new catalog with them.
 
@@ -419,7 +419,7 @@ The simulated world is the layer E0 of the ladder (ND-17). It is a model of a ne
 - `SimNetwork` of `src/sim/network.ts` is the model. It has the hops from the client to each end, the faults of a term at their places, and a seeded random source.
 - The tools of `src/sim/tools.ts` give the output of `ping` and `iw`. The real readers of netdiag read that output.
 - The probes of `src/sim/probes.ts` give the DNS, TCP, TLS and HTTP outcomes, with the error codes of Node.js and Linux.
-- The visit uses `fakeClock` of `@mark1russell7/algebra/clock`. Thus a plan of 1,680 cases takes approximately 3 seconds, and it needs no lab.
+- The visit uses `fakeClock` of `@mark1russell7/algebra/clock`. Thus a plan of 2,560 cases takes approximately 10 seconds, and it needs no lab.
 - The visit starts no `mtr`. The model of `mtr` is a later step.
 
 ### The cases
@@ -444,7 +444,7 @@ pnpm --filter @netdiag/lab sim [--out <folder>] [--write] [--base <commit>] [--f
 - The command prints the hits of each class, the hits of each option at each place, and the bands.
 - The command also prints the alike band of the records of all seeds. A cause in the band around the alike bound is a problem of the runs.
 - Without `--write`, the exit code is 1 when `bars/sim.json` does not have the bars of the runs.
-- A unit test of `src/sim/sim.test.ts` does the same check. Thus the job `ci / checks` stops a fall of a bar.
+- The unit test `src/sim/sim-bars.test.ts` does the same check, and `src/sim/sim.test.ts` holds the fitted values. Thus the job `ci / checks` stops a fall of a bar.
 - To change the bars, start the command with `--write`. Tell the reason in the pull request.
 - The workflow `sim.yml` starts the command with `--write` on each pull request. Its summary gives the diff of each file of the bars, and its artifact has the files.
 - With `--out`, the command also writes `summary.md` and the outcome of each case into the folder. Each outcome has the number of its visits.
@@ -464,11 +464,11 @@ A class with a bar above 0 is covered on E0. Each class has a bar above 0 today.
 A bar is from cases with one fault. `pairRuns` of `src/sim/pairs.ts` visits cases with two independent faults of different classes. The catalog has no hypothesis for two faults, so the score examines the ranking.
 
 - The first cause must be one of the two faults. After the repair of that fault, the next check has one fault.
-- The seeds 201 to 205 give 10 cases of each of the 325 pairs of classes. No bar and no fit uses these seeds.
-- The first cause is correct in 3,210 of 3,250 cases. The first two causes are the two faults in 783 cases. One fault frequently hides the other.
+- The seeds 201 to 205 give 10 cases of each of the 435 pairs of classes. No bar and no fit uses these seeds.
+- The first cause is correct in 4,296 of 4,350 cases. The first two causes are the two faults in 1,000 cases. One fault frequently hides the other.
 - The file `bars/pairs.json` keeps the counts of each class and the weak pairs. The sim command writes it with `--write`.
 - The gate fails when the low end of a class is under `PAIR_FOUND_LIMIT` (0.85), or when a count changes.
-- The weakest pair is `ipv6.broken` and `port.closed`. The diagnosis reads it as `host.down` in 10 of 10 cases.
+- Two pairs are the weakest, with 10 misses in 10 cases. The diagnosis reads `ipv6.broken` and `port.closed` as `host.down`. It reads `host.down` and `tls.proxy` as `server.stall`, because the proxy accepts the connection and then waits for a host that is down.
 
 The world also has the logs of Certificate Transparency (`src/sim/logs.ts`). They have each name with a public certificate, and an interception does not change them. In half of the cases, the user permits the lookup of a name. A private root of such a case then has the feature `tls.logged`. With no permission and no history, the known gap `none/private-root` stays.
 
@@ -476,7 +476,7 @@ A silent visit is a visit where a fault passed each of its draws, for example a 
 
 - The world then visits the case again with a new seed, `SIM_VISITS` (10) times or fewer.
 - A fault that is silent in each of these visits gives no read.
-- The summary gives the silent visits of each class. A unit test holds their count, 20 of 11,200 today.
+- The summary gives the silent visits of each class. A unit test holds their count, 20 of 12,800 today.
 
 ### The detection floor of a path loss
 
@@ -508,10 +508,10 @@ These are the rows at the price of the gate, 0.01 for each second:
 
 | Group | Correct, no probe | Correct, with probes | Harmful, no probe | Harmful, with probes | Cost, no probe | Cost and price, with probes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `plan` | 541 of 560 | 547 of 560 | 0 | 0 | 0.034 | 0.030 |
-| `private-root` | 100 of 200 | 200 of 200 | 0 | 0 | 0.5 | 0.073 |
-| `path.loss` | 254 of 400 | 273 of 400 | 3 | 1 | 0.507 | 0.415 |
-| `wifi.weak` | 229 of 400 | 238 of 400 | 10 | 10 | 0.903 | 0.926 |
+| `plan` | 621 of 640 | 627 of 640 | 0 | 0 | 0.03 | 0.026 |
+| `private-root` | 100 of 200 | 200 of 200 | 0 | 0 | 0.5 | 0.058 |
+| `path.loss` | 252 of 400 | 274 of 400 | 4 | 1 | 0.56 | 0.412 |
+| `wifi.weak` | 231 of 400 | 237 of 400 | 10 | 11 | 0.898 | 0.973 |
 
 - In the plan and after a private root, the probes pay for their price, with no harm. The certificate logs give the correct action in each case of a private root.
 - At the border of `path.loss`, the probes pay for their price since the catalog has the six host faults. Before, the action with no probe had no harm here, and the probes did not pay.
@@ -549,3 +549,4 @@ Sixteen changes of ND-17 closed weak points. The first two are measures with 12 
 - Each mode of a fault is a degree with one expected value. A down resolver is silent or absent, and each query of a visit shows the same mode. Before, each query paid for the split of the strength between the two values. Thus 4 DNS timeouts with a gateway that answers read as `gateway.down` (0.62). They read as `resolver.down` (0.82) after the change.
 - The degrees of a loss are a grid of the chance q of a loss of one exchange, from 0.05 to 0.9. The bins of `path.loss` follow the binomial distribution of 20 pings, with the new bin `most` for less than half of the replies. Before, a light loss gave 1 lost ping of 20 the chance 0.45, but no loss gives it a chance above 0.38.
 - With the modes and the grid, `path.loss` went from 394 to 391 hits of 400, and to 392 on the seeds 6 to 10. The other 21 classes stay at 400. Three of the 5 new misses are near ties. In the other two, the evidence fits another cause better. The 3 new misses of the seeds 1 to 5 are all in seed 3, so the bar of `path.loss` went from 0.831 to 0.747. Step 6 sends more probes for these cases.
+- Four faults of one service have a class: `zone.unreachable`, `server.stall`, `server.limit` and `http.redirect-loop`. Each of them hits 400 of 400. `zone.unreachable` and `resolver.failing` have the same sign, a DNS answer with `servfail`. Thus one case of `resolver.failing` reads as `zone.unreachable`. It hits 399 of 400, and its bar went from 0.954 to 0.913.

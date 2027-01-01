@@ -51,7 +51,7 @@ describe("the candidates of the next step", () => {
 
   it("have one HTTPS request that observes the connect, the TLS handshake and the HTTP answer together", () => {
     const features = featuresOf(probe("target.https").kinds, { gateway: false });
-    expect(new Set(features)).toEqual(new Set(["tcp.connect", "tcp.time", "tls.handshake", "tls.trust", "tls.ratio", "http.status", "http.ttfb", "clock.time"]));
+    expect(new Set(features)).toEqual(new Set(["tcp.connect", "tcp.time", "tls.handshake", "tls.trust", "tls.ratio", "http.status", "http.answer", "http.ttfb", "clock.time"]));
     expect(probe("target.tls").cost).toBeLessThan(probe("target.https").cost);
   });
 });

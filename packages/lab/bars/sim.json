@@ -11,8 +11,9 @@
   "resolver.down": 0.954,
   "resolver.slow": 0.954,
   "clock.wrong": 0.913,
-  "resolver.failing": 0.954,
+  "resolver.failing": 0.913,
   "name.missing": 0.954,
+  "zone.unreachable": 0.954,
   "port.closed": 0.954,
   "host.down": 0.954,
   "filter.drop": 0.954,
@@ -24,7 +25,10 @@
   "tls.proxy": 0.954,
   "tls.cert-invalid": 0.954,
   "tls.mismatch": 0.954,
+  "server.stall": 0.954,
   "server.slow": 0.954,
   "server.error": 0.954,
+  "server.limit": 0.954,
+  "http.redirect-loop": 0.954,
   "proxy.error": 0.954
 }

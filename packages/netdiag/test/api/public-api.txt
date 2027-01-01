@@ -2007,6 +2007,7 @@ interface HttpPhase {
   readonly status?: number | undefined;
   readonly version?: string | undefined;
   readonly fields: Readonly<Record<string, string>>;
+  readonly setsCookie?: boolean | undefined;
   readonly bytes: number;
   readonly truncated: boolean;
   readonly clockOffsetMs?: number | undefined;
@@ -2033,6 +2034,7 @@ export interface HttpResponse {
   readonly status?: number | undefined;
   readonly version?: string | undefined;
   readonly fields: Readonly<Record<string, string>>;
+  readonly setsCookie?: boolean | undefined;
   readonly bytes: number;
   readonly truncated: boolean;
   readonly ttfbMs?: number | undefined;

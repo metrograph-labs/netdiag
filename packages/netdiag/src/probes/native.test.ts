@@ -386,6 +386,23 @@ describe("the HTTP probe", () => {
     expect(response.ms).toBeGreaterThanOrEqual(response.ttfbMs ?? 0);
   });
 
+  it("tells that a response sets a cookie, and does not keep the cookie", async () => {
+    const answer = async (headers: Record<string, string | string[]>): Promise<HttpResponse> => {
+      const port = await serve(
+        createHttpServer((_req, res) => {
+          res.writeHead(302, { location: "/", ...headers });
+          res.end();
+        }),
+      );
+      return factOf<HttpResponse>(await runnerWith(realClock).run(httpProbe(), { address: LOCAL, port, scheme: "http" }), HTTP_RESPONSE);
+    };
+    const response = await answer({ "set-cookie": ["session=secret-1", "b=2"] });
+    expect(response).toMatchObject({ status: 302, setsCookie: true });
+    expect(response.fields["location"]).toBe("/");
+    expect(JSON.stringify(response)).not.toContain("secret-1");
+    expect((await answer({})).setsCookie).toBeUndefined();
+  });
+
   it("gives the clock of the server less the clock of this computer, from the date and the age of the response", async () => {
     const DAY_MS = 86_400_000;
     const offsetOf = async (headers: Record<string, string>): Promise<number | undefined> => {

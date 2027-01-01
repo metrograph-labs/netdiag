@@ -1,56 +1,19 @@
 import { readFileSync } from "node:fs";
 import { DEFAULT_TIMEOUT_MS, diagnose, DNS_TRIES, LOSS_STEPS, readEvidence, STANDARD_CATALOG, STANDARD_CONCENTRATIONS, STANDARD_POLICY, tryTimeoutOf, type Fact } from "@mark1russell7/netdiag";
-import { isGoodCheck } from "@mark1russell7/netdiag-cli";
 import { random } from "@mark1russell7/rigor-generators";
 import { reliabilityTest } from "@mark1russell7/rigor-statistics";
 import { describe, expect, it } from "vitest";
 import { degreeExample, fault, faults, faultsOf, faultValues, GRAMMAR_ENGINE, NO_FAULT, OPTION_DEGREES, termClasses, termNeeds, type FaultTerm } from "../grammar.ts";
 import { REFERENCE_NAME, TARGET_NAME } from "../cases.ts";
-import { DNS_TIMEOUT_MS, evidenceOfLabel, readVisit, type Visit } from "../run.ts";
+import { DNS_TIMEOUT_MS, readVisit, type Visit } from "../run.ts";
 import { BARS_FOLDER } from "../worlds.ts";
 import { CASES_PER_CLASS, SIM_BANDS, SIM_CLASSES, SIM_HISTORY_SHARES, SIM_LOGS_SHARE, SIM_PING_COUNT, SIM_ROTATIONS, simCases, type SimCase, type SimHistory } from "./cases.ts";
-import { gapSizeProblems, type GapCount } from "./gap-counts.ts";
 import { gapOf, SIM_GAPS, twinCase } from "./gaps.ts";
 import { baseRtt, SimNetwork, type Medium } from "./network.ts";
 import { fitPolicy, policyText, SIM_FIT_SEEDS } from "./policy.ts";
 import { MIN_RTO_MS, SYN_TRIES_MS } from "./probes.ts";
 import { concentrationCatalog, concentrationRecord, concentrationsSource, repeatConcentrations, STANDARD_CONCENTRATIONS_FILE } from "./repeats.ts";
-import {
-  actionCalibration,
-  actionLimits,
-  classesWithNoLimit,
-  firstLimitsSummary,
-  withNewLimits,
-  actionRates,
-  actionsText,
-  barsText,
-  binProblems,
-  calibrationText,
-  caseVariant,
-  closedGaps,
-  falseActionProblems,
-  gapBarProblems,
-  gapsText,
-  historiesText,
-  gateCalibration,
-  limitProblems,
-  placeHits,
-  rotationCells,
-  rotationOutcomes,
-  rotationProblems,
-  SIM_BIN_TEST_COUNT,
-  SIM_HARM_LIMIT,
-  SIM_LIMIT_SETS,
-  SIM_SEEDS,
-  silentVisits,
-  simRuns,
-  withCatalog,
-  topForecast,
-  type ActionLimits,
-  type SimActionRate,
-  type SimCalibration,
-  type SimOutcome,
-} from "./report.ts";
+import { actionCalibration, actionLimits, classesWithNoLimit, firstLimitsSummary, withNewLimits, actionRates, binProblems, caseVariant, closedGaps, falseActionProblems, gapBarProblems, limitProblems, rotationCells, rotationProblems, SIM_BIN_TEST_COUNT, SIM_LIMIT_SETS, SIM_SEEDS, simRuns, withCatalog, topForecast, type SimActionRate, type SimCalibration, type SimOutcome } from "./report.ts";
 import { caseHistory, SIM_HASHER, SIM_VISITS, simVisit, visitSim } from "./world.ts";
 
 /** The term with no fault. */
@@ -160,6 +123,47 @@ describe("the visits of the simulated world", () => {
   });
 });
 
+describe("the faults of one service in the simulated world", () => {
+  const REFERENCE = "198.51.100.20";
+
+  it("give the status 429 for a limit, and a redirect to the URL of the request for a loop, at the target only", async () => {
+    const limit = await visitAndRead(simCase(fault("http/exhaust", { place: "server" })));
+    expect(values(limit.visit, "http.response", TARGET)[0]).toMatchObject({ outcome: "response", status: 429 });
+    expect(limit.predicted).toBe("server.limit");
+    const loop = await visitAndRead(simCase(fault("http/loop", { place: "remote" })));
+    expect(values(loop.visit, "http.response", TARGET)[0]).toMatchObject({ status: 302, fields: { location: "https://www.shop-lab.net/" } });
+    expect(loop.predicted).toBe("http.redirect-loop");
+    for (const { visit } of [limit, loop]) expect(values(visit, "http.response", REFERENCE)[0]).toMatchObject({ status: 200, fields: { server: "sim" } });
+  });
+
+  it("give a connect, a handshake with no answer and a full MTU for a stalled server, at the target only", async () => {
+    const { visit, predicted } = await visitAndRead(simCase(fault("tcp/stall", { place: "server" })));
+    expect(values(visit, "tcp.connect", TARGET)[0]).toMatchObject({ outcome: "connected" });
+    expect(values(visit, "tls.handshake", TARGET)[0]).toMatchObject({ outcome: "timeout" });
+    const [mtu] = values(visit, "path.mtu", TARGET);
+    expect(mtu).toMatchObject({ outcome: "measured", mtu: 1500 });
+    expect(mtu!["stop"]).toBeUndefined();
+    expect(values(visit, "tls.handshake", REFERENCE)[0]).toMatchObject({ outcome: "ok" });
+    expect(predicted).toBe("server.stall");
+  });
+
+  it("give SERVFAIL or no answer for the names of an unreachable zone, and the address of each other name", async () => {
+    const seen = new Set<unknown>();
+    for (let seed = 0; seed < 12; seed += 1) {
+      const labCase = { ...simCase(fault("dns/down", { place: "authority" })), seed: `sim-test:${seed}` };
+      const { visit, predicted } = await visitAndRead(labCase);
+      const answers = values(visit, "dns.answer");
+      const own = new Set(answers.filter((each) => each["name"] === "www.shop-lab.net").map((each) => each["outcome"]));
+      // The two records of one visit meet the same cache.
+      expect(own.size).toBe(1);
+      for (const outcome of own) seen.add(outcome);
+      expect(answers.filter((each) => each["name"] !== "www.shop-lab.net").map((each) => each["outcome"])).not.toContain("servfail");
+      expect(predicted).toBe("zone.unreachable");
+    }
+    expect(seen).toEqual(new Set(["servfail", "timeout"]));
+  });
+});
+
 describe("the loss model of the catalog", () => {
   it("has the tries of the probes of the simulated world", () => {
     const tries = (feature: string): number | undefined => LOSS_STEPS.find((step) => step.feature === feature)?.tries;
@@ -180,7 +184,7 @@ describe("the plan of the simulated world", () => {
   it("has the cases of each class of the catalog that a fault gives, and of none", () => {
     expect(SIM_CLASSES).toContain(NO_FAULT);
     expect(SIM_CLASSES).not.toContain("unknown");
-    expect(SIM_CLASSES).toHaveLength(28);
+    expect(SIM_CLASSES).toHaveLength(32);
     expect(plan).toHaveLength(SIM_CLASSES.length * CASES_PER_CLASS);
     expect(new Set(plan.map((each) => each.id)).size).toBe(plan.length);
   });
@@ -270,44 +274,9 @@ describe("the bars of the simulated world", () => {
     expect(fit.problems).toEqual([]);
     expect(policyText(fit)).toBe(readFileSync(new URL("policy.json", BARS_FOLDER), "utf8"));
     expect(STANDARD_POLICY).toEqual(fit.policy);
+    // This test is the longest one. Without a cache, Vitest starts the largest file first, thus the test stays in this file.
     // The CI run 52723720214 took 617 s. On main, the coverage job took 1.45 times the time of the checks job, thus 895 s.
   }, 1_200_000);
-
-  it("are in bars/sim.json. To change them, start pnpm --filter @netdiag/lab sim --write, and tell the reason", async () => {
-    const runs = await simRuns();
-    expect(runs.problems).toEqual([]);
-    expect(runs.bars.tag).toBe("ok");
-    if (runs.bars.tag !== "ok") return;
-    expect(barsText(runs.bars.value)).toBe(readFileSync(new URL("sim.json", BARS_FOLDER), "utf8"));
-    // Each known gap has its own bars, its cause and its end in bars/sim-gaps.json.
-    expect(gapsText(runs)).toBe(readFileSync(new URL("sim-gaps.json", BARS_FOLDER), "utf8"));
-    // A change of the world that makes the faults silent more often changes this count. Tell the reason in the PR.
-    expect(silentVisits(runs.outcomes)).toBe(20);
-    const labels = new Set(placeHits(runs.outcomes).map((each) => each.label));
-    for (const label of SIM_CLASSES.filter((each) => each !== NO_FAULT)) expect(labels.has(label), label).toBe(true);
-    // The actions with STANDARD_POLICY: the file bars/actions.json has the rates, and no class takes a harmful action too often.
-    expect(actionsText(runs.outcomes)).toBe(readFileSync(new URL("actions.json", BARS_FOLDER), "utf8"));
-    const rates = actionRates(runs.outcomes);
-    for (const label of SIM_CLASSES) expect(rates[label]?.cases, label).toBeGreaterThan(0);
-    for (const [label, rate] of Object.entries(rates)) expect(rate.harmHigh, label).toBeLessThanOrEqual(SIM_HARM_LIMIT);
-    // The limits of the correct low end and of the calibration errors come from five seed sets. Change them only with --limits and a reason in the PR.
-    expect(calibrationText(runs.outcomes)).toBe(readFileSync(new URL("calibration.json", BARS_FOLDER), "utf8"));
-    const limits = JSON.parse(readFileSync(new URL("action-limits.json", BARS_FOLDER), "utf8")) as ActionLimits;
-    expect(limitProblems(rates, gateCalibration(runs.outcomes), limits)).toEqual([]);
-    // Each bin of the top label with enough cases passes its calibration test, or is a known bin with its cause and its end.
-    expect(binProblems(gateCalibration(runs.outcomes))).toEqual([]);
-    expect(falseActionProblems(runs.outcomes)).toEqual([]);
-    // The history of the command keeps the root of a good check. Thus no check with an interception, and no case of a gap, is good.
-    const good = runs.outcomes.filter((each) => each.evidence !== undefined && isGoodCheck(diagnose(STANDARD_CATALOG, each.evidence.map(evidenceOfLabel))));
-    expect(good.filter((each) => each.case.truth === "tls.proxy" || gapOf(each.case) !== undefined).map((each) => each.case.id)).toEqual([]);
-    expect(good.filter((each) => each.case.truth === NO_FAULT).length).toBeGreaterThan(300);
-    // The histories with a new root: each one has its rates, and a history alone causes no action on a healthy case.
-    const rotations = await rotationOutcomes();
-    expect(rotationProblems(runs.outcomes, rotations)).toEqual([]);
-    expect(historiesText(runs.outcomes, rotations)).toBe(readFileSync(new URL("histories.json", BARS_FOLDER), "utf8"));
-    // The size of a gap can only fall. A wider gap fails here, also after --write.
-    expect(gapSizeProblems(runs.outcomes, JSON.parse(readFileSync(new URL("gap-counts.json", BARS_FOLDER), "utf8")) as GapCount[])).toEqual([]);
-  }, 180_000);
 });
 
 describe("the known gaps of the simulated world", () => {

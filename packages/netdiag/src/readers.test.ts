@@ -252,7 +252,7 @@ describe("the tables of the readers", () => {
     expect(featuresOf([WIFI_INTERFACES.kind])).toEqual(["wifi.state"]);
     expect(featuresOf([IP_ADDRESS.kind, IP_DUPLICATE.kind])).toEqual(["address.state", "address.owner"]);
     expect(featuresOf([DNS_ANSWER.kind])).toEqual(["dns.answer", "dns.address", "dns.time"]);
-    expect(featuresOf([HTTP_RESPONSE.kind])).toEqual(["http.status", "clock.time"]);
+    expect(featuresOf([HTTP_RESPONSE.kind])).toEqual(["http.status", "http.answer", "clock.time"]);
     expect(featuresOf([])).toEqual([]);
   });
 
@@ -411,6 +411,50 @@ describe("readEvidence", () => {
     expect([http("192.0.2.1", "timeout"), http("192.0.2.1", "reset"), http("192.0.2.1", "protocol")].map(status)).toEqual([["none"], ["none"], ["none"]]);
     const { evidence } = readEvidence(factsOf([tcp("192.0.2.1", 443, "connected", 10), http("192.0.2.1", "response", 200, 250)]));
     expect(valuesOf(evidence, "http.ttfb")).toEqual(["high"]);
+  });
+
+  describe("gives http.answer", () => {
+    const answer = (status: number, change: Partial<HttpResponse> = {}): string[] => {
+      const [kind, value] = http("192.0.2.1", "response", status);
+      const fact: Entry = [kind, { ...(value as HttpResponse), ...change }];
+      expect(HTTP_RESPONSE.check(fact[1])).toBe(true);
+      return valuesOf(readEvidence(factsOf([fact])).evidence, "http.answer");
+    };
+    const to = (location: string, change: Partial<HttpResponse> = {}): string[] => answer(302, { fields: { location }, ...change });
+
+    it("limit for the status 429, and other for each other status with no redirect", () => {
+      expect(answer(429)).toEqual(["limit"]);
+      expect([200, 304, 403, 503].map((status) => answer(status, { fields: { location: "/" } }))).toEqual([["other"], ["other"], ["other"], ["other"]]);
+      expect(valuesOf(readEvidence(factsOf([http("192.0.2.1", "timeout")])).evidence, "http.answer")).toEqual([]);
+    });
+
+    it("loop for a redirect to the URL of its own request, in each form of that URL", () => {
+      expect([301, 302, 303, 307, 308].map((status) => answer(status, { fields: { location: "/" } }))).toEqual(Array.from({ length: 5 }, () => ["loop"]));
+      for (const location of ["https://example.com/", "https://example.com", "https://EXAMPLE.com:443/#top", "//example.com/", ""]) expect(to(location), location).toEqual(["loop"]);
+      expect(to("/a?b=1", { path: "/a?b=1" })).toEqual(["loop"]);
+      // The field Host has no port here, so the server can name its URL with the port or without it.
+      for (const location of ["https://example.com:8443/", "https://example.com/"]) expect(to(location, { port: 8443 }), location).toEqual(["loop"]);
+      expect(to("https://[2001:db8::1]/", { host: "[2001:db8::1]" })).toEqual(["loop"]);
+    });
+
+    it("other for a redirect to a different URL, and for a redirect with no URL that a client can read", () => {
+      for (const location of ["https://www.example.com/", "http://example.com/", "/login", "/?a=1", "https://example.com:8443/", "https://["]) expect(to(location), location).toEqual(["other"]);
+      expect(answer(302)).toEqual(["other"]);
+      expect(to("/", { host: "a b" })).toEqual(["other"]);
+    });
+
+    it("other for a redirect to itself that sets a cookie, because the next request is different", () => {
+      expect(to("/", { setsCookie: true })).toEqual(["other"]);
+      expect(to("/", { setsCookie: false })).toEqual(["loop"]);
+      expect(to("/login", { setsCookie: true })).toEqual(["other"]);
+    });
+
+    it("other for a cookie check, which leaves no fault first and no tie with a limit or a loop", () => {
+      const [kind, value] = http("192.0.2.1", "response", 302);
+      const fact: Entry = [kind, { ...(value as HttpResponse), fields: { location: "/" }, setsCookie: true }];
+      const chance = new Map(diagnose(STANDARD_CATALOG, readEvidence(factsOf([fact])).evidence).causes.map((cause) => [cause.id, cause.probability]));
+      for (const id of ["server.limit", "http.redirect-loop"]) expect(chance.get(id) ?? 1, id).toBeLessThan((chance.get("none") ?? 0) / 5);
+    });
   });
 
   it("gives gateway.reply for the gateway and icmp.reply for each other address", () => {

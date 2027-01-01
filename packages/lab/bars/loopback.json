@@ -4,11 +4,15 @@
   "resolver.down": 0.722,
   "resolver.failing": 0.565,
   "name.missing": 0.565,
+  "zone.unreachable": 0.565,
   "port.closed": 0.565,
   "tls.proxy": 0.565,
   "tls.cert-invalid": 0.722,
   "tls.mismatch": 0.565,
+  "server.stall": 0.565,
   "server.slow": 0.565,
   "server.error": 0.565,
+  "server.limit": 0.565,
+  "http.redirect-loop": 0.565,
   "proxy.error": 0.565
 }

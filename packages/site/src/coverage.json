@@ -3,30 +3,30 @@
   "counts": {
     "total": {
       "cells": 658,
-      "covered": 61,
+      "covered": 69,
       "noBar": 0,
-      "gap": 128,
-      "noClass": 468,
+      "gap": 148,
+      "noClass": 440,
       "impossible": 1,
-      "gaps": 596
+      "gaps": 588
     },
     "classes": {
-      "cells": 189,
-      "covered": 61,
+      "cells": 217,
+      "covered": 69,
       "noBar": 0,
-      "gap": 128,
+      "gap": 148,
       "noClass": 0,
       "impossible": 0,
-      "gaps": 128
+      "gaps": 148
     },
     "proposals": {
-      "cells": 469,
+      "cells": 441,
       "covered": 0,
       "noBar": 0,
       "gap": 0,
-      "noClass": 468,
+      "noClass": 440,
       "impossible": 1,
-      "gaps": 468
+      "gaps": 440
     }
   },
   "layers": [
@@ -2736,6 +2736,155 @@
       ]
     },
     {
+      "id": "zone.unreachable",
+      "kind": "class",
+      "layer": "dns",
+      "needs": [],
+      "entries": [],
+      "options": [
+        "dns/down"
+      ],
+      "cells": [
+        {
+          "layer": "E0",
+          "state": "covered",
+          "worlds": [
+            {
+              "world": "sim",
+              "cases": [
+                "zone.unreachable#1",
+                "zone.unreachable#2",
+                "zone.unreachable#3",
+                "zone.unreachable#4",
+                "zone.unreachable#5",
+                "zone.unreachable#6",
+                "zone.unreachable#7",
+                "zone.unreachable#8",
+                "zone.unreachable#9",
+                "zone.unreachable#10",
+                "zone.unreachable#11",
+                "zone.unreachable#12",
+                "zone.unreachable#13",
+                "zone.unreachable#14",
+                "zone.unreachable#15",
+                "zone.unreachable#16",
+                "zone.unreachable#17",
+                "zone.unreachable#18",
+                "zone.unreachable#19",
+                "zone.unreachable#20",
+                "zone.unreachable#21",
+                "zone.unreachable#22",
+                "zone.unreachable#23",
+                "zone.unreachable#24",
+                "zone.unreachable#25",
+                "zone.unreachable#26",
+                "zone.unreachable#27",
+                "zone.unreachable#28",
+                "zone.unreachable#29",
+                "zone.unreachable#30",
+                "zone.unreachable#31",
+                "zone.unreachable#32",
+                "zone.unreachable#33",
+                "zone.unreachable#34",
+                "zone.unreachable#35",
+                "zone.unreachable#36",
+                "zone.unreachable#37",
+                "zone.unreachable#38",
+                "zone.unreachable#39",
+                "zone.unreachable#40",
+                "zone.unreachable#41",
+                "zone.unreachable#42",
+                "zone.unreachable#43",
+                "zone.unreachable#44",
+                "zone.unreachable#45",
+                "zone.unreachable#46",
+                "zone.unreachable#47",
+                "zone.unreachable#48",
+                "zone.unreachable#49",
+                "zone.unreachable#50",
+                "zone.unreachable#51",
+                "zone.unreachable#52",
+                "zone.unreachable#53",
+                "zone.unreachable#54",
+                "zone.unreachable#55",
+                "zone.unreachable#56",
+                "zone.unreachable#57",
+                "zone.unreachable#58",
+                "zone.unreachable#59",
+                "zone.unreachable#60",
+                "zone.unreachable#61",
+                "zone.unreachable#62",
+                "zone.unreachable#63",
+                "zone.unreachable#64",
+                "zone.unreachable#65",
+                "zone.unreachable#66",
+                "zone.unreachable#67",
+                "zone.unreachable#68",
+                "zone.unreachable#69",
+                "zone.unreachable#70",
+                "zone.unreachable#71",
+                "zone.unreachable#72",
+                "zone.unreachable#73",
+                "zone.unreachable#74",
+                "zone.unreachable#75",
+                "zone.unreachable#76",
+                "zone.unreachable#77",
+                "zone.unreachable#78",
+                "zone.unreachable#79",
+                "zone.unreachable#80"
+              ],
+              "bar": true
+            }
+          ],
+          "limits": []
+        },
+        {
+          "layer": "E1",
+          "state": "covered",
+          "worlds": [
+            {
+              "world": "loopback",
+              "cases": [
+                "zone.unreachable"
+              ],
+              "bar": true
+            }
+          ],
+          "limits": []
+        },
+        {
+          "layer": "E2",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E3",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E4",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E5",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E6",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        }
+      ]
+    },
+    {
       "id": "port.closed",
       "kind": "class",
       "layer": "tcp",
@@ -3182,6 +3331,155 @@
               "bar": true
             }
           ],
+          "limits": []
+        },
+        {
+          "layer": "E5",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E6",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        }
+      ]
+    },
+    {
+      "id": "server.stall",
+      "kind": "class",
+      "layer": "tcp",
+      "needs": [],
+      "entries": [],
+      "options": [
+        "tcp/stall"
+      ],
+      "cells": [
+        {
+          "layer": "E0",
+          "state": "covered",
+          "worlds": [
+            {
+              "world": "sim",
+              "cases": [
+                "server.stall#1",
+                "server.stall#2",
+                "server.stall#3",
+                "server.stall#4",
+                "server.stall#5",
+                "server.stall#6",
+                "server.stall#7",
+                "server.stall#8",
+                "server.stall#9",
+                "server.stall#10",
+                "server.stall#11",
+                "server.stall#12",
+                "server.stall#13",
+                "server.stall#14",
+                "server.stall#15",
+                "server.stall#16",
+                "server.stall#17",
+                "server.stall#18",
+                "server.stall#19",
+                "server.stall#20",
+                "server.stall#21",
+                "server.stall#22",
+                "server.stall#23",
+                "server.stall#24",
+                "server.stall#25",
+                "server.stall#26",
+                "server.stall#27",
+                "server.stall#28",
+                "server.stall#29",
+                "server.stall#30",
+                "server.stall#31",
+                "server.stall#32",
+                "server.stall#33",
+                "server.stall#34",
+                "server.stall#35",
+                "server.stall#36",
+                "server.stall#37",
+                "server.stall#38",
+                "server.stall#39",
+                "server.stall#40",
+                "server.stall#41",
+                "server.stall#42",
+                "server.stall#43",
+                "server.stall#44",
+                "server.stall#45",
+                "server.stall#46",
+                "server.stall#47",
+                "server.stall#48",
+                "server.stall#49",
+                "server.stall#50",
+                "server.stall#51",
+                "server.stall#52",
+                "server.stall#53",
+                "server.stall#54",
+                "server.stall#55",
+                "server.stall#56",
+                "server.stall#57",
+                "server.stall#58",
+                "server.stall#59",
+                "server.stall#60",
+                "server.stall#61",
+                "server.stall#62",
+                "server.stall#63",
+                "server.stall#64",
+                "server.stall#65",
+                "server.stall#66",
+                "server.stall#67",
+                "server.stall#68",
+                "server.stall#69",
+                "server.stall#70",
+                "server.stall#71",
+                "server.stall#72",
+                "server.stall#73",
+                "server.stall#74",
+                "server.stall#75",
+                "server.stall#76",
+                "server.stall#77",
+                "server.stall#78",
+                "server.stall#79",
+                "server.stall#80"
+              ],
+              "bar": true
+            }
+          ],
+          "limits": []
+        },
+        {
+          "layer": "E1",
+          "state": "covered",
+          "worlds": [
+            {
+              "world": "loopback",
+              "cases": [
+                "server.stall"
+              ],
+              "bar": true
+            }
+          ],
+          "limits": []
+        },
+        {
+          "layer": "E2",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E3",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E4",
+          "state": "gap",
+          "worlds": [],
           "limits": []
         },
         {
@@ -4206,6 +4504,304 @@
               "world": "loopback",
               "cases": [
                 "server.error"
+              ],
+              "bar": true
+            }
+          ],
+          "limits": []
+        },
+        {
+          "layer": "E2",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E3",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E4",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E5",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E6",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        }
+      ]
+    },
+    {
+      "id": "server.limit",
+      "kind": "class",
+      "layer": "http",
+      "needs": [],
+      "entries": [],
+      "options": [
+        "http/exhaust"
+      ],
+      "cells": [
+        {
+          "layer": "E0",
+          "state": "covered",
+          "worlds": [
+            {
+              "world": "sim",
+              "cases": [
+                "server.limit#1",
+                "server.limit#2",
+                "server.limit#3",
+                "server.limit#4",
+                "server.limit#5",
+                "server.limit#6",
+                "server.limit#7",
+                "server.limit#8",
+                "server.limit#9",
+                "server.limit#10",
+                "server.limit#11",
+                "server.limit#12",
+                "server.limit#13",
+                "server.limit#14",
+                "server.limit#15",
+                "server.limit#16",
+                "server.limit#17",
+                "server.limit#18",
+                "server.limit#19",
+                "server.limit#20",
+                "server.limit#21",
+                "server.limit#22",
+                "server.limit#23",
+                "server.limit#24",
+                "server.limit#25",
+                "server.limit#26",
+                "server.limit#27",
+                "server.limit#28",
+                "server.limit#29",
+                "server.limit#30",
+                "server.limit#31",
+                "server.limit#32",
+                "server.limit#33",
+                "server.limit#34",
+                "server.limit#35",
+                "server.limit#36",
+                "server.limit#37",
+                "server.limit#38",
+                "server.limit#39",
+                "server.limit#40",
+                "server.limit#41",
+                "server.limit#42",
+                "server.limit#43",
+                "server.limit#44",
+                "server.limit#45",
+                "server.limit#46",
+                "server.limit#47",
+                "server.limit#48",
+                "server.limit#49",
+                "server.limit#50",
+                "server.limit#51",
+                "server.limit#52",
+                "server.limit#53",
+                "server.limit#54",
+                "server.limit#55",
+                "server.limit#56",
+                "server.limit#57",
+                "server.limit#58",
+                "server.limit#59",
+                "server.limit#60",
+                "server.limit#61",
+                "server.limit#62",
+                "server.limit#63",
+                "server.limit#64",
+                "server.limit#65",
+                "server.limit#66",
+                "server.limit#67",
+                "server.limit#68",
+                "server.limit#69",
+                "server.limit#70",
+                "server.limit#71",
+                "server.limit#72",
+                "server.limit#73",
+                "server.limit#74",
+                "server.limit#75",
+                "server.limit#76",
+                "server.limit#77",
+                "server.limit#78",
+                "server.limit#79",
+                "server.limit#80"
+              ],
+              "bar": true
+            }
+          ],
+          "limits": []
+        },
+        {
+          "layer": "E1",
+          "state": "covered",
+          "worlds": [
+            {
+              "world": "loopback",
+              "cases": [
+                "server.limit"
+              ],
+              "bar": true
+            }
+          ],
+          "limits": []
+        },
+        {
+          "layer": "E2",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E3",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E4",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E5",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        },
+        {
+          "layer": "E6",
+          "state": "gap",
+          "worlds": [],
+          "limits": []
+        }
+      ]
+    },
+    {
+      "id": "http.redirect-loop",
+      "kind": "class",
+      "layer": "http",
+      "needs": [],
+      "entries": [],
+      "options": [
+        "http/loop"
+      ],
+      "cells": [
+        {
+          "layer": "E0",
+          "state": "covered",
+          "worlds": [
+            {
+              "world": "sim",
+              "cases": [
+                "http.redirect-loop#1",
+                "http.redirect-loop#2",
+                "http.redirect-loop#3",
+                "http.redirect-loop#4",
+                "http.redirect-loop#5",
+                "http.redirect-loop#6",
+                "http.redirect-loop#7",
+                "http.redirect-loop#8",
+                "http.redirect-loop#9",
+                "http.redirect-loop#10",
+                "http.redirect-loop#11",
+                "http.redirect-loop#12",
+                "http.redirect-loop#13",
+                "http.redirect-loop#14",
+                "http.redirect-loop#15",
+                "http.redirect-loop#16",
+                "http.redirect-loop#17",
+                "http.redirect-loop#18",
+                "http.redirect-loop#19",
+                "http.redirect-loop#20",
+                "http.redirect-loop#21",
+                "http.redirect-loop#22",
+                "http.redirect-loop#23",
+                "http.redirect-loop#24",
+                "http.redirect-loop#25",
+                "http.redirect-loop#26",
+                "http.redirect-loop#27",
+                "http.redirect-loop#28",
+                "http.redirect-loop#29",
+                "http.redirect-loop#30",
+                "http.redirect-loop#31",
+                "http.redirect-loop#32",
+                "http.redirect-loop#33",
+                "http.redirect-loop#34",
+                "http.redirect-loop#35",
+                "http.redirect-loop#36",
+                "http.redirect-loop#37",
+                "http.redirect-loop#38",
+                "http.redirect-loop#39",
+                "http.redirect-loop#40",
+                "http.redirect-loop#41",
+                "http.redirect-loop#42",
+                "http.redirect-loop#43",
+                "http.redirect-loop#44",
+                "http.redirect-loop#45",
+                "http.redirect-loop#46",
+                "http.redirect-loop#47",
+                "http.redirect-loop#48",
+                "http.redirect-loop#49",
+                "http.redirect-loop#50",
+                "http.redirect-loop#51",
+                "http.redirect-loop#52",
+                "http.redirect-loop#53",
+                "http.redirect-loop#54",
+                "http.redirect-loop#55",
+                "http.redirect-loop#56",
+                "http.redirect-loop#57",
+                "http.redirect-loop#58",
+                "http.redirect-loop#59",
+                "http.redirect-loop#60",
+                "http.redirect-loop#61",
+                "http.redirect-loop#62",
+                "http.redirect-loop#63",
+                "http.redirect-loop#64",
+                "http.redirect-loop#65",
+                "http.redirect-loop#66",
+                "http.redirect-loop#67",
+                "http.redirect-loop#68",
+                "http.redirect-loop#69",
+                "http.redirect-loop#70",
+                "http.redirect-loop#71",
+                "http.redirect-loop#72",
+                "http.redirect-loop#73",
+                "http.redirect-loop#74",
+                "http.redirect-loop#75",
+                "http.redirect-loop#76",
+                "http.redirect-loop#77",
+                "http.redirect-loop#78",
+                "http.redirect-loop#79",
+                "http.redirect-loop#80"
+              ],
+              "bar": true
+            }
+          ],
+          "limits": []
+        },
+        {
+          "layer": "E1",
+          "state": "covered",
+          "worlds": [
+            {
+              "world": "loopback",
+              "cases": [
+                "http.redirect-loop"
               ],
               "bar": true
             }
@@ -6559,62 +7155,6 @@
       ]
     },
     {
-      "id": "zone.unreachable",
-      "kind": "proposal",
-      "layer": "dns",
-      "needs": [],
-      "entries": [
-        "dns.authority-unreachable"
-      ],
-      "options": [
-        "dns/down"
-      ],
-      "cells": [
-        {
-          "layer": "E0",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E1",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E2",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E3",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E4",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E5",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E6",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        }
-      ]
-    },
-    {
       "id": "zone.lame",
       "kind": "proposal",
       "layer": "dns",
@@ -7493,60 +8033,6 @@
       ]
     },
     {
-      "id": "server.stall",
-      "kind": "proposal",
-      "layer": "tcp",
-      "needs": [],
-      "entries": [],
-      "options": [
-        "tcp/stall"
-      ],
-      "cells": [
-        {
-          "layer": "E0",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E1",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E2",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E3",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E4",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E5",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E6",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        }
-      ]
-    },
-    {
       "id": "tcp.options",
       "kind": "proposal",
       "layer": "tcp",
@@ -7826,114 +8312,6 @@
       "entries": [],
       "options": [
         "http/stale"
-      ],
-      "cells": [
-        {
-          "layer": "E0",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E1",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E2",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E3",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E4",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E5",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E6",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        }
-      ]
-    },
-    {
-      "id": "http.redirect-loop",
-      "kind": "proposal",
-      "layer": "http",
-      "needs": [],
-      "entries": [],
-      "options": [
-        "http/loop"
-      ],
-      "cells": [
-        {
-          "layer": "E0",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E1",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E2",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E3",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E4",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E5",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        },
-        {
-          "layer": "E6",
-          "state": "no-class",
-          "worlds": [],
-          "limits": []
-        }
-      ]
-    },
-    {
-      "id": "server.limit",
-      "kind": "proposal",
-      "layer": "http",
-      "needs": [],
-      "entries": [],
-      "options": [
-        "http/exhaust"
       ],
       "cells": [
         {

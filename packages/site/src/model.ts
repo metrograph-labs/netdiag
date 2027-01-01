@@ -63,6 +63,7 @@ export const FEATURE_NAMES: Readonly<Record<string, string>> = {
   "tls.root": "The root against the last good check",
   "tls.logged": "The name in the certificate logs",
   "http.status": "The HTTP status",
+  "http.answer": "What the HTTP response asks for",
   "http.ttfb": "The time to the first byte",
 };
 
@@ -246,7 +247,7 @@ export const PROBES: readonly Probe[] = [
     label: "Send an HTTPS request",
     kinds: ["tcp.connect", "tls.handshake", "http.response"],
     cost: 3,
-    observes: target("tcp.connect", "tcp.time", "tls.handshake", "tls.trust", "tls.ratio", "http.status", "http.ttfb", "clock.time"),
+    observes: target("tcp.connect", "tcp.time", "tls.handshake", "tls.trust", "tls.ratio", "http.status", "http.answer", "http.ttfb", "clock.time"),
   },
   { id: "ping-gateway", label: "Ping the gateway 20 times", kinds: ["icmp.echo"], gateway: true, cost: 20, observes: target("gateway.reply", "gateway.loss") },
   { id: "ping-target", label: "Ping the target 20 times", kinds: ["icmp.echo"], gateway: false, cost: 20, observes: target("icmp.reply", "path.loss") },
@@ -258,7 +259,7 @@ export const PROBES: readonly Probe[] = [
     label: "An HTTPS request to a second host",
     kinds: ["tcp.connect", "tls.handshake", "http.response"],
     cost: 3,
-    observes: reference("tcp.connect", "tcp.time", "tls.handshake", "tls.trust", "tls.ratio", "http.status", "http.ttfb", "clock.time"),
+    observes: reference("tcp.connect", "tcp.time", "tls.handshake", "tls.trust", "tls.ratio", "http.status", "http.answer", "http.ttfb", "clock.time"),
   },
 ];
 

@@ -332,6 +332,26 @@ export function compileCatalog(spec: CatalogSpec): Result<Catalog, string[]> {
     const found = all.find((form) => form.id === degree);
     return found === undefined ? undefined : [{ ...found, share: 1 }];
   };
+  const likelihoodOf: Catalog["likelihood"] = (hypothesis, featureId, value, primary, reach, degree) => {
+    const feature = features.get(featureId);
+    if (feature === undefined || !feature.values.includes(value)) return Number.NaN;
+    if (hypothesis === UNKNOWN) return 1 / feature.values.length;
+    const reaches = reachOf.get(hypothesis) ?? [];
+    if (reach !== undefined && !reaches.includes(reach)) return Number.NaN;
+    const chosen = formsOf(hypothesis, degree);
+    if (chosen === undefined) return Number.NaN;
+    if (reaches.length === 0) return degree === undefined ? (feature.healthy[value] ?? Number.NaN) : Number.NaN;
+    const of = (each: Reach, form: Form): number => {
+      const changed = form.table.get(featureId);
+      const changes = each === "upstream" && feature.local === true ? false : primary || each !== "target";
+      return (changes && changed !== undefined ? changed : feature.healthy)[value] ?? Number.NaN;
+    };
+    const shares = reachShares.get(hypothesis);
+    const overReaches = (form: Form): number => (reach !== undefined ? of(reach, form) : reaches.reduce((sum, each) => sum + (shares?.get(each) ?? 0) * of(each, form), 0));
+    return chosen.reduce((sum, form) => sum + form.share * overReaches(form), 0);
+  };
+  // A diagnosis reads the same likelihoods for each list of evidence. Thus the catalog keeps each one: hypothesis, degree, reach, feature, role, value.
+  const kept = new Map<string, Map<string | undefined, Map<Reach | undefined, Map<string, readonly [Map<string, number>, Map<string, number>]>>>>();
   return ok({
     version: spec.version,
     features,
@@ -342,24 +362,26 @@ export function compileCatalog(spec: CatalogSpec): Result<Catalog, string[]> {
       return whole * (forms.get(hypothesis)?.find((form) => form.id === degree)?.share ?? 0);
     },
     likelihood(hypothesis, featureId, value, primary, reach, degree) {
-      const feature = features.get(featureId);
-      if (feature === undefined || !feature.values.includes(value)) return Number.NaN;
-      if (hypothesis === UNKNOWN) return 1 / feature.values.length;
-      const reaches = reachOf.get(hypothesis) ?? [];
-      if (reach !== undefined && !reaches.includes(reach)) return Number.NaN;
-      const chosen = formsOf(hypothesis, degree);
-      if (chosen === undefined) return Number.NaN;
-      if (reaches.length === 0) return degree === undefined ? (feature.healthy[value] ?? Number.NaN) : Number.NaN;
-      const of = (each: Reach, form: Form): number => {
-        const changed = form.table.get(featureId);
-        const changes = each === "upstream" && feature.local === true ? false : primary || each !== "target";
-        return (changes && changed !== undefined ? changed : feature.healthy)[value] ?? Number.NaN;
-      };
-      const shares = reachShares.get(hypothesis);
-      const overReaches = (form: Form): number => (reach !== undefined ? of(reach, form) : reaches.reduce((sum, each) => sum + (shares?.get(each) ?? 0) * of(each, form), 0));
-      return chosen.reduce((sum, form) => sum + form.share * overReaches(form), 0);
+      const found = kept.get(hypothesis)?.get(degree)?.get(reach)?.get(featureId)?.[primary ? 1 : 0].get(value);
+      if (found !== undefined) return found;
+      const p = likelihoodOf(hypothesis, featureId, value, primary, reach, degree);
+      // An unknown id of a caller stays out, so the size of the maps has a limit.
+      if (reachOf.has(hypothesis) && !Number.isNaN(p)) {
+        const ofReach = childOf(childOf(childOf(kept, hypothesis, () => new Map()), degree, () => new Map()), reach, () => new Map());
+        childOf(ofReach, featureId, () => [new Map<string, number>(), new Map<string, number>()] as const)[primary ? 1 : 0].set(value, p);
+      }
+      return p;
     },
   });
+}
+
+/** This function gives the value of a key, and makes it first when the map does not have the key. */
+function childOf<K, V>(map: Map<K, V>, key: K, make: () => V): V {
+  const found = map.get(key);
+  if (found !== undefined) return found;
+  const made = make();
+  map.set(key, made);
+  return made;
 }
 
 /** One degree of a fault, compiled: its id, its part of the prior of the fault, and the distributions that it changes. */
@@ -491,29 +513,40 @@ export function repeatedLikelihood(feature: Pick<Feature, "concentration"> | und
   return concentration === undefined ? base : polyaPredictive(base, concentration, same, earlier);
 }
 
+/** One item of the evidence with its feature, and the earlier items of the same feature and role: those with the same value, and all. */
+interface CountedItem {
+  readonly item: Evidence;
+  readonly feature: Feature | undefined;
+  readonly same: number;
+  readonly earlier: number;
+}
+
+/** This function counts the earlier items of each item. The counts are the same for each variant, so a diagnosis makes them one time. */
+function countedItems(catalog: Catalog, used: readonly Evidence[]): readonly CountedItem[] {
+  const seen = new Map<string, { values: Map<string, number>; total: number }>();
+  return used.map((item) => {
+    const tally = childOf(seen, repeatKey(item), () => ({ values: new Map<string, number>(), total: 0 }));
+    const counted = { item, feature: catalog.features.get(item.feature), same: tally.values.get(item.value) ?? 0, earlier: tally.total };
+    tally.values.set(item.value, counted.same + 1);
+    tally.total += 1;
+    return counted;
+  });
+}
+
 /**
  * This function gives the natural logarithm of the probability of each item of the evidence under one variant, in the
  * order of the evidence. An item of a feature with a concentration depends on the earlier items of its feature and role.
  * The sum does not depend on the order.
  */
-function itemLogs(catalog: Catalog, used: readonly Evidence[], hypothesis: string, reach?: Reach, degree?: string): number[] {
-  const seen = new Map<string, { values: Map<string, number>; total: number }>();
-  return used.map((item) => {
-    const key = repeatKey(item);
-    const tally = seen.get(key) ?? { values: new Map<string, number>(), total: 0 };
-    seen.set(key, tally);
-    const same = tally.values.get(item.value) ?? 0;
-    const base = catalog.likelihood(hypothesis, item.feature, item.value, item.primary, reach, degree);
-    const p = repeatedLikelihood(catalog.features.get(item.feature), base, same, tally.total);
-    tally.values.set(item.value, same + 1);
-    tally.total += 1;
-    return Math.log(p);
-  });
+function itemLogs(catalog: Catalog, items: readonly CountedItem[], hypothesis: string, reach?: Reach, degree?: string): number[] {
+  return items.map(({ item, feature, same, earlier }) =>
+    Math.log(repeatedLikelihood(feature, catalog.likelihood(hypothesis, item.feature, item.value, item.primary, reach, degree), same, earlier)),
+  );
 }
 
 /** This function gives the logarithm of the likelihood of the evidence under one variant of a hypothesis. */
-function logLikelihood(catalog: Catalog, used: readonly Evidence[], hypothesis: string, reach?: Reach, degree?: string): number {
-  return itemLogs(catalog, used, hypothesis, reach, degree).reduce((sum, log) => sum + log, 0);
+function logLikelihood(catalog: Catalog, items: readonly CountedItem[], hypothesis: string, reach?: Reach, degree?: string): number {
+  return itemLogs(catalog, items, hypothesis, reach, degree).reduce((sum, log) => sum + log, 0);
 }
 
 /** The digits of the probability of a cause. The digits after them are errors of floating point, and they break a tie by chance. */
@@ -530,12 +563,12 @@ interface VariantLog {
  * This function gives the variants of a hypothesis: one for each reach and each degree of a fault, or the hypothesis
  * itself. The reaches and the degrees of a fault share its prior by their shares.
  */
-function variantLogs(catalog: Catalog, used: readonly Evidence[], hypothesis: Hypothesis): VariantLog[] {
+function variantLogs(catalog: Catalog, items: readonly CountedItem[], hypothesis: Hypothesis): VariantLog[] {
   const reaches = hypothesis.reach ?? [];
-  if (reaches.length === 0) return [{ reach: undefined, degree: undefined, log: Math.log(catalog.prior(hypothesis.id)) + logLikelihood(catalog, used, hypothesis.id) }];
+  if (reaches.length === 0) return [{ reach: undefined, degree: undefined, log: Math.log(catalog.prior(hypothesis.id)) + logLikelihood(catalog, items, hypothesis.id) }];
   const degrees = hypothesis.degree ?? [undefined];
   return degrees.flatMap((degree) =>
-    reaches.map((reach) => ({ reach, degree, log: Math.log(catalog.prior(hypothesis.id, degree, reach)) + logLikelihood(catalog, used, hypothesis.id, reach, degree) })),
+    reaches.map((reach) => ({ reach, degree, log: Math.log(catalog.prior(hypothesis.id, degree, reach)) + logLikelihood(catalog, items, hypothesis.id, reach, degree) })),
   );
 }
 
@@ -565,7 +598,8 @@ function sumsBy<K>(variants: readonly CauseVariant[], key: (variant: CauseVarian
  */
 export function diagnose(catalog: Catalog, evidence: readonly Evidence[]): Diagnosis {
   const { used, ignored } = usable(catalog, evidence);
-  const variants = catalog.hypotheses.map((h) => variantLogs(catalog, used, h));
+  const items = countedItems(catalog, used);
+  const variants = catalog.hypotheses.map((h) => variantLogs(catalog, items, h));
   const top = Math.max(...variants.flat().map((variant) => variant.log));
   const weights = variants.map((each) => each.map((variant) => ({ reach: variant.reach, degree: variant.degree, weight: Math.exp(variant.log - top) })));
   const total = weights.flat().reduce((sum, variant) => sum + variant.weight, 0);
@@ -727,11 +761,11 @@ export interface Contribution {
  * This function gives the most probable variant of a hypothesis for the evidence. A tie keeps the order of the degrees
  * of the catalog, then the order of `REACHES`.
  */
-function likeliestVariant(catalog: Catalog, used: readonly Evidence[], hypothesis: string): VariantLog | undefined {
+function likeliestVariant(catalog: Catalog, items: readonly CountedItem[], hypothesis: string): VariantLog | undefined {
   const found = catalog.hypotheses.find((h) => h.id === hypothesis);
   if (found === undefined) return undefined;
   let best: VariantLog | undefined;
-  for (const variant of variantLogs(catalog, used, found)) if (best === undefined || variant.log > best.log) best = variant;
+  for (const variant of variantLogs(catalog, items, found)) if (best === undefined || variant.log > best.log) best = variant;
   return best;
 }
 
@@ -745,10 +779,11 @@ function likeliestVariant(catalog: Catalog, used: readonly Evidence[], hypothesi
  */
 export function explain(catalog: Catalog, evidence: readonly Evidence[], hypothesis: string, versus: string = NONE): Contribution[] {
   const { used } = usable(catalog, evidence);
-  const first = likeliestVariant(catalog, used, hypothesis);
-  const second = likeliestVariant(catalog, used, versus);
-  const firstLogs = itemLogs(catalog, used, hypothesis, first?.reach, first?.degree);
-  const secondLogs = itemLogs(catalog, used, versus, second?.reach, second?.degree);
+  const items = countedItems(catalog, used);
+  const first = likeliestVariant(catalog, items, hypothesis);
+  const second = likeliestVariant(catalog, items, versus);
+  const firstLogs = itemLogs(catalog, items, hypothesis, first?.reach, first?.degree);
+  const secondLogs = itemLogs(catalog, items, versus, second?.reach, second?.degree);
   return used
     .map((item, i) => ({ evidence: item, weight: ((firstLogs[i] ?? Number.NaN) - (secondLogs[i] ?? Number.NaN)) / Math.LN10 }))
     .sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight));

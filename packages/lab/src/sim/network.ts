@@ -72,6 +72,11 @@ export interface Hop {
 /** The delay of the link of the client in one direction, for each medium. */
 export const LINK_MS: Readonly<Record<Medium, number>> = { wired: 0.3, wifi: 2 };
 
+/**
+ * The share of the visits in which the resolver keeps the failure of an unreachable zone. It is a judgement. No count
+ * of real resolvers was read.
+ */
+const ZONE_FAILURE_KEPT_SHARE = 2 / 3;
 /** The largest jitter of one hop in ms. The radio link has more jitter than a cable. */
 const JITTER_MS: Readonly<Record<Medium, number>> = { wired: 0.05, wifi: 1.5 };
 
@@ -105,7 +110,7 @@ export function pathOf(end: End, medium: Medium): readonly Hop[] {
  * The options whose fault the world applies only to the connections of the target. Each check of `SimNetwork` that
  * stops early for an end that is not the target names its option here.
  */
-export const TARGET_ONLY_OPTIONS: ReadonlySet<string> = new Set(["tls/expire", "tls/wrong", "tls/mismatch", "tcp/refuse", "http/delay", "http/refuse"]);
+export const TARGET_ONLY_OPTIONS: ReadonlySet<string> = new Set(["tls/expire", "tls/wrong", "tls/mismatch", "tcp/refuse", "tcp/stall", "http/delay", "http/refuse", "http/loop", "http/exhaust"]);
 
 /**
  * This function gives the reach of a fault in the world: the ends whose observations the fault changes.
@@ -188,6 +193,8 @@ export class SimNetwork {
   private readonly random: Random;
   /** The draws of the share of each fault in the visit, and the draws where the fault acted. */
   private readonly tally = new Map<PlacedFault, { draws: number; acts: number }>();
+  /** The resolver keeps the failure of the zone of the target in its cache. One draw for each visit, at the first query. */
+  private zoneFailureKept: boolean | undefined;
 
   constructor(setup: SimSetup, random: Random) {
     this.setup = setup;
@@ -360,6 +367,9 @@ export class SimNetwork {
       case "tcp/filter":
         // A client of Linux asks for no ECN by default (`tcp_ecn` = 2), so a filter of the ECN flags does not drop its SYN.
         return toTarget && fault.values["kind"] === "port" && (packet.kind === "syn" || packet.kind === "data") ? { fate: "lost" } : undefined;
+      case "tcp/stall":
+        // The kernel of the server ends the connect, and the program behind the port never answers the data.
+        return toTarget && packet.kind === "data" ? { fate: "lost" } : undefined;
       case "ip/missing":
         return packet.family === 6 && direction === "out" && packet.end !== "gateway" ? { fate: "unreachable", from: this.routerOf(hops, index, 6), code: "no-route", ms: 2 * ms } : undefined;
       case "path/size": {
@@ -440,9 +450,16 @@ export class SimNetwork {
   /** The HTTP status of the server of an end, with one draw for each request. */
   serverStatus(end: End): number {
     if (end !== "target") return 200;
+    if (this.has("http/exhaust", "remote", "server") !== undefined) return 429;
+    if (this.has("http/loop", "remote", "server") !== undefined) return 302;
     const refuse = this.has("http/refuse", "remote", "server");
     if (refuse === undefined || refuse.values["kind"] !== "error") return 200;
     return this.act(refuse) ? 503 : 200;
+  }
+
+  /** The field `location` of the response of an end, or `undefined`. A redirect of the world goes back to the URL of its request. */
+  serverLocation(end: End, path: string): string | undefined {
+    return end === "target" && this.has("http/loop", "remote", "server") !== undefined ? `https://${TARGET_NAME}${path}` : undefined;
   }
 
   /** The signal of the radio of the client in dBm. A weak signal is from -90 to -76 dBm. A weak signal is an act of its fault. */
@@ -505,6 +522,12 @@ export class SimNetwork {
     if (portal === "provider") return this.portalAnswer(record, ms);
     const end = name === TARGET_NAME ? "target" : name === REFERENCE_NAME ? "reference" : undefined;
     if (end === undefined || (end === "target" && this.has("dns/missing", "authority") !== undefined)) return { code: "ENOTFOUND", addresses: [], ms };
+    if (end === "target" && this.has("dns/down", "authority") !== undefined) {
+      // A resolver keeps a failure for some time (RFC 9520, section 3.2), and then it answers SERVFAIL at once. With no kept
+      // failure, it tries each server of the zone, and that takes longer than the time limit of the client.
+      this.zoneFailureKept ??= this.random.chance(ZONE_FAILURE_KEPT_SHARE);
+      return this.zoneFailureKept ? { code: "ESERVFAIL", addresses: [], ms } : undefined;
+    }
     const address = this.addressOf(end, record === "A" ? 4 : 6);
     return address === undefined ? { code: "ENODATA", addresses: [], ms } : { addresses: [address], ms, ttl: 300 };
   }

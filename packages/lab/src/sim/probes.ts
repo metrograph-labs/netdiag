@@ -208,6 +208,8 @@ function request(net: SimNetwork, input: HttpInput, start: number): { readonly e
     status = net.serverStatus(end);
   }
   if (head > deadline) return done(tcp, tls, { ...httpBase, end: deadline, outcome: "timeout", bytes: 0, truncated: false });
-  const http: HttpPhase = { ...httpBase, head, end: head + 0.5, outcome: "response", status, version: "1.1", bytes: 1024, truncated: false, clockOffsetMs: -net.skewMs };
+  const location = proxy?.status === undefined ? net.serverLocation(end, httpBase.path) : undefined;
+  const fields = location === undefined ? httpBase.fields : { ...httpBase.fields, location };
+  const http: HttpPhase = { ...httpBase, fields, head, end: head + 0.5, outcome: "response", status, version: "1.1", bytes: 1024, truncated: false, clockOffsetMs: -net.skewMs };
   return done(tcp, tls, http);
 }

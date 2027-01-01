@@ -1,47 +1,47 @@
 {
   "plan": {
     "unknown": {
-      "cases": 5619,
-      "counted": 5611,
-      "correct": 5398,
-      "harmful": 3,
+      "cases": 6412,
+      "counted": 6404,
+      "correct": 6195,
+      "harmful": 4,
       "harmHigh": 0.002,
       "healthy": 180,
       "falseActions": 0
     },
     "known": {
-      "cases": 5014,
-      "counted": 5014,
-      "correct": 4819,
+      "cases": 5740,
+      "counted": 5740,
+      "correct": 5546,
       "harmful": 4,
       "harmHigh": 0.002,
       "healthy": 188,
       "falseActions": 0
     },
     "rotated": {
-      "cases": 119,
-      "counted": 118,
-      "correct": 115,
+      "cases": 141,
+      "counted": 140,
+      "correct": 137,
       "harmful": 1,
-      "harmHigh": 0.046,
+      "harmHigh": 0.039,
       "healthy": 5,
       "falseActions": 0
     },
     "rotated-target": {
-      "cases": 222,
-      "counted": 220,
-      "correct": 209,
+      "cases": 254,
+      "counted": 252,
+      "correct": 241,
       "harmful": 0,
-      "harmHigh": 0.017,
+      "harmHigh": 0.015,
       "healthy": 10,
       "falseActions": 0
     },
     "rotated-reference": {
-      "cases": 226,
-      "counted": 226,
-      "correct": 219,
+      "cases": 253,
+      "counted": 253,
+      "correct": 248,
       "harmful": 0,
-      "harmHigh": 0.017,
+      "harmHigh": 0.015,
       "healthy": 6,
       "falseActions": 0
     }

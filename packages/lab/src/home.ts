@@ -75,7 +75,6 @@ export const HOME_ORDER: readonly HomeClass[] = [
   {
     id: "server.limit",
     why: "Many persons of one office have one public address, so a server counts them as one client.",
-    wait: { step: "fact", reason: "The feature `http.status` does not tell the status 429 from the other client errors." },
   },
   { id: "proxy.error", why: "Some offices send each request through a proxy, and the proxy can fail." },
   {
@@ -95,6 +94,18 @@ export const HOME_ORDER: readonly HomeClass[] = [
     id: "dns.blocked",
     why: "Some networks let DNS queries go only to their own resolver.",
     wait: { step: "fact", reason: "netdiag asks one resolver in each visit. The fault shows only against a second resolver." },
+  },
+  {
+    id: "zone.unreachable",
+    why: "The name servers of one site fail, and each other site works.",
+  },
+  {
+    id: "server.stall",
+    why: "The program of one server stops its work, and its port stays open.",
+  },
+  {
+    id: "http.redirect-loop",
+    why: "One server has two redirect rules that oppose each other.",
   },
 ];
 
