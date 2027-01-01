@@ -447,7 +447,7 @@ Each question has the span `netdiag recovery` with the cause, the action and the
 | In one direction | Wi-Fi | 15 % | 15 % |
 
 - The count of the echo requests makes the largest difference: a host with the two families gets two times as many.
-- A check of a wired host with IPv4 only names a loss of 15 % to 40 % in one direction. At 50 %, it names 368 of 400 losses, and that is a little under the limit.
+- A check of a wired host with IPv4 only names a loss of 15 % to 40 % in one direction. At 50 %, it names 366 of 400 losses, and that is a little under the limit.
 - At such a large loss, a fast DNS answer is a sign against a loss near the client. Then `filter.drop` or `resolver.slow` can be first.
 - With 40 requests to each address, a check of an IPv4 host finds 92 % of the losses of 10 % in one direction. With 20 requests, it finds 81 %. The option `pingCount` sets the count.
 - Under the floor, a check usually gives the cause `none`. Thus `none` does not tell that the path loses no packet.

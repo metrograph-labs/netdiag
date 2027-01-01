@@ -508,10 +508,10 @@ These are the rows at the price of the gate, 0.01 for each second:
 
 | Group | Correct, no probe | Correct, with probes | Harmful, no probe | Harmful, with probes | Cost, no probe | Cost and price, with probes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `plan` | 541 of 560 | 547 of 560 | 0 | 0 | 0.034 | 0.030 |
-| `private-root` | 100 of 200 | 200 of 200 | 0 | 0 | 0.5 | 0.073 |
-| `path.loss` | 254 of 400 | 273 of 400 | 3 | 1 | 0.507 | 0.415 |
-| `wifi.weak` | 229 of 400 | 238 of 400 | 10 | 10 | 0.903 | 0.926 |
+| `plan` | 621 of 640 | 627 of 640 | 0 | 0 | 0.03 | 0.026 |
+| `private-root` | 100 of 200 | 200 of 200 | 0 | 0 | 0.5 | 0.058 |
+| `path.loss` | 252 of 400 | 274 of 400 | 4 | 1 | 0.56 | 0.412 |
+| `wifi.weak` | 231 of 400 | 237 of 400 | 10 | 11 | 0.898 | 0.973 |
 
 - In the plan and after a private root, the probes pay for their price, with no harm. The certificate logs give the correct action in each case of a private root.
 - At the border of `path.loss`, the probes pay for their price since the catalog has the six host faults. Before, the action with no probe had no harm here, and the probes did not pay.
@@ -549,3 +549,4 @@ Sixteen changes of ND-17 closed weak points. The first two are measures with 12 
 - Each mode of a fault is a degree with one expected value. A down resolver is silent or absent, and each query of a visit shows the same mode. Before, each query paid for the split of the strength between the two values. Thus 4 DNS timeouts with a gateway that answers read as `gateway.down` (0.62). They read as `resolver.down` (0.82) after the change.
 - The degrees of a loss are a grid of the chance q of a loss of one exchange, from 0.05 to 0.9. The bins of `path.loss` follow the binomial distribution of 20 pings, with the new bin `most` for less than half of the replies. Before, a light loss gave 1 lost ping of 20 the chance 0.45, but no loss gives it a chance above 0.38.
 - With the modes and the grid, `path.loss` went from 394 to 391 hits of 400, and to 392 on the seeds 6 to 10. The other 21 classes stay at 400. Three of the 5 new misses are near ties. In the other two, the evidence fits another cause better. The 3 new misses of the seeds 1 to 5 are all in seed 3, so the bar of `path.loss` went from 0.831 to 0.747. Step 6 sends more probes for these cases.
+- Four faults of one service have a class: `zone.unreachable`, `server.stall`, `server.limit` and `http.redirect-loop`. Each of them hits 400 of 400. `zone.unreachable` and `resolver.failing` have the same sign, a DNS answer with `servfail`. Thus one case of `resolver.failing` reads as `zone.unreachable`. It hits 399 of 400, and its bar went from 0.954 to 0.913.
